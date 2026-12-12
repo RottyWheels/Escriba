@@ -37,3 +37,7 @@ A interface é responsiva, segue a WCAG 2.1 nível AA nas telas de envio, corre�
 
 - RICHARDS, Mark; FORD, Neal. *Fundamentals of Software Architecture*. O'Reilly.
 - Documento de características arquiteturais: https://claude.ai/artifact/V72uUezWcaxvGEkop2Ug4R · Requisitos: https://claude.ai/artifact/A2AdpfEKo1jRa8aYsERW3k
+
+## Revisões
+
+- 2026-12-12: pelo ECA Digital (art. 8, IV e art. 18, §2; ADR 0020), a interface não usa recursos de uso compulsivo nem padrões enganosos: sem rankings públicos, sequências de dias, notificações de engajamento ou rolagem infinita, e sem caminhos que empurrem o aluno para configurações menos protetivas. Política de privacidade, termos e resumo da avaliação de riscos ficam numa página pública, em linguagem para adolescentes (RNF15).
