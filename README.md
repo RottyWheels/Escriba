@@ -42,49 +42,74 @@ a cada mudança (contratos no `pyproject.toml`).
 
 ## Como rodar
 
-Pré-requisitos: [uv](https://docs.astral.sh/uv/) e Docker (para o PostgreSQL).
-O uv baixa o Python 3.13 sozinho, se precisar.
+Só precisa do [Docker](https://docs.docker.com/get-docker/) (no Windows, o Docker
+Desktop). Python, uv, PostgreSQL e Tailwind rodam dentro dos contêineres.
 
 ```bash
-uv sync                                   # instala as dependências
-docker compose up -d                      # sobe o PostgreSQL 18
-uv run python scripts/tailwind.py build   # gera o CSS (baixa o CLI do Tailwind)
-uv run python manage.py migrate
-uv run python manage.py runserver
+docker compose up --build
 ```
 
-Abra http://localhost:8000. O `/healthz` responde se a aplicação e o banco estão de pé.
+Isso sobe três serviços:
 
-O arquivo `.env` é opcional no desenvolvimento: as settings de dev já funcionam com o
-`compose.yaml`. Para mudar algo, copie `.env.example` para `.env`. O `.env` nunca vai
-para o Git.
+- `db`: PostgreSQL 18;
+- `web`: a aplicação em http://localhost:8000, que aplica as migrações ao subir e
+  recarrega sozinha quando um arquivo Python ou um template muda;
+- `tailwind`: regera o CSS a cada mudança nos templates.
 
-Durante o trabalho no visual, deixe o Tailwind regerando o CSS:
+O `/healthz` responde se a aplicação e o banco estão de pé. Para parar, `Ctrl+C` ou
+`docker compose down`. Os dados do banco ficam num volume; `docker compose down -v`
+apaga tudo.
+
+Depois de mudar o `pyproject.toml` ou o `uv.lock`, rode `docker compose build`.
+
+No Linux, para os arquivos criados nos contêineres (como migrações) ficarem com o seu
+usuário: `DEV_UID=$(id -u) DEV_GID=$(id -g) docker compose up --build`.
+
+O arquivo `.env` é opcional: os padrões já funcionam. Para mudar algo, copie
+`.env.example` para `.env`. O `.env` nunca vai para o Git.
+
+### Comandos do Django
 
 ```bash
-uv run python scripts/tailwind.py watch
+docker compose run --rm web python manage.py makemigrations
+docker compose run --rm web python manage.py createsuperuser
+docker compose run --rm web python manage.py shell
 ```
 
 ## Testes e verificações
 
-Com o banco no ar:
-
 ```bash
-uv run pytest --reuse-db              # testes (--reuse-db só localmente)
-uv run pytest --cov                   # com cobertura (mínimo de 80% de ramos)
-uv run ruff check . && uv run ruff format --check .
-uv run lint-imports                   # fronteiras entre módulos
-uv run python manage.py makemigrations --check --dry-run
-```
-
-Para ligar os ganchos de pre-commit (gitleaks, chave privada, arquivos grandes, ruff):
-
-```bash
-uv run pre-commit install
+docker compose run --rm web pytest                 # testes
+docker compose run --rm web pytest --cov           # com cobertura (mínimo de 80% de ramos)
+docker compose run --rm web ruff check .           # lint
+docker compose run --rm web ruff format .          # formatação
+docker compose run --rm web lint-imports           # fronteiras entre módulos
+docker compose run --rm web python manage.py makemigrations --check --dry-run
 ```
 
 O CI (`.github/workflows/ci.yml`) roda tudo isso, mais o `check --deploy` com as
-settings de produção, o build do Tailwind e o gitleaks.
+settings de produção, o build do Tailwind, o build das imagens e o gitleaks.
+
+### Sem Docker (opcional)
+
+Com o [uv](https://docs.astral.sh/uv/) instalado e um PostgreSQL 18 em `localhost`
+(pode ser só o `docker compose up db`):
+
+```bash
+uv sync
+uv run python scripts/tailwind.py build
+uv run python manage.py migrate
+uv run python manage.py runserver
+uv run pytest --reuse-db
+uv run pre-commit install    # ganchos: gitleaks, chave privada, arquivos grandes, ruff
+```
+
+## Imagem
+
+O `Dockerfile` tem dois alvos: `dev`, usado pelo compose, e `prod`, com só as
+dependências de runtime, o CSS gerado, os estáticos coletados, gunicorn com 2 workers,
+usuário sem privilégios e healthcheck em `/healthz`. A imagem não leva segredos: em
+produção, `SECRET_KEY`, `DATABASE_URL` e `ALLOWED_HOSTS` vêm do ambiente (ADR 0019).
 
 ## Segurança
 
