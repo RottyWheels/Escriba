@@ -1,6 +1,7 @@
 from allauth.account.decorators import secure_admin_login
 from django.conf import settings
 from django.contrib import admin
+from django.contrib.auth.decorators import login_not_required
 from django.urls import include, path
 from django.views.generic import TemplateView
 
@@ -20,5 +21,9 @@ urlpatterns = [
 # Catálogo do design system Escriba, só em desenvolvimento.
 if settings.DEBUG:
     urlpatterns += [
-        path("design/", TemplateView.as_view(template_name="design/catalogo.html"), name="design"),
+        path(
+            "design/",
+            login_not_required(TemplateView.as_view(template_name="design/catalogo.html")),
+            name="design",
+        ),
     ]
