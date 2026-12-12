@@ -1,0 +1,49 @@
+/*
+ * Entrada do Tailwind CSS 4 (ADR 0013). Gerado pelo CLI standalone:
+ *   uv run python scripts/tailwind.py build
+ * A saída vai para src/redawrite/static/css/app.css, que não é versionada.
+ */
+@import "tailwindcss";
+
+/* Onde o Tailwind procura classes: templates do projeto e de cada módulo. */
+@source "../../templates";
+@source "../../*/templates";
+@source "../../static/js";
+
+@layer base {
+  /* Foco sempre visível, com contraste acima de 3:1 (WCAG 2.4.7 e 1.4.11). */
+  :focus-visible {
+    outline: 3px solid var(--color-blue-700);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Link "Pular para o conteúdo": escondido até receber foco pelo teclado. */
+  .pular-para-conteudo {
+    position: absolute;
+    left: 0.5rem;
+    top: -100%;
+    z-index: 50;
+    background: var(--color-white);
+    color: var(--color-slate-900);
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--color-blue-700);
+    border-radius: 0.25rem;
+  }
+
+  .pular-para-conteudo:focus {
+    top: 0.5rem;
+  }
+}
