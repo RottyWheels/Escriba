@@ -27,4 +27,12 @@ Características avaliadas e deixadas de fora nesta versão: portabilidade, esca
 
 Estilos comparados e descartados: camadas, baseada em serviços, microkernel, microsserviços, orientada a eventos, pipeline e baseada em espaço. O ADR 0011 resume a comparação e aponta para o documento de estilos arquiteturais.
 
+## Tecnologia
+
+| ADR | Decisão |
+| --- | --- |
+| [0012](0012-django-backend.md) | Django como framework do backend (versão provisória: 6.1, depois 6.2 LTS) |
+
+Opções comparadas e descartadas: Spring Boot com Spring Modulith, ASP.NET Core, Laravel, NestJS e Ruby on Rails.
+
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".
