@@ -151,6 +151,17 @@ TIME_ZONE = "America/Bahia"
 USE_I18N = True
 USE_TZ = True
 
+# ----------------------------------------------------------------- cache
+# Cache no próprio PostgreSQL: os limites de tentativas do allauth (ACCOUNT_RATE_LIMITS)
+# valem para todos os workers do gunicorn, sem Redis (decisão do Edwu, ADR 0017).
+# A tabela é criada pela migração nucleo 0003, junto com o migrate.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "nucleo_cache",
+    }
+}
+
 # --------------------------------------------------- arquivos estáticos
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
