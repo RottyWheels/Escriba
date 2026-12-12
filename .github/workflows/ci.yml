@@ -111,3 +111,20 @@ jobs:
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  imagem:
+    name: imagem (build do Dockerfile)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Só confere que as imagens de dev e de produção constroem. A publicação no
+      # GHCR entra com o deploy (ADR 0019).
+      - name: Build da imagem de desenvolvimento
+        run: docker build --target dev -t redawrite-dev .
+
+      - name: Build da imagem de produção
+        run: docker build --target prod -t redawrite-prod .
