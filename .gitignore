@@ -1,0 +1,48 @@
+# Segredos e configuração local: nunca versionar (ADR 0019)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Bancos locais e dados de usuários (o sistema antigo versionava os dois)
+*.sqlite3
+*.sqlite3-journal
+*.dump
+*.sql.gz
+media/
+staticfiles/
+
+# CSS gerado pelo Tailwind e binário baixado
+src/redawrite/static/css/app.css
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Testes e ferramentas
+.pytest_cache/
+.ruff_cache/
+.import_linter_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Node (Vitest e Playwright, quando entrarem)
+node_modules/
+test-results/
+playwright-report/
+
+# Editores e sistema
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
