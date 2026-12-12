@@ -18,8 +18,8 @@ Testabilidade é uma das três características motoras. As regras de negócio f
 
 **Positivas**
 
-- Regressões em prazo, permissão e nota aparecem antes da entrega.
-- Serve de evidência no TCC de que as falhas antigas não se repetem.
+- Regressões em prazo, permissão e nota aparecem antes de chegar à produção.
+- Serve de evidência de que as falhas do sistema antigo não se repetem.
 
 **Negativas**
 
@@ -35,3 +35,7 @@ Testabilidade é uma das três características motoras. As regras de negócio f
 
 - RICHARDS, Mark; FORD, Neal. *Fundamentals of Software Architecture*. O'Reilly.
 - Documento de características arquiteturais: https://claude.ai/artifact/V72uUezWcaxvGEkop2Ug4R · Requisitos: https://claude.ai/artifact/A2AdpfEKo1jRa8aYsERW3k
+
+## Revisões
+
+- 2026-12-12: o TCC já foi entregue e a reformulação é um projeto pessoal, sem prazo; a menção ao prazo do TCC foi retirada.
