@@ -43,5 +43,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | ADR | Decisão |
 | --- | --- |
 | [0016](0016-testes-e-ci.md) | Testes com pytest-django contra PostgreSQL, matriz de autorização, E2E com Playwright e axe-core, CI no GitHub Actions |
+| [0017](0017-autenticacao-e-autorizacao.md) | Autenticação com django-allauth e MFA obrigatório para professor e admin, autorização por QuerySets com escopo, PDFs sanitizados com pikepdf |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".
