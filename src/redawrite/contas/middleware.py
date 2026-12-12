@@ -5,6 +5,7 @@ administrador sem TOTP ativo para a tela de ativação, e só libera o que for
 preciso para ativar: as telas do MFA, a reautenticação e a saída.
 """
 
+from allauth.mfa.models import Authenticator
 from allauth.mfa.utils import is_mfa_enabled
 from django.contrib import messages
 from django.shortcuts import redirect
@@ -35,7 +36,9 @@ class MFAObrigatorioMiddleware:
         rota = request.resolver_match.view_name if request.resolver_match else ""
         if rota in ROTAS_LIVRES or rota.startswith("mfa_"):
             return None
-        if is_mfa_enabled(user):
+        # Só o TOTP conta: códigos de recuperação sozinhos (sobra de um TOTP removido
+        # pelo administrador) não bastam.
+        if is_mfa_enabled(user, types=[Authenticator.Type.TOTP]):
             return None
         messages.warning(
             request,

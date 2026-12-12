@@ -243,3 +243,14 @@ def test_painel_por_perfil(entrar):
     criar_professor(aprovado=False)
     html = entrar(criar_administrador()).get(reverse("contas:painel")).content.decode()
     assert "2 professores aguardando aprovação" in html
+
+
+def test_codigos_de_recuperacao_sozinhos_nao_bastam(entrar):
+    """Se o administrador remove o TOTP, sobram os códigos de recuperação; o
+    professor ainda precisa ativar o TOTP de novo."""
+    professor = criar_professor()
+    Authenticator.objects.create(
+        user=professor, type=Authenticator.Type.RECOVERY_CODES, data={"seed": "x"}
+    )
+    cliente = entrar(professor, com_mfa=False)
+    assert cliente.get(reverse("contas:painel"))["Location"] == reverse("mfa_activate_totp")
