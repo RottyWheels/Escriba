@@ -15,7 +15,7 @@ Os ADRs 0001 a 0010 registram cada um uma característica arquitetural do novo R
 | [0007](0007-auditabilidade.md) | Auditabilidade | Transversal | Complementar |
 | [0008](0008-extensibilidade.md) | Extensibilidade | Estrutural | Complementar |
 | [0009](0009-disponibilidade.md) | Disponibilidade | Operacional | Complementar (implícita) |
-| [0010](0010-viabilidade.md) | Viabilidade (custo e prazo) | Transversal | Complementar (limite) |
+| [0010](0010-viabilidade.md) | Viabilidade (custo e esforço) | Transversal | Complementar (limite) |
 
 Características avaliadas e deixadas de fora nesta versão: portabilidade, escalabilidade, elasticidade, desempenho, interoperabilidade, localização e recuperabilidade. Os motivos estão no documento de características arquiteturais.
 
