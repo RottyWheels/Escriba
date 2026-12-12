@@ -1,1 +1,230 @@
-"""Modelos do módulo atividades. Uso interno: outros módulos usam servicos.py."""
+"""Modelos do módulo atividades. Uso interno: outros módulos usam servicos.py.
+
+Tabelas do ADR 0018: `atividades_texto_motivador`, `atividades_atividade`,
+`atividades_atividade_turma` e `atividades_atividade_texto_motivador`. As
+referências ao usuário e à turma são por nome ("contas.Turma"): o módulo não
+importa os modelos de contas (contrato do import-linter); as perguntas sobre o
+perfil passam por `escriba.contas.servicos`.
+"""
+
+from django.conf import settings
+from django.db import models
+from django.db.models.functions import Length
+from django.db.models.lookups import LessThanOrEqual
+from django.utils import timezone
+
+from escriba.contas import servicos as contas
+
+TAMANHO_MAXIMO_TEXTO = 20_000
+TIPOS_DE_IMAGEM = ["image/png", "image/jpeg", "image/webp"]
+
+
+# ------------------------------------------------------- texto motivador
+class TextoMotivadorQuerySet(models.QuerySet):
+    def visiveis_para(self, user) -> "TextoMotivadorQuerySet":
+        """Professor: os seus e os das atividades das turmas dele. Aluno: os das
+        atividades já iniciadas da turma em que está aprovado. Administrador: nada."""
+        atividades = Atividade.objects.visiveis_para(user)
+        if contas.e_professor_aprovado(user):
+            return self.filter(
+                models.Q(autor=user) | models.Q(atividades__in=atividades)
+            ).distinct()
+        if contas.turma_aprovada_id(user) is not None:
+            return self.filter(atividades__in=atividades).distinct()
+        return self.none()
+
+
+class TextoMotivador(models.Model):
+    """Texto motivador do banco pessoal do professor (RF08 e RF34): texto, imagem ou os dois.
+
+    A imagem fica fora da pasta pública, com nome UUID, e é servida por uma view
+    autenticada (ADR 0017). Os metadados dela são colunas daqui, todas preenchidas
+    ou todas nulas (ADR 0018). O texto é puro e escapado na exibição.
+    """
+
+    autor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="autor",
+        on_delete=models.PROTECT,
+        related_name="textos_motivadores",
+    )
+    titulo = models.CharField("título", max_length=150)
+    texto = models.TextField("texto", blank=True)
+    # Nulo (e não vazio) quando não há imagem: o CHECK "tudo ou nada" fica simples.
+    imagem_nome = models.CharField(  # noqa: DJ001
+        "arquivo da imagem",
+        max_length=100,
+        null=True,
+        blank=True,
+    )
+    imagem_tipo = models.CharField(  # noqa: DJ001
+        "tipo da imagem",
+        max_length=20,
+        null=True,
+        blank=True,
+    )
+    imagem_tamanho = models.PositiveIntegerField("tamanho da imagem (bytes)", null=True, blank=True)
+    imagem_descricao = models.CharField(  # noqa: DJ001
+        "descrição da imagem",
+        max_length=500,
+        null=True,
+        blank=True,
+    )
+    criado_em = models.DateTimeField("criado em", auto_now_add=True)
+    atualizado_em = models.DateTimeField("atualizado em", auto_now=True)
+
+    objects = TextoMotivadorQuerySet.as_manager()
+
+    class Meta:
+        db_table = "atividades_texto_motivador"
+        verbose_name = "texto motivador"
+        verbose_name_plural = "textos motivadores"
+        ordering = ["titulo", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(titulo=""), name="atividades_texto_motivador_titulo"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    imagem_nome__isnull=True,
+                    imagem_tipo__isnull=True,
+                    imagem_tamanho__isnull=True,
+                    imagem_descricao__isnull=True,
+                )
+                | models.Q(
+                    imagem_nome__isnull=False,
+                    imagem_tipo__isnull=False,
+                    imagem_tipo__in=TIPOS_DE_IMAGEM,
+                    imagem_tamanho__isnull=False,
+                    imagem_descricao__isnull=False,
+                ),
+                name="atividades_texto_motivador_imagem_completa",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(texto="") | models.Q(imagem_nome__isnull=False),
+                name="atividades_texto_motivador_texto_ou_imagem",
+            ),
+            models.CheckConstraint(
+                condition=LessThanOrEqual(Length("texto"), TAMANHO_MAXIMO_TEXTO),
+                name="atividades_texto_motivador_tamanho",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.titulo
+
+    @property
+    def tem_imagem(self) -> bool:
+        return self.imagem_nome is not None
+
+    def em_uso_iniciado(self, agora=None) -> bool:
+        """Regra decidida 2 (ADR 0018): editável até alguma atividade que o usa começar."""
+        return self.atividades.filter(inicio_em__lte=agora or timezone.now()).exists()
+
+
+# --------------------------------------------------------------- atividade
+class AtividadeQuerySet(models.QuerySet):
+    def visiveis_para(self, user) -> "AtividadeQuerySet":
+        """Professor: as que criou e as das turmas dele (regra decidida 4: o acesso
+        segue o professor atual da turma). Aluno: as já iniciadas da turma em que está
+        aprovado (RN04 e ADR 0020). Administrador e os demais: nada."""
+        if contas.e_professor_aprovado(user):
+            return self.filter(models.Q(autor=user) | models.Q(turmas__professor=user)).distinct()
+        turma_id = contas.turma_aprovada_id(user)
+        if turma_id is not None:
+            return self.filter(turmas=turma_id, inicio_em__lte=timezone.now()).distinct()
+        return self.none()
+
+
+class Atividade(models.Model):
+    autor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="autor",
+        on_delete=models.PROTECT,
+        related_name="atividades_criadas",
+    )
+    tema = models.CharField("tema", max_length=300)
+    inicio_em = models.DateTimeField("início")
+    prazo_em = models.DateTimeField("prazo")
+    turmas = models.ManyToManyField(
+        "contas.Turma", through="AtividadeTurma", related_name="atividades", verbose_name="turmas"
+    )
+    textos = models.ManyToManyField(
+        TextoMotivador,
+        through="AtividadeTextoMotivador",
+        related_name="atividades",
+        verbose_name="textos motivadores",
+    )
+    criado_em = models.DateTimeField("criado em", auto_now_add=True)
+    atualizado_em = models.DateTimeField("atualizado em", auto_now=True)
+
+    objects = AtividadeQuerySet.as_manager()
+
+    class Meta:
+        db_table = "atividades_atividade"
+        verbose_name = "atividade"
+        verbose_name_plural = "atividades"
+        ordering = ["-prazo_em", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(inicio_em__lt=models.F("prazo_em")),
+                name="atividades_atividade_inicio_antes_do_prazo",
+            ),
+            models.CheckConstraint(condition=~models.Q(tema=""), name="atividades_atividade_tema"),
+        ]
+
+    def __str__(self) -> str:
+        return self.tema
+
+    def situacao(self, agora=None) -> str:
+        agora = agora or timezone.now()
+        if agora < self.inicio_em:
+            return "agendada"
+        if agora < self.prazo_em:
+            return "aberta"
+        return "encerrada"
+
+    def textos_em_ordem(self):
+        return self.textos.order_by("atividadetextomotivador__ordem")
+
+
+class AtividadeTurma(models.Model):
+    atividade = models.ForeignKey(Atividade, on_delete=models.CASCADE)
+    # Só turma sem alunos pode ser apagada (contas); o vínculo some junto.
+    turma = models.ForeignKey("contas.Turma", on_delete=models.CASCADE)
+
+    class Meta:
+        db_table = "atividades_atividade_turma"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["atividade", "turma"], name="atividades_atividade_turma_unica"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"atividade {self.atividade_id}, turma {self.turma_id}"
+
+
+class AtividadeTextoMotivador(models.Model):
+    atividade = models.ForeignKey(Atividade, on_delete=models.CASCADE)
+    # Texto em uso não pode ser apagado do banco do professor.
+    texto = models.ForeignKey(TextoMotivador, on_delete=models.PROTECT)
+    ordem = models.PositiveSmallIntegerField("ordem")
+
+    class Meta:
+        db_table = "atividades_atividade_texto_motivador"
+        ordering = ["ordem"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["atividade", "texto"], name="atividades_atividade_texto_unico"
+            ),
+            # Adiável, para reordenar os textos numa transação só (ADR 0018).
+            models.UniqueConstraint(
+                fields=["atividade", "ordem"],
+                name="atividades_atividade_texto_ordem",
+                deferrable=models.Deferrable.DEFERRED,
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"atividade {self.atividade_id}, texto {self.texto_id}, ordem {self.ordem}"

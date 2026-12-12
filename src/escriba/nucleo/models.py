@@ -4,7 +4,7 @@ from django.db import models
 
 
 class TipoEvento(models.TextChoices):
-    """Eventos da trilha de auditoria (ADR 0007, 0017 e 0020).
+    """Eventos da trilha de auditoria (ADR 0007, 0017, 0018 e 0020).
 
     A lista fica no banco como CHECK com texto (ADR 0018): um evento novo
     entra aqui e ganha uma migração.
@@ -25,6 +25,7 @@ class TipoEvento(models.TextChoices):
     ALUNO_TURMA_REMOVIDA = "aluno_turma_removida", "Aluno removido da turma"
     ALUNO_TURMA_ALTERADA = "aluno_turma_alterada", "Turma do aluno alterada"
     CONTA_EXCLUIDA = "conta_excluida", "Conta excluída"
+    ATIVIDADE_PRAZO_ALTERADO = "atividade_prazo_alterado", "Prazo da atividade alterado"
 
 
 class EventoAuditoria(models.Model):

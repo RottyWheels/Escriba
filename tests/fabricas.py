@@ -1,6 +1,7 @@
 """Fábricas de dados de teste para contas e turmas."""
 
 import itertools
+from datetime import timedelta
 
 from allauth.account.models import EmailAddress
 from allauth.mfa.models import Authenticator
@@ -9,6 +10,12 @@ from allauth.mfa.utils import encrypt
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
+from escriba.atividades.models import (
+    Atividade,
+    AtividadeTextoMotivador,
+    AtividadeTurma,
+    TextoMotivador,
+)
 from escriba.contas.models import Campus, Perfil, Turma
 
 SENHA = "senha de teste longa"  # só para os testes
@@ -68,3 +75,29 @@ def criar_turma(professor=None, *, arquivada: bool = False, **campos) -> Turma:
         arquivada_em=timezone.now() if arquivada else None,
         **campos,
     )
+
+
+def criar_texto(autor=None, **campos) -> TextoMotivador:
+    campos.setdefault("titulo", f"Texto {next(_sequencia)}")
+    campos.setdefault("texto", "Texto de apoio para a redação.")
+    return TextoMotivador.objects.create(autor=autor or criar_professor(), **campos)
+
+
+def criar_atividade(
+    autor=None, *, turmas=None, textos=None, inicio_em=None, prazo_em=None, **campos
+) -> Atividade:
+    """Atividade aberta por padrão: começou ontem e vence em uma semana."""
+    autor = autor or criar_professor()
+    agora = timezone.now()
+    campos.setdefault("tema", f"Tema {next(_sequencia)}")
+    atividade = Atividade.objects.create(
+        autor=autor,
+        inicio_em=inicio_em or agora - timedelta(days=1),
+        prazo_em=prazo_em or agora + timedelta(days=7),
+        **campos,
+    )
+    for turma in turmas if turmas is not None else [criar_turma(autor)]:
+        AtividadeTurma.objects.create(atividade=atividade, turma=turma)
+    for ordem, texto in enumerate(textos if textos is not None else [criar_texto(autor)], 1):
+        AtividadeTextoMotivador.objects.create(atividade=atividade, texto=texto, ordem=ordem)
+    return atividade
