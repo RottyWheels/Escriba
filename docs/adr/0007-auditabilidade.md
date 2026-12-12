@@ -1,0 +1,36 @@
+# ADR 0007: Auditabilidade
+
+- **Status:** Aceita
+- **Data:** 2026-12-12
+- **Categoria (Richards & Ford):** Transversal
+- **Papel:** Complementar
+- **Requisitos relacionados:** RN07, RS06, RF30, RN15
+
+## Contexto
+
+As regras pedem registros de quem fez o quê e quando: o horário do primeiro envio (RN07), o autor e a data de cada marcador (RS06) e a aprovação das contas de professor (RF30, RN15). Em contestação de nota, o professor precisa mostrar o que marcou e quando.
+
+## Decisão
+
+Registros de redação, correção, marcador e aprovação de conta guardam autor e data preenchidos pelo servidor, nunca vindos do navegador.
+
+## Consequências
+
+**Positivas**
+
+- Contestação de nota tem base em dados confiáveis.
+- A aprovação de professores fica rastreável.
+
+**Negativas**
+
+- Mais colunas e registros no modelo.
+- Interage com a privacidade: dados de autoria também são dados pessoais.
+
+## Como medir (fitness functions)
+
+- Todo registro de redação, correção, marcador e aprovação tem autor e data preenchidos pelo servidor.
+
+## Referências
+
+- RICHARDS, Mark; FORD, Neal. *Fundamentals of Software Architecture*. O'Reilly.
+- Documento de características arquiteturais: https://claude.ai/artifact/V72uUezWcaxvGEkop2Ug4R · Requisitos: https://claude.ai/artifact/A2AdpfEKo1jRa8aYsERW3k
