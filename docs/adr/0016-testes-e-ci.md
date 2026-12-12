@@ -36,7 +36,7 @@ A testabilidade é uma das três características motoras (ADR 0003). O sistema 
 - Actions fixadas por SHA. Dependabot para actions, uv e npm. pip-audit semanal é opcional.
 - A `main` é protegida por ruleset exigindo os jobs acima.
 
-**Versões de referência (dez/2026):** pytest 9.2.0, pytest-django 4.14.0, pytest-xdist 3.9.0, model-bakery 1.25.1, ruff 0.17.7, import-linter 2.17, Vitest 5.1.2, Playwright 1.66.0, axe-core 4.14.1.
+**Versões de referência (dez/2026):** Python 3.13 em todos os jobs (o pytest-playwright declara suporte até o 3.13), pytest 9.2.0, pytest-django 4.14.0, pytest-xdist 3.9.0, model-bakery 1.25.1, ruff 0.17.7, import-linter 2.17, Vitest 5.1.2, Playwright 1.66.0, axe-core 4.14.1.
 
 ## Consequências
 
@@ -56,7 +56,6 @@ A testabilidade é uma das três características motoras (ADR 0003). O sistema 
 
 ## Pendências
 
-- **Versão do Python:** a sugestão é 3.14 (também no ADR 0019), mas o pytest-playwright declara suporte só até 3.13. Falta confirmar se ele funciona no 3.14 ou se o job `e2e` roda em 3.13.
 - Incluir o Django 6.2 na matriz do CI quando sair o alfa.
 
 ## Como medir (fitness functions)
@@ -71,3 +70,7 @@ A testabilidade é uma das três características motoras (ADR 0003). O sistema 
 - pytest-django: https://pytest-django.readthedocs.io/
 - Playwright para Python: https://playwright.dev/python/
 - axe-core: https://github.com/dequelabs/axe-core
+
+## Revisões
+
+- 2026-12-12: pendência resolvida: Python 3.13 em todo o projeto, por compatibilidade com o pytest-playwright (decisão do Edwu).
