@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% if atividade %}Editar atividade{% else %}Criar atividade{% endif %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% if atividade %}Editar {{ atividade.tema }}{% else %}Criar atividade{% endif %}</h1>
+  <form method="post" novalidate class="mt-4 max-w-prose space-y-4">
+    {% csrf_token %}
+    {% for erro in form.non_field_errors %}
+      {% include "componentes/aviso.html" with tipo="erro" texto=erro %}
+    {% endfor %}
+    {% include "componentes/campo.html" with campo=form.tema %}
+    {% include "componentes/campo.html" with campo=form.inicio_em %}
+    {% include "componentes/campo.html" with campo=form.prazo_em %}
+
+    <fieldset class="campo{% if form.turmas.errors %} campo--erro{% endif %}">
+      <legend class="campo__rotulo">Turmas</legend>
+      <p class="campo__dica">{{ form.turmas.help_text }}</p>
+      {% for opcao in form.turmas %}
+        <div><label>{{ opcao.tag }} {{ opcao.choice_label }}</label></div>
+      {% empty %}
+        <p>Você não tem turmas ativas. <a href="{% url 'contas:turma_criar' %}" class="underline">Crie uma turma</a> primeiro.</p>
+      {% endfor %}
+      {% for erro in form.turmas.errors %}<p class="campo__erro">{% include "componentes/icone.html" with nome="erro" %}{{ erro }}</p>{% endfor %}
+    </fieldset>
+
+    <fieldset class="campo">
+      <legend class="campo__rotulo">Textos motivadores</legend>
+      <p class="campo__dica">Dê a posição de cada texto que entra na atividade (1, 2, 3…). Deixe em branco os que ficam de fora.</p>
+      {% for campo in form.campos_de_texto %}
+        {% include "componentes/campo.html" with campo=campo %}
+      {% empty %}
+        <p>Seu banco está vazio. <a href="{% url 'atividades:texto_criar' %}" class="underline">Crie um texto motivador</a> primeiro.</p>
+      {% endfor %}
+    </fieldset>
+
+    {% include "componentes/botao.html" with variante="principal" texto="Salvar" %}
+  </form>
+{% endblock %}

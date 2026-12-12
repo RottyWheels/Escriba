@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block titulo %}Suas atividades{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">Suas atividades</h1>
+  {% if not aprovado %}
+    <div class="mt-4">
+      {% include "componentes/aviso.html" with tipo="info" texto="As atividades aparecem aqui depois que o professor aprovar sua entrada na turma." %}
+    </div>
+  {% else %}
+    <section class="mt-6" aria-labelledby="titulo-abertas">
+      <h2 id="titulo-abertas" class="titulo-2">Abertas</h2>
+      <ul class="mt-2 space-y-2 [&_a]:underline">
+        {% for atividade in abertas %}
+          <li><a href="{% url 'atividades:atividade_detalhe' atividade.pk %}">{{ atividade.tema }}</a> <span class="text-sm text-tinta-suave">(prazo {{ atividade.prazo_em|date:"d/m/Y H:i" }})</span></li>
+        {% empty %}
+          <li>Nenhuma atividade aberta.</li>
+        {% endfor %}
+      </ul>
+    </section>
+    <section class="mt-6" aria-labelledby="titulo-encerradas">
+      <h2 id="titulo-encerradas" class="titulo-2">Encerradas</h2>
+      <ul class="mt-2 space-y-2 [&_a]:underline">
+        {% for atividade in encerradas %}
+          <li><a href="{% url 'atividades:atividade_detalhe' atividade.pk %}">{{ atividade.tema }}</a> <span class="text-sm text-tinta-suave">(encerrada em {{ atividade.prazo_em|date:"d/m/Y H:i" }})</span></li>
+        {% empty %}
+          <li>Nenhuma atividade encerrada.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}
