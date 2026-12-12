@@ -34,3 +34,7 @@ Registros de redação, correção, marcador e aprovação de conta guardam auto
 
 - RICHARDS, Mark; FORD, Neal. *Fundamentals of Software Architecture*. O'Reilly.
 - Documento de características arquiteturais: https://claude.ai/artifact/V72uUezWcaxvGEkop2Ug4R · Requisitos: https://claude.ai/artifact/A2AdpfEKo1jRa8aYsERW3k
+
+## Revisões
+
+- 2026-12-12: pelo ADR 0020 (ECA Digital), a trilha de auditoria passa a registrar também a entrada do aluno na turma (pedido, aprovação e recusa), as denúncias com sua resposta, e o acesso do professor às redações. É a forma de mostrar como o risco de um adulto comentar textos de menores é acompanhado.
