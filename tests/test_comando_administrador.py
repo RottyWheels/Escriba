@@ -7,13 +7,13 @@ from allauth.account.models import EmailAddress
 from django.contrib.auth import get_user_model
 from django.core.management import CommandError, call_command
 
-from redawrite.nucleo.models import EventoAuditoria
+from escriba.nucleo.models import EventoAuditoria
 
 from .fabricas import SENHA, criar_aluno
 
 pytestmark = pytest.mark.django_db
 Usuario = get_user_model()
-COMANDO = "redawrite.contas.management.commands.criar_administrador"
+COMANDO = "escriba.contas.management.commands.criar_administrador"
 
 
 def _criar(**opcoes):
@@ -25,7 +25,7 @@ def _criar(**opcoes):
 
 
 def test_cria_administrador_sem_perguntar(monkeypatch):
-    monkeypatch.setenv("REDAWRITE_SENHA_ADMIN", SENHA)
+    monkeypatch.setenv("ESCRIBA_SENHA_ADMIN", SENHA)
     saida = _criar(interativo=False)
     admin = Usuario.objects.get()
     assert admin.email == "adm@escola.edu.br"
@@ -54,10 +54,10 @@ def test_senhas_diferentes(monkeypatch):
 
 
 def test_senha_fraca_ou_vazia(monkeypatch):
-    monkeypatch.setenv("REDAWRITE_SENHA_ADMIN", "123")
+    monkeypatch.setenv("ESCRIBA_SENHA_ADMIN", "123")
     with pytest.raises(CommandError):
         _criar(interativo=False)
-    monkeypatch.delenv("REDAWRITE_SENHA_ADMIN")
+    monkeypatch.delenv("ESCRIBA_SENHA_ADMIN")
     with pytest.raises(CommandError, match="vazia"):
         _criar(interativo=False)
     assert not Usuario.objects.exists()
@@ -65,6 +65,6 @@ def test_senha_fraca_ou_vazia(monkeypatch):
 
 def test_email_repetido(monkeypatch):
     criar_aluno(email="adm@escola.edu.br")
-    monkeypatch.setenv("REDAWRITE_SENHA_ADMIN", SENHA)
+    monkeypatch.setenv("ESCRIBA_SENHA_ADMIN", SENHA)
     with pytest.raises(CommandError, match="Já existe"):
         _criar(interativo=False)

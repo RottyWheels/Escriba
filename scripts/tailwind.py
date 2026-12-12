@@ -36,8 +36,8 @@ SHA256 = {
 # fmt: on
 
 RAIZ = Path(__file__).resolve().parent.parent
-ENTRADA = RAIZ / "src" / "redawrite" / "static_src" / "css" / "app.css"
-SAIDA = RAIZ / "src" / "redawrite" / "static" / "css" / "app.css"
+ENTRADA = RAIZ / "src" / "escriba" / "static_src" / "css" / "app.css"
+SAIDA = RAIZ / "src" / "escriba" / "static" / "css" / "app.css"
 CACHE = Path(os.environ.get("TAILWIND_CACHE", RAIZ / ".cache" / "tailwind")) / VERSAO
 
 

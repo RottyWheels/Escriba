@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Imagem do RedaWrite (ADR 0019): Python 3.13, uv e um usuário sem privilégios.
+# Imagem do Escriba (ADR 0019): Python 3.13, uv e um usuário sem privilégios.
 #
 #   dev   -> desenvolvimento (compose.yaml): dependências de dev, código montado do host
 #   prod  -> produção: só dependências de runtime, CSS gerado e gunicorn
@@ -23,25 +23,25 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # uv vem do PyPI, na versão fixada.
 RUN pip install --no-cache-dir --root-user-action=ignore uv==0.11.32
 
-RUN groupadd --gid 1000 redawrite \
-    && useradd --uid 1000 --gid redawrite --create-home --shell /usr/sbin/nologin redawrite \
-    && install -d -o redawrite -g redawrite /app /opt/venv /opt/tailwind
+RUN groupadd --gid 1000 escriba \
+    && useradd --uid 1000 --gid escriba --create-home --shell /usr/sbin/nologin escriba \
+    && install -d -o escriba -g escriba /app /opt/venv /opt/tailwind
 
 WORKDIR /app
 
 # ------------------------------------------------------------------- dev
 FROM base AS dev
 
-USER redawrite
+USER escriba
 
 # Dependências primeiro, para aproveitar o cache das camadas.
-COPY --chown=redawrite:redawrite pyproject.toml uv.lock README.md LICENSE ./
+COPY --chown=escriba:escriba pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --locked --no-install-project
 
-COPY --chown=redawrite:redawrite scripts/tailwind.py scripts/tailwind.py
+COPY --chown=escriba:escriba scripts/tailwind.py scripts/tailwind.py
 RUN python scripts/tailwind.py baixar
 
-COPY --chown=redawrite:redawrite . .
+COPY --chown=escriba:escriba . .
 RUN uv sync --locked
 
 EXPOSE 8000
@@ -54,27 +54,27 @@ RUN python scripts/tailwind.py build
 # ------------------------------------------------------------------ prod
 FROM base AS prod
 
-USER redawrite
+USER escriba
 
-COPY --chown=redawrite:redawrite pyproject.toml uv.lock README.md LICENSE ./
+COPY --chown=escriba:escriba pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --locked --no-dev --no-install-project
 
-COPY --chown=redawrite:redawrite manage.py ./
-COPY --chown=redawrite:redawrite src ./src
-COPY --chown=redawrite:redawrite --from=assets /app/src/redawrite/static/css/app.css ./src/redawrite/static/css/app.css
+COPY --chown=escriba:escriba manage.py ./
+COPY --chown=escriba:escriba src ./src
+COPY --chown=escriba:escriba --from=assets /app/src/escriba/static/css/app.css ./src/escriba/static/css/app.css
 RUN uv sync --locked --no-dev
 
 # collectstatic não usa segredos nem banco: os valores abaixo valem só para este comando.
-RUN DJANGO_SETTINGS_MODULE=redawrite.config.settings.prod \
+RUN DJANGO_SETTINGS_MODULE=escriba.config.settings.prod \
     SECRET_KEY=somente-para-o-collectstatic-durante-o-build-da-imagem-0000000000 \
     ALLOWED_HOSTS=localhost \
     DATABASE_URL=postgres://build:build@localhost:5432/build \
     python manage.py collectstatic --noinput
 
-ENV DJANGO_SETTINGS_MODULE=redawrite.config.settings.prod
+ENV DJANGO_SETTINGS_MODULE=escriba.config.settings.prod
 
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/healthz', timeout=4).status == 200 else 1)"]
 
-CMD ["gunicorn", "redawrite.config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--access-logfile", "-"]
+CMD ["gunicorn", "escriba.config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--access-logfile", "-"]

@@ -12,6 +12,6 @@
 htmlcov
 media
 staticfiles
-src/redawrite/static/css/app.css
+src/escriba/static/css/app.css
 **/__pycache__
 node_modules

@@ -5,11 +5,11 @@ from django.contrib.auth import get_user_model
 from django.contrib.sessions.backends.db import SessionStore
 from django.contrib.sessions.models import Session
 
-from redawrite.contas import servicos
-from redawrite.contas.models import Turma
-from redawrite.contas.servicos import ErroDeRegra
-from redawrite.nucleo import servicos as nucleo
-from redawrite.nucleo.models import EventoAuditoria
+from escriba.contas import servicos
+from escriba.contas.models import Turma
+from escriba.contas.servicos import ErroDeRegra
+from escriba.nucleo import servicos as nucleo
+from escriba.nucleo.models import EventoAuditoria
 
 from .fabricas import (
     criar_administrador,

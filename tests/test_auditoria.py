@@ -4,8 +4,8 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 
-from redawrite.nucleo import servicos
-from redawrite.nucleo.models import EventoAuditoria, TipoEvento
+from escriba.nucleo import servicos
+from escriba.nucleo.models import EventoAuditoria, TipoEvento
 
 pytestmark = pytest.mark.django_db
 

@@ -10,8 +10,8 @@ from django.core import mail
 from django.test import RequestFactory
 from django.urls import reverse
 
-from redawrite.contas.admin import AutenticadorAuditadoAdmin
-from redawrite.nucleo.models import EventoAuditoria
+from escriba.contas.admin import AutenticadorAuditadoAdmin
+from escriba.nucleo.models import EventoAuditoria
 
 from .fabricas import (
     SENHA,

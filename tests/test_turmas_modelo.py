@@ -7,7 +7,7 @@ from django.contrib.auth.models import AnonymousUser
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from redawrite.contas.models import (
+from escriba.contas.models import (
     ALFABETO_CODIGO,
     Campus,
     Turma,

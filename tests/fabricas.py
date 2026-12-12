@@ -9,7 +9,7 @@ from allauth.mfa.utils import encrypt
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
-from redawrite.contas.models import Campus, Perfil, Turma
+from escriba.contas.models import Campus, Perfil, Turma
 
 SENHA = "senha de teste longa"  # só para os testes
 _sequencia = itertools.count(1)

@@ -8,7 +8,7 @@ de estar na matriz; o teste de test_politicas.py confere as demais.
 import pytest
 from django.urls import reverse
 
-from redawrite.contas.urls import urlpatterns as rotas_de_contas
+from escriba.contas.urls import urlpatterns as rotas_de_contas
 
 from .fabricas import (
     criar_administrador,
