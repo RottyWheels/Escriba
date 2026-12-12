@@ -58,3 +58,10 @@ Alternativas consideradas, com versões de 12/12/2026:
 - htmx 4.0.0 is released: https://four.htmx.org/announcements/2026-08-28-htmx-4.0.0-is-released
 - PDF.js: https://github.com/mozilla/pdf.js/releases
 - Tailwind CSS: https://github.com/tailwindlabs/tailwindcss/releases
+
+## Revisões
+
+- 2026-12-12: a CSP estrita do ADR 0017 (`script-src 'self'`, sem `unsafe-eval`) muda o uso das bibliotecas:
+  - Alpine.js no build `@alpinejs/csp` (3.17.6). A lógica dos componentes fica em `Alpine.data()`; os atributos não usam expressões com atribuição, arrow functions nem template literals.
+  - HTMX com `htmx.config.allowEval = false` e `includeIndicatorStyles = false`, sem `hx-on` e sem `js:` em `hx-vals`.
+  - PDF.js com `isEvalSupported: false`, e a CSP libera `worker-src 'self' blob:`.
