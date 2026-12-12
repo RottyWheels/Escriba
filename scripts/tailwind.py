@@ -3,6 +3,9 @@
 Uso:
     uv run python scripts/tailwind.py build   # gera o CSS minificado
     uv run python scripts/tailwind.py watch   # regera a cada mudança
+    uv run python scripts/tailwind.py baixar  # só baixa o binário (usado no Dockerfile)
+
+No Docker, a pasta do binário vem de TAILWIND_CACHE, fora da pasta montada.
 
 O binário é baixado uma vez para .cache/tailwind/ e conferido pelo SHA-256
 publicado na release. Para atualizar a versão, troque VERSAO e os hashes
@@ -12,6 +15,7 @@ publicado na release. Para atualizar a versão, troque VERSAO e os hashes
 from __future__ import annotations
 
 import hashlib
+import os
 import platform
 import subprocess
 import sys
@@ -34,7 +38,7 @@ SHA256 = {
 RAIZ = Path(__file__).resolve().parent.parent
 ENTRADA = RAIZ / "src" / "redawrite" / "static_src" / "css" / "app.css"
 SAIDA = RAIZ / "src" / "redawrite" / "static" / "css" / "app.css"
-CACHE = RAIZ / ".cache" / "tailwind" / VERSAO
+CACHE = Path(os.environ.get("TAILWIND_CACHE", RAIZ / ".cache" / "tailwind")) / VERSAO
 
 
 def nome_do_binario() -> str:
@@ -69,11 +73,21 @@ def binario() -> Path:
 
 def main() -> int:
     modo = sys.argv[1] if len(sys.argv) > 1 else "build"
-    if modo not in {"build", "watch"}:
+    if modo not in {"build", "watch", "baixar"}:
         print(__doc__, file=sys.stderr)
         return 2
-    comando = [str(binario()), "-i", str(ENTRADA), "-o", str(SAIDA)]
-    comando += ["--watch"] if modo == "watch" else ["--minify"]
+    executavel = binario()
+    if modo == "baixar":
+        return 0
+    comando = [str(executavel), "-i", str(ENTRADA), "-o", str(SAIDA)]
+    if modo == "watch":
+        # "always" continua vigiando sem terminal (Docker Compose). O polling pega as
+        # mudanças feitas no Windows, que não geram eventos dentro do contêiner.
+        comando += ["--watch=always"]
+        if os.environ.get("TAILWIND_POLL"):
+            comando += ["--poll"]
+    else:
+        comando += ["--minify"]
     return subprocess.call(comando)  # noqa: S603 (binário conferido pelo hash)
 
 

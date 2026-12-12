@@ -1,0 +1,17 @@
+# Nada de segredos, dados locais ou ambientes do host na imagem.
+.git
+.env
+.env.*
+!.env.example
+.venv
+.cache
+.pytest_cache
+.ruff_cache
+.import_linter_cache
+.coverage
+htmlcov
+media
+staticfiles
+src/redawrite/static/css/app.css
+**/__pycache__
+node_modules

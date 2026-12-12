@@ -1,0 +1,80 @@
+# syntax=docker/dockerfile:1
+# Imagem do RedaWrite (ADR 0019): Python 3.13, uv e um usuário sem privilégios.
+#
+#   dev   -> desenvolvimento (compose.yaml): dependências de dev, código montado do host
+#   prod  -> produção: só dependências de runtime, CSS gerado e gunicorn
+#
+# A imagem base é fixada por digest; o Dependabot atualiza.
+
+ARG PYTHON_IMAGE=python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+
+# ------------------------------------------------------------------ base
+FROM ${PYTHON_IMAGE} AS base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_PROJECT_ENVIRONMENT=/opt/venv \
+    TAILWIND_CACHE=/opt/tailwind \
+    PATH="/opt/venv/bin:$PATH"
+
+# uv vem do PyPI, na versão fixada.
+RUN pip install --no-cache-dir --root-user-action=ignore uv==0.11.32
+
+RUN groupadd --gid 1000 redawrite \
+    && useradd --uid 1000 --gid redawrite --create-home --shell /usr/sbin/nologin redawrite \
+    && install -d -o redawrite -g redawrite /app /opt/venv /opt/tailwind
+
+WORKDIR /app
+
+# ------------------------------------------------------------------- dev
+FROM base AS dev
+
+USER redawrite
+
+# Dependências primeiro, para aproveitar o cache das camadas.
+COPY --chown=redawrite:redawrite pyproject.toml uv.lock README.md LICENSE ./
+RUN uv sync --locked --no-install-project
+
+COPY --chown=redawrite:redawrite scripts/tailwind.py scripts/tailwind.py
+RUN python scripts/tailwind.py baixar
+
+COPY --chown=redawrite:redawrite . .
+RUN uv sync --locked
+
+EXPOSE 8000
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+
+# ---------------------------------------------------------------- assets
+FROM dev AS assets
+RUN python scripts/tailwind.py build
+
+# ------------------------------------------------------------------ prod
+FROM base AS prod
+
+USER redawrite
+
+COPY --chown=redawrite:redawrite pyproject.toml uv.lock README.md LICENSE ./
+RUN uv sync --locked --no-dev --no-install-project
+
+COPY --chown=redawrite:redawrite manage.py ./
+COPY --chown=redawrite:redawrite src ./src
+COPY --chown=redawrite:redawrite --from=assets /app/src/redawrite/static/css/app.css ./src/redawrite/static/css/app.css
+RUN uv sync --locked --no-dev
+
+# collectstatic não usa segredos nem banco: os valores abaixo valem só para este comando.
+RUN DJANGO_SETTINGS_MODULE=redawrite.config.settings.prod \
+    SECRET_KEY=somente-para-o-collectstatic-durante-o-build-da-imagem-0000000000 \
+    ALLOWED_HOSTS=localhost \
+    DATABASE_URL=postgres://build:build@localhost:5432/build \
+    python manage.py collectstatic --noinput
+
+ENV DJANGO_SETTINGS_MODULE=redawrite.config.settings.prod
+
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/healthz', timeout=4).status == 200 else 1)"]
+
+CMD ["gunicorn", "redawrite.config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--access-logfile", "-"]
