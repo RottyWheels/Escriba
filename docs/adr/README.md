@@ -1,0 +1,20 @@
+# Registro de decisões arquiteturais (ADRs)
+
+Cada arquivo registra uma característica arquitetural do novo RedaWrite, escolhida a partir dos requisitos, no formato de Michael Nygard (contexto, decisão, consequências). As três primeiras são as características motoras; a viabilidade funciona como limite para as demais.
+
+| ADR | Característica | Categoria | Papel |
+| --- | --- | --- | --- |
+| [0001](0001-seguranca.md) | Segurança (autenticação e autorização) como característica motora | Transversal | Motora (1 de 3) |
+| [0002](0002-integridade-de-dados.md) | Integridade de dados (confiabilidade) como característica motora | Operacional | Motora (2 de 3) |
+| [0003](0003-testabilidade.md) | Testabilidade como característica motora | Estrutural | Motora (3 de 3) |
+| [0004](0004-manutenibilidade.md) | Manutenibilidade | Estrutural | Complementar |
+| [0005](0005-usabilidade-e-acessibilidade.md) | Usabilidade e acessibilidade | Transversal | Complementar |
+| [0006](0006-privacidade.md) | Privacidade | Transversal | Complementar |
+| [0007](0007-auditabilidade.md) | Auditabilidade | Transversal | Complementar |
+| [0008](0008-extensibilidade.md) | Extensibilidade | Estrutural | Complementar |
+| [0009](0009-disponibilidade.md) | Disponibilidade | Operacional | Complementar (implícita) |
+| [0010](0010-viabilidade.md) | Viabilidade (custo e prazo) | Transversal | Complementar (limite) |
+
+Características avaliadas e deixadas de fora nesta versão: portabilidade, escalabilidade, elasticidade, desempenho, interoperabilidade, localização e recuperabilidade. Os motivos estão no documento de características arquiteturais.
+
+Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".
