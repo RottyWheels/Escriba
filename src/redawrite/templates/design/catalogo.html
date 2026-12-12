@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% comment %}
+Catálogo do design system Escriba. Só existe com DEBUG ligado (config/urls.py).
+Mostra os partials de templates/componentes/ com as classes do static_src/css/app.css.
+{% endcomment %}
+
+{% block titulo %}Design system{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">Escriba</h1>
+  <p class="corpo mt-2 max-w-prose text-tinta-suave">Catálogo dos componentes. Regras de uso no design system publicado; os tokens estão no <code>@theme</code> de <code>static_src/css/app.css</code>.</p>
+
+  <section class="mt-12" aria-labelledby="sec-cores">
+    <h2 class="titulo-2" id="sec-cores">Cores</h2>
+    <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <li class="pequeno"><span class="block h-12 rounded-md border border-borda bg-papiro"></span>papiro</li>
+      <li class="pequeno"><span class="block h-12 rounded-md border border-borda bg-folha"></span>folha</li>
+      <li class="pequeno"><span class="block h-12 rounded-md border border-borda bg-papiro-escuro"></span>papiro-escuro</li>
+      <li class="pequeno"><span class="block h-12 rounded-md bg-linha"></span>linha</li>
+      <li class="pequeno"><span class="block h-12 rounded-md bg-borda"></span>borda</li>
+      <li class="pequeno"><span class="block h-12 rounded-md bg-tinta"></span>tinta</li>
+      <li class="pequeno"><span class="block h-12 rounded-md bg-tinta-suave"></span>tinta-suave</li>
+      <li class="pequeno"><span class="block h-12 rounded-md bg-rubrica"></span>rubrica</li>
+      <li class="pequeno"><span class="block h-12 rounded-md bg-rubrica-forte"></span>rubrica-forte</li>
+      <li class="pequeno"><span class="block h-12 rounded-md bg-azul-egipcio"></span>azul-egipcio</li>
+      <li class="pequeno"><span class="block h-12 rounded-md bg-malaquita"></span>malaquita</li>
+      <li class="pequeno"><span class="block h-12 rounded-md bg-ocre"></span>ocre</li>
+      <li class="pequeno"><span class="block h-12 rounded-md bg-lapis"></span>lapis</li>
+    </ul>
+  </section>
+
+  <section class="mt-12" aria-labelledby="sec-tipo">
+    <h2 class="titulo-2" id="sec-tipo">Tipografia</h2>
+    <div class="mt-4 space-y-3">
+      <p class="titulo-1">titulo-1 · Corrigir em vermelho</p>
+      <p class="titulo-2">titulo-2 · Turma 3º ano A</p>
+      <p class="titulo-3">titulo-3 · Redações aguardando correção</p>
+      <p class="corpo">corpo · Envie sua redação em texto ou em PDF de até 10 MB.</p>
+      <p class="rotulo">rotulo · E-mail</p>
+      <p class="pequeno text-tinta-suave">pequeno · Enviada em 12/12/2026</p>
+      <p class="redacao">redacao · A persistência da violência contra a mulher na sociedade brasileira…</p>
+    </div>
+  </section>
+
+  <section class="mt-12" aria-labelledby="sec-botoes">
+    <h2 class="titulo-2" id="sec-botoes">Botões</h2>
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      {% include "componentes/botao.html" with variante="principal" texto="Enviar redação" tipo="button" %}
+      {% include "componentes/botao.html" with variante="secundario" texto="Salvar rascunho" tipo="button" %}
+      {% include "componentes/botao.html" with variante="discreto" texto="Ver critérios" tipo="button" %}
+      {% include "componentes/botao.html" with variante="perigo" texto="Excluir turma" tipo="button" icone="lixeira" %}
+      {% include "componentes/botao.html" with variante="principal" texto="Enviando…" tipo="button" desabilitado=True %}
+    </div>
+  </section>
+
+  <section class="mt-12" aria-labelledby="sec-campos">
+    <h2 class="titulo-2" id="sec-campos">Campos</h2>
+    <p class="pequeno mt-1 text-tinta-suave">Em formulários reais, use <code>{% verbatim %}{% include "componentes/campo.html" with campo=form.email %}{% endverbatim %}</code>. Abaixo, o HTML equivalente.</p>
+    <div class="mt-4 flex flex-wrap gap-8">
+      <div class="campo">
+        <label class="campo__rotulo" for="demo-email">E-mail</label>
+        <input type="email" id="demo-email" value="aluno@ifba.edu.br" aria-describedby="demo-email_helptext">
+        <p class="campo__dica" id="demo-email_helptext">Use o e-mail que você cadastrou.</p>
+      </div>
+      <div class="campo campo--erro">
+        <label class="campo__rotulo" for="demo-senha">Senha</label>
+        <input type="password" id="demo-senha" value="123" aria-invalid="true" aria-describedby="demo-senha_error">
+        <div id="demo-senha_error"><p class="campo__erro">{% include "componentes/icone.html" with nome="erro" %}A senha precisa de pelo menos 12 caracteres.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-12" aria-labelledby="sec-avisos">
+    <h2 class="titulo-2" id="sec-avisos">Avisos e etiquetas</h2>
+    <div class="mt-4 grid max-w-xl gap-3">
+      {% include "componentes/aviso.html" with tipo="info" titulo="Aguardando o professor" texto="Seu pedido para entrar na turma 3º A foi enviado." %}
+      {% include "componentes/aviso.html" with tipo="sucesso" titulo="Redação enviada" texto="Você será avisado quando a correção sair." %}
+      {% include "componentes/aviso.html" with tipo="alerta" titulo="PDF escaneado" texto="O professor só poderá marcar áreas, não trechos de texto." %}
+      {% include "componentes/aviso.html" with tipo="erro" titulo="Arquivo grande demais" texto="O limite é 10 MB. Reduza o PDF e tente de novo." %}
+    </div>
+    <div class="mt-4 flex flex-wrap gap-3">
+      {% include "componentes/etiqueta.html" with status="pendente" texto="Não enviada" %}
+      {% include "componentes/etiqueta.html" with status="enviada" texto="Enviada" %}
+      {% include "componentes/etiqueta.html" with status="em-correcao" texto="Em correção" %}
+      {% include "componentes/etiqueta.html" with status="corrigida" texto="Corrigida" %}
+    </div>
+  </section>
+
+  <section class="mt-12" aria-labelledby="sec-cartao">
+    <h2 class="titulo-2" id="sec-cartao">Cartão de redação</h2>
+    <div class="mt-4 max-w-md">
+      {% include "componentes/cartao_redacao.html" with id="demo" tema="Desafios da educação digital no Brasil" meta="Ana Souza · 3º ano A · enviada em 10/12/2026" status="enviada" status_texto="Enviada" acao_texto="Corrigir redação" acao_href="#sec-marcadores" %}
+    </div>
+  </section>
+
+  <section class="mt-12" aria-labelledby="sec-marcadores">
+    <h2 class="titulo-2" id="sec-marcadores">Marcadores de correção</h2>
+    <div class="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div class="folha">
+        <p>A educação digital, <mark class="marca marca--c2" aria-describedby="nota-2">tema central do debate contemporâneo<span class="selo-c">C2</span></mark>, ainda encontra barreiras no Brasil. <mark class="marca marca--c1" aria-describedby="nota-1">Muitas escolas não possue<span class="selo-c">C1</span></mark> acesso estável à internet, <mark class="marca marca--c4" aria-describedby="nota-4">porém<span class="selo-c">C4</span></mark> os alunos dependem dela. <mark class="marca marca--c3" aria-describedby="nota-3">Dados do Censo Escolar mostram que um terço das escolas públicas não tem banda larga<span class="selo-c">C3</span></mark>. Portanto, <mark class="marca marca--c5" aria-describedby="nota-5">cabe ao Ministério da Educação ampliar a conectividade<span class="selo-c">C5</span></mark>.</p>
+      </div>
+      <ol class="pequeno grid content-start gap-3" aria-label="Comentários da correção">
+        <li id="nota-1"><span class="selo-c marca--c1 ml-0 mr-1">C1</span>Concordância: "possuem".</li>
+        <li id="nota-2"><span class="selo-c marca--c2 ml-0 mr-1">C2</span>Boa retomada do tema.</li>
+        <li id="nota-3"><span class="selo-c marca--c3 ml-0 mr-1">C3</span>Dado bem usado como argumento.</li>
+        <li id="nota-4"><span class="selo-c marca--c4 ml-0 mr-1">C4</span>"Porém" não indica oposição aqui.</li>
+        <li id="nota-5"><span class="selo-c marca--c5 ml-0 mr-1">C5</span>Falta detalhar o meio e a finalidade.</li>
+      </ol>
+    </div>
+    <p class="pequeno mt-6 text-tinta-suave">Em PDF escaneado, marca-se uma área:</p>
+    <div class="relative mt-2 h-24 max-w-sm rounded-sm border border-linha bg-folha">
+      <div class="area-pdf marca--c3 left-5 top-6 h-9 w-[170px]" role="img" aria-label="Área marcada em C3"><span class="selo-c">C3</span></div>
+    </div>
+  </section>
+{% endblock %}

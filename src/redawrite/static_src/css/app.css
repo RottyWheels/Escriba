@@ -2,6 +2,10 @@
  * Entrada do Tailwind CSS 4 (ADR 0013). Gerado pelo CLI standalone:
  *   uv run python scripts/tailwind.py build
  * A saída vai para src/redawrite/static/css/app.css, que não é versionada.
+ *
+ * Design system Escriba (direção "papiro e tinta"): tokens no @theme e
+ * componentes em @layer components. Referência visual e regras de uso:
+ * https://claude.ai/artifact/QSFGu3GR9SLdV644VktTzR
  */
 @import "tailwindcss";
 
@@ -10,10 +14,107 @@
 @source "../../*/templates";
 @source "../../static/js";
 
+/* Fontes hospedadas no próprio servidor (CSP e LGPD), licença SIL OFL 1.1. */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/atkinson-hyperlegible-next-italico.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Literata";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("../fonts/literata.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Literata";
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("../fonts/literata-italico.woff2") format("woff2");
+}
+
+/*
+ * Tokens. Os contrastes citados são WCAG sobre papiro (fundo da página).
+ * Gera classes como bg-papiro, text-tinta, border-borda, font-texto.
+ */
+@theme {
+  /* Superfícies */
+  --color-papiro: #f6efdf;        /* fundo da página */
+  --color-folha: #fffaf0;         /* cartões, campos, folha da redação */
+  --color-papiro-escuro: #ebe0c6; /* preenchimento sutil, hover */
+  --color-linha: #d8c8a4;         /* decorativa: divisores e pautas */
+  --color-borda: #8a7856;         /* borda de controle, 3.7:1 */
+
+  /* Texto */
+  --color-tinta: #211b14;         /* 14.9:1 */
+  --color-tinta-suave: #5d5140;   /* 6.8:1 */
+
+  /* Marca: a tinta vermelha dos escribas */
+  --color-rubrica: #a8381c;       /* 5.6:1; folha sobre ela 6.2:1 */
+  --color-rubrica-forte: #862a13; /* 7.8:1 */
+  --color-sobre-rubrica: #fffaf0;
+
+  /* Pigmentos */
+  --color-azul-egipcio: #1d5c8c;  /* 6.2:1 */
+  --color-malaquita: #2e6b4a;     /* 5.5:1 */
+  --color-ocre: #8a5a00;          /* 5.2:1 */
+  --color-lapis: #4a3d8f;         /* 7.8:1 */
+
+  /* Papéis */
+  --color-foco: #1d5c8c;
+  --color-info: #1d5c8c;
+  --color-sucesso: #2e6b4a;
+  --color-alerta: #8a5a00;
+  --color-erro: #862a13;
+  --color-info-fundo: #d6e4ef;
+  --color-sucesso-fundo: #d7e9dd;
+  --color-alerta-fundo: #f4e4b8;
+  --color-erro-fundo: #f6d9cc;
+
+  /* Marcadores de correção: competências do ENEM */
+  --color-marcador-c1: #a8381c;   /* norma escrita: ondulado */
+  --color-marcador-c1-fundo: #f6d9cc;
+  --color-marcador-c2: #1d5c8c;   /* compreensão da proposta: duplo */
+  --color-marcador-c2-fundo: #d6e4ef;
+  --color-marcador-c3: #2e6b4a;   /* argumentação: contínuo */
+  --color-marcador-c3-fundo: #d7e9dd;
+  --color-marcador-c4: #8a5a00;   /* coesão: tracejado */
+  --color-marcador-c4-fundo: #f4e4b8;
+  --color-marcador-c5: #4a3d8f;   /* proposta de intervenção: pontilhado */
+  --color-marcador-c5-fundo: #e2def3;
+
+  /* Tipografia */
+  --font-ui: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-texto: Literata, Georgia, serif;
+
+  /* Forma (espaçamento: a escala padrão do Tailwind, passos de 4px) */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --shadow-folha: 0 1px 2px rgb(33 27 20 / 0.08), 0 4px 12px rgb(33 27 20 / 0.06);
+}
+
 @layer base {
+  html {
+    background-color: var(--color-papiro);
+    color: var(--color-tinta);
+    font-family: var(--font-ui);
+  }
+
   /* Foco sempre visível, com contraste acima de 3:1 (WCAG 2.4.7 e 1.4.11). */
   :focus-visible {
-    outline: 3px solid var(--color-blue-700);
+    outline: 3px solid var(--color-foco);
     outline-offset: 2px;
   }
 
@@ -36,14 +137,170 @@
     left: 0.5rem;
     top: -100%;
     z-index: 50;
-    background: var(--color-white);
-    color: var(--color-slate-900);
+    background: var(--color-folha);
+    color: var(--color-tinta);
     padding: 0.5rem 1rem;
-    border: 2px solid var(--color-blue-700);
-    border-radius: 0.25rem;
+    border: 2px solid var(--color-foco);
+    border-radius: var(--radius-sm);
   }
 
   .pular-para-conteudo:focus {
     top: 0.5rem;
   }
+
+  /* Estilos de texto */
+  .titulo-1 { font: 600 40px/44px var(--font-texto); }
+  .titulo-2 { font: 600 28px/34px var(--font-texto); }
+  .titulo-3 { font: 700 19px/26px var(--font-ui); }
+  .corpo { font: 400 16px/24px var(--font-ui); }
+  .rotulo { font: 600 15px/20px var(--font-ui); }
+  .pequeno { font: 400 14px/20px var(--font-ui); }
+  .redacao { font: 400 18px/32px var(--font-texto); }
+
+  .icone {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Botão: componentes/botao.html */
+  .botao {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    font: 600 15px/20px var(--font-ui);
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .botao--principal { background: var(--color-rubrica); color: var(--color-sobre-rubrica); }
+  .botao--principal:hover { background: var(--color-rubrica-forte); }
+  .botao--secundario { background: var(--color-folha); color: var(--color-tinta); border-color: var(--color-borda); }
+  .botao--secundario:hover { background: var(--color-papiro-escuro); }
+  .botao--discreto { background: transparent; color: var(--color-rubrica-forte); text-decoration: underline; text-underline-offset: 3px; }
+  .botao--discreto:hover { background: var(--color-papiro-escuro); }
+  .botao--perigo { background: var(--color-folha); color: var(--color-erro); border-color: var(--color-erro); }
+  .botao--perigo:hover { background: var(--color-erro-fundo); }
+  .botao:disabled,
+  .botao[aria-disabled="true"] {
+    background: var(--color-papiro-escuro);
+    color: var(--color-tinta-suave);
+    border-color: transparent;
+    cursor: not-allowed;
+  }
+
+  /* Campo: componentes/campo.html (estiliza o widget que o Django renderiza) */
+  .campo { display: grid; gap: 8px; max-width: 28rem; }
+  .campo__rotulo { font: 600 15px/20px var(--font-ui); color: var(--color-tinta); }
+  .campo :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    min-height: 44px;
+    padding: 12px;
+    border: 1px solid var(--color-borda);
+    border-radius: var(--radius-md);
+    background: var(--color-folha);
+    color: var(--color-tinta);
+    font: 400 16px/24px var(--font-ui);
+  }
+  .campo__dica { font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
+  .campo--erro :is(input, select, textarea) { border: 2px solid var(--color-erro); }
+  .campo__erro { display: flex; gap: 4px; align-items: center; font: 600 14px/20px var(--font-ui); color: var(--color-erro); }
+
+  /* Aviso: componentes/aviso.html */
+  .aviso { display: flex; gap: 12px; padding: 16px; border-radius: var(--radius-lg); border: 1px solid; }
+  .aviso__titulo { font: 700 15px/20px var(--font-ui); margin-bottom: 4px; }
+  .aviso__texto { font: 400 15px/22px var(--font-ui); color: var(--color-tinta); }
+  .aviso--info { background: var(--color-info-fundo); border-color: var(--color-info); color: var(--color-info); }
+  .aviso--sucesso { background: var(--color-sucesso-fundo); border-color: var(--color-sucesso); color: var(--color-sucesso); }
+  .aviso--alerta { background: var(--color-alerta-fundo); border-color: var(--color-alerta); color: var(--color-alerta); }
+  .aviso--erro { background: var(--color-erro-fundo); border-color: var(--color-erro); color: var(--color-erro); }
+
+  /* Etiqueta de status: componentes/etiqueta.html */
+  .etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    font: 700 12px/16px var(--font-ui);
+    border: 1px solid currentColor;
+    background: var(--color-folha);
+    white-space: nowrap;
+  }
+  .etiqueta::before { content: ""; width: 8px; height: 8px; background: currentColor; }
+  .etiqueta--pendente { color: var(--color-tinta-suave); }
+  .etiqueta--pendente::before { background: transparent; border: 1.5px solid currentColor; border-radius: 50%; width: 6px; height: 6px; }
+  .etiqueta--enviada { color: var(--color-info); }
+  .etiqueta--enviada::before { border-radius: 50%; }
+  .etiqueta--em-correcao { color: var(--color-alerta); }
+  .etiqueta--em-correcao::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .etiqueta--corrigida { color: var(--color-sucesso); }
+
+  /* Cartão de redação: componentes/cartao_redacao.html */
+  .cartao {
+    display: grid;
+    gap: 12px;
+    padding: 24px;
+    background: var(--color-folha);
+    border: 1px solid var(--color-borda);
+    border-radius: var(--radius-lg);
+  }
+  .cartao__topo { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+  .cartao__titulo { font: 700 19px/26px var(--font-ui); }
+  .cartao__meta { font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
+
+  /* Folha da redação e marcadores de correção */
+  .folha {
+    background-color: var(--color-folha);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--color-linha) 31px 32px);
+    background-position: 0 32px;
+    padding: 32px;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-folha);
+    font: 400 18px/32px var(--font-texto);
+    color: var(--color-tinta);
+  }
+  .marca {
+    color: inherit;
+    background: var(--fundo);
+    border-radius: var(--radius-sm);
+    padding: 1px 2px;
+    text-decoration-line: underline;
+    text-decoration-color: var(--cor);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+    text-decoration-skip-ink: none;
+  }
+  .marca--c1 { --cor: var(--color-marcador-c1); --fundo: var(--color-marcador-c1-fundo); text-decoration-style: wavy; }
+  .marca--c2 { --cor: var(--color-marcador-c2); --fundo: var(--color-marcador-c2-fundo); text-decoration-style: double; text-decoration-thickness: 3px; }
+  .marca--c3 { --cor: var(--color-marcador-c3); --fundo: var(--color-marcador-c3-fundo); text-decoration-style: solid; }
+  .marca--c4 { --cor: var(--color-marcador-c4); --fundo: var(--color-marcador-c4-fundo); text-decoration-style: dashed; }
+  .marca--c5 { --cor: var(--color-marcador-c5); --fundo: var(--color-marcador-c5-fundo); text-decoration-style: dotted; text-decoration-thickness: 3px; }
+  .marca:hover,
+  .marca[aria-current="true"] { outline: 2px solid var(--cor); outline-offset: 1px; }
+  .selo-c {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 4px;
+    border-radius: var(--radius-sm);
+    background: var(--cor);
+    color: var(--color-folha);
+    font: 700 12px/16px var(--font-ui);
+    vertical-align: 0.35em;
+    text-decoration: none;
+  }
+  .area-pdf {
+    position: absolute;
+    border: 2px dashed var(--cor);
+    background: color-mix(in srgb, var(--fundo) 55%, transparent);
+    border-radius: var(--radius-sm);
+  }
+  .area-pdf .selo-c { position: absolute; top: -10px; left: -2px; margin: 0; }
 }

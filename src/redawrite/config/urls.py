@@ -1,6 +1,8 @@
 from allauth.account.decorators import secure_admin_login
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import TemplateView
 
 from redawrite.nucleo import views as nucleo_views
 
@@ -14,3 +16,9 @@ urlpatterns = [
     path("contas/", include("allauth.urls")),
     path("", include("redawrite.contas.urls")),
 ]
+
+# Catálogo do design system Escriba, só em desenvolvimento.
+if settings.DEBUG:
+    urlpatterns += [
+        path("design/", TemplateView.as_view(template_name="design/catalogo.html"), name="design"),
+    ]

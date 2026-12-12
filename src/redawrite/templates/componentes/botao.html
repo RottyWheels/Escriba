@@ -1,0 +1,6 @@
+{% comment %}
+Botão. Uma ação principal por tela; perigo para exclusões (sempre com confirmação).
+Uso: {% include "componentes/botao.html" with variante="principal" texto="Enviar redação" %}
+Parâmetros: variante (principal | secundario | discreto | perigo), texto, tipo (padrão "submit"),
+href (vira link, para navegação), icone (nome de componentes/icone.html), desabilitado.
+{% endcomment %}{% if href %}<a class="botao botao--{{ variante|default:'principal' }}" href="{{ href }}">{% if icone %}{% include "componentes/icone.html" with nome=icone %}{% endif %}{{ texto }}</a>{% else %}<button class="botao botao--{{ variante|default:'principal' }}" type="{{ tipo|default:'submit' }}"{% if desabilitado %} disabled{% endif %}>{% if icone %}{% include "componentes/icone.html" with nome=icone %}{% endif %}{{ texto }}</button>{% endif %}

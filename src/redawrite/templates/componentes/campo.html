@@ -1,0 +1,14 @@
+{% comment %}
+Campo de formulário a partir de um BoundField do Django: rótulo visível, dica e erro.
+Uso: {% include "componentes/campo.html" with campo=form.email %}
+O Django 6.1 já põe no widget aria-invalid e aria-describedby="<id>_helptext <id>_error"; os ids abaixo seguem esse padrão.
+{% endcomment %}<div class="campo{% if campo.errors %} campo--erro{% endif %}">
+  <label class="campo__rotulo" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+  {{ campo }}
+  {% if campo.help_text %}<p class="campo__dica" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</p>{% endif %}
+  {% if campo.errors %}
+    <div id="{{ campo.auto_id }}_error">
+      {% for erro in campo.errors %}<p class="campo__erro">{% include "componentes/icone.html" with nome="erro" %}{{ erro }}</p>{% endfor %}
+    </div>
+  {% endif %}
+</div>

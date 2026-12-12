@@ -1,0 +1,5 @@
+{% comment %}
+Etiqueta de status da redação. A palavra carrega o significado; cor e forma reforçam.
+Uso: {% include "componentes/etiqueta.html" with status="em-correcao" texto="Em correção" %}
+status: pendente | enviada | em-correcao | corrigida.
+{% endcomment %}<span class="etiqueta etiqueta--{{ status }}">{{ texto }}</span>

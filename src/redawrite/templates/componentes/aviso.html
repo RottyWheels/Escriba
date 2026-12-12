@@ -1,0 +1,11 @@
+{% comment %}
+Aviso com ícone, título e texto: a cor nunca é o único sinal.
+Uso: {% include "componentes/aviso.html" with tipo="sucesso" titulo="Redação enviada" texto="Você será avisado quando a correção sair." %}
+tipo: info | sucesso | alerta | erro. Erro usa role="alert"; os demais, role="status".
+{% endcomment %}<div class="aviso aviso--{{ tipo|default:'info' }}" role="{% if tipo == 'erro' %}alert{% else %}status{% endif %}">
+  {% include "componentes/icone.html" with nome=tipo|default:"info" %}
+  <div>
+    {% if titulo %}<p class="aviso__titulo">{{ titulo }}</p>{% endif %}
+    <p class="aviso__texto">{{ texto }}</p>
+  </div>
+</div>

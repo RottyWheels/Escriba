@@ -1,0 +1,5 @@
+{% comment %}
+Ícone decorativo em traço (20px, currentColor). Sempre acompanha texto, por isso aria-hidden.
+Uso: {% include "componentes/icone.html" with nome="info" %}
+Nomes: info, sucesso, alerta, erro, lixeira.
+{% endcomment %}<svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{% if nome == "info" %}<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>{% elif nome == "sucesso" %}<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>{% elif nome == "alerta" %}<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>{% elif nome == "erro" %}<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>{% elif nome == "lixeira" %}<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>{% endif %}</svg>

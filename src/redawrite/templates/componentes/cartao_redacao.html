@@ -1,0 +1,13 @@
+{% comment %}
+Cartão que resume uma redação numa lista. Uma ação por cartão; o cartão inteiro não é clicável.
+Uso: {% include "componentes/cartao_redacao.html" with id="r1" tema=... meta=... status="enviada" status_texto="Enviada" acao_texto="Corrigir redação" acao_href=... %}
+{% endcomment %}<article class="cartao" aria-labelledby="cartao-{{ id }}">
+  <div class="cartao__topo">
+    <div>
+      <h3 class="cartao__titulo" id="cartao-{{ id }}">{{ tema }}</h3>
+      <p class="cartao__meta">{{ meta }}</p>
+    </div>
+    {% include "componentes/etiqueta.html" with status=status texto=status_texto %}
+  </div>
+  {% if acao_href %}<div>{% include "componentes/botao.html" with variante="principal" texto=acao_texto href=acao_href %}</div>{% endif %}
+</article>
