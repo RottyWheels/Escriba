@@ -29,6 +29,28 @@ class ErroDeRegra(Exception):
     """A operação não é permitida no estado atual (mostrada ao usuário como mensagem)."""
 
 
+# ------------------------------------------- interface para os outros módulos
+# Perguntas sobre o perfil, sem que o módulo de cima conheça o modelo de usuário.
+e_aluno = politicas.e_aluno
+e_professor_aprovado = politicas.e_professor_aprovado
+e_administrador = politicas.e_administrador
+
+
+def turma_aprovada_id(user) -> int | None:
+    """Id da turma em que o aluno está aprovado; nulo para entrada pendente ou recusada,
+    e para quem não é aluno (ADR 0020)."""
+    if politicas.e_aluno(user) and user.turma_aprovada_em is not None:
+        return user.turma_id
+    return None
+
+
+def turmas_ativas_do_professor(user):
+    """Turmas não arquivadas do professor aprovado; vazio para os demais."""
+    if not politicas.e_professor_aprovado(user):
+        return Turma.objects.none()
+    return Turma.objects.visiveis_para(user).ativas()
+
+
 # -------------------------------------------------------------- sessões
 def encerrar_sessoes(usuario) -> int:
     """Apaga as sessões abertas do usuário (ADR 0017). Devolve quantas foram apagadas.
