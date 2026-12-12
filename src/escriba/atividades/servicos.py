@@ -2,4 +2,345 @@
 
 Outros módulos só importam daqui (contrato do import-linter no pyproject.toml).
 Os modelos deste módulo são detalhe interno.
+
+As operações que mudam estado ficam aqui, com a regra de negócio e a auditoria.
+As views checam a política antes (403) e o escopo (404); os serviços checam de
+novo, com a linha travada por `select_for_update()`, e levantam `ErroDeRegra`
+quando a operação não cabe mais.
+
+Imagens dos textos motivadores (ADR 0017 e 0019): o tipo é conferido pelos
+primeiros bytes (não pela extensão nem pelo Content-Type do navegador), o
+arquivo vai para fora da pasta pública com nome UUID e só sai pela view
+autenticada. Arquivo trocado ou apagado sai do disco só depois do commit; se a
+gravação no banco falha, o arquivo novo é apagado na hora.
 """
+
+import uuid
+from collections.abc import Iterable
+
+from django.core.files import File
+from django.core.files.storage import default_storage
+from django.db import transaction
+from django.utils import timezone
+
+from escriba.contas import servicos as contas
+from escriba.contas.servicos import ErroDeRegra
+from escriba.nucleo.servicos import TipoEvento, registrar_evento
+
+from . import politicas
+from .models import (
+    TAMANHO_MAXIMO_TEXTO,
+    Atividade,
+    AtividadeTextoMotivador,
+    AtividadeTurma,
+    TextoMotivador,
+)
+
+__all__ = [
+    "TAMANHO_MAXIMO_IMAGEM",
+    "TAMANHO_MAXIMO_TEXTO",
+    "ErroDeRegra",
+    "abrir_imagem",
+    "criar_atividade",
+    "criar_texto",
+    "duplicar_texto",
+    "editar_atividade",
+    "editar_texto",
+    "excluir_texto",
+    "tipo_da_imagem",
+]
+
+TAMANHO_MAXIMO_IMAGEM = 5 * 1024 * 1024  # 5 MiB
+PASTA_DAS_IMAGENS = "textos_motivadores"
+_EXTENSOES = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
+
+
+# ---------------------------------------------------------------- imagens
+def tipo_da_imagem(cabecalho: bytes) -> str | None:
+    """Tipo real pela assinatura do arquivo: PNG, JPEG ou WebP; outro dá None."""
+    if cabecalho.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if cabecalho.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if cabecalho[:4] == b"RIFF" and cabecalho[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def _validar_imagem(arquivo) -> str:
+    if arquivo.size > TAMANHO_MAXIMO_IMAGEM:
+        raise ErroDeRegra("A imagem passa de 5 MB. Envie um arquivo menor.")
+    arquivo.seek(0)
+    tipo = tipo_da_imagem(arquivo.read(12))
+    arquivo.seek(0)
+    if tipo is None:
+        raise ErroDeRegra("A imagem precisa ser PNG, JPEG ou WebP.")
+    return tipo
+
+
+def _guardar(arquivo, tipo: str) -> str:
+    nome = f"{PASTA_DAS_IMAGENS}/{uuid.uuid4().hex}.{_EXTENSOES[tipo]}"
+    return default_storage.save(nome, arquivo)
+
+
+def _apagar_depois_do_commit(nome: str | None) -> None:
+    if nome:
+        transaction.on_commit(lambda: default_storage.delete(nome))
+
+
+def abrir_imagem(texto: TextoMotivador):
+    """Arquivo da imagem, para a view autenticada servir (ADR 0017)."""
+    return default_storage.open(texto.imagem_nome, "rb")
+
+
+# ------------------------------------------------------ textos motivadores
+def _limpar(titulo: str, texto: str, descricao: str) -> tuple[str, str, str]:
+    titulo, descricao = titulo.strip(), descricao.strip()
+    texto = texto.replace("\r\n", "\n").strip()
+    if not titulo:
+        raise ErroDeRegra("Dê um título ao texto motivador.")
+    if len(texto) > TAMANHO_MAXIMO_TEXTO:
+        raise ErroDeRegra(f"O texto passa de {TAMANHO_MAXIMO_TEXTO} caracteres.")
+    return titulo, texto, descricao
+
+
+def _checar_conteudo(texto: str, tem_imagem: bool, descricao: str) -> None:
+    if not texto and not tem_imagem:
+        raise ErroDeRegra("Escreva um texto, envie uma imagem ou os dois.")
+    if tem_imagem and not descricao:
+        raise ErroDeRegra("Descreva a imagem para quem usa leitor de tela.")
+
+
+def criar_texto(
+    autor, *, titulo: str, texto: str = "", imagem=None, imagem_descricao: str = ""
+) -> TextoMotivador:
+    """Cria um texto motivador no banco pessoal do professor (RF08 e RF34)."""
+    if not politicas.pode_gerenciar_atividades(autor):
+        raise ErroDeRegra("Só professor aprovado cria textos motivadores.")
+    titulo, texto, imagem_descricao = _limpar(titulo, texto, imagem_descricao)
+    _checar_conteudo(texto, imagem is not None, imagem_descricao)
+    tipo = _validar_imagem(imagem) if imagem is not None else None
+    nome = _guardar(imagem, tipo) if imagem is not None else None
+    try:
+        with transaction.atomic():
+            return TextoMotivador.objects.create(
+                autor=autor,
+                titulo=titulo,
+                texto=texto,
+                imagem_nome=nome,
+                imagem_tipo=tipo,
+                imagem_tamanho=imagem.size if imagem is not None else None,
+                imagem_descricao=imagem_descricao if imagem is not None else None,
+            )
+    except BaseException:
+        if nome:
+            default_storage.delete(nome)
+        raise
+
+
+def editar_texto(
+    autor,
+    texto_motivador: TextoMotivador,
+    *,
+    titulo: str,
+    texto: str = "",
+    imagem=None,
+    remover_imagem: bool = False,
+    imagem_descricao: str = "",
+) -> TextoMotivador:
+    """Edita o texto enquanto nenhuma atividade que o usa começou (regra decidida 2
+    do ADR 0018). Imagem nova substitui a antiga; a antiga sai do disco no commit."""
+    titulo, texto, imagem_descricao = _limpar(titulo, texto, imagem_descricao)
+    tipo = _validar_imagem(imagem) if imagem is not None else None
+    nome_novo = _guardar(imagem, tipo) if imagem is not None else None
+    try:
+        with transaction.atomic():
+            atual = TextoMotivador.objects.select_for_update().get(pk=texto_motivador.pk)
+            if not politicas.pode_editar_texto(
+                autor, atual, em_uso_iniciado=atual.em_uso_iniciado()
+            ):
+                raise ErroDeRegra(
+                    "Este texto já está numa atividade iniciada. Duplique-o para fazer outro."
+                )
+            nome_antigo = atual.imagem_nome
+            if nome_novo is not None:
+                atual.imagem_nome, atual.imagem_tipo = nome_novo, tipo
+                atual.imagem_tamanho = imagem.size
+            elif remover_imagem:
+                atual.imagem_nome = atual.imagem_tipo = atual.imagem_tamanho = None
+            tem_imagem = atual.imagem_nome is not None
+            _checar_conteudo(texto, tem_imagem, imagem_descricao)
+            atual.titulo, atual.texto = titulo, texto
+            atual.imagem_descricao = imagem_descricao if tem_imagem else None
+            atual.save()
+            if nome_antigo != atual.imagem_nome:
+                _apagar_depois_do_commit(nome_antigo)
+            return atual
+    except BaseException:
+        if nome_novo:
+            default_storage.delete(nome_novo)
+        raise
+
+
+def duplicar_texto(autor, original: TextoMotivador) -> TextoMotivador:
+    """Cópia no banco pessoal de quem duplica, com arquivo próprio para a imagem: a
+    cópia é editável mesmo que o original esteja em uso (regra decidida 2)."""
+    if not politicas.pode_gerenciar_atividades(autor):
+        raise ErroDeRegra("Só professor aprovado duplica textos motivadores.")
+    nome = None
+    if original.imagem_nome is not None:
+        with abrir_imagem(original) as arquivo:
+            nome = _guardar(File(arquivo), original.imagem_tipo)
+    try:
+        with transaction.atomic():
+            return TextoMotivador.objects.create(
+                autor=autor,
+                titulo=f"{original.titulo} (cópia)"[:150],
+                texto=original.texto,
+                imagem_nome=nome,
+                imagem_tipo=original.imagem_tipo,
+                imagem_tamanho=original.imagem_tamanho,
+                imagem_descricao=original.imagem_descricao,
+            )
+    except BaseException:
+        if nome:
+            default_storage.delete(nome)
+        raise
+
+
+@transaction.atomic
+def excluir_texto(autor, texto_motivador: TextoMotivador) -> None:
+    """Apaga o texto que nenhuma atividade usa; a imagem sai do disco no commit."""
+    atual = TextoMotivador.objects.select_for_update().get(pk=texto_motivador.pk)
+    if not politicas.pode_excluir_texto(autor, atual, em_uso=atual.atividades.exists()):
+        raise ErroDeRegra("Este texto está em uso numa atividade e não pode ser excluído.")
+    _apagar_depois_do_commit(atual.imagem_nome)
+    atual.delete()
+
+
+# --------------------------------------------------------------- atividades
+def _checar_datas(inicio_em, prazo_em, agora) -> None:
+    if prazo_em <= agora:
+        raise ErroDeRegra("O prazo precisa ser depois de agora.")
+    if inicio_em >= prazo_em:
+        raise ErroDeRegra("O início precisa ser antes do prazo.")
+
+
+def _checar_turmas(autor, turmas) -> list[int]:
+    ids = list(dict.fromkeys(turma.pk for turma in turmas))
+    if not ids:
+        raise ErroDeRegra("Escolha ao menos uma turma.")
+    validas = set(
+        contas.turmas_ativas_do_professor(autor).filter(pk__in=ids).values_list("pk", flat=True)
+    )
+    if validas != set(ids):
+        raise ErroDeRegra("Escolha só turmas suas que não estejam arquivadas.")
+    return ids
+
+
+def _checar_textos(autor, textos) -> list[int]:
+    ids = list(dict.fromkeys(texto.pk for texto in textos))
+    if not ids:
+        raise ErroDeRegra("Escolha ao menos um texto motivador.")
+    if TextoMotivador.objects.filter(autor=autor, pk__in=ids).count() != len(ids):
+        raise ErroDeRegra("Escolha só textos do seu banco.")
+    return ids
+
+
+def _gravar_textos(atividade: Atividade, ids: list[int]) -> None:
+    """Põe os textos na ordem pedida. A unicidade da ordem é adiável (ADR 0018), então
+    trocar dois de lugar não esbarra na repetição do meio do caminho."""
+    vinculos = {v.texto_id: v for v in AtividadeTextoMotivador.objects.filter(atividade=atividade)}
+    AtividadeTextoMotivador.objects.filter(atividade=atividade).exclude(texto_id__in=ids).delete()
+    for ordem, texto_id in enumerate(ids, 1):
+        vinculo = vinculos.get(texto_id)
+        if vinculo is None:
+            AtividadeTextoMotivador.objects.create(
+                atividade=atividade, texto_id=texto_id, ordem=ordem
+            )
+        elif vinculo.ordem != ordem:
+            vinculo.ordem = ordem
+            vinculo.save(update_fields=["ordem"])
+
+
+@transaction.atomic
+def criar_atividade(
+    autor,
+    *,
+    tema: str,
+    inicio_em,
+    prazo_em,
+    turmas: Iterable,
+    textos: Iterable,
+) -> Atividade:
+    """RF07 e RN03: tema, início, prazo, ao menos uma turma própria e ativa e ao menos
+    um texto do banco do professor, na ordem escolhida."""
+    if not politicas.pode_gerenciar_atividades(autor):
+        raise ErroDeRegra("Só professor aprovado cria atividades.")
+    tema = tema.strip()
+    if not tema:
+        raise ErroDeRegra("Escreva o tema da atividade.")
+    _checar_datas(inicio_em, prazo_em, timezone.now())
+    turma_ids = _checar_turmas(autor, turmas)
+    texto_ids = _checar_textos(autor, textos)
+    atividade = Atividade.objects.create(
+        autor=autor, tema=tema, inicio_em=inicio_em, prazo_em=prazo_em
+    )
+    AtividadeTurma.objects.bulk_create(
+        AtividadeTurma(atividade=atividade, turma_id=turma_id) for turma_id in turma_ids
+    )
+    _gravar_textos(atividade, texto_ids)
+    return atividade
+
+
+@transaction.atomic
+def editar_atividade(
+    autor,
+    atividade: Atividade,
+    *,
+    tema: str,
+    inicio_em,
+    prazo_em,
+    turmas: Iterable,
+    textos: Iterable,
+) -> Atividade:
+    """RF09. Só o autor edita (RN13). Antes do início muda tudo; depois, só o prazo
+    e os textos. O prazo nunca vai para antes de agora, e a mudança é auditada
+    (regra decidida 3 do ADR 0018)."""
+    atual = Atividade.objects.select_for_update().get(pk=atividade.pk)
+    if not politicas.pode_editar_atividade(autor, atual):
+        raise ErroDeRegra("Só quem criou a atividade pode editá-la.")
+    agora = timezone.now()
+    tema = tema.strip()
+    turmas = list(turmas)
+    if politicas.pode_mudar_turmas_e_inicio(atual, agora):
+        if not tema:
+            raise ErroDeRegra("Escreva o tema da atividade.")
+        _checar_datas(inicio_em, prazo_em, agora)
+        turma_ids = _checar_turmas(autor, turmas)
+        atual.tema, atual.inicio_em = tema, inicio_em
+        AtividadeTurma.objects.filter(atividade=atual).exclude(turma_id__in=turma_ids).delete()
+        existentes = set(atual.turmas.values_list("pk", flat=True))
+        AtividadeTurma.objects.bulk_create(
+            AtividadeTurma(atividade=atual, turma_id=turma_id)
+            for turma_id in turma_ids
+            if turma_id not in existentes
+        )
+    else:
+        mudou = (
+            tema != atual.tema
+            or inicio_em != atual.inicio_em
+            or {turma.pk for turma in turmas} != set(atual.turmas.values_list("pk", flat=True))
+        )
+        if mudou:
+            raise ErroDeRegra(
+                "A atividade já começou: só o prazo e os textos motivadores podem mudar."
+            )
+        _checar_datas(atual.inicio_em, prazo_em, agora)
+    _gravar_textos(atual, _checar_textos(autor, textos))
+    prazo_antigo = atual.prazo_em
+    atual.prazo_em = prazo_em
+    atual.save()
+    if prazo_em != prazo_antigo:
+        registrar_evento(TipoEvento.ATIVIDADE_PRAZO_ALTERADO, ator=autor, alvo=atual)
+    return atual

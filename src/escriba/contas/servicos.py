@@ -17,7 +17,7 @@ from django.utils import timezone
 
 from escriba.nucleo.servicos import TipoEvento, executar_ganchos_exclusao, registrar_evento
 
-from . import politicas
+from . import mixins, politicas
 from .models import Perfil, Turma, normalizar_codigo
 
 Usuario = get_user_model()
@@ -34,6 +34,8 @@ class ErroDeRegra(Exception):
 e_aluno = politicas.e_aluno
 e_professor_aprovado = politicas.e_professor_aprovado
 e_administrador = politicas.e_administrador
+# Base das views dos outros módulos: mesma ordem de checagens (403, depois 404/403).
+PoliticaMixin = mixins.PoliticaMixin
 
 
 def turma_aprovada_id(user) -> int | None:
