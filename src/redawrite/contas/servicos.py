@@ -9,6 +9,7 @@ checam de novo o estado da linha, travada com `select_for_update()`, e levantam
 `ErroDeRegra` quando a operação não cabe mais.
 """
 
+from allauth.account.models import EmailAddress
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
 from django.db import transaction
@@ -242,3 +243,15 @@ def _anonimizar(usuario) -> None:
     usuario.is_active = False
     usuario.set_unusable_password()
     usuario.save()
+
+
+# ------------------------------------------------------- administradores
+@transaction.atomic
+def criar_administrador(email: str, nome: str, senha: str):
+    """Cria um administrador com email já verificado. O sistema começa vazio, e este
+    é o único jeito de criar o perfil (o cadastro só oferece aluno e professor).
+    O MFA é exigido no primeiro login, pelo middleware."""
+    admin = Usuario.objects.create_superuser(email, senha, nome=nome)
+    EmailAddress.objects.create(user=admin, email=admin.email, verified=True, primary=True)
+    registrar_evento(TipoEvento.ADMINISTRADOR_CRIADO, alvo=admin)
+    return admin
