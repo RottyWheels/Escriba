@@ -4,8 +4,8 @@ import pytest
 from django.contrib.auth.models import AnonymousUser
 from django.utils import timezone
 
-from redawrite.contas import politicas
-from redawrite.contas.models import Perfil, Turma, Usuario
+from escriba.contas import politicas
+from escriba.contas.models import Perfil, Turma, Usuario
 
 AGORA = timezone.now()
 

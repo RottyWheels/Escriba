@@ -10,8 +10,8 @@ from django.core import mail
 from django.test import RequestFactory
 from django.urls import reverse
 
-from redawrite.contas.admin import AutenticadorAuditadoAdmin
-from redawrite.nucleo.models import EventoAuditoria
+from escriba.contas.admin import AutenticadorAuditadoAdmin
+from escriba.nucleo.models import EventoAuditoria
 
 from .fabricas import (
     SENHA,
@@ -243,3 +243,28 @@ def test_painel_por_perfil(entrar):
     criar_professor(aprovado=False)
     html = entrar(criar_administrador()).get(reverse("contas:painel")).content.decode()
     assert "2 professores aguardando aprovação" in html
+
+
+def test_codigos_de_recuperacao_sozinhos_nao_bastam(entrar):
+    """Se o administrador remove o TOTP, sobram os códigos de recuperação; o
+    professor ainda precisa ativar o TOTP de novo."""
+    professor = criar_professor()
+    Authenticator.objects.create(
+        user=professor, type=Authenticator.Type.RECOVERY_CODES, data={"seed": "x"}
+    )
+    cliente = entrar(professor, com_mfa=False)
+    assert cliente.get(reverse("contas:painel"))["Location"] == reverse("mfa_activate_totp")
+
+
+def test_limite_de_tentativas_fica_no_cache_do_banco(client):
+    """O allauth conta as tentativas no cache; com o cache no PostgreSQL, a contagem
+    vale para todos os workers (ADR 0017)."""
+    from django.conf import settings
+    from django.db import connection
+
+    assert settings.CACHES["default"]["BACKEND"].endswith("DatabaseCache")
+    aluno = criar_aluno()
+    client.post(reverse("account_login"), {"login": aluno.email, "password": "errada"})
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM nucleo_cache")
+        assert cursor.fetchone()[0] > 0

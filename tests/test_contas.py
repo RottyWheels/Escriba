@@ -5,7 +5,7 @@ from django.contrib.auth import authenticate, get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
-from redawrite.contas.models import Perfil, normalizar_matricula
+from escriba.contas.models import Perfil, normalizar_matricula
 
 pytestmark = pytest.mark.django_db
 Usuario = get_user_model()
@@ -104,9 +104,9 @@ def test_matricula_normalizada_ao_salvar():
 
 
 def test_argon2_com_19_mib():
-    from redawrite.contas.hashers import Argon2RedaWriteHasher
+    from escriba.contas.hashers import Argon2EscribaHasher
 
-    hasher = Argon2RedaWriteHasher()
+    hasher = Argon2EscribaHasher()
     codificado = hasher.encode(SENHA, hasher.salt())
     assert codificado.startswith("argon2$argon2id$")
     assert "m=19456,t=2,p=1" in codificado

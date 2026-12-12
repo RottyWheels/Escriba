@@ -5,8 +5,8 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
-from redawrite.contas.models import Turma
-from redawrite.nucleo.models import EventoAuditoria
+from escriba.contas.models import Turma
+from escriba.nucleo.models import EventoAuditoria
 
 from .fabricas import (
     SENHA,
@@ -202,8 +202,8 @@ def test_admin_busca_alunos_e_altera_turma(entrar):
 
 
 def test_admin_nao_altera_para_a_mesma_turma(entrar, monkeypatch):
-    from redawrite.contas import servicos
-    from redawrite.contas.servicos import ErroDeRegra
+    from escriba.contas import servicos
+    from escriba.contas.servicos import ErroDeRegra
 
     def falha(*args):
         raise ErroDeRegra("O aluno já está nesta turma.")

@@ -15,7 +15,7 @@ media/
 staticfiles/
 
 # CSS gerado pelo Tailwind e binário baixado
-src/redawrite/static/css/app.css
+src/escriba/static/css/app.css
 .cache/
 
 # Python

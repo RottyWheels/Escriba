@@ -1,4 +1,4 @@
-# CI do RedaWrite (ADR 0016 e 0019). Actions fixadas por SHA; o Dependabot atualiza.
+# CI do Escriba (ADR 0016 e 0019). Actions fixadas por SHA; o Dependabot atualiza.
 name: CI
 
 on:
@@ -22,19 +22,19 @@ jobs:
       postgres:
         image: postgres:18-trixie
         env:
-          POSTGRES_DB: redawrite
-          POSTGRES_USER: redawrite
-          POSTGRES_PASSWORD: redawrite
+          POSTGRES_DB: escriba
+          POSTGRES_USER: escriba
+          POSTGRES_PASSWORD: escriba
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U redawrite -d redawrite"
+          --health-cmd "pg_isready -U escriba -d escriba"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
       # Credenciais descartáveis do contêiner de teste; não são segredos.
-      DATABASE_URL: postgres://redawrite:redawrite@localhost:5432/redawrite
+      DATABASE_URL: postgres://escriba:escriba@localhost:5432/escriba
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,15 +59,15 @@ jobs:
       - name: Migrações pendentes
         run: uv run python manage.py makemigrations --check --dry-run
         env:
-          DJANGO_SETTINGS_MODULE: redawrite.config.settings.test
+          DJANGO_SETTINGS_MODULE: escriba.config.settings.test
 
       - name: check --deploy com as settings de produção
         run: |
           SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(60))')" \
             uv run python manage.py check --deploy --fail-level WARNING
         env:
-          DJANGO_SETTINGS_MODULE: redawrite.config.settings.prod
-          ALLOWED_HOSTS: redawrite.exemplo.com
+          DJANGO_SETTINGS_MODULE: escriba.config.settings.prod
+          ALLOWED_HOSTS: escriba.exemplo.com
 
       - name: pytest com cobertura
         run: uv run pytest -n auto --cov --cov-report=term-missing
@@ -91,7 +91,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: css
-          path: src/redawrite/static/css/app.css
+          path: src/escriba/static/css/app.css
           if-no-files-found: error
           retention-days: 7
 
@@ -124,7 +124,7 @@ jobs:
       # Só confere que as imagens de dev e de produção constroem. A publicação no
       # GHCR entra com o deploy (ADR 0019).
       - name: Build da imagem de desenvolvimento
-        run: docker build --target dev -t redawrite-dev .
+        run: docker build --target dev -t escriba-dev .
 
       - name: Build da imagem de produção
-        run: docker build --target prod -t redawrite-prod .
+        run: docker build --target prod -t escriba-prod .

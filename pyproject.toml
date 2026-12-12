@@ -1,5 +1,5 @@
 [project]
-name = "redawrite"
+name = "escriba"
 version = "0.1.0"
 description = "Plataforma de apoio à correção de redações"
 readme = "README.md"
@@ -34,12 +34,12 @@ build-backend = "uv_build"
 
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "redawrite.config.settings.test"
+DJANGO_SETTINGS_MODULE = "escriba.config.settings.test"
 testpaths = ["tests"]
 addopts = ["--strict-markers", "--strict-config", "-ra"]
 xfail_strict = true
 filterwarnings = [
-    "error::DeprecationWarning:redawrite",
+    "error::DeprecationWarning:escriba",
     # O WhiteNoise avisa que STATIC_ROOT não existe; nos testes não há collectstatic.
     "ignore:No directory at:UserWarning",
 ]
@@ -47,7 +47,7 @@ filterwarnings = [
 # -------------------------------------------------------------- coverage
 [tool.coverage.run]
 branch = true
-source = ["redawrite"]
+source = ["escriba"]
 omit = ["*/migrations/*", "*/asgi.py", "*/wsgi.py"]
 
 [tool.coverage.report]
@@ -73,77 +73,77 @@ ignore = ["RUF012"]
 [tool.ruff.lint.per-file-ignores]
 "scripts/tailwind.py" = ["E501"]
 "tests/**" = ["S101", "S105", "S106"]
-"src/redawrite/config/settings/dev.py" = ["S105"]
-"src/redawrite/config/settings/test.py" = ["S105"]
+"src/escriba/config/settings/dev.py" = ["S105"]
+"src/escriba/config/settings/test.py" = ["S105"]
 
 # --------------------------------------------------------- import-linter
 [tool.importlinter]
-root_package = "redawrite"
+root_package = "escriba"
 include_external_packages = false
 
 [[tool.importlinter.contracts]]
 name = "Camadas do monólito modular (ADR 0011 e 0018)"
 type = "layers"
 layers = [
-    "redawrite.config",
-    "redawrite.correcao",
-    "redawrite.redacoes",
-    "redawrite.atividades",
-    "redawrite.contas",
-    "redawrite.nucleo",
+    "escriba.config",
+    "escriba.correcao",
+    "escriba.redacoes",
+    "escriba.atividades",
+    "escriba.contas",
+    "escriba.nucleo",
 ]
 
 [[tool.importlinter.contracts]]
 name = "Correção não depende de atividades (ADR 0018)"
 type = "forbidden"
-source_modules = ["redawrite.correcao"]
-forbidden_modules = ["redawrite.atividades"]
+source_modules = ["escriba.correcao"]
+forbidden_modules = ["escriba.atividades"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "contas usa só a interface pública dos outros módulos, nunca os modelos (ADR 0011)"
 type = "forbidden"
-source_modules = ["redawrite.contas"]
+source_modules = ["escriba.contas"]
 forbidden_modules = [
-    "redawrite.nucleo.models",
-    "redawrite.atividades.models",
-    "redawrite.redacoes.models",
-    "redawrite.correcao.models",
+    "escriba.nucleo.models",
+    "escriba.atividades.models",
+    "escriba.redacoes.models",
+    "escriba.correcao.models",
 ]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "atividades usa só a interface pública dos outros módulos, nunca os modelos (ADR 0011)"
 type = "forbidden"
-source_modules = ["redawrite.atividades"]
+source_modules = ["escriba.atividades"]
 forbidden_modules = [
-    "redawrite.nucleo.models",
-    "redawrite.contas.models",
-    "redawrite.redacoes.models",
-    "redawrite.correcao.models",
+    "escriba.nucleo.models",
+    "escriba.contas.models",
+    "escriba.redacoes.models",
+    "escriba.correcao.models",
 ]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "redacoes usa só a interface pública dos outros módulos, nunca os modelos (ADR 0011)"
 type = "forbidden"
-source_modules = ["redawrite.redacoes"]
+source_modules = ["escriba.redacoes"]
 forbidden_modules = [
-    "redawrite.nucleo.models",
-    "redawrite.contas.models",
-    "redawrite.atividades.models",
-    "redawrite.correcao.models",
+    "escriba.nucleo.models",
+    "escriba.contas.models",
+    "escriba.atividades.models",
+    "escriba.correcao.models",
 ]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "correcao usa só a interface pública dos outros módulos, nunca os modelos (ADR 0011)"
 type = "forbidden"
-source_modules = ["redawrite.correcao"]
+source_modules = ["escriba.correcao"]
 forbidden_modules = [
-    "redawrite.nucleo.models",
-    "redawrite.contas.models",
-    "redawrite.atividades.models",
-    "redawrite.redacoes.models",
+    "escriba.nucleo.models",
+    "escriba.contas.models",
+    "escriba.atividades.models",
+    "escriba.redacoes.models",
 ]
 allow_indirect_imports = true

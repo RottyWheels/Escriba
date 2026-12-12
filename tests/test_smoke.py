@@ -20,7 +20,7 @@ def test_healthz_responde_ok(client):
 
 
 def test_healthz_avisa_quando_o_banco_cai(client, monkeypatch):
-    from redawrite.nucleo import views
+    from escriba.nucleo import views
 
     class CursorQuebrado:
         def __enter__(self):

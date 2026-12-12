@@ -2,7 +2,7 @@
 
 Uma view nova precisa ser pública de forma explícita (@login_not_required) ou
 declarar `politica_autorizacao` (nas views de classe, pelos mixins de
-`redawrite.contas.mixins`). Esquecer as duas coisas quebra o CI. A matriz de
+`escriba.contas.mixins`). Esquecer as duas coisas quebra o CI. A matriz de
 autorização (perfil x view -> código HTTP) fica em test_matriz_autorizacao.py.
 """
 

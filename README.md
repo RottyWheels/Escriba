@@ -1,4 +1,4 @@
-# RedaWrite
+# Escriba
 
 Plataforma de apoio à correção de redações no modelo do ENEM. O professor cria
 turmas e atividades, o aluno envia a redação (texto ou PDF) e o professor corrige
@@ -24,7 +24,7 @@ As decisões estão registradas como ADRs em [`docs/adr/`](docs/adr/README.md). 
 ## Estrutura
 
 ```
-src/redawrite/
+src/escriba/
   config/          settings (base, dev, test, prod), urls, wsgi
   nucleo/          auditoria e autorização transversal (abaixo de todos)
   contas/          usuários, turmas e vínculo aluno-turma
@@ -65,6 +65,12 @@ apaga tudo.
 
 Depois de mudar o `pyproject.toml` ou o `uv.lock`, rode `docker compose build`.
 
+O projeto se chamava RedaWrite (ADR 0021). Se você já tinha o ambiente com o nome antigo,
+o Compose agora cria um projeto novo (`escriba-dev`), com banco vazio. Os dados antigos
+ficam no volume `redawrite-dev_db-dados`; quando não precisar mais deles, apague com
+`docker volume rm redawrite-dev_db-dados`. Um `.env` antigo com `POSTGRES_DB=redawrite`
+continua funcionando, mas troque para `escriba` para seguir o `.env.example`.
+
 No Linux, para os arquivos criados nos contêineres (como migrações) ficarem com o seu
 usuário: `DEV_UID=$(id -u) DEV_GID=$(id -g) docker compose up --build`.
 
@@ -75,7 +81,7 @@ O arquivo `.env` é opcional: os padrões já funcionam. Para mudar algo, copie
 
 Por padrão o banco não publica porta nenhuma, para não brigar com um PostgreSQL
 instalado na máquina. Para um terminal SQL, use
-`docker compose exec db psql -U redawrite`. Para um cliente gráfico (ou para rodar sem
+`docker compose exec db psql -U escriba`. Para um cliente gráfico (ou para rodar sem
 Docker), crie um `compose.override.yaml` na raiz, que o Git ignora:
 
 ```yaml

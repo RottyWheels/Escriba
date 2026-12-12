@@ -6,7 +6,7 @@ import sys
 import pytest
 from django.core.exceptions import ImproperlyConfigured
 
-MODULO = "redawrite.config.settings.prod"
+MODULO = "escriba.config.settings.prod"
 CHAVE_BOA = "x" * 60
 
 
@@ -16,7 +16,7 @@ def _carregar_prod(monkeypatch, **variaveis):
     for nome, valor in variaveis.items():
         monkeypatch.setenv(nome, valor)
     monkeypatch.delitem(sys.modules, MODULO, raising=False)
-    monkeypatch.delitem(sys.modules, "redawrite.config.settings.base", raising=False)
+    monkeypatch.delitem(sys.modules, "escriba.config.settings.base", raising=False)
     return importlib.import_module(MODULO)
 
 
@@ -41,7 +41,7 @@ def test_prod_seguro_por_padrao(monkeypatch):
     prod = _carregar_prod(
         monkeypatch,
         SECRET_KEY=CHAVE_BOA,
-        ALLOWED_HOSTS="redawrite.exemplo.com",
+        ALLOWED_HOSTS="escriba.exemplo.com",
         DATABASE_URL="postgres://u:p@h/d",
     )
     assert prod.DEBUG is False

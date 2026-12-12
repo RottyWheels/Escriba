@@ -1,13 +1,6 @@
+# O cache fica no PostgreSQL (nucleo_cache): os limites de tentativas do allauth voltam
+# a zero sozinhos, porque cada teste roda numa transação desfeita no fim.
 import pytest
-from django.core.cache import cache
-
-
-@pytest.fixture(autouse=True)
-def _limpar_cache():
-    """Os limites de tentativas do allauth ficam no cache; cada teste começa do zero."""
-    cache.clear()
-    yield
-    cache.clear()
 
 
 @pytest.fixture

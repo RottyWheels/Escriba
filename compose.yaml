@@ -10,13 +10,13 @@
 # do Windows). Depois de mudar o pyproject.toml ou o uv.lock, rode `docker compose build`.
 # O compose de produção (Caddy + aplicação + banco) é outro arquivo (ADR 0019).
 
-name: redawrite-dev
+name: escriba-dev
 
 x-app: &app
   build:
     context: .
     target: dev
-  image: redawrite-dev
+  image: escriba-dev
   # No Windows e no macOS qualquer usuário escreve na pasta montada. No Linux, use o
   # seu: DEV_UID=$(id -u) DEV_GID=$(id -g) docker compose up
   user: "${DEV_UID:-1000}:${DEV_GID:-1000}"
@@ -27,9 +27,9 @@ services:
   db:
     image: postgres:18-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-redawrite}
-      POSTGRES_USER: ${POSTGRES_USER:-redawrite}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-redawrite}
+      POSTGRES_DB: ${POSTGRES_DB:-escriba}
+      POSTGRES_USER: ${POSTGRES_USER:-escriba}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-escriba}
     # Sem porta publicada: a aplicação fala com o banco pela rede interna do compose.
     # Para abrir o banco num cliente SQL, veja "Acessar o banco de fora" no README.
     volumes:
@@ -45,9 +45,9 @@ services:
     <<: *app
     command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
     environment:
-      DJANGO_SETTINGS_MODULE: redawrite.config.settings.dev
+      DJANGO_SETTINGS_MODULE: escriba.config.settings.dev
       # O pytest troca para as settings de teste, mas usa este mesmo servidor.
-      DATABASE_URL: postgres://${POSTGRES_USER:-redawrite}:${POSTGRES_PASSWORD:-redawrite}@db:5432/${POSTGRES_DB:-redawrite}
+      DATABASE_URL: postgres://${POSTGRES_USER:-escriba}:${POSTGRES_PASSWORD:-escriba}@db:5432/${POSTGRES_DB:-escriba}
     ports:
       - "127.0.0.1:${WEB_PORT:-8000}:8000"
     depends_on:
