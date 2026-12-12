@@ -1,5 +1,6 @@
 # Segredos e configuração local: nunca versionar (ADR 0019)
 .env
+compose.override.yaml
 .env.*
 !.env.example
 *.pem

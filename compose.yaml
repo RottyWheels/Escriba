@@ -30,9 +30,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-redawrite}
       POSTGRES_USER: ${POSTGRES_USER:-redawrite}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-redawrite}
-    ports:
-      # Só a própria máquina acessa o banco (para um cliente SQL, por exemplo).
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    # Sem porta publicada: a aplicação fala com o banco pela rede interna do compose.
+    # Para abrir o banco num cliente SQL, veja "Acessar o banco de fora" no README.
     volumes:
       # No PostgreSQL 18 o volume fica em /var/lib/postgresql, não em .../data.
       - db-dados:/var/lib/postgresql

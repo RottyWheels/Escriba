@@ -68,6 +68,24 @@ usuário: `DEV_UID=$(id -u) DEV_GID=$(id -g) docker compose up --build`.
 O arquivo `.env` é opcional: os padrões já funcionam. Para mudar algo, copie
 `.env.example` para `.env`. O `.env` nunca vai para o Git.
 
+### Acessar o banco de fora
+
+Por padrão o banco não publica porta nenhuma, para não brigar com um PostgreSQL
+instalado na máquina. Para um terminal SQL, use
+`docker compose exec db psql -U redawrite`. Para um cliente gráfico (ou para rodar sem
+Docker), crie um `compose.override.yaml` na raiz, que o Git ignora:
+
+```yaml
+services:
+  db:
+    ports:
+      - "127.0.0.1:54320:5432"
+```
+
+No Windows, se a porta der "acesso a um soquete proibido pelas permissões", ela está
+numa faixa reservada pelo Hyper-V/WSL ou já em uso. Confira as faixas reservadas com
+`netsh interface ipv4 show excludedportrange protocol=tcp` e escolha outra porta.
+
 ### Comandos do Django
 
 ```bash
@@ -92,8 +110,8 @@ settings de produção, o build do Tailwind, o build das imagens e o gitleaks.
 
 ### Sem Docker (opcional)
 
-Com o [uv](https://docs.astral.sh/uv/) instalado e um PostgreSQL 18 em `localhost`
-(pode ser só o `docker compose up db`):
+Com o [uv](https://docs.astral.sh/uv/) instalado e o banco do compose publicado na
+porta 54320 (veja "Acessar o banco de fora"), copie `.env.example` para `.env` e rode:
 
 ```bash
 uv sync
