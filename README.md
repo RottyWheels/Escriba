@@ -5,8 +5,11 @@ turmas e atividades, o aluno envia a redação (texto ou PDF) e o professor corr
 com marcadores, comentários e notas por competência.
 
 Esta é a reformulação, feita do zero, do sistema apresentado no TCC do IFBA em 2023.
-O projeto está no começo: por enquanto existe só a fundação (estrutura, configuração,
-usuário com login por email, testes e CI). As funcionalidades vêm nos próximos passos.
+O projeto está no começo. Já existem a fundação (estrutura, configuração, testes e CI)
+e o módulo de contas e turmas: cadastro de aluno e professor, login por email com
+verificação, MFA obrigatório para professor e administrador, aprovação de professores,
+turmas com pedido de entrada aprovado pelo professor, exclusão de conta (LGPD) e trilha
+de auditoria. Atividades, redações e correção vêm nos próximos passos.
 
 ## Decisões de arquitetura
 
@@ -86,11 +89,20 @@ No Windows, se a porta der "acesso a um soquete proibido pelas permissões", ela
 numa faixa reservada pelo Hyper-V/WSL ou já em uso. Confira as faixas reservadas com
 `netsh interface ipv4 show excludedportrange protocol=tcp` e escolha outra porta.
 
+### Primeiro acesso
+
+O sistema começa vazio. Crie o primeiro administrador com `criar_administrador` (abaixo);
+o `createsuperuser` do Django não serve, porque não marca o email como verificado. No
+primeiro login, o administrador precisa ativar a verificação em duas etapas (TOTP) num
+aplicativo autenticador. Depois, cadastre os campi em `/admin/` e aprove os professores
+pelo painel. Em desenvolvimento, os emails (verificação, recuperação de senha) aparecem
+no log do serviço `web`: `docker compose logs -f web`.
+
 ### Comandos do Django
 
 ```bash
 docker compose run --rm web python manage.py makemigrations
-docker compose run --rm web python manage.py createsuperuser
+docker compose run --rm web python manage.py criar_administrador --email voce@exemplo.com --nome "Seu nome"
 docker compose run --rm web python manage.py shell
 ```
 
