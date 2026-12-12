@@ -1,6 +1,6 @@
 # Política de segurança
 
-O RedaWrite guarda redações e dados de alunos, muitos deles adolescentes. Relatos
+O Escriba guarda redações e dados de alunos, muitos deles adolescentes. Relatos
 de vulnerabilidade são muito bem-vindos.
 
 ## Como relatar
