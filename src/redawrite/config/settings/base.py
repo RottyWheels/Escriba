@@ -22,11 +22,17 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
 
 # ------------------------------------------------------------------ apps
 INSTALLED_APPS = [
+    # O /admin/ usa o mesmo login do site, com MFA (ADR 0017).
+    "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # Autenticação, verificação de email e MFA (ADR 0017).
+    "allauth",
+    "allauth.account",
+    "allauth.mfa",
     # Módulos do monólito modular (ADR 0011). nucleo fica abaixo de todos.
     "redawrite.nucleo",
     "redawrite.contas",
@@ -46,6 +52,9 @@ MIDDLEWARE = [
     # Toda view exige login; as públicas usam @login_not_required (ADR 0016).
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
+    # Professor e administrador só passam daqui com o MFA ativo (ADR 0017).
+    "redawrite.contas.middleware.MFAObrigatorioMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -77,7 +86,31 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ----------------------------------------------------------- autenticação
 AUTH_USER_MODEL = "contas.Usuario"
-LOGIN_URL = "/entrar/"  # a tela de login chega com o django-allauth (ADR 0017)
+AUTHENTICATION_BACKENDS = ["allauth.account.auth_backends.AuthenticationBackend"]
+LOGIN_URL = "account_login"
+LOGIN_REDIRECT_URL = "contas:painel"
+
+# django-allauth (ADR 0017): login por email, verificação obrigatória e
+# reautenticação para trocar email, mexer no MFA ou excluir a conta.
+ACCOUNT_ADAPTER = "redawrite.contas.adaptadores.AdaptadorDeConta"
+ACCOUNT_FORMS = {"signup": "redawrite.contas.formularios.FormularioDeCadastro"}
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_CHANGE_EMAIL = True
+ACCOUNT_REAUTHENTICATION_REQUIRED = True
+ACCOUNT_LOGOUT_REDIRECT_URL = "inicio"
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "[RedaWrite] "
+PASSWORD_RESET_TIMEOUT = 3600
+
+# MFA por TOTP com 10 códigos de recuperação. A passkey opcional do ADR 0017 fica
+# para depois (exige HTTPS também em desenvolvimento).
+MFA_ADAPTER = "redawrite.contas.adaptadores.AdaptadorDeMFA"
+MFA_SUPPORTED_TYPES = ["totp", "recovery_codes"]
+MFA_RECOVERY_CODE_COUNT = 10
+MFA_TOTP_ISSUER = "RedaWrite"
 
 PASSWORD_HASHERS = [
     "redawrite.contas.hashers.Argon2RedaWriteHasher",

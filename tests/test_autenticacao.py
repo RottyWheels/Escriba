@@ -1,0 +1,245 @@
+"""Cadastro, login, MFA obrigatório e /admin/ com o django-allauth (ADR 0017 e 0020)."""
+
+import pytest
+from allauth.mfa import signals as mfa
+from allauth.mfa.adapter import get_adapter as adaptador_mfa
+from allauth.mfa.models import Authenticator
+from django.contrib.admin.sites import site
+from django.contrib.auth import get_user_model
+from django.core import mail
+from django.test import RequestFactory
+from django.urls import reverse
+
+from redawrite.contas.admin import AutenticadorAuditadoAdmin
+from redawrite.nucleo.models import EventoAuditoria
+
+from .fabricas import (
+    SENHA,
+    ativar_mfa,
+    criar_administrador,
+    criar_aluno,
+    criar_professor,
+)
+
+pytestmark = pytest.mark.django_db
+Usuario = get_user_model()
+
+
+def _tipos():
+    return list(EventoAuditoria.objects.order_by("id").values_list("tipo", flat=True))
+
+
+# ---------------------------------------------------------------- cadastro
+def _cadastro(**mudancas):
+    dados = {
+        "nome": "Ana Souza",
+        "email": "Ana@Escola.edu.br",
+        "perfil": "aluno",
+        "matricula": " 2026 inf 01 ",
+        "password1": SENHA,
+        "password2": SENHA,
+        "declara_idade": "on",
+        "aceita_termos": "on",
+    }
+    dados.update(mudancas)
+    return {chave: valor for chave, valor in dados.items() if valor is not None}
+
+
+def test_cadastro_de_aluno(client):
+    resposta = client.post(reverse("account_signup"), _cadastro())
+    assert resposta.status_code == 302
+    aluno = Usuario.objects.get()
+    assert aluno.email == "ana@escola.edu.br"
+    assert aluno.nome == "Ana Souza"
+    assert aluno.perfil == "aluno"
+    assert aluno.matricula == "2026INF01"
+    assert aluno.aceitou_termos_em is not None
+    assert aluno.versao_termos == "2026-12"
+    assert aluno.turma is None
+    # Verificação de email obrigatória: chega um email e a conta ainda não entra.
+    assert len(mail.outbox) == 1
+    assert "ana@escola.edu.br" in mail.outbox[0].to
+
+
+def test_cadastro_de_professor_fica_pendente(client):
+    client.post(reverse("account_signup"), _cadastro(perfil="professor", declara_idade=None))
+    professor = Usuario.objects.get()
+    assert professor.perfil == "professor"
+    assert professor.professor_pendente
+    assert not professor.is_staff
+
+
+@pytest.mark.parametrize(
+    ("mudancas", "campo"),
+    [
+        ({"declara_idade": None}, "declara_idade"),
+        ({"aceita_termos": None}, "aceita_termos"),
+        ({"perfil": "administrador"}, "perfil"),
+        ({"matricula": "   "}, "matricula"),
+        ({"password1": "curta", "password2": "curta"}, "password1"),
+    ],
+)
+def test_cadastro_invalido(client, mudancas, campo):
+    resposta = client.post(reverse("account_signup"), _cadastro(**mudancas))
+    assert resposta.status_code == 200
+    assert campo in resposta.context["form"].errors
+    assert not Usuario.objects.exists()
+
+
+def test_cadastro_com_matricula_repetida(client):
+    criar_aluno(matricula="2026INF01")
+    resposta = client.post(reverse("account_signup"), _cadastro())
+    assert "matricula" in resposta.context["form"].errors
+
+
+def test_tela_de_cadastro_mostra_termos(client):
+    resposta = client.get(reverse("account_signup"))
+    assert resposta.status_code == 200
+    html = resposta.content.decode()
+    assert reverse("contas:termos") in html
+    assert "Tenho 12 anos ou mais" in html
+    assert '<main id="conteudo"' in html
+
+
+def test_termos_sao_publicos(client):
+    resposta = client.get(reverse("contas:termos"))
+    assert resposta.status_code == 200
+    assert "12 anos" in resposta.content.decode()
+
+
+# ------------------------------------------------------------------- login
+def test_login_por_email_e_auditado(client):
+    aluno = criar_aluno()
+    resposta = client.post(
+        reverse("account_login"), {"login": aluno.email.upper(), "password": SENHA}
+    )
+    assert resposta.status_code == 302
+    assert resposta["Location"] == reverse("contas:painel")
+    evento = EventoAuditoria.objects.get()
+    assert (evento.tipo, evento.ator_id, evento.alvo_id) == ("login", aluno.pk, aluno.pk)
+
+
+def test_falha_de_login_e_auditada_sem_o_email(client):
+    aluno = criar_aluno()
+    client.post(reverse("account_login"), {"login": aluno.email, "password": "errada"})
+    client.post(reverse("account_login"), {"login": "ninguem@x.com", "password": "errada"})
+    eventos = list(EventoAuditoria.objects.order_by("id").values("tipo", "alvo_id", "dados"))
+    assert eventos == [
+        {"tipo": "login_falhou", "alvo_id": aluno.pk, "dados": {}},
+        {"tipo": "login_falhou", "alvo_id": None, "dados": {}},
+    ]
+
+
+def test_professor_recusado_nao_entra(client):
+    professor = criar_professor(aprovado=False, is_active=False)
+    resposta = client.post(reverse("account_login"), {"login": professor.email, "password": SENHA})
+    assert resposta.status_code == 302
+    assert resposta["Location"] == reverse("account_inactive")
+
+
+def test_anonimo_vai_para_o_login(client):
+    resposta = client.get(reverse("contas:painel"))
+    assert resposta.status_code == 302
+    assert resposta["Location"].startswith(reverse("account_login"))
+
+
+# ------------------------------------------------------- MFA obrigatório
+@pytest.mark.parametrize("fabrica", [criar_professor, criar_administrador])
+def test_professor_e_admin_sem_mfa_vao_ativar(entrar, fabrica):
+    cliente = entrar(fabrica(), com_mfa=False)
+    resposta = cliente.get(reverse("contas:painel"))
+    assert resposta.status_code == 302
+    assert resposta["Location"] == reverse("mfa_activate_totp")
+    # As telas do MFA, a reautenticação e a saída continuam abertas.
+    assert cliente.get(reverse("mfa_index")).status_code == 200
+    assert cliente.get(reverse("account_reauthenticate")).status_code == 200
+    assert cliente.get(reverse("contas:termos")).status_code == 200
+
+
+def test_professor_pendente_tambem_precisa_de_mfa(entrar):
+    cliente = entrar(criar_professor(aprovado=False), com_mfa=False)
+    assert cliente.get(reverse("contas:painel"))["Location"] == reverse("mfa_activate_totp")
+
+
+@pytest.mark.parametrize("fabrica", [criar_professor, criar_administrador])
+def test_com_mfa_ativo_passa(entrar, fabrica):
+    assert entrar(fabrica()).get(reverse("contas:painel")).status_code == 200
+
+
+def test_aluno_nao_precisa_de_mfa(entrar):
+    assert entrar(criar_aluno()).get(reverse("contas:painel")).status_code == 200
+
+
+def test_professor_nao_desliga_o_totp():
+    adaptador = adaptador_mfa()
+    assert not adaptador.can_delete_authenticator(ativar_mfa(criar_professor()))
+    assert not adaptador.can_delete_authenticator(ativar_mfa(criar_administrador()))
+    assert adaptador.can_delete_authenticator(ativar_mfa(criar_aluno()))
+    codigos = Authenticator(user=criar_professor(), type=Authenticator.Type.RECOVERY_CODES)
+    assert adaptador.can_delete_authenticator(codigos)
+
+
+@pytest.mark.parametrize(
+    ("sinal", "tipo"),
+    [
+        (mfa.authenticator_added, "mfa_ativado"),
+        (mfa.authenticator_removed, "mfa_desativado"),
+        (mfa.authenticator_reset, "mfa_codigos_regenerados"),
+        (mfa.authentication_failed, "mfa_falhou"),
+    ],
+)
+def test_eventos_do_mfa_sao_auditados(sinal, tipo):
+    professor = criar_professor()
+    autenticador = ativar_mfa(professor)
+    sinal.send(sender=Authenticator, request=None, user=professor, authenticator=autenticador)
+    evento = EventoAuditoria.objects.get()
+    assert evento.tipo == tipo
+    assert evento.ator_id == evento.alvo_id == professor.pk
+    assert evento.dados == {"autenticador_id": autenticador.pk}
+
+
+def test_admin_redefine_mfa_com_auditoria():
+    admin, professor = criar_administrador(), criar_professor()
+    autenticador = ativar_mfa(professor)
+    requisicao = RequestFactory().post("/")
+    requisicao.user = admin
+    model_admin = AutenticadorAuditadoAdmin(Authenticator, site)
+    model_admin.delete_queryset(requisicao, Authenticator.objects.filter(pk=autenticador.pk))
+    outro = ativar_mfa(criar_professor())
+    model_admin.delete_model(requisicao, outro)
+    assert not Authenticator.objects.exists()
+    assert _tipos() == ["mfa_desativado", "mfa_desativado"]
+    assert set(EventoAuditoria.objects.values_list("ator_id", flat=True)) == {admin.pk}
+    assert not model_admin.has_add_permission(requisicao)
+    assert not model_admin.has_change_permission(requisicao)
+
+
+# ------------------------------------------------------------------ admin
+def test_admin_anonimo_vai_para_o_login_do_site(client):
+    resposta = client.get("/admin/", follow=True)
+    assert resposta.redirect_chain[-1][0].startswith(reverse("account_login"))
+
+
+def test_admin_recusa_quem_nao_e_administrador(entrar):
+    cliente = entrar(criar_professor())
+    assert cliente.get("/admin/login/").status_code == 403
+
+
+def test_admin_abre_para_o_administrador_com_mfa(entrar):
+    cliente = entrar(criar_administrador())
+    assert cliente.get("/admin/").status_code == 200
+    assert cliente.get("/admin/contas/usuario/").status_code == 200
+    assert cliente.get("/admin/contas/campus/add/").status_code == 200
+    assert cliente.get("/admin/nucleo/eventoauditoria/").status_code == 200
+    # Usuários e turmas só para consulta; mudanças passam pelas telas auditadas.
+    assert cliente.get("/admin/contas/usuario/add/").status_code == 403
+
+
+# ------------------------------------------------------------------ painel
+def test_painel_por_perfil(entrar):
+    assert "aguardando a aprovação do administrador" in (
+        entrar(criar_professor(aprovado=False)).get(reverse("contas:painel")).content.decode()
+    )
+    criar_professor(aprovado=False)
+    html = entrar(criar_administrador()).get(reverse("contas:painel")).content.decode()
+    assert "2 professores aguardando aprovação" in html

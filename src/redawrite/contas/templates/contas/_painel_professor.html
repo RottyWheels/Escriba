@@ -1,0 +1,13 @@
+<section class="mt-6" aria-labelledby="titulo-turmas">
+  <h2 id="titulo-turmas" class="text-xl font-semibold">Suas turmas</h2>
+  {% if pedidos_pendentes %}
+    <p class="mt-2">{{ pedidos_pendentes }} pedido{{ pedidos_pendentes|pluralize }} de entrada aguardando sua decisão.</p>
+  {% endif %}
+  <ul class="mt-2 list-disc pl-6">
+    {% for turma in turmas %}
+      <li>{{ turma.nome }} ({{ turma.campus }})</li>
+    {% empty %}
+      <li>Nenhuma turma ainda.</li>
+    {% endfor %}
+  </ul>
+</section>

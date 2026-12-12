@@ -1,0 +1,34 @@
+"""Adaptadores do django-allauth (ADR 0017)."""
+
+from allauth.account.adapter import DefaultAccountAdapter
+from allauth.mfa.adapter import DefaultMFAAdapter
+from allauth.mfa.models import Authenticator
+from django.utils import timezone
+
+from .models import Perfil
+from .servicos import VERSAO_TERMOS
+
+
+class AdaptadorDeConta(DefaultAccountAdapter):
+    def save_user(self, request, user, form, commit=True):
+        """Grava os campos do cadastro. Professor nasce pendente: só entra depois que
+        o administrador aprova (RN15). O aceite dos termos guarda a versão (ADR 0018)."""
+        user = super().save_user(request, user, form, commit=False)
+        dados = form.cleaned_data
+        user.nome = dados["nome"]
+        user.perfil = dados["perfil"]
+        user.matricula = dados["matricula"]
+        user.aceitou_termos_em = timezone.now()
+        user.versao_termos = VERSAO_TERMOS
+        if commit:
+            user.save()
+        return user
+
+
+class AdaptadorDeMFA(DefaultMFAAdapter):
+    def can_delete_authenticator(self, authenticator: Authenticator) -> bool:
+        """Professor e administrador não desligam o TOTP: o MFA é obrigatório (ADR 0017)."""
+        obrigatorio = authenticator.user.perfil in (Perfil.PROFESSOR, Perfil.ADMINISTRADOR)
+        if obrigatorio and authenticator.type == Authenticator.Type.TOTP:
+            return False
+        return super().can_delete_authenticator(authenticator)

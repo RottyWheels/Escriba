@@ -24,6 +24,7 @@ SECURE_SSL_REDIRECT = True
 # O healthcheck do contêiner fala HTTP direto com o gunicorn.
 SECURE_REDIRECT_EXEMPT = [r"^healthz$"]
 SESSION_COOKIE_SECURE = True
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"  # links nos emails do allauth
 CSRF_COOKIE_SECURE = True
 
 # HSTS sem preload no início (ADR 0017). Subdomínios ficam de fora até o domínio

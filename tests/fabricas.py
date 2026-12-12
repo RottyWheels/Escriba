@@ -2,6 +2,10 @@
 
 import itertools
 
+from allauth.account.models import EmailAddress
+from allauth.mfa.models import Authenticator
+from allauth.mfa.totp.internal.auth import generate_totp_secret
+from allauth.mfa.utils import encrypt
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
@@ -11,15 +15,28 @@ SENHA = "senha de teste longa"  # só para os testes
 _sequencia = itertools.count(1)
 
 
+def ativar_mfa(usuario) -> Authenticator:
+    autenticador, _ = Authenticator.objects.get_or_create(
+        user=usuario,
+        type=Authenticator.Type.TOTP,
+        defaults={"data": {"secret": encrypt(generate_totp_secret())}},
+    )
+    return autenticador
+
+
 def criar_usuario(perfil: str = Perfil.ALUNO, **campos):
+    """Cria o usuário com o email já verificado (exigência do allauth para entrar)."""
     n = next(_sequencia)
     campos.setdefault("email", f"{perfil}{n}@exemplo.edu.br")
     campos.setdefault("nome", f"{perfil.title()} {n}")
     email = campos.pop("email")
     manager = get_user_model().objects
     if perfil == Perfil.ADMINISTRADOR:
-        return manager.create_superuser(email, SENHA, **campos)
-    return manager.create_user(email, SENHA, perfil=perfil, **campos)
+        usuario = manager.create_superuser(email, SENHA, **campos)
+    else:
+        usuario = manager.create_user(email, SENHA, perfil=perfil, **campos)
+    EmailAddress.objects.create(user=usuario, email=usuario.email, verified=True, primary=True)
+    return usuario
 
 
 def criar_aluno(turma: Turma | None = None, *, aprovado: bool = True, **campos):

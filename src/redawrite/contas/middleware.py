@@ -1,0 +1,45 @@
+"""MFA obrigatório para professor e administrador (ADR 0017).
+
+O allauth oferece o MFA mas não obriga. Este middleware manda o professor ou o
+administrador sem TOTP ativo para a tela de ativação, e só libera o que for
+preciso para ativar: as telas do MFA, a reautenticação e a saída.
+"""
+
+from allauth.mfa.utils import is_mfa_enabled
+from django.contrib import messages
+from django.shortcuts import redirect
+
+from .models import Perfil
+
+PERFIS_COM_MFA = (Perfil.PROFESSOR, Perfil.ADMINISTRADOR)
+ROTAS_LIVRES = {
+    "account_logout",
+    "account_reauthenticate",
+    "healthz",
+    "inicio",
+    "contas:termos",
+}
+
+
+class MFAObrigatorioMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        user = request.user
+        if not user.is_authenticated or user.perfil not in PERFIS_COM_MFA:
+            return None
+        rota = request.resolver_match.view_name if request.resolver_match else ""
+        if rota in ROTAS_LIVRES or rota.startswith("mfa_"):
+            return None
+        if is_mfa_enabled(user):
+            return None
+        messages.warning(
+            request,
+            "Professores e administradores precisam ativar a verificação em duas etapas "
+            "antes de continuar.",
+        )
+        return redirect("mfa_activate_totp")

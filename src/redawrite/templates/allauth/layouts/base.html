@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% comment %}
+  As telas do django-allauth (login, cadastro, MFA...) usam o template base do
+  projeto, com o mesmo cabeçalho, mensagens e link de pular para o conteúdo.
+{% endcomment %}
+{% block titulo %}{% block head_title %}{% endblock head_title %}{% endblock titulo %}
+{% block head %}{% block extra_head %}{% endblock extra_head %}{% endblock head %}
+{% block conteudo %}
+  <div class="max-w-prose space-y-4 [&_input:not([type=checkbox]):not([type=radio])]:block [&_input:not([type=checkbox]):not([type=radio])]:w-full [&_input]:rounded [&_input]:border [&_input]:border-slate-400 [&_input]:px-2 [&_input]:py-1 [&_button]:rounded [&_button]:border [&_button]:border-slate-700 [&_button]:px-3 [&_button]:py-1 [&_h1]:text-2xl [&_h1]:font-bold [&_a]:underline">
+    {% block body %}{% block content %}{% endblock content %}{% endblock body %}
+  </div>
+{% endblock conteudo %}
+{% block scripts %}{% block extra_body %}{% endblock extra_body %}{% endblock scripts %}
