@@ -1,19 +1,24 @@
 """Matriz de autorização (ADR 0016 e 0017): perfil x view -> código HTTP.
 
 302 para o login quando anônimo; 403 para perfil sem permissão ou ação proibida;
-404 para objeto fora do escopo `visiveis_para`. Toda rota do módulo contas tem
-de estar na matriz; o teste de test_politicas.py confere as demais.
+404 para objeto fora do escopo `visiveis_para`. Toda rota dos módulos contas e
+atividades tem de estar na matriz; o teste de test_politicas.py confere as demais.
 """
 
 import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
+from escriba.atividades import servicos as atividades
+from escriba.atividades.urls import urlpatterns as rotas_de_atividades
 from escriba.contas.urls import urlpatterns as rotas_de_contas
 
 from .fabricas import (
     criar_administrador,
     criar_aluno,
+    criar_atividade,
     criar_professor,
+    criar_texto,
     criar_turma,
 )
 
@@ -45,56 +50,95 @@ ACAO_DO_ADMIN = _matriz(403, administrador=302)
 
 # (nome da rota, argumentos a partir do cenário, método, códigos por perfil)
 MATRIZ = [
-    ("termos", lambda c: [], "get", _matriz(200, anonimo=200)),
-    ("painel", lambda c: [], "get", _matriz(200)),
+    ("contas:termos", lambda c: [], "get", _matriz(200, anonimo=200)),
+    ("contas:painel", lambda c: [], "get", _matriz(200)),
     # Exclusão: quem pode é mandado reautenticar (302); o administrador, não (403).
-    ("excluir_conta", lambda c: [], "get", _matriz(302, administrador=403)),
-    ("pedir_turma", lambda c: [], "get", _matriz(403, aluno_sem_turma=200)),
-    ("turma_lista", lambda c: [], "get", SO_PROFESSOR),
-    ("turma_criar", lambda c: [], "get", SO_PROFESSOR),
-    ("turma_detalhe", lambda c: [c["turma"].pk], "get", DA_TURMA),
-    ("turma_editar", lambda c: [c["turma"].pk], "get", DA_TURMA),
-    ("turma_arquivar", lambda c: [c["turma"].pk], "get", DA_TURMA),
-    ("turma_excluir", lambda c: [c["turma"].pk], "get", DA_TURMA),
+    ("contas:excluir_conta", lambda c: [], "get", _matriz(302, administrador=403)),
+    ("contas:pedir_turma", lambda c: [], "get", _matriz(403, aluno_sem_turma=200)),
+    ("contas:turma_lista", lambda c: [], "get", SO_PROFESSOR),
+    ("contas:turma_criar", lambda c: [], "get", SO_PROFESSOR),
+    ("contas:turma_detalhe", lambda c: [c["turma"].pk], "get", DA_TURMA),
+    ("contas:turma_editar", lambda c: [c["turma"].pk], "get", DA_TURMA),
+    ("contas:turma_arquivar", lambda c: [c["turma"].pk], "get", DA_TURMA),
+    ("contas:turma_excluir", lambda c: [c["turma"].pk], "get", DA_TURMA),
     (
-        "turma_aprovar_aluno",
+        "contas:turma_aprovar_aluno",
         lambda c: [c["turma"].pk, c["aluno_pendente"].pk],
         "post",
         ACAO_NA_TURMA,
     ),
     (
-        "turma_recusar_aluno",
+        "contas:turma_recusar_aluno",
         lambda c: [c["turma"].pk, c["aluno_pendente"].pk],
         "post",
         ACAO_NA_TURMA,
     ),
-    ("turma_remover_aluno", lambda c: [c["turma"].pk, c["aluno"].pk], "post", ACAO_NA_TURMA),
-    ("professores_pendentes", lambda c: [], "get", SO_ADMIN),
-    ("professor_aprovar", lambda c: [c["professor_pendente"].pk], "post", ACAO_DO_ADMIN),
-    ("professor_recusar", lambda c: [c["professor_pendente"].pk], "post", ACAO_DO_ADMIN),
-    ("alunos", lambda c: [], "get", SO_ADMIN),
-    ("aluno_alterar_turma", lambda c: [c["aluno"].pk], "get", SO_ADMIN),
+    ("contas:turma_remover_aluno", lambda c: [c["turma"].pk, c["aluno"].pk], "post", ACAO_NA_TURMA),
+    ("contas:professores_pendentes", lambda c: [], "get", SO_ADMIN),
+    ("contas:professor_aprovar", lambda c: [c["professor_pendente"].pk], "post", ACAO_DO_ADMIN),
+    ("contas:professor_recusar", lambda c: [c["professor_pendente"].pk], "post", ACAO_DO_ADMIN),
+    ("contas:alunos", lambda c: [], "get", SO_ADMIN),
+    ("contas:aluno_alterar_turma", lambda c: [c["aluno"].pk], "get", SO_ADMIN),
+    # atividades e textos motivadores
+    ("atividades:texto_lista", lambda c: [], "get", SO_PROFESSOR),
+    ("atividades:texto_criar", lambda c: [], "get", SO_PROFESSOR),
+    ("atividades:texto_detalhe", lambda c: [c["texto_livre"].pk], "get", DA_TURMA),
+    ("atividades:texto_editar", lambda c: [c["texto_livre"].pk], "get", DA_TURMA),
+    ("atividades:texto_duplicar", lambda c: [c["texto_livre"].pk], "post", ACAO_NA_TURMA),
+    ("atividades:texto_excluir", lambda c: [c["texto_livre"].pk], "get", DA_TURMA),
+    # A imagem segue o escopo do texto: quem não o vê recebe 404.
+    (
+        "atividades:texto_imagem",
+        lambda c: [c["texto"].pk],
+        "get",
+        _matriz(404, aluno=200, professor=200),
+    ),
+    ("atividades:atividade_lista", lambda c: [], "get", SO_PROFESSOR),
+    ("atividades:atividade_criar", lambda c: [], "get", SO_PROFESSOR),
+    (
+        "atividades:atividade_detalhe",
+        lambda c: [c["atividade"].pk],
+        "get",
+        _matriz(403, aluno=200, professor=200, outro_professor=404),
+    ),
+    ("atividades:atividade_editar", lambda c: [c["atividade"].pk], "get", DA_TURMA),
+    (
+        "atividades:minhas_atividades",
+        lambda c: [],
+        "get",
+        _matriz(403, aluno_sem_turma=200, aluno_pendente=200, aluno=200),
+    ),
 ]
 
 # Objetos fora do escopo, para perfis que teriam acesso à rota.
 FORA_DO_ESCOPO = [
     # aluno de outra turma, pela turma do professor
-    ("turma_aprovar_aluno", lambda c: [c["turma"].pk, c["aluno_de_outra"].pk], "professor"),
-    ("turma_remover_aluno", lambda c: [c["turma"].pk, c["aluno_de_outra"].pk], "professor"),
+    ("contas:turma_aprovar_aluno", lambda c: [c["turma"].pk, c["aluno_de_outra"].pk], "professor"),
+    ("contas:turma_remover_aluno", lambda c: [c["turma"].pk, c["aluno_de_outra"].pk], "professor"),
     # turma que não existe
-    ("turma_detalhe", lambda c: [999_999], "professor"),
+    ("contas:turma_detalhe", lambda c: [999_999], "professor"),
     # o alvo não é professor nem aluno, conforme a rota
-    ("professor_aprovar", lambda c: [c["aluno"].pk], "administrador"),
-    ("aluno_alterar_turma", lambda c: [c["professor"].pk], "administrador"),
+    ("contas:professor_aprovar", lambda c: [c["aluno"].pk], "administrador"),
+    ("contas:aluno_alterar_turma", lambda c: [c["professor"].pk], "administrador"),
+    # atividade de outra turma, para o aluno; texto que não existe
+    ("atividades:atividade_detalhe", lambda c: [c["atividade_de_outra"].pk], "aluno"),
+    ("atividades:texto_detalhe", lambda c: [999_999], "professor"),
 ]
 
 
 @pytest.fixture
-def cenario():
+def cenario(settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
     professor = criar_professor()
     outro_professor = criar_professor()
     turma = criar_turma(professor)
     outra_turma = criar_turma(outro_professor)
+    texto = atividades.criar_texto(
+        professor,
+        titulo="Charge",
+        imagem=SimpleUploadedFile("c.png", b"\x89PNG\r\n\x1a\n" + bytes(32)),
+        imagem_descricao="Charge sobre o tema",
+    )
     return {
         "anonimo": None,
         "aluno_sem_turma": criar_aluno(),
@@ -106,13 +150,17 @@ def cenario():
         "outro_professor": outro_professor,
         "administrador": criar_administrador(),
         "turma": turma,
+        "texto": texto,
+        "texto_livre": criar_texto(professor),
+        "atividade": criar_atividade(professor, turmas=[turma], textos=[texto]),
+        "atividade_de_outra": criar_atividade(outro_professor, turmas=[outra_turma]),
     }
 
 
 def _requisitar(client, entrar, cenario, perfil, rota, argumentos, metodo):
     if cenario[perfil] is not None:
         client = entrar(cenario[perfil])
-    url = reverse(f"contas:{rota}", args=argumentos(cenario))
+    url = reverse(rota, args=argumentos(cenario))
     return getattr(client, metodo)(url)
 
 
@@ -138,8 +186,10 @@ def test_acao_que_muda_estado_nao_aceita_get(entrar, cenario):
     assert cliente.get(url).status_code == 405
 
 
-def test_toda_rota_de_contas_esta_na_matriz():
+def test_toda_rota_de_contas_e_atividades_esta_na_matriz():
     na_matriz = {rota for rota, *_ in MATRIZ}
-    faltando = {padrao.name for padrao in rotas_de_contas} - na_matriz
+    rotas = [("contas", rotas_de_contas), ("atividades", rotas_de_atividades)]
+    todas = {f"{modulo}:{padrao.name}" for modulo, padroes in rotas for padrao in padroes}
+    faltando = todas - na_matriz
     assert faltando == set(), f"Rotas sem linha na matriz de autorização: {sorted(faltando)}"
     assert all(set(esperado) == set(PERFIS) for *_, esperado in MATRIZ)
