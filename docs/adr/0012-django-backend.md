@@ -1,13 +1,13 @@
 # ADR 0012: Django como framework do backend
 
-- **Status:** Aceita (estratégia de versão provisória)
+- **Status:** Aceita
 - **Data:** 2026-12-12
 - **Tipo:** Tecnologia
 - **Decisões relacionadas:** ADR 0001 a ADR 0011
 
 ## Contexto
 
-O ADR 0011 definiu o RedaWrite como um monólito modular com quatro módulos: contas e turmas, atividades, redações e correção. As características motoras são segurança (ADR 0001), integridade de dados (ADR 0002) e testabilidade (ADR 0003), com a viabilidade (ADR 0010) como limite. O RNF11 exige tecnologia com suporte ativo de segurança na data de entrega.
+O ADR 0011 definiu o RedaWrite como um monólito modular com quatro módulos: contas e turmas, atividades, redações e correção. As características motoras são segurança (ADR 0001), integridade de dados (ADR 0002) e testabilidade (ADR 0003), com a viabilidade (ADR 0010) como limite. O RNF11 exige tecnologia com suporte ativo de segurança. O TCC original já foi entregue; a reformulação é um projeto pessoal, sem data de entrega, então o que importa é um suporte longo.
 
 Foram comparadas cinco opções, com versões e datas de suporte conferidas em 12/12/2026:
 
@@ -32,7 +32,7 @@ O backend do RedaWrite será feito em Django.
 - A autorização centralizada (ADR 0001) fica num pacote comum chamado por todas as views; não depende só dos decoradores de login do Django.
 - O painel de administração do Django atende a aprovação de contas de professor (RF30).
 
-**Versão (provisória):** começar na Django 6.1 e atualizar para a 6.2 LTS quando ela sair, em abril de 2027. A 5.2 LTS (segurança até 30/04/2028) fica como alternativa se a atualização no meio do TCC for um risco. A estratégia será revista quando a data de entrega do TCC for definida.
+**Versão:** começar na Django 6.1 (segurança até 31/12/2027) e atualizar para a 6.2 LTS quando ela sair, em abril de 2027, com segurança até abril de 2030. Depois disso, seguir o novo ciclo anual do Django, com versões de três anos de suporte a partir de 2028.
 
 ## Consequências
 
@@ -49,7 +49,7 @@ O backend do RedaWrite será feito em Django.
 - Django não impõe fronteiras entre apps; elas dependem do import-linter e de disciplina (ADR 0011).
 - O framework não impede o erro que o sistema antigo cometeu, de esquecer a checagem de dono; a camada de autorização precisa ser construída e testada.
 - A tela de correção, com marcadores sobre texto e PDF, exige JavaScript além dos templates do Django.
-- Uma atualização de versão (6.1 para 6.2) é provável durante o TCC.
+- Uma atualização de versão (6.1 para 6.2 LTS) está prevista para 2027.
 - O PyMuPDF é distribuído sob licença AGPL ou comercial; se for usado, a licença precisa ser compatível com a do projeto.
 
 ## Como medir (fitness functions)
@@ -64,3 +64,7 @@ O backend do RedaWrite será feito em Django.
 - endoflife.date, Django: https://endoflife.date/django
 - Django is moving to an annual release cycle: https://djangoproject.com/weblog/2026/aug/10/annual-release-cycle
 - import-linter: https://import-linter.readthedocs.io/
+
+## Revisões
+
+- 2026-12-12: a estratégia de versão deixou de ser provisória. O TCC já foi entregue e o projeto não tem prazo, então a meta é a 6.2 LTS, começando na 6.1.

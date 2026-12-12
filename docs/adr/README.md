@@ -31,7 +31,7 @@ Estilos comparados e descartados: camadas, baseada em serviços, microkernel, mi
 
 | ADR | Decisão |
 | --- | --- |
-| [0012](0012-django-backend.md) | Django como framework do backend (versão provisória: 6.1, depois 6.2 LTS) |
+| [0012](0012-django-backend.md) | Django como framework do backend (6.1, depois 6.2 LTS) |
 | [0013](0013-frontend.md) | Frontend com templates Django, HTMX 2, Alpine.js, PDF.js e Tailwind CSS 4 |
 
 Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, Laravel, NestJS e Ruby on Rails. Opções de frontend descartadas: SPA (React, Vue, Svelte), bibliotecas de anotação dependentes de React ou pagas, Bootstrap, daisyUI, Pico CSS e Open Props.
