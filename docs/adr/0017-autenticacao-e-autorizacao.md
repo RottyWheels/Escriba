@@ -91,3 +91,4 @@ A segurança é a primeira característica motora (ADR 0001). No sistema antigo,
 ## Revisões
 
 - 2026-12-12: pendência resolvida: o login é por email, para todos os perfis (decisão do Edwu).
+- 2026-12-12: pendência do ECA Digital resolvida pelo ADR 0020. O aluno declara ter 12 anos ou mais ao aceitar os termos, a data de nascimento não é coletada e toda conta de aluno é tratada como de adolescente. A entrada do aluno na turma passa a depender de aprovação do professor da turma (decisão do Edwu), e o escopo `visiveis_para(aluno)` só considera a turma depois de aprovada. A auditoria ganha os eventos `aluno_turma_solicitada`, `aluno_turma_aprovada`, `aluno_turma_recusada` e `denuncia_registrada`.
