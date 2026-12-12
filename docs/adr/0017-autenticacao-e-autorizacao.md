@@ -13,7 +13,7 @@ A segurança é a primeira característica motora (ADR 0001). No sistema antigo,
 
 **Autenticação**
 
-- Modelo de usuário customizado desde a primeira migração (detalhes no ADR 0018).
+- Login por email: modelo de usuário customizado desde a primeira migração, com `USERNAME_FIELD = 'email'` e email obrigatório e único para todos os perfis (detalhes no ADR 0018). A matrícula continua guardada, mas não serve para entrar.
 - django-allauth 65.23.1 com verificação de email obrigatória. Redefinição de senha só pelo allauth, com os limites de `ACCOUNT_RATE_LIMITS` e `PASSWORD_RESET_TIMEOUT = 3600`. Sem django-ratelimit, django-axes ou pwned-passwords-django.
 - Senhas com Argon2 (`argon2-cffi`), numa subclasse do hasher com cerca de 19 MiB de memória, `time_cost = 2` e `parallelism = 1`, para caber na instância de 2 GB (ADR 0015). Mínimo de 12 caracteres.
 - MFA pelo allauth (TOTP com 10 códigos de recuperação, passkey opcional), **obrigatório para professor e administrador** por um middleware próprio, porque o allauth não obriga. O login do `/admin/` passa pelo mesmo fluxo (`admin.site.login = secure_admin_login(...)`). O administrador só redefine o MFA de alguém depois de confirmar a pessoa por outro canal, e isso é auditado. Aluno não tem 2FA na versão 1.
@@ -70,7 +70,6 @@ A segurança é a primeira característica motora (ADR 0001). No sistema antigo,
 
 ## Pendências
 
-- **Campo de login:** o documento de autenticação propõe login por email; a revisão do modelo de dados (ADR 0018) propõe `USERNAME_FIELD = 'matricula'`, com email obrigatório para professor e administrador. Falta o Edwu decidir.
 - Avaliar o ECA Digital (Lei 15.211/2025) antes de abrir o sistema ao público.
 - Divergência resolvida a favor do ADR 0019: o documento de autenticação propunha nginx com `X-Accel-Redirect`; o deploy usa Caddy com `FileResponse`.
 
@@ -88,3 +87,7 @@ A segurança é a primeira característica motora (ADR 0001). No sistema antigo,
 - Django, Content Security Policy: https://docs.djangoproject.com/en/6.1/ref/csp/
 - pikepdf: https://pikepdf.readthedocs.io/
 - OWASP ASVS: https://owasp.org/www-project-application-security-verification-standard/
+
+## Revisões
+
+- 2026-12-12: pendência resolvida: o login é por email, para todos os perfis (decisão do Edwu).
