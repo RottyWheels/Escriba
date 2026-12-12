@@ -45,5 +45,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0016](0016-testes-e-ci.md) | Testes com pytest-django contra PostgreSQL, matriz de autorização, E2E com Playwright e axe-core, CI no GitHub Actions |
 | [0017](0017-autenticacao-e-autorizacao.md) | Autenticação com django-allauth e MFA obrigatório para professor e admin, autorização por QuerySets com escopo, PDFs sanitizados com pikepdf |
 | [0018](0018-modelo-de-dados.md) | Modelo de dados com 12 tabelas, regras declaradas no banco e só dois gatilhos |
+| [0019](0019-repositorio-e-deploy.md) | Repositório público com pacote único em `src/redawrite/`, Docker Compose com Caddy e deploy aprovado pelo GitHub Actions |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".
