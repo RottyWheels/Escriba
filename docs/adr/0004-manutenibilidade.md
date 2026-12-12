@@ -8,7 +8,7 @@
 
 ## Contexto
 
-O sistema antigo ficou preso em uma versão de framework sem suporte (RNF11) e com código difícil de corrigir. Como é um TCC que outra pessoa pode continuar, o código precisa ser legível e dividido por responsabilidade. Trocar de banco sem mudar o modelo (RNF06) também é manutenção.
+O sistema antigo ficou preso em uma versão de framework sem suporte (RNF11) e com código difícil de corrigir. Como é um projeto pessoal de longo prazo, que pode ficar parado por meses e ser retomado (pelo autor ou por outra pessoa, já que o repositório é público), o código precisa ser legível e dividido por responsabilidade. Trocar de banco sem mudar o modelo (RNF06) também é manutenção.
 
 ## Decisão
 
@@ -36,3 +36,7 @@ O código é organizado em módulos com fronteiras claras (contas, atividades, r
 
 - RICHARDS, Mark; FORD, Neal. *Fundamentals of Software Architecture*. O'Reilly.
 - Documento de características arquiteturais: https://claude.ai/artifact/V72uUezWcaxvGEkop2Ug4R · Requisitos: https://claude.ai/artifact/A2AdpfEKo1jRa8aYsERW3k
+
+## Revisões
+
+- 2026-12-12: o TCC já foi entregue e a reformulação é um projeto pessoal, sem prazo; a menção ao prazo do TCC foi retirada.
