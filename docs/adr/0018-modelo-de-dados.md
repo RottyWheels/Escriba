@@ -85,11 +85,11 @@ O app `nucleo` guarda a auditoria e o registro de ganchos de exclusão, ao lado 
 - Sem histórico de envios, não dá para ver o que o aluno enviou antes do último envio.
 - Os dois gatilhos são SQL fora do ORM e precisam de testes próprios.
 
-## Pendências
+## Regras de negócio decididas
 
-As respostas abaixo são recomendações da revisão e ainda não foram confirmadas pelo Edwu. O modelo foi desenhado assumindo cada uma:
+As sete perguntas da revisão foram respondidas pelo Edwu em 2026-12-12, aprovando as recomendações:
 
-1. Nota de aluno excluído: apagar tudo; a auditoria guarda só ids.
+1. Nota de aluno excluído: segue a LGPD (art. 16 e art. 18, VI): a conta, as redações, as correções e as notas são apagadas; a auditoria guarda só ids, sem dados pessoais nem valores de nota.
 2. Texto motivador em uso: editável até alguma atividade que o usa começar; depois, somente leitura, com opção de duplicar.
 3. Prazo publicado: pode mudar, auditado e nunca para antes de agora.
 4. Turma que troca de professor: o autor das atividades e correções não muda; o acesso segue o professor atual da turma gravada na redação.
@@ -113,3 +113,4 @@ As respostas abaixo são recomendações da revisão e ainda não foram confirma
 ## Revisões
 
 - 2026-12-12: o login passou a ser por email (decisão do Edwu, ADR 0017): `USERNAME_FIELD = 'email'` e email obrigatório e único para todos, em vez de login por matrícula. As 7 respostas da seção Pendências continuam sem confirmação.
+- 2026-12-12: as sete perguntas da revisão foram decididas pelo Edwu, todas conforme a recomendação; a da nota de aluno excluído tem como base a LGPD. A seção Pendências virou "Regras de negócio decididas".
