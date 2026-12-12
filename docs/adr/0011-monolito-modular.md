@@ -7,7 +7,7 @@
 
 ## Contexto
 
-O RedaWrite tem três características motoras: segurança (ADR 0001), integridade de dados (ADR 0002) e testabilidade (ADR 0003). A viabilidade (ADR 0010) funciona como limite: o sistema é gratuito e será construído por uma pessoa dentro do prazo do TCC. A carga é de um campus, concentrada perto dos prazos das atividades.
+O RedaWrite tem três características motoras: segurança (ADR 0001), integridade de dados (ADR 0002) e testabilidade (ADR 0003). A viabilidade (ADR 0010) funciona como limite: o sistema é gratuito e é construído e mantido por uma pessoa, como projeto pessoal. A carga é de um campus, concentrada perto dos prazos das atividades.
 
 Foram comparados três estilos do catálogo de Richards e Ford: monólito modular, arquitetura em camadas e arquitetura baseada em serviços. Microkernel, microsserviços, orientada a eventos, pipeline e baseada em espaço foram descartados. A comparação completa está no documento de estilos arquiteturais.
 
@@ -66,3 +66,7 @@ Regras:
 
 - RICHARDS, Mark; FORD, Neal. *Fundamentals of Software Architecture*. O'Reilly.
 - Documento de estilos arquiteturais: https://claude.ai/artifact/TeSrhVrkwh1VaDFsaT1f9G
+
+## Revisões
+
+- 2026-12-12: o TCC já foi entregue e a reformulação é um projeto pessoal, sem prazo; a menção ao prazo do TCC foi retirada.
