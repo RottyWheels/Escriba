@@ -379,3 +379,34 @@ def test_politicas_do_aluno():
     assert politicas.pode_ver_atividades_da_turma(criar_aluno(turma))
     assert not politicas.pode_ver_atividades_da_turma(criar_aluno(turma, aprovado=False))
     assert not politicas.pode_ver_atividades_da_turma(turma.professor)
+
+
+# --------------------------------------------------------------- LGPD
+def test_exclusao_do_aluno_nao_mexe_nas_atividades():
+    """O aluno não é dono de nada em atividades: nenhum gancho de exclusão é preciso."""
+    from escriba.contas.servicos import excluir_conta
+
+    turma = criar_turma()
+    atividade = criar_atividade(turma.professor, turmas=[turma])
+    aluno = criar_aluno(turma)
+    excluir_conta(aluno)
+    assert Atividade.objects.filter(pk=atividade.pk).exists()
+
+
+def test_professor_anonimizado_mantem_atividades_textos_e_imagens(midia):
+    """ADR 0018: a conta do professor é anonimizada; o que ele criou fica, sem órfãos."""
+    from escriba.contas.servicos import excluir_conta
+
+    professor = criar_professor()
+    texto = servicos.criar_texto(professor, titulo="T", imagem=_imagem(), imagem_descricao="d")
+    turma = criar_turma(professor)
+    atividade = criar_atividade(professor, turmas=[turma], textos=[texto])
+    excluir_conta(professor)
+    atividade.refresh_from_db()
+    texto.refresh_from_db()
+    assert atividade.autor.nome == "Conta excluída"
+    assert texto.autor_id == professor.pk
+    assert _arquivos(midia) == [texto.imagem_nome.split("/")[-1]]
+    # O aluno da turma (arquivada) segue lendo a atividade.
+    aluno = criar_aluno(turma)
+    assert atividade in Atividade.objects.visiveis_para(aluno)
