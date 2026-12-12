@@ -1,9 +1,11 @@
 """Modelos do módulo contas. Uso interno: outros módulos usam servicos.py.
 
-O usuário customizado entra antes da primeira migração (ADR 0017 e 0018).
-Turma, campus e o vínculo aluno-turma (`turma_id`, `turma_aprovada_em`) chegam
-quando o módulo for implementado.
+Tabelas `contas_campus`, `contas_turma` e `contas_usuario` (ADR 0018). Cada
+modelo tem um QuerySet com `visiveis_para(user)`, a primeira das três camadas
+de autorização (ADR 0017): esquecer o filtro devolve nada, não tudo.
 """
+
+import secrets
 
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
@@ -29,7 +31,141 @@ def normalizar_email(email: str) -> str:
     return email.strip().lower()
 
 
-class UsuarioManager(BaseUserManager["Usuario"]):
+def _e_ativo(user) -> bool:
+    return bool(user.is_authenticated and user.is_active)
+
+
+def _e_administrador(user) -> bool:
+    return _e_ativo(user) and user.perfil == Perfil.ADMINISTRADOR
+
+
+def _e_professor_aprovado(user) -> bool:
+    return (
+        _e_ativo(user)
+        and user.perfil == Perfil.PROFESSOR
+        and user.professor_aprovado_em is not None
+    )
+
+
+# ------------------------------------------------------------------ campus
+class CampusQuerySet(models.QuerySet):
+    def visiveis_para(self, user) -> "CampusQuerySet":
+        if _e_administrador(user) or _e_professor_aprovado(user):
+            return self.all()
+        return self.none()
+
+
+class Campus(models.Model):
+    nome = models.CharField("nome", max_length=150, unique=True)
+    criado_em = models.DateTimeField("criado em", auto_now_add=True)
+    atualizado_em = models.DateTimeField("atualizado em", auto_now=True)
+
+    objects = CampusQuerySet.as_manager()
+
+    class Meta:
+        db_table = "contas_campus"
+        verbose_name = "campus"
+        verbose_name_plural = "campi"
+        ordering = ["nome"]
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(nome=""), name="contas_campus_nome"),
+        ]
+
+    def __str__(self) -> str:
+        return self.nome
+
+
+# ------------------------------------------------------------------- turma
+# Sem letras e números que se confundem (O e 0, I e 1), para o aluno digitar.
+ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+TAMANHO_CODIGO = 8
+
+
+def gerar_codigo_turma() -> str:
+    """Código de entrada que o professor passa aos alunos da turma."""
+    return "".join(secrets.choice(ALFABETO_CODIGO) for _ in range(TAMANHO_CODIGO))
+
+
+def normalizar_codigo(codigo: str) -> str:
+    return "".join(codigo.split()).upper()
+
+
+class TurmaQuerySet(models.QuerySet):
+    def ativas(self) -> "TurmaQuerySet":
+        return self.filter(arquivada_em__isnull=True)
+
+    def visiveis_para(self, user) -> "TurmaQuerySet":
+        """Administrador vê todas; professor, as suas; aluno, só a própria depois de
+        aprovada. Entrada pendente ou recusada não mostra nada da turma (ADR 0020)."""
+        if _e_administrador(user):
+            return self.all()
+        if _e_professor_aprovado(user):
+            return self.filter(professor=user)
+        if _e_ativo(user) and user.perfil == Perfil.ALUNO and user.turma_aprovada_em is not None:
+            return self.filter(pk=user.turma_id)
+        return self.none()
+
+
+class Turma(models.Model):
+    nome = models.CharField("nome", max_length=100)
+    campus = models.ForeignKey(
+        Campus, verbose_name="campus", on_delete=models.PROTECT, related_name="turmas"
+    )
+    # Só professor aprovado pode ser professor da turma. A regra olha outra linha,
+    # então fica no serviço e nos testes, não num CHECK (ADR 0018).
+    professor = models.ForeignKey(
+        "Usuario",
+        verbose_name="professor",
+        on_delete=models.PROTECT,
+        related_name="turmas_lecionadas",
+    )
+    codigo = models.CharField(
+        "código de entrada",
+        max_length=TAMANHO_CODIGO,
+        unique=True,
+        default=gerar_codigo_turma,
+        editable=False,
+    )
+    arquivada_em = models.DateTimeField("arquivada em", null=True, blank=True)
+    criado_em = models.DateTimeField("criado em", auto_now_add=True)
+    atualizado_em = models.DateTimeField("atualizado em", auto_now=True)
+
+    objects = TurmaQuerySet.as_manager()
+
+    class Meta:
+        db_table = "contas_turma"
+        verbose_name = "turma"
+        verbose_name_plural = "turmas"
+        ordering = ["nome", "id"]
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(nome=""), name="contas_turma_nome"),
+        ]
+
+    def __str__(self) -> str:
+        return self.nome
+
+    @property
+    def arquivada(self) -> bool:
+        return self.arquivada_em is not None
+
+
+# ----------------------------------------------------------------- usuário
+class UsuarioQuerySet(models.QuerySet):
+    def visiveis_para(self, user) -> "UsuarioQuerySet":
+        """Administrador vê todos; professor aprovado, a si e aos alunos (pendentes ou
+        não) das suas turmas; os demais, só a si mesmos. Aluno nunca vê colegas."""
+        if _e_administrador(user):
+            return self.all()
+        if _e_professor_aprovado(user):
+            return self.filter(
+                models.Q(pk=user.pk) | models.Q(perfil=Perfil.ALUNO, turma__professor=user)
+            )
+        if _e_ativo(user):
+            return self.filter(pk=user.pk)
+        return self.none()
+
+
+class UsuarioManager(BaseUserManager.from_queryset(UsuarioQuerySet)):
     use_in_migrations = True
 
     @classmethod
@@ -79,6 +215,19 @@ class Usuario(AbstractBaseUser):
     is_staff = models.BooleanField("acessa o admin", default=False)
     aceitou_termos_em = models.DateTimeField("aceitou os termos em", null=True, blank=True)
     versao_termos = models.CharField("versão dos termos", max_length=20, blank=True)
+    # Professor só usa o sistema depois de aprovado pelo administrador (RN15).
+    professor_aprovado_em = models.DateTimeField("professor aprovado em", null=True, blank=True)
+    # Vínculo aluno-turma (ADR 0018 e 0020): o pedido grava a turma, e a entrada só
+    # vale depois que o professor aprova (turma_aprovada_em preenchido).
+    turma = models.ForeignKey(
+        Turma,
+        verbose_name="turma",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="alunos",
+    )
+    turma_aprovada_em = models.DateTimeField("entrada na turma aprovada em", null=True, blank=True)
     criado_em = models.DateTimeField("criado em", auto_now_add=True)
     atualizado_em = models.DateTimeField("atualizado em", auto_now=True)
 
@@ -109,10 +258,31 @@ class Usuario(AbstractBaseUser):
                 condition=models.Q(aceitou_termos_em__isnull=True) | ~models.Q(versao_termos=""),
                 name="contas_usuario_termos_com_versao",
             ),
+            models.CheckConstraint(
+                condition=models.Q(turma_aprovada_em__isnull=True) | models.Q(turma__isnull=False),
+                name="contas_usuario_turma_aprovada_com_turma",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(turma__isnull=True) | models.Q(perfil=Perfil.ALUNO),
+                name="contas_usuario_turma_so_aluno",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(professor_aprovado_em__isnull=True)
+                | models.Q(perfil=Perfil.PROFESSOR),
+                name="contas_usuario_aprovacao_so_professor",
+            ),
         ]
 
     def __str__(self) -> str:
         return self.email
+
+    @property
+    def professor_pendente(self) -> bool:
+        return self.perfil == Perfil.PROFESSOR and self.professor_aprovado_em is None
+
+    @property
+    def entrada_pendente(self) -> bool:
+        return self.turma_id is not None and self.turma_aprovada_em is None
 
     def clean(self) -> None:
         super().clean()
