@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block titulo %}Professores aguardando aprovação{% endblock %}
+
+{% block conteudo %}
+  <h1 class="text-2xl font-bold">Professores aguardando aprovação</h1>
+  <p class="mt-2 max-w-prose">
+    Confirme pelo SIAPE ou por outro canal que a pessoa é professora antes de aprovar.
+    A recusa desativa a conta e encerra as sessões dela.
+  </p>
+  <table class="mt-4 w-full text-left">
+    <caption class="sr-only">Professores pendentes</caption>
+    <thead>
+      <tr><th scope="col">Nome</th><th scope="col">Email</th><th scope="col">SIAPE</th><th scope="col">Cadastro</th><th scope="col">Ações</th></tr>
+    </thead>
+    <tbody>
+      {% for professor in professores %}
+        <tr>
+          <td>{{ professor.nome }}</td>
+          <td>{{ professor.email }}</td>
+          <td>{{ professor.matricula|default:"—" }}</td>
+          <td>{{ professor.criado_em|date:"d/m/Y" }}</td>
+          <td class="space-x-2">
+            {% url 'contas:professor_aprovar' professor.pk as url_aprovar %}
+            {% url 'contas:professor_recusar' professor.pk as url_recusar %}
+            {% include "contas/_botao_post.html" with url=url_aprovar rotulo="Aprovar" descricao="Aprovar "|add:professor.nome %}
+            {% include "contas/_botao_post.html" with url=url_recusar rotulo="Recusar" descricao="Recusar "|add:professor.nome %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">Nenhum professor aguardando aprovação.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

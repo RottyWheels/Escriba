@@ -7,4 +7,59 @@ app_name = "contas"
 urlpatterns = [
     path("termos/", views.termos, name="termos"),
     path("painel/", views.PainelView.as_view(), name="painel"),
+    path("conta/excluir/", views.ExcluirContaView.as_view(), name="excluir_conta"),
+    # aluno
+    path("turma/entrar/", views.PedirTurmaView.as_view(), name="pedir_turma"),
+    # professor
+    path("turmas/", views.TurmaListaView.as_view(), name="turma_lista"),
+    path("turmas/nova/", views.TurmaCriarView.as_view(), name="turma_criar"),
+    path("turmas/<int:pk>/", views.TurmaDetalheView.as_view(), name="turma_detalhe"),
+    path("turmas/<int:pk>/editar/", views.TurmaEditarView.as_view(), name="turma_editar"),
+    path(
+        "turmas/<int:pk>/arquivar/",
+        views.TurmaAcaoView.as_view(acao="arquivar"),
+        name="turma_arquivar",
+    ),
+    path(
+        "turmas/<int:pk>/excluir/",
+        views.TurmaAcaoView.as_view(acao="excluir"),
+        name="turma_excluir",
+    ),
+    path(
+        "turmas/<int:pk>/alunos/<int:aluno_pk>/aprovar/",
+        views.DecisaoDeEntradaView.as_view(acao="aprovar"),
+        name="turma_aprovar_aluno",
+    ),
+    path(
+        "turmas/<int:pk>/alunos/<int:aluno_pk>/recusar/",
+        views.DecisaoDeEntradaView.as_view(acao="recusar"),
+        name="turma_recusar_aluno",
+    ),
+    path(
+        "turmas/<int:pk>/alunos/<int:aluno_pk>/remover/",
+        views.DecisaoDeEntradaView.as_view(acao="remover"),
+        name="turma_remover_aluno",
+    ),
+    # administrador
+    path(
+        "administracao/professores/",
+        views.ProfessoresPendentesView.as_view(),
+        name="professores_pendentes",
+    ),
+    path(
+        "administracao/professores/<int:pk>/aprovar/",
+        views.DecisaoDeProfessorView.as_view(acao="aprovar"),
+        name="professor_aprovar",
+    ),
+    path(
+        "administracao/professores/<int:pk>/recusar/",
+        views.DecisaoDeProfessorView.as_view(acao="recusar"),
+        name="professor_recusar",
+    ),
+    path("administracao/alunos/", views.AlunosView.as_view(), name="alunos"),
+    path(
+        "administracao/alunos/<int:pk>/turma/",
+        views.AlterarTurmaDoAlunoView.as_view(),
+        name="aluno_alterar_turma",
+    ),
 ]

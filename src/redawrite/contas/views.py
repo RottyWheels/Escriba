@@ -1,15 +1,42 @@
-"""Views do módulo contas. A regra fica em `politicas` e `servicos`; aqui só HTTP."""
+"""Views do módulo contas. A regra fica em `politicas` e `servicos`; aqui só HTTP.
 
+Ordem das checagens (ADR 0017): anônimo vai para o login (middleware); perfil
+sem permissão recebe 403 (mixin); objeto fora do escopo `visiveis_para` recebe
+404; ação proibida sobre um objeto visível recebe 403.
+"""
+
+from allauth.account.decorators import reauthentication_required
+from django.contrib import messages
+from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_not_required
+from django.core.exceptions import PermissionDenied
+from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
+from django.utils.decorators import method_decorator
+from django.utils.functional import cached_property
 from django.views.decorators.http import require_GET
-from django.views.generic import TemplateView
+from django.views.generic import (
+    CreateView,
+    DetailView,
+    FormView,
+    ListView,
+    TemplateView,
+    UpdateView,
+    View,
+)
 
-from . import politicas
-from .mixins import PoliticaMixin
-from .models import Turma, Usuario
-from .servicos import VERSAO_TERMOS
+from . import politicas, servicos
+from .formularios import (
+    FormularioDeCodigo,
+    FormularioDeExclusao,
+    FormularioDeTrocaDeTurma,
+    FormularioDeTurma,
+)
+from .mixins import AdministradorMixin, AlunoMixin, PoliticaMixin, ProfessorMixin
+from .models import Campus, Perfil, Turma, Usuario
+from .servicos import VERSAO_TERMOS, ErroDeRegra
 
 
 @login_not_required
@@ -35,10 +62,292 @@ class PainelView(PoliticaMixin, TemplateView):
                 .count()
             )
         elif politicas.e_administrador(user):
-            contexto["professores_pendentes"] = Usuario.objects.filter(
-                perfil="professor", is_active=True, professor_aprovado_em__isnull=True
-            ).count()
+            contexto["professores_pendentes"] = _professores_pendentes(user).count()
         elif politicas.e_aluno(user):
             # A turma só aparece depois de aprovada (ADR 0020).
             contexto["turma"] = Turma.objects.visiveis_para(user).first()
+            contexto["pode_pedir_turma"] = politicas.pode_pedir_turma(user, user.turma)
         return contexto
+
+
+# ------------------------------------------------------------- professor
+class TurmaListaView(ProfessorMixin, ListView):
+    template_name = "contas/turma_lista.html"
+    context_object_name = "turmas"
+
+    def get_queryset(self):
+        return Turma.objects.visiveis_para(self.request.user).select_related("campus")
+
+
+class TurmaCriarView(ProfessorMixin, CreateView):
+    form_class = FormularioDeTurma
+    template_name = "contas/turma_form.html"
+
+    def get_form_kwargs(self):
+        return {
+            **super().get_form_kwargs(),
+            "campi": Campus.objects.visiveis_para(self.request.user),
+        }
+
+    def form_valid(self, form):
+        form.instance.professor = self.request.user
+        messages.success(self.request, "Turma criada. Passe o código de entrada aos alunos.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("contas:turma_detalhe", args=[self.object.pk])
+
+
+class TurmaDoProfessorMixin(ProfessorMixin):
+    """Busca a turma pelo escopo do professor: turma de outro professor dá 404."""
+
+    @cached_property
+    def turma(self) -> Turma:
+        return get_object_or_404(
+            Turma.objects.visiveis_para(self.request.user).select_related("campus"),
+            pk=self.kwargs["pk"],
+        )
+
+    def get_object(self, queryset=None):
+        return self.turma
+
+    def checar_objeto(self) -> None:
+        self.turma  # noqa: B018  (404 se a turma estiver fora do escopo)
+
+
+class TurmaAlteravelMixin(TurmaDoProfessorMixin):
+    """Editar, arquivar e excluir: só turma não arquivada; arquivada dá 403."""
+
+    def checar_objeto(self) -> None:
+        if not politicas.pode_alterar_turma(self.request.user, self.turma):
+            raise PermissionDenied
+
+
+class TurmaDetalheView(TurmaDoProfessorMixin, DetailView):
+    template_name = "contas/turma_detalhe.html"
+    context_object_name = "turma"
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        alunos = (
+            Usuario.objects.visiveis_para(self.request.user)
+            .filter(turma=self.turma, perfil=Perfil.ALUNO)
+            .order_by("nome")
+        )
+        contexto["pendentes"] = [aluno for aluno in alunos if aluno.entrada_pendente]
+        contexto["aprovados"] = [aluno for aluno in alunos if not aluno.entrada_pendente]
+        return contexto
+
+
+class TurmaEditarView(TurmaAlteravelMixin, UpdateView):
+    form_class = FormularioDeTurma
+    template_name = "contas/turma_form.html"
+
+    def get_form_kwargs(self):
+        return {
+            **super().get_form_kwargs(),
+            "campi": Campus.objects.visiveis_para(self.request.user),
+        }
+
+    def form_valid(self, form):
+        messages.success(self.request, "Turma atualizada.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("contas:turma_detalhe", args=[self.turma.pk])
+
+
+class TurmaAcaoView(TurmaAlteravelMixin, TemplateView):
+    """Confirmação (GET) e execução (POST) de arquivar ou excluir a turma."""
+
+    template_name = "contas/turma_confirmar.html"
+    acao = ""  # "arquivar" ou "excluir", definido no urls.py
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), "turma": self.turma, "acao": self.acao}
+
+    def post(self, request, *args, **kwargs):
+        try:
+            if self.acao == "arquivar":
+                servicos.arquivar_turma(request.user, self.turma)
+                messages.success(request, "Turma arquivada.")
+                return redirect("contas:turma_detalhe", pk=self.turma.pk)
+            servicos.excluir_turma(self.turma)
+        except ErroDeRegra as erro:
+            messages.error(request, str(erro))
+            return redirect("contas:turma_detalhe", pk=self.turma.pk)
+        messages.success(request, "Turma excluída.")
+        return redirect("contas:turma_lista")
+
+
+class DecisaoDeEntradaView(TurmaDoProfessorMixin, View):
+    """Aprovar, recusar ou remover um aluno da turma (ADR 0020). Só POST."""
+
+    http_method_names = ["post"]
+    acao = ""  # "aprovar", "recusar" ou "remover", definido no urls.py
+    _SERVICOS = {
+        "aprovar": (servicos.aprovar_entrada, "Entrada aprovada."),
+        "recusar": (servicos.recusar_entrada, "Entrada recusada."),
+        "remover": (servicos.remover_aluno, "Aluno removido da turma."),
+    }
+
+    def post(self, request, *args, **kwargs):
+        aluno = get_object_or_404(
+            Usuario.objects.visiveis_para(request.user).filter(turma=self.turma),
+            pk=kwargs["aluno_pk"],
+        )
+        servico, mensagem = self._SERVICOS[self.acao]
+        try:
+            servico(request.user, self.turma, aluno)
+        except ErroDeRegra as erro:
+            messages.error(request, str(erro))
+        else:
+            messages.success(request, mensagem)
+        return redirect("contas:turma_detalhe", pk=self.turma.pk)
+
+
+# ------------------------------------------------------------------ aluno
+class PedirTurmaView(AlunoMixin, FormView):
+    """O aluno pede entrada numa turma pelo código (ou troca, se a atual foi arquivada)."""
+
+    politica_autorizacao = "aluno sem turma ou com a turma arquivada"
+    form_class = FormularioDeCodigo
+    template_name = "contas/pedir_turma.html"
+    success_url = reverse_lazy("contas:painel")
+
+    def tem_permissao(self) -> bool:
+        user = self.request.user
+        return politicas.e_aluno(user) and politicas.pode_pedir_turma(user, user.turma)
+
+    def form_valid(self, form):
+        try:
+            servicos.pedir_entrada(self.request.user, form.cleaned_data["codigo"])
+        except ErroDeRegra as erro:
+            form.add_error("codigo", str(erro))
+            return self.form_invalid(form)
+        messages.success(self.request, "Pedido enviado. Aguarde a aprovação do professor.")
+        return super().form_valid(form)
+
+
+# ---------------------------------------------------------- administração
+def _professores_pendentes(admin):
+    return Usuario.objects.visiveis_para(admin).filter(
+        perfil=Perfil.PROFESSOR, is_active=True, professor_aprovado_em__isnull=True
+    )
+
+
+class ProfessoresPendentesView(AdministradorMixin, ListView):
+    template_name = "contas/professores_pendentes.html"
+    context_object_name = "professores"
+
+    def get_queryset(self):
+        return _professores_pendentes(self.request.user).order_by("criado_em")
+
+
+class DecisaoDeProfessorView(AdministradorMixin, View):
+    """Aprovar ou recusar um professor pendente (RN15). Só POST."""
+
+    http_method_names = ["post"]
+    acao = ""  # "aprovar" ou "recusar", definido no urls.py
+
+    def post(self, request, *args, **kwargs):
+        professor = get_object_or_404(
+            Usuario.objects.visiveis_para(request.user).filter(perfil=Perfil.PROFESSOR),
+            pk=kwargs["pk"],
+        )
+        try:
+            if self.acao == "aprovar":
+                servicos.aprovar_professor(request.user, professor)
+                messages.success(request, f"{professor.nome} foi aprovado como professor.")
+            else:
+                servicos.recusar_professor(request.user, professor)
+                messages.success(request, f"O cadastro de {professor.nome} foi recusado.")
+        except ErroDeRegra as erro:
+            messages.error(request, str(erro))
+        return redirect("contas:professores_pendentes")
+
+
+class AlunosView(AdministradorMixin, ListView):
+    template_name = "contas/alunos.html"
+    context_object_name = "alunos"
+    paginate_by = 50
+
+    def get_queryset(self):
+        alunos = (
+            Usuario.objects.visiveis_para(self.request.user)
+            .filter(perfil=Perfil.ALUNO)
+            .select_related("turma")
+            .order_by("nome", "id")
+        )
+        busca = self.request.GET.get("q", "").strip()
+        if busca:
+            alunos = alunos.filter(
+                Q(nome__icontains=busca) | Q(email__icontains=busca) | Q(matricula__iexact=busca)
+            )
+        return alunos
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), "busca": self.request.GET.get("q", "")}
+
+
+class AlterarTurmaDoAlunoView(AdministradorMixin, FormView):
+    """O administrador troca a turma de um aluno a qualquer momento (ADR 0018, regra 7)."""
+
+    form_class = FormularioDeTrocaDeTurma
+    template_name = "contas/aluno_alterar_turma.html"
+    success_url = reverse_lazy("contas:alunos")
+
+    @cached_property
+    def aluno(self) -> Usuario:
+        return get_object_or_404(
+            Usuario.objects.visiveis_para(self.request.user)
+            .filter(perfil=Perfil.ALUNO)
+            .select_related("turma"),
+            pk=self.kwargs["pk"],
+        )
+
+    def checar_objeto(self) -> None:
+        self.aluno  # noqa: B018  (404 se não for aluno)
+
+    def get_form_kwargs(self):
+        turmas = (
+            Turma.objects.visiveis_para(self.request.user)
+            .ativas()
+            .exclude(pk=self.aluno.turma_id)
+            .select_related("campus", "professor")
+        )
+        return {**super().get_form_kwargs(), "turmas": turmas}
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), "aluno": self.aluno}
+
+    def form_valid(self, form):
+        try:
+            servicos.alterar_turma_do_aluno(
+                self.request.user, self.aluno, form.cleaned_data["turma"]
+            )
+        except ErroDeRegra as erro:
+            form.add_error("turma", str(erro))
+            return self.form_invalid(form)
+        messages.success(self.request, "Turma alterada. A entrada aguarda o professor da turma.")
+        return super().form_valid(form)
+
+
+# ------------------------------------------------------------------ conta
+@method_decorator(reauthentication_required, name="get")
+@method_decorator(reauthentication_required, name="post")
+class ExcluirContaView(PoliticaMixin, FormView):
+    """Exclusão da própria conta, com reautenticação (ADR 0017 e 0018, LGPD)."""
+
+    politica_autorizacao = "aluno ou professor, depois de reautenticar"
+    form_class = FormularioDeExclusao
+    template_name = "contas/excluir_conta.html"
+
+    def tem_permissao(self) -> bool:
+        return politicas.pode_excluir_a_propria_conta(self.request.user)
+
+    def form_valid(self, form):
+        servicos.excluir_conta(self.request.user)
+        logout(self.request)
+        messages.success(self.request, "Sua conta foi excluída.")
+        return redirect("inicio")

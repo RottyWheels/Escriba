@@ -1,4 +1,8 @@
 <section class="mt-6" aria-labelledby="titulo-administracao">
   <h2 id="titulo-administracao" class="text-xl font-semibold">Administração</h2>
-  <p class="mt-2">{{ professores_pendentes }} professor{{ professores_pendentes|pluralize:"es" }} aguardando aprovação.</p>
+  <ul class="mt-2 list-disc pl-6 [&_a]:underline">
+    <li><a href="{% url 'contas:professores_pendentes' %}">{{ professores_pendentes }} professor{{ professores_pendentes|pluralize:"es" }} aguardando aprovação</a></li>
+    <li><a href="{% url 'contas:alunos' %}">Alunos e troca de turma</a></li>
+    <li><a href="{% url 'admin:index' %}">Administração do Django (campi, auditoria e MFA)</a></li>
+  </ul>
 </section>

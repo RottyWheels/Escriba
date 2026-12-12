@@ -1,0 +1,5 @@
+{# Ação que muda estado: sempre POST com CSRF. Uso: include com url e rotulo. #}
+<form method="post" action="{{ url }}" class="inline">
+  {% csrf_token %}
+  <button type="submit" class="rounded border border-slate-700 px-2 py-0.5"{% if descricao %} aria-label="{{ descricao }}"{% endif %}>{{ rotulo }}</button>
+</form>

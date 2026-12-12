@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ acao|capfirst }} turma{% endblock %}
+
+{% block conteudo %}
+  <h1 class="text-2xl font-bold">{{ acao|capfirst }} {{ turma.nome }}?</h1>
+  {% if acao == "arquivar" %}
+    <p class="mt-2 max-w-prose">
+      A turma arquivada não recebe novos alunos e não pode ser editada. Os pedidos de
+      entrada pendentes são recusados. Os alunos aprovados continuam ligados a ela e
+      podem escolher outra turma.
+    </p>
+  {% else %}
+    <p class="mt-2 max-w-prose">
+      A exclusão não pode ser desfeita. Só é possível excluir uma turma sem alunos e
+      sem pedidos; nos outros casos, arquive.
+    </p>
+  {% endif %}
+  <form method="post" class="mt-4">
+    {% csrf_token %}
+    <button type="submit" class="rounded border border-slate-700 px-3 py-1">Sim, {{ acao }}</button>
+    <a href="{% url 'contas:turma_detalhe' turma.pk %}" class="ml-4 underline">Cancelar</a>
+  </form>
+{% endblock %}

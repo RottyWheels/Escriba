@@ -17,10 +17,15 @@ class PoliticaMixin:
     def tem_permissao(self) -> bool:
         return politicas.esta_ativo(self.request.user)
 
+    def checar_objeto(self) -> None:
+        """Checagem sobre o objeto da URL, depois do perfil: levanta Http404 (fora do
+        escopo) ou PermissionDenied (ação proibida sobre objeto visível)."""
+
     def dispatch(self, request, *args, **kwargs):
         # Anônimo nem chega aqui: o LoginRequiredMiddleware manda para o login.
         if not self.tem_permissao():
             raise PermissionDenied
+        self.checar_objeto()
         return super().dispatch(request, *args, **kwargs)
 
 

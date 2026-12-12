@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block titulo %}Excluir conta{% endblock %}
+
+{% block conteudo %}
+  <h1 class="text-2xl font-bold">Excluir sua conta</h1>
+  {% if user.perfil == "aluno" %}
+    <p class="mt-2 max-w-prose">
+      Sua conta, suas redações, as correções e as notas são apagadas na hora. Isso não
+      pode ser desfeito.
+    </p>
+  {% else %}
+    <p class="mt-2 max-w-prose">
+      Seus dados pessoais são apagados e a conta é desativada. Suas turmas são
+      arquivadas; as atividades e correções continuam no sistema, sem o seu nome.
+    </p>
+  {% endif %}
+  {% include "contas/_formulario.html" with botao="Excluir minha conta" %}
+{% endblock %}

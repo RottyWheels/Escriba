@@ -7,4 +7,8 @@
   {% else %}
     <p class="mt-2">Você ainda não está em nenhuma turma.</p>
   {% endif %}
+  {% if pode_pedir_turma %}
+    <p class="mt-2"><a href="{% url 'contas:pedir_turma' %}" class="underline">{% if turma %}Escolher outra turma{% else %}Entrar numa turma{% endif %}</a></p>
+  {% endif %}
 </section>
+{% include "contas/_painel_conta.html" %}
