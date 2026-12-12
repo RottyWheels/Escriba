@@ -30,8 +30,8 @@ O app `nucleo` guarda a auditoria e o registro de ganchos de exclusão, ao lado 
 **Usuário**
 
 - Um só modelo de usuário com `perfil` (aluno, professor, administrador), sem tabelas por papel e sem `Group`.
-- `AbstractBaseUser` sem `PermissionsMixin`; o admin do Django usa `is_staff`, com `CHECK (NOT is_staff OR perfil = 'administrador')`.
-- Email com `UNIQUE (lower(email)) WHERE email IS NOT NULL`, obrigatório para professor e administrador.
+- `AbstractBaseUser` sem `PermissionsMixin`, com `USERNAME_FIELD = 'email'` (ADR 0017); o admin do Django usa `is_staff`, com `CHECK (NOT is_staff OR perfil = 'administrador')`.
+- Email obrigatório para todos os perfis, com `UNIQUE (lower(email))`.
 - Matrícula global, normalizada (sem espaços, em maiúsculas) antes do UNIQUE; para professor e administrador aceita SIAPE.
 - `aceitou_termos_em` acompanhado de `versao_termos`.
 - O aluno pertence a uma turma por uma coluna `turma_id`.
@@ -97,8 +97,6 @@ As respostas abaixo são recomendações da revisão e ainda não foram confirma
 6. Matrícula: global e normalizada.
 7. Aluno trocar de turma: entra no escopo agora; o aluno escolhe a turma nova quando a atual for arquivada, fora disso só o administrador muda, e a auditoria registra `aluno_turma_alterada`.
 
-Também pendente: o campo de login (`USERNAME_FIELD = 'matricula'`, como aqui, ou email, como propõe o ADR 0017).
-
 ## Como medir (fitness functions)
 
 - Testes de cada `CheckConstraint` e `UniqueConstraint` e dos dois gatilhos (ADR 0016).
@@ -111,3 +109,7 @@ Também pendente: o campo de login (`USERNAME_FIELD = 'matricula'`, como aqui, o
 - Documento do modelo de dados (com revisão): https://claude.ai/artifact/Rk4YDUX48iciMh19GZFUWa
 - Django 6.1, notas de versão: https://docs.djangoproject.com/en/6.1/releases/6.1/
 - Django, constraints: https://docs.djangoproject.com/en/6.1/ref/models/constraints/
+
+## Revisões
+
+- 2026-12-12: o login passou a ser por email (decisão do Edwu, ADR 0017): `USERNAME_FIELD = 'email'` e email obrigatório e único para todos, em vez de login por matrícula. As 7 respostas da seção Pendências continuam sem confirmação.
