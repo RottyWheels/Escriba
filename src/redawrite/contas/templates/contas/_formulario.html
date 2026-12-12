@@ -1,9 +1,15 @@
 {% comment %}
-  Formulário com os rótulos, ajudas e erros do Django (ligados por aria-describedby).
-  Uso: {% include "contas/_formulario.html" with botao="Salvar" %}
+  Formulário com os componentes do Escriba (campo, aviso e botão).
+  Uso: {% include "contas/_formulario.html" with botao="Salvar" variante="principal" %}
 {% endcomment %}
-<form method="post" novalidate class="mt-4 max-w-prose space-y-4 [&_input:not([type=checkbox]):not([type=radio])]:block [&_input:not([type=checkbox]):not([type=radio])]:w-full [&_input]:rounded [&_input]:border [&_input]:border-slate-400 [&_input]:px-2 [&_input]:py-1 [&_select]:block [&_select]:rounded [&_select]:border [&_select]:border-slate-400 [&_select]:px-2 [&_select]:py-1 [&_.errorlist]:text-red-800 [&_.helptext]:text-sm [&_.helptext]:text-slate-700">
+<form method="post" novalidate class="mt-4 max-w-prose space-y-4">
   {% csrf_token %}
-  {{ form }}
-  <button type="submit" class="rounded border border-slate-700 px-3 py-1">{{ botao }}</button>
+  {% for erro in form.non_field_errors %}
+    {% include "componentes/aviso.html" with tipo="erro" texto=erro %}
+  {% endfor %}
+  {% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+  {% for campo in form.visible_fields %}
+    {% include "componentes/campo.html" with campo=campo %}
+  {% endfor %}
+  {% include "componentes/botao.html" with variante=variante|default:"principal" texto=botao %}
 </form>

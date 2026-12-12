@@ -14,8 +14,8 @@ from redawrite.nucleo.servicos import TipoEvento, registrar_evento
 
 from .models import Campus, Turma, Usuario
 
-admin.site.site_header = "RedaWrite · administração"
-admin.site.site_title = "RedaWrite"
+admin.site.site_header = "Escriba · administração"
+admin.site.site_title = "Escriba"
 
 # Sem Group nem permissões por objeto: o perfil decide tudo (ADR 0018).
 admin.site.unregister(Group)

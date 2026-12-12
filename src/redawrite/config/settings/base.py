@@ -102,7 +102,7 @@ ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_CHANGE_EMAIL = True
 ACCOUNT_REAUTHENTICATION_REQUIRED = True
 ACCOUNT_LOGOUT_REDIRECT_URL = "inicio"
-ACCOUNT_EMAIL_SUBJECT_PREFIX = "[RedaWrite] "
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "[Escriba] "
 PASSWORD_RESET_TIMEOUT = 3600
 
 # MFA por TOTP com 10 códigos de recuperação. A passkey opcional do ADR 0017 fica
@@ -110,7 +110,7 @@ PASSWORD_RESET_TIMEOUT = 3600
 MFA_ADAPTER = "redawrite.contas.adaptadores.AdaptadorDeMFA"
 MFA_SUPPORTED_TYPES = ["totp", "recovery_codes"]
 MFA_RECOVERY_CODE_COUNT = 10
-MFA_TOTP_ISSUER = "RedaWrite"
+MFA_TOTP_ISSUER = "Escriba"
 
 PASSWORD_HASHERS = [
     "redawrite.contas.hashers.Argon2RedaWriteHasher",

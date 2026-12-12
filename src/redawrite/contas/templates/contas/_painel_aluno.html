@@ -1,5 +1,5 @@
 <section class="mt-6" aria-labelledby="titulo-turma">
-  <h2 id="titulo-turma" class="text-xl font-semibold">Sua turma</h2>
+  <h2 id="titulo-turma" class="titulo-2">Sua turma</h2>
   {% if turma %}
     <p class="mt-2">{{ turma.nome }}{% if turma.arquivada %} (arquivada){% endif %}</p>
   {% elif user.entrada_pendente %}

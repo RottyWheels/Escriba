@@ -3,13 +3,13 @@
 {% block titulo %}{{ turma.nome }}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="text-2xl font-bold">{{ turma.nome }}</h1>
+  <h1 class="titulo-1">{{ turma.nome }}</h1>
   <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
     <dt class="font-semibold">Campus</dt><dd>{{ turma.campus }}</dd>
     <dt class="font-semibold">Situação</dt><dd>{% if turma.arquivada %}Arquivada em {{ turma.arquivada_em|date:"d/m/Y" }}{% else %}Ativa{% endif %}</dd>
     {% if not turma.arquivada %}
       <dt class="font-semibold">Código de entrada</dt>
-      <dd><code class="text-lg">{{ turma.codigo }}</code> <span class="text-sm text-slate-700">(passe aos alunos)</span></dd>
+      <dd><code class="text-lg">{{ turma.codigo }}</code> <span class="text-sm text-tinta-suave">(passe aos alunos)</span></dd>
     {% endif %}
   </dl>
 
@@ -22,11 +22,11 @@
   {% endif %}
 
   <section class="mt-6" aria-labelledby="titulo-pendentes">
-    <h2 id="titulo-pendentes" class="text-xl font-semibold">Pedidos de entrada</h2>
+    <h2 id="titulo-pendentes" class="titulo-2">Pedidos de entrada</h2>
     <ul class="mt-2 space-y-2">
       {% for aluno in pendentes %}
         <li>
-          {{ aluno.nome }} <span class="text-sm text-slate-700">(matrícula {{ aluno.matricula|default:"não informada" }})</span>
+          {{ aluno.nome }} <span class="text-sm text-tinta-suave">(matrícula {{ aluno.matricula|default:"não informada" }})</span>
           {% url 'contas:turma_aprovar_aluno' turma.pk aluno.pk as url_aprovar %}
           {% url 'contas:turma_recusar_aluno' turma.pk aluno.pk as url_recusar %}
           {% include "contas/_botao_post.html" with url=url_aprovar rotulo="Aprovar" descricao="Aprovar "|add:aluno.nome %}
@@ -39,11 +39,11 @@
   </section>
 
   <section class="mt-6" aria-labelledby="titulo-alunos">
-    <h2 id="titulo-alunos" class="text-xl font-semibold">Alunos</h2>
+    <h2 id="titulo-alunos" class="titulo-2">Alunos</h2>
     <ul class="mt-2 space-y-2">
       {% for aluno in aprovados %}
         <li>
-          {{ aluno.nome }} <span class="text-sm text-slate-700">(matrícula {{ aluno.matricula|default:"não informada" }})</span>
+          {{ aluno.nome }} <span class="text-sm text-tinta-suave">(matrícula {{ aluno.matricula|default:"não informada" }})</span>
           {% url 'contas:turma_remover_aluno' turma.pk aluno.pk as url_remover %}
           {% include "contas/_botao_post.html" with url=url_remover rotulo="Remover" descricao="Remover "|add:aluno.nome %}
         </li>

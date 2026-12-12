@@ -3,7 +3,7 @@
 {% block titulo %}{{ acao|capfirst }} turma{% endblock %}
 
 {% block conteudo %}
-  <h1 class="text-2xl font-bold">{{ acao|capfirst }} {{ turma.nome }}?</h1>
+  <h1 class="titulo-1">{{ acao|capfirst }} {{ turma.nome }}?</h1>
   {% if acao == "arquivar" %}
     <p class="mt-2 max-w-prose">
       A turma arquivada não recebe novos alunos e não pode ser editada. Os pedidos de
@@ -18,7 +18,7 @@
   {% endif %}
   <form method="post" class="mt-4">
     {% csrf_token %}
-    <button type="submit" class="rounded border border-slate-700 px-3 py-1">Sim, {{ acao }}</button>
+    <button type="submit" class="botao {% if acao == "excluir" %}botao--perigo{% else %}botao--principal{% endif %}">Sim, {{ acao }}</button>
     <a href="{% url 'contas:turma_detalhe' turma.pk %}" class="ml-4 underline">Cancelar</a>
   </form>
 {% endblock %}
