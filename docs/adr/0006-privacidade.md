@@ -36,3 +36,7 @@ O sistema coleta o mínimo de dados pessoais e os concentra em poucos lugares do
 
 - RICHARDS, Mark; FORD, Neal. *Fundamentals of Software Architecture*. O'Reilly.
 - Documento de características arquiteturais: https://claude.ai/artifact/V72uUezWcaxvGEkop2Ug4R · Requisitos: https://claude.ai/artifact/A2AdpfEKo1jRa8aYsERW3k
+
+## Revisões
+
+- 2026-12-12: o ECA Digital (Lei 15.211/2025) entra no contexto, ao lado da LGPD. Os dados de alunos adolescentes são tratados pelas hipóteses dos arts. 7 e 11 da LGPD, com prevalência do melhor interesse (Enunciado CD/ANPD nº 1/2023), sem consentimento dos pais; menores de 12 não têm conta. Toda conta de aluno nasce com os padrões mais protetivos, e uma avaliação de riscos com resumo público passa a ser mantida no repositório. Detalhes no ADR 0020; requisitos RNF13 e RNF15.
