@@ -57,3 +57,7 @@ A avaliação completa, que não é parecer jurídico, está no documento "ECA D
 - ANPD, ECA Digital: https://www.gov.br/anpd/pt-br/assuntos/eca-digital
 - ANPD, Guia de Fornecedores de Produtos ou Serviços de TI (v1.0, out/2026)
 - ANPD, Mecanismos confiáveis de aferição de idade: orientações preliminares (mar/2026)
+
+## Revisões
+
+- 2026-12-12: o aluno entra na turma pelo código de 8 caracteres que o professor repassa, e não escolhendo numa lista; o professor continua aprovando cada entrada. Assim o aluno não vê a lista de turmas nem os nomes dos professores, e quem não tem o código não chega à turma (decisão do Edwu).
