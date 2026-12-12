@@ -1,22 +1,37 @@
-# Docker Compose de DESENVOLVIMENTO: só o PostgreSQL 18 (ADR 0014).
-# A aplicação roda na sua máquina com `uv run python manage.py runserver`.
-# O compose de produção (Caddy + aplicação + banco) é outro arquivo (ADR 0019).
+# Docker Compose de DESENVOLVIMENTO (ADR 0014 e 0019). Só precisa do Docker.
 #
-#   docker compose up -d       # sobe o banco
-#   docker compose down        # para (os dados ficam no volume)
-#   docker compose down -v     # para e APAGA os dados
+#   docker compose up --build       # banco, aplicação (http://localhost:8000) e Tailwind
+#   docker compose run --rm web pytest
+#   docker compose down             # para (os dados ficam no volume)
+#   docker compose down -v          # para e APAGA os dados
+#
+# O código é montado em /app: mudanças no Python e nos templates recarregam sozinhas
+# (o runserver e o Tailwind olham os arquivos por polling, o que funciona com pastas
+# do Windows). Depois de mudar o pyproject.toml ou o uv.lock, rode `docker compose build`.
+# O compose de produção (Caddy + aplicação + banco) é outro arquivo (ADR 0019).
 
 name: redawrite-dev
 
+x-app: &app
+  build:
+    context: .
+    target: dev
+  image: redawrite-dev
+  # No Windows e no macOS qualquer usuário escreve na pasta montada. No Linux, use o
+  # seu: DEV_UID=$(id -u) DEV_GID=$(id -g) docker compose up
+  user: "${DEV_UID:-1000}:${DEV_GID:-1000}"
+  volumes:
+    - .:/app
+
 services:
   db:
-    image: postgres:18-trixie
+    image: postgres:18-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-redawrite}
       POSTGRES_USER: ${POSTGRES_USER:-redawrite}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-redawrite}
     ports:
-      # Só a própria máquina acessa o banco.
+      # Só a própria máquina acessa o banco (para um cliente SQL, por exemplo).
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       # No PostgreSQL 18 o volume fica em /var/lib/postgresql, não em .../data.
@@ -26,6 +41,25 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  web:
+    <<: *app
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DJANGO_SETTINGS_MODULE: redawrite.config.settings.dev
+      # O pytest troca para as settings de teste, mas usa este mesmo servidor.
+      DATABASE_URL: postgres://${POSTGRES_USER:-redawrite}:${POSTGRES_PASSWORD:-redawrite}@db:5432/${POSTGRES_DB:-redawrite}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  tailwind:
+    <<: *app
+    command: python scripts/tailwind.py watch
+    environment:
+      TAILWIND_POLL: "1"
 
 volumes:
   db-dados:
