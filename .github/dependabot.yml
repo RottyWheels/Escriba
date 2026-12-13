@@ -21,8 +21,19 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # PostgreSQL 18 (ADR 0014) e Python 3.13 (ADR 0016): troca de versão só por decisão.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
