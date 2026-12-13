@@ -28,6 +28,11 @@ dev = [
     "import-linter>=2.17",
     "pre-commit>=4.7.0",
 ]
+# Testes ponta a ponta (ADR 0016): só no alvo e2e da imagem e no job e2e do CI.
+e2e = [
+    "playwright==1.66.0",
+    "pytest-playwright>=0.10.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.11.32,<0.14"]
@@ -74,6 +79,7 @@ ignore = ["RUF012"]
 [tool.ruff.lint.per-file-ignores]
 "scripts/tailwind.py" = ["E501"]
 "tests/**" = ["S101", "S105", "S106"]
+"e2e/**" = ["S101", "S105", "S106"]
 "src/escriba/config/settings/dev.py" = ["S105"]
 "src/escriba/config/settings/test.py" = ["S105"]
 
