@@ -7,8 +7,8 @@
   <h1 class="titulo-1">{% if texto %}{% blocktranslate with titulo=texto.titulo %}Editar {{ titulo }}{% endblocktranslate %}{% else %}{% translate "Novo texto motivador" %}{% endif %}</h1>
   {% if texto.tem_imagem %}
     <figure class="mt-4">
-      <img src="{% url 'atividades:texto_imagem' texto.pk %}" alt="{{ texto.imagem_descricao }}" class="max-h-64">
-      <figcaption class="text-sm text-tinta-suave">{% translate "Imagem atual" %}</figcaption>
+      <img src="{% url 'atividades:texto_imagem' texto.pk %}" alt="{{ texto.imagem_descricao }}" class="max-h-64 rounded-sm border border-linha">
+      <figcaption class="pequeno mt-1 text-tinta-suave">{% translate "Imagem atual" %}</figcaption>
     </figure>
   {% endif %}
   {% include "atividades/_formulario.html" with botao=_("Salvar") %}

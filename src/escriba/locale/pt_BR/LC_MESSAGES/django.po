@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 06:56-0300\n"
+"POT-Creation-Date: 2026-12-13 09:01-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1695,6 +1695,12 @@ msgstr ""
 msgid "Plataforma de apoio à correção de redações. Em construção."
 msgstr ""
 
+msgid "Entrar"
+msgstr ""
+
+msgid "Criar conta"
+msgstr ""
+
 msgid "Redações"
 msgstr ""
 
@@ -1954,12 +1960,6 @@ msgid "Verificação em duas etapas"
 msgstr ""
 
 msgid "Sair"
-msgstr ""
-
-msgid "Entrar"
-msgstr ""
-
-msgid "Criar conta"
 msgstr ""
 
 msgid "Escriba · software livre sob a licença MIT ·"

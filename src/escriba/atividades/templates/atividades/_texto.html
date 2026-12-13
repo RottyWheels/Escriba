@@ -1,7 +1,7 @@
 {# Conteúdo de um texto motivador: texto simples escapado e imagem com descrição. #}
-{% if texto.texto %}<div class="max-w-prose font-texto">{{ texto.texto|linebreaks }}</div>{% endif %}
+{% if texto.texto %}<div class="max-w-prose font-texto text-lg leading-8 [&_p+p]:mt-4">{{ texto.texto|linebreaks }}</div>{% endif %}
 {% if texto.tem_imagem %}
   <figure class="mt-2">
-    <img src="{% url 'atividades:texto_imagem' texto.pk %}" alt="{{ texto.imagem_descricao }}" class="max-w-full">
+    <img src="{% url 'atividades:texto_imagem' texto.pk %}" alt="{{ texto.imagem_descricao }}" class="max-w-full rounded-sm border border-linha">
   </figure>
 {% endif %}

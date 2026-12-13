@@ -10,5 +10,5 @@
   {% else %}
     <p class="mt-4">{% translate "Seu perfil não tem permissão para esta página." %}</p>
   {% endif %}
-  <p class="mt-4"><a class="underline" href="{% url 'contas:painel' %}">{% translate "Voltar ao painel" %}</a></p>
+  <p class="mt-4"><a href="{% url 'contas:painel' %}">{% translate "Voltar ao painel" %}</a></p>
 {% endblock %}

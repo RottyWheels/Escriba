@@ -5,23 +5,23 @@
 
 {% block conteudo %}
   <h1 class="titulo-1">{{ texto.titulo }}</h1>
-  <div class="mt-4">{% include "atividades/_texto.html" %}</div>
+  <div class="cartao mt-6">{% include "atividades/_texto.html" %}</div>
 
-  <ul class="mt-6 flex flex-wrap items-center gap-4 [&_a]:underline">
-    {% if pode_editar %}<li><a href="{% url 'atividades:texto_editar' texto.pk %}">{% translate "Editar" %}</a></li>{% endif %}
+  <ul class="mt-6 flex flex-wrap items-center gap-3">
+    {% if pode_editar %}<li>{% url 'atividades:texto_editar' texto.pk as url_editar %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar") href=url_editar %}</li>{% endif %}
     <li>
       {% url 'atividades:texto_duplicar' texto.pk as url_duplicar %}
       {% include "contas/_botao_post.html" with url=url_duplicar rotulo=_("Duplicar no meu banco") %}
     </li>
-    {% if pode_excluir %}<li><a href="{% url 'atividades:texto_excluir' texto.pk %}">{% translate "Excluir" %}</a></li>{% endif %}
+    {% if pode_excluir %}<li>{% url 'atividades:texto_excluir' texto.pk as url_excluir %}{% include "componentes/botao.html" with variante="perigo" texto=_("Excluir") href=url_excluir icone="lixeira" %}</li>{% endif %}
   </ul>
   {% if not pode_editar and texto.autor_id == user.pk %}
-    <p class="mt-2 max-w-prose text-sm text-tinta-suave">{% translate "Este texto está numa atividade que já começou e não pode mais ser editado. Duplique para fazer uma versão nova." %}</p>
+    <p class="pequeno mt-2 max-w-prose text-tinta-suave">{% translate "Este texto está numa atividade que já começou e não pode mais ser editado. Duplique para fazer uma versão nova." %}</p>
   {% endif %}
 
-  <section class="mt-6" aria-labelledby="titulo-uso">
+  <section class="mt-8" aria-labelledby="titulo-uso">
     <h2 id="titulo-uso" class="titulo-2">{% translate "Usado nas atividades" %}</h2>
-    <ul class="mt-2 list-disc pl-6 [&_a]:underline">
+    <ul class="lista-links mt-3">
       {% for atividade in atividades %}
         <li><a href="{% url 'atividades:atividade_detalhe' atividade.pk %}">{{ atividade.tema }}</a></li>
       {% empty %}

@@ -8,42 +8,49 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block head %}{% endblock %}
 </head>
-<body class="min-h-screen bg-papiro font-ui text-tinta antialiased">
+<body class="flex min-h-screen flex-col bg-papiro font-ui text-tinta antialiased">
   {# Primeiro elemento focável: pula direto para o conteúdo (WCAG 2.4.1). #}
   <a href="#conteudo" class="pular-para-conteudo">{% translate "Pular para o conteúdo" %}</a>
 
-  <header class="border-b border-linha bg-folha">
-    <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-      <a href="{% url 'inicio' %}" class="flex items-center gap-2 font-texto text-xl font-semibold">
-        <img src="{% static 'img/escriba-simbolo.svg' %}" alt="" width="36" height="36">
-        {% translate "Escriba" %}
+  <header class="topo">
+    <div class="friso" aria-hidden="true"></div>
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
+      <a href="{% url 'inicio' %}" class="topo__marca">
+        <img src="{% static 'img/escriba-assinatura.svg' %}" alt="{% translate "Escriba" %}" width="141" height="40">
       </a>
       <nav aria-label="{% translate "Navegação principal" %}">
         {% block navegacao %}
-          <ul class="flex flex-wrap items-center gap-4 [&_a]:underline">
+          {# aria-current marca a página atual; o sublinhado grosso também, sem depender da cor. #}
+          <ul class="navegacao">
             {% if user.is_authenticated %}
-              <li><a href="{% url 'contas:painel' %}">{% translate "Painel" %}</a></li>
+              {% url 'contas:painel' as url_painel %}
+              <li><a href="{{ url_painel }}"{% if request.path == url_painel %} aria-current="page"{% endif %}>{% translate "Painel" %}</a></li>
               {% if user.perfil == "professor" and user.professor_aprovado_em %}
-                <li><a href="{% url 'atividades:atividade_lista' %}">{% translate "Atividades" %}</a></li>
-                <li><a href="{% url 'atividades:atividade_criar' %}">{% translate "Criar atividade" %}</a></li>
-                <li><a href="{% url 'redacoes:lista' %}">{% translate "Redações" %}</a></li>
+                {% url 'atividades:atividade_lista' as url_atividades %}{% url 'atividades:atividade_criar' as url_criar_atividade %}{% url 'redacoes:lista' as url_redacoes %}
+                <li><a href="{{ url_atividades }}"{% if request.path == url_atividades %} aria-current="page"{% endif %}>{% translate "Atividades" %}</a></li>
+                <li><a href="{{ url_criar_atividade }}"{% if request.path == url_criar_atividade %} aria-current="page"{% endif %}>{% translate "Criar atividade" %}</a></li>
+                <li><a href="{{ url_redacoes }}"{% if request.path == url_redacoes %} aria-current="page"{% endif %}>{% translate "Redações" %}</a></li>
               {% elif user.perfil == "aluno" %}
-                <li><a href="{% url 'redacoes:minhas_atividades' %}">{% translate "Atividades" %}</a></li>
-                <li><a href="{% url 'redacoes:minhas_redacoes' %}">{% translate "Redações" %}</a></li>
+                {% url 'redacoes:minhas_atividades' as url_atividades %}{% url 'redacoes:minhas_redacoes' as url_redacoes %}
+                <li><a href="{{ url_atividades }}"{% if request.path == url_atividades %} aria-current="page"{% endif %}>{% translate "Atividades" %}</a></li>
+                <li><a href="{{ url_redacoes }}"{% if request.path == url_redacoes %} aria-current="page"{% endif %}>{% translate "Redações" %}</a></li>
               {% endif %}
-              <li><a href="{% url 'account_change_password' %}">{% translate "Senha" %}</a></li>
+              {% url 'account_change_password' as url_senha %}
+              <li><a href="{{ url_senha }}"{% if request.path == url_senha %} aria-current="page"{% endif %}>{% translate "Senha" %}</a></li>
               {% if user.perfil != "aluno" %}
-                <li><a href="{% url 'mfa_index' %}">{% translate "Verificação em duas etapas" %}</a></li>
+                {% url 'mfa_index' as url_mfa %}
+                <li><a href="{{ url_mfa }}"{% if request.path == url_mfa %} aria-current="page"{% endif %}>{% translate "Verificação em duas etapas" %}</a></li>
               {% endif %}
               <li>
                 <form method="post" action="{% url 'account_logout' %}">
                   {% csrf_token %}
-                  <button type="submit" class="underline">{% translate "Sair" %}</button>
+                  <button type="submit">{% translate "Sair" %}</button>
                 </form>
               </li>
             {% else %}
-              <li><a href="{% url 'account_login' %}">{% translate "Entrar" %}</a></li>
-              <li><a href="{% url 'account_signup' %}">{% translate "Criar conta" %}</a></li>
+              {% url 'account_login' as url_entrar %}{% url 'account_signup' as url_cadastro %}
+              <li><a href="{{ url_entrar }}"{% if request.path == url_entrar %} aria-current="page"{% endif %}>{% translate "Entrar" %}</a></li>
+              <li><a href="{{ url_cadastro }}"{% if request.path == url_cadastro %} aria-current="page"{% endif %}>{% translate "Criar conta" %}</a></li>
             {% endif %}
           </ul>
         {% endblock %}
@@ -53,27 +60,27 @@
 
   {% if messages %}
     {# role="status" anuncia as mensagens no leitor de tela sem roubar o foco. #}
-    <div class="mx-auto max-w-5xl px-4 pt-4" role="status">
-      <ul class="space-y-2">
+    <div class="mx-auto w-full max-w-5xl px-4 pt-6" role="status">
+      <ul class="mensagens">
         {% for message in messages %}
-          <li class="rounded border border-slate-300 px-3 py-2">{{ message }}</li>
+          {% if message.level_tag == "success" %}{% with tipo="sucesso" %}{% include "componentes/_mensagem.html" %}{% endwith %}{% elif message.level_tag == "warning" %}{% with tipo="alerta" %}{% include "componentes/_mensagem.html" %}{% endwith %}{% elif message.level_tag == "error" %}{% with tipo="erro" %}{% include "componentes/_mensagem.html" %}{% endwith %}{% else %}{% with tipo="info" %}{% include "componentes/_mensagem.html" %}{% endwith %}{% endif %}
         {% endfor %}
       </ul>
     </div>
   {% endif %}
 
-  <main id="conteudo" tabindex="-1" class="mx-auto max-w-5xl px-4 py-6">
+  <main id="conteudo" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
     {% block conteudo %}{% endblock %}
   </main>
 
-  <footer class="border-t border-linha">
-    <div class="mx-auto max-w-5xl px-4 py-4 text-sm text-tinta-suave">
+  <footer class="rodape">
+    <div class="pequeno mx-auto max-w-5xl px-4 py-6 text-tinta-suave">
       {% block rodape %}
         {% translate "Escriba · software livre sob a licença MIT ·" %}
-        <a href="{% url 'contas:termos' %}" class="underline">{% translate "Termos de uso" %}</a> ·
-        <a href="{% url 'contas:privacidade' %}" class="underline">{% translate "Privacidade" %}</a> ·
-        <a href="{% url 'contas:seguranca_e_riscos' %}" class="underline">{% translate "Segurança e riscos" %}</a> ·
-        <a href="{% url 'denuncias:nova' %}" class="underline">{% translate "Denúncia e contato" %}</a>
+        <a href="{% url 'contas:termos' %}">{% translate "Termos de uso" %}</a> ·
+        <a href="{% url 'contas:privacidade' %}">{% translate "Privacidade" %}</a> ·
+        <a href="{% url 'contas:seguranca_e_riscos' %}">{% translate "Segurança e riscos" %}</a> ·
+        <a href="{% url 'denuncias:nova' %}">{% translate "Denúncia e contato" %}</a>
       {% endblock %}
     </div>
   </footer>

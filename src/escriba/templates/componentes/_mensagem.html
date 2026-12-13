@@ -1,0 +1,7 @@
+{% comment %}
+Uma mensagem do Django (messages) com o visual de aviso.html, sem role próprio:
+a lista em base.html já é role="status". Recebe message e tipo (info | sucesso | alerta | erro).
+{% endcomment %}<li class="aviso aviso--{{ tipo }}">
+  {% include "componentes/icone.html" with nome=tipo %}
+  <p class="aviso__texto">{{ message }}</p>
+</li>

@@ -5,31 +5,31 @@
 
 {% block conteudo %}
   <h1 class="titulo-1">{% blocktranslate with protocolo=denuncia.protocolo %}Protocolo {{ protocolo }}{% endblocktranslate %}</h1>
-  <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-    <dt class="font-semibold">{% translate "Assunto" %}</dt><dd>{{ denuncia.get_tipo_display }}</dd>
-    <dt class="font-semibold">{% translate "Status" %}</dt><dd>{% include "denuncias/_status.html" %}</dd>
-    <dt class="font-semibold">{% translate "Enviada em" %}</dt><dd>{{ denuncia.criado_em|date:"d/m/Y H:i" }}</dd>
+  <dl class="ficha mt-6">
+    <dt>{% translate "Assunto" %}</dt><dd>{{ denuncia.get_tipo_display }}</dd>
+    <dt>{% translate "Status" %}</dt><dd>{% include "denuncias/_status.html" %}</dd>
+    <dt>{% translate "Enviada em" %}</dt><dd>{{ denuncia.criado_em|date:"d/m/Y H:i" }}</dd>
     {% if pode_tratar %}
-      <dt class="font-semibold">{% translate "Quem enviou" %}</dt>
+      <dt>{% translate "Quem enviou" %}</dt>
       <dd>{% if denuncia.autor %}{{ denuncia.autor.nome }} ({{ denuncia.autor.get_perfil_display }}) · {{ denuncia.autor.email }}{% elif denuncia.email %}{% blocktranslate with nome=denuncia.nome email=denuncia.email %}{{ nome }}, sem conta · {{ email }}{% endblocktranslate %}{% else %}{% translate "Conta excluída depois do envio" %}{% endif %}</dd>
-      {% if denuncia.alvo_tipo %}<dt class="font-semibold">{% translate "Conteúdo" %}</dt><dd>{{ denuncia.alvo_tipo }} #{{ denuncia.alvo_id }}</dd>{% endif %}
+      {% if denuncia.alvo_tipo %}<dt>{% translate "Conteúdo" %}</dt><dd>{{ denuncia.alvo_tipo }} #{{ denuncia.alvo_id }}</dd>{% endif %}
     {% endif %}
   </dl>
 
-  <section class="mt-6 max-w-prose" aria-labelledby="titulo-relato">
+  <section class="mt-8 max-w-prose" aria-labelledby="titulo-relato">
     <h2 id="titulo-relato" class="titulo-2">{% translate "Relato" %}</h2>
-    <p class="mt-2 whitespace-pre-wrap">{{ denuncia.texto }}</p>
+    <p class="cartao mt-3 whitespace-pre-wrap">{{ denuncia.texto }}</p>
     {% if denuncia.alvo_tipo %}
-      <h3 class="mt-4 font-semibold">{% translate "Conteúdo denunciado, como estava no envio" %}</h3>
-      <p class="mt-1 whitespace-pre-wrap">{{ denuncia.conteudo|default:_("(sem comentários)") }}</p>
+      <h3 class="titulo-3 mt-6">{% translate "Conteúdo denunciado, como estava no envio" %}</h3>
+      <p class="cartao mt-2 whitespace-pre-wrap">{{ denuncia.conteudo|default:_("(sem comentários)") }}</p>
     {% endif %}
   </section>
 
-  <section class="mt-6 max-w-prose" aria-labelledby="titulo-resposta">
+  <section class="mt-8 max-w-prose" aria-labelledby="titulo-resposta">
     <h2 id="titulo-resposta" class="titulo-2">{% translate "Resposta" %}</h2>
     {% if denuncia.resposta %}
-      <p class="mt-1 text-sm text-tinta-suave">{% blocktranslate with respondida_em=denuncia.respondida_em|date:"d/m/Y H:i" %}Respondida em {{ respondida_em }}{% endblocktranslate %}</p>
-      <p class="mt-2 whitespace-pre-wrap">{{ denuncia.resposta }}</p>
+      <p class="pequeno mt-2 text-tinta-suave">{% blocktranslate with respondida_em=denuncia.respondida_em|date:"d/m/Y H:i" %}Respondida em {{ respondida_em }}{% endblocktranslate %}</p>
+      <p class="cartao mt-2 whitespace-pre-wrap">{{ denuncia.resposta }}</p>
     {% elif form %}
       {% if denuncia.status == "aberta" %}
         <form method="post" action="{% url 'denuncias:tratar' denuncia.pk %}" class="mt-2">
@@ -38,7 +38,7 @@
           {% include "componentes/botao.html" with variante="secundario" texto=_("Marcar como em análise") %}
         </form>
       {% endif %}
-      <form method="post" action="{% url 'denuncias:tratar' denuncia.pk %}" novalidate class="mt-4 space-y-4">
+      <form method="post" action="{% url 'denuncias:tratar' denuncia.pk %}" novalidate class="mt-6 space-y-6">
         {% csrf_token %}
         <input type="hidden" name="acao" value="responder">
         {% include "componentes/campo.html" with campo=form.resposta %}

@@ -4,14 +4,16 @@
 {% block titulo %}{% translate "Suas denúncias e pedidos" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">{% translate "Suas denúncias e pedidos" %}</h1>
-  <p class="mt-2"><a class="underline" href="{% url 'denuncias:nova' %}">{% translate "Fazer uma denúncia ou um pedido" %}</a></p>
+  <div class="pagina-topo">
+    <h1 class="titulo-1">{% translate "Suas denúncias e pedidos" %}</h1>
+    {% url 'denuncias:nova' as url_nova %}{% include "componentes/botao.html" with variante="principal" texto=_("Fazer uma denúncia ou um pedido") href=url_nova %}
+  </div>
   {% if denuncias %}
-    <ul class="mt-4 grid gap-3">
+    <ul class="mt-6 grid gap-3">
       {% for denuncia in denuncias %}
-        <li class="rounded border border-linha bg-folha p-3">
-          <p><a class="underline" href="{% url 'denuncias:detalhe' denuncia.pk %}">{% blocktranslate with protocolo=denuncia.protocolo %}Protocolo {{ protocolo }}{% endblocktranslate %}</a> · {{ denuncia.get_tipo_display }}</p>
-          <p class="mt-1 text-sm text-tinta-suave">{% blocktranslate with criado_em=denuncia.criado_em|date:"d/m/Y H:i" %}Enviada em {{ criado_em }}{% endblocktranslate %} · {% include "denuncias/_status.html" %}</p>
+        <li class="cartao cartao--compacto">
+          <p><a class="font-semibold" href="{% url 'denuncias:detalhe' denuncia.pk %}">{% blocktranslate with protocolo=denuncia.protocolo %}Protocolo {{ protocolo }}{% endblocktranslate %}</a> · {{ denuncia.get_tipo_display }}</p>
+          <p class="pequeno text-tinta-suave">{% blocktranslate with criado_em=denuncia.criado_em|date:"d/m/Y H:i" %}Enviada em {{ criado_em }}{% endblocktranslate %} · {% include "denuncias/_status.html" %}</p>
         </li>
       {% endfor %}
     </ul>

@@ -4,7 +4,7 @@
 {% block titulo %}{% translate "Segurança e riscos" %}{% endblock %}
 
 {% block conteudo %}
-  <article class="max-w-prose space-y-4">
+  <article class="texto-corrido">
     <h1 class="titulo-1">{% translate "Segurança e riscos" %}</h1>
     {% include "contas/_rascunho_legal.html" %}
     <p>{% translate "Este é o resumo da avaliação de riscos do Escriba, pedida pelo ECA Digital para sistemas usados por adolescentes. Ela é revista sempre que muda alguma coisa que afeta os alunos." %}</p>
@@ -12,7 +12,7 @@
     <h2 class="titulo-2">{% translate "O principal risco" %}</h2>
     <p>{% translate "No Escriba, um adulto, o professor, lê e comenta textos de adolescentes. Um comentário pode ser ofensivo ou ir além da redação." %}</p>
     <p>{% translate "O que fazemos para diminuir esse risco:" %}</p>
-    <ul class="list-disc space-y-1 pl-6">
+    <ul>
       <li>{% translate "O professor só usa o sistema depois que o administrador confere e aprova o cadastro." %}</li>
       <li>{% translate "O aluno só entra numa turma com o código que o professor passa e depois que o professor aprova o pedido." %}</li>
       <li>{% translate "A redação só é vista pelo aluno e pelo professor da turma. Os comentários ficam só na correção: não há chat nem mensagens privadas." %}</li>
@@ -21,7 +21,7 @@
     </ul>
 
     <h2 class="titulo-2">{% translate "Outros riscos" %}</h2>
-    <ul class="list-disc space-y-1 pl-6">
+    <ul>
       <li>{% translate "Vazamento de dados: as senhas são guardadas com Argon2, professores e administradores usam a verificação em duas etapas, e o site só funciona com HTTPS." %}</li>
       <li>{% translate "Arquivo malicioso: o PDF da redação é limpo no envio, num processo separado, sem scripts nem anexos." %}</li>
       <li>{% translate "Uso exagerado: não há rankings, sequências de dias, notificações para chamar você de volta nem rolagem infinita." %}</li>

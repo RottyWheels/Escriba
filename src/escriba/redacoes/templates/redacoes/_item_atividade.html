@@ -1,19 +1,19 @@
 {% load i18n %}
 {% comment %}Uma atividade na lista do aluno (RF17): tema, prazo, status, primeiro envio e a ação.{% endcomment %}
-<li class="rounded border border-linha bg-folha p-4">
+<li class="cartao cartao--compacto">
   <div class="flex flex-wrap items-start justify-between gap-2">
     <div>
-      <a class="font-semibold underline" href="{% url 'atividades:atividade_detalhe' item.atividade.pk %}">{{ item.atividade.tema }}</a>
-      <p class="text-sm text-tinta-suave">{% if aberta %}{% translate "Prazo" %}{% else %}{% translate "Encerrada em" %}{% endif %} {{ item.atividade.prazo_em|date:"d/m/Y H:i" }}</p>
-      {% if item.redacao %}<p class="text-sm text-tinta-suave">{% blocktranslate with primeiro_envio_em=item.redacao.primeiro_envio_em|date:"d/m/Y H:i" %}Primeiro envio em {{ primeiro_envio_em }}{% endblocktranslate %}</p>{% endif %}
+      <a class="titulo-3" href="{% url 'atividades:atividade_detalhe' item.atividade.pk %}">{{ item.atividade.tema }}</a>
+      <p class="pequeno text-tinta-suave">{% if aberta %}{% translate "Prazo" %}{% else %}{% translate "Encerrada em" %}{% endif %} {{ item.atividade.prazo_em|date:"d/m/Y H:i" }}</p>
+      {% if item.redacao %}<p class="pequeno text-tinta-suave">{% blocktranslate with primeiro_envio_em=item.redacao.primeiro_envio_em|date:"d/m/Y H:i" %}Primeiro envio em {{ primeiro_envio_em }}{% endblocktranslate %}</p>{% endif %}
     </div>
     {% include "redacoes/_status.html" with redacao=item.redacao %}
   </div>
-  <p class="mt-2 flex flex-wrap gap-4">
+  <p class="flex flex-wrap items-center gap-4">
     {% if item.pode_enviar %}
       {% url 'redacoes:enviar' item.atividade.pk as url_enviar %}
       {% if item.redacao %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar envio") href=url_enviar %}{% else %}{% include "componentes/botao.html" with variante="principal" texto=_("Enviar") href=url_enviar %}{% endif %}
     {% endif %}
-    {% if item.redacao %}<a class="underline" href="{% url 'redacoes:detalhe' item.redacao.pk %}">{% translate "Ver redação" %}</a>{% endif %}
+    {% if item.redacao %}<a href="{% url 'redacoes:detalhe' item.redacao.pk %}">{% translate "Ver redação" %}</a>{% endif %}
   </p>
 </li>

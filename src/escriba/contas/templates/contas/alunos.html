@@ -5,12 +5,14 @@
 
 {% block conteudo %}
   <h1 class="titulo-1">{% translate "Alunos" %}</h1>
-  <form method="get" role="search" class="mt-4 flex gap-2">
-    <label for="busca">{% translate "Buscar por nome, email ou matrícula" %}</label>
-    <input id="busca" type="search" name="q" value="{{ busca }}" >
+  <form method="get" role="search" class="filtros mt-6">
+    <div class="campo">
+      <label class="campo__rotulo" for="busca">{% translate "Buscar por nome, email ou matrícula" %}</label>
+      <input id="busca" type="search" name="q" value="{{ busca }}">
+    </div>
     {% include "componentes/botao.html" with variante="secundario" texto=_("Buscar") %}
   </form>
-  <table class="mt-4 w-full text-left">
+  <table class="tabela mt-6">
     <caption class="sr-only">{% translate "Alunos" %}</caption>
     <thead>
       <tr><th scope="col">{% translate "Nome" %}</th><th scope="col">{% translate "Email" %}</th><th scope="col">{% translate "Turma" %}</th><th scope="col">{% translate "Ações" %}</th></tr>
@@ -23,7 +25,7 @@
           <td>
             {% if aluno.turma %}{{ aluno.turma.nome }}{% if aluno.entrada_pendente %} {% translate "(pendente)" %}{% endif %}{% if aluno.turma.arquivada %} {% translate "(arquivada)" %}{% endif %}{% else %}—{% endif %}
           </td>
-          <td><a href="{% url 'contas:aluno_alterar_turma' aluno.pk %}" class="underline">{% translate "Alterar turma" %}<span class="sr-only"> {% blocktranslate with nome=aluno.nome %}de {{ nome }}{% endblocktranslate %}</span></a></td>
+          <td><a href="{% url 'contas:aluno_alterar_turma' aluno.pk %}">{% translate "Alterar turma" %}<span class="sr-only"> {% blocktranslate with nome=aluno.nome %}de {{ nome }}{% endblocktranslate %}</span></a></td>
         </tr>
       {% empty %}
         <tr><td colspan="4">{% translate "Nenhum aluno encontrado." %}</td></tr>
@@ -31,7 +33,7 @@
     </tbody>
   </table>
   {% if page_obj.has_other_pages %}
-    <nav aria-label="{% translate "Páginas" %}" class="mt-4 flex gap-4 [&_a]:underline">
+    <nav aria-label="{% translate "Páginas" %}" class="paginacao mt-6">
       {% if page_obj.has_previous %}<a href="?q={{ busca|urlencode }}&page={{ page_obj.previous_page_number }}">{% translate "Anterior" %}</a>{% endif %}
       <span>{% blocktranslate with number=page_obj.number num_pages=page_obj.paginator.num_pages %}Página {{ number }} de {{ num_pages }}{% endblocktranslate %}</span>
       {% if page_obj.has_next %}<a href="?q={{ busca|urlencode }}&page={{ page_obj.next_page_number }}">{% translate "Próxima" %}</a>{% endif %}

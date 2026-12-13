@@ -1,15 +1,15 @@
 {% load i18n %}
-<section class="mt-6" aria-labelledby="titulo-turma">
-  <h2 id="titulo-turma" class="titulo-2">{% translate "Sua turma" %}</h2>
+<section class="cartao" aria-labelledby="titulo-turma">
+  <h2 id="titulo-turma">{% translate "Sua turma" %}</h2>
   {% if turma %}
-    <p class="mt-2">{{ turma.nome }}{% if turma.arquivada %} {% translate "(arquivada)" %}{% endif %}</p>
+    <p>{{ turma.nome }}{% if turma.arquivada %} {% translate "(arquivada)" %}{% endif %}</p>
   {% elif user.entrada_pendente %}
-    <p class="mt-2">{% translate "Seu pedido de entrada está aguardando a aprovação do professor." %}</p>
+    <p>{% translate "Seu pedido de entrada está aguardando a aprovação do professor." %}</p>
   {% else %}
-    <p class="mt-2">{% translate "Você ainda não está em nenhuma turma." %}</p>
+    <p>{% translate "Você ainda não está em nenhuma turma." %}</p>
   {% endif %}
   {% if pode_pedir_turma %}
-    <p class="mt-2"><a href="{% url 'contas:pedir_turma' %}" class="underline">{% if turma %}{% translate "Escolher outra turma" %}{% else %}{% translate "Entrar numa turma" %}{% endif %}</a></p>
+    <p><a href="{% url 'contas:pedir_turma' %}">{% if turma %}{% translate "Escolher outra turma" %}{% else %}{% translate "Entrar numa turma" %}{% endif %}</a></p>
   {% endif %}
 </section>
 {% include "contas/_painel_conta.html" %}

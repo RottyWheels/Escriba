@@ -6,17 +6,17 @@
 {% block conteudo %}
   <h1 class="titulo-1">{% if acao == "arquivar" %}{% blocktranslate with nome=turma.nome %}Arquivar {{ nome }}?{% endblocktranslate %}{% else %}{% blocktranslate with nome=turma.nome %}Excluir {{ nome }}?{% endblocktranslate %}{% endif %}</h1>
   {% if acao == "arquivar" %}
-    <p class="mt-2 max-w-prose">
+    <p class="introducao">
       {% translate "A turma arquivada não recebe novos alunos e não pode ser editada. Os pedidos de entrada pendentes são recusados. Os alunos aprovados continuam ligados a ela e podem escolher outra turma." %}
     </p>
   {% else %}
-    <p class="mt-2 max-w-prose">
+    <p class="introducao">
       {% translate "A exclusão não pode ser desfeita. Só é possível excluir uma turma sem alunos e sem pedidos; nos outros casos, arquive." %}
     </p>
   {% endif %}
-  <form method="post" class="mt-4">
+  <form method="post" class="mt-6 flex flex-wrap items-center gap-4">
     {% csrf_token %}
     <button type="submit" class="botao {% if acao == "excluir" %}botao--perigo{% else %}botao--principal{% endif %}">{% if acao == "arquivar" %}{% translate "Sim, arquivar" %}{% else %}{% translate "Sim, excluir" %}{% endif %}</button>
-    <a href="{% url 'contas:turma_detalhe' turma.pk %}" class="ml-4 underline">{% translate "Cancelar" %}</a>
+    <a href="{% url 'contas:turma_detalhe' turma.pk %}" class="botao botao--secundario">{% translate "Cancelar" %}</a>
   </form>
 {% endblock %}

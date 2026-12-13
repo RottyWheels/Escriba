@@ -4,9 +4,11 @@
 {% block titulo %}{% translate "Suas turmas" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">{% translate "Suas turmas" %}</h1>
-  <p class="mt-2"><a href="{% url 'contas:turma_criar' %}" class="underline">{% translate "Criar turma" %}</a></p>
-  <table class="mt-4 w-full text-left">
+  <div class="pagina-topo">
+    <h1 class="titulo-1">{% translate "Suas turmas" %}</h1>
+    {% url 'contas:turma_criar' as url_criar %}{% include "componentes/botao.html" with variante="principal" texto=_("Criar turma") href=url_criar %}
+  </div>
+  <table class="tabela mt-6">
     <caption class="sr-only">{% translate "Turmas do professor" %}</caption>
     <thead>
       <tr><th scope="col">{% translate "Turma" %}</th><th scope="col">{% translate "Campus" %}</th><th scope="col">{% translate "Situação" %}</th></tr>
@@ -14,9 +16,9 @@
     <tbody>
       {% for turma in turmas %}
         <tr>
-          <td><a href="{% url 'contas:turma_detalhe' turma.pk %}" class="underline">{{ turma.nome }}</a></td>
+          <td><a href="{% url 'contas:turma_detalhe' turma.pk %}">{{ turma.nome }}</a></td>
           <td>{{ turma.campus }}</td>
-          <td>{% if turma.arquivada %}{% translate "Arquivada" %}{% else %}{% translate "Ativa" %}{% endif %}</td>
+          <td>{% if turma.arquivada %}{% include "componentes/etiqueta.html" with status="pendente" texto=_("Arquivada") %}{% else %}{% include "componentes/etiqueta.html" with status="corrigida" texto=_("Ativa") %}{% endif %}</td>
         </tr>
       {% empty %}
         <tr><td colspan="3">{% translate "Nenhuma turma ainda." %}</td></tr>

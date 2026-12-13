@@ -112,4 +112,28 @@ Mostra os partials de templates/componentes/ com as classes do static_src/css/ap
       <div class="area-pdf marca--c3 left-5 top-6 h-9 w-[170px]" role="img" aria-label="Área marcada em C3"><span class="selo-c">C3</span></div>
     </div>
   </section>
+  <section class="mt-12" aria-labelledby="sec-telas">
+    <h2 class="titulo-2" id="sec-telas">Padrões de tela</h2>
+    <p class="pequeno mt-1 text-tinta-suave">Classes de <code>static_src/css/app.css</code> usadas nas telas: <code>pagina-topo</code>, <code>introducao</code>, <code>ficha</code>, <code>tabela</code>, <code>lista-itens</code>, <code>lista-links</code>, <code>grade-cartoes</code>, <code>filtros</code>, <code>paginacao</code>, <code>texto-corrido</code> e <code>abertura</code>.</p>
+    <div class="pagina-topo mt-4">
+      <p class="titulo-2">Suas turmas</p>
+      {% include "componentes/botao.html" with variante="principal" texto="Criar turma" href="#sec-telas" %}
+    </div>
+    <p class="introducao">Introdução da tela, em tinta suave.</p>
+    <dl class="ficha mt-4">
+      <dt>Campus</dt><dd>Salvador</dd>
+      <dt>Situação</dt><dd>{% include "componentes/etiqueta.html" with status="corrigida" texto="Ativa" %}</dd>
+    </dl>
+    <table class="tabela mt-4">
+      <caption class="sr-only">Exemplo de tabela</caption>
+      <thead><tr><th scope="col">Aluno</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#sec-telas">Ana Souza</a></td><td>{% include "componentes/etiqueta.html" with status="enviada" texto="Aguardando correção" %}</td></tr>
+        <tr><td><a href="#sec-telas">Bruno Lima</a></td><td>{% include "componentes/etiqueta.html" with status="corrigida" texto="Corrigida" %}</td></tr>
+      </tbody>
+    </table>
+    <ul class="lista-itens mt-4">
+      <li><span>Carla Dias <span class="pequeno text-tinta-suave">(matrícula 2026001)</span></span><span class="lista-itens__acoes">{% include "componentes/botao.html" with variante="secundario" texto="Aprovar" tipo="button" %}{% include "componentes/botao.html" with variante="perigo" texto="Recusar" tipo="button" %}</span></li>
+    </ul>
+  </section>
 {% endblock %}

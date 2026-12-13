@@ -1,7 +1,7 @@
 {% load i18n %}
-<section class="mt-6" aria-labelledby="titulo-conta">
-  <h2 id="titulo-conta" class="titulo-2">{% translate "Sua conta" %}</h2>
-  <ul class="mt-2 list-disc pl-6 [&_a]:underline">
+<section class="cartao" aria-labelledby="titulo-conta">
+  <h2 id="titulo-conta">{% translate "Sua conta" %}</h2>
+  <ul class="lista-links">
     <li><a href="{% url 'account_email' %}">{% translate "Email" %}</a></li>
     <li><a href="{% url 'account_change_password' %}">{% translate "Senha" %}</a></li>
     <li><a href="{% url 'contas:excluir_conta' %}">{% translate "Excluir conta" %}</a></li>
