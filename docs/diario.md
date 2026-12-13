@@ -242,6 +242,9 @@ pessoal, sem prazo.
   a árvore de acessibilidade mostrou dois problemas, corrigidos à parte: o rótulo
   "Comentário geral" apontava para o campo do marcador (ids repetidos), e o 404 era a
   página do Django, em inglês. 976 testes no pytest, 17 no Vitest e 5 no E2E.
+- **07h07.** O Edwu aprovou as 14 decisões dos testes E2E como estão. Elas viraram o ADR 0027,
+  com uma revisão no ADR 0016. Ficam pendentes a verificação manual com o NVDA e as frases do
+  allauth em inglês.
 
 ## Pendências em aberto
 
@@ -249,4 +252,5 @@ pessoal, sem prazo.
   aprovação ao professor, revisão dos textos de termos, privacidade e riscos; exclusão das denúncias vencidas, limpeza da auditoria e
   destaque das denúncias perto do prazo (ADR 0026).
 - Verificação manual com o NVDA antes de deploys que mudem as telas de marcação (ADR 0016).
+- Frases do allauth que aparecem em inglês, como "sign in" no cadastro (ADR 0027).
 - Próximos passos: o deploy no Lightsail e a identidade visual completa.
