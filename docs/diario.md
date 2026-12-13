@@ -1,0 +1,169 @@
+# Diário do projeto
+
+Este diário conta a história da reformulação do Escriba (antes RedaWrite): o que foi
+feito, quando, por quê, o que foi revisado e o que deu errado. As decisões em si ficam
+nos [ADRs](adr/README.md); o que foi entregue em cada merge fica no
+[CHANGELOG](../CHANGELOG.md).
+
+Os horários estão no fuso de Brasília. Boa parte das análises, dos documentos e do código
+foi produzida com apoio de um assistente de IA (Claude) e revisada pelo autor, que tomou
+todas as decisões registradas aqui.
+
+**Regra de manutenção:** a cada branch nova mesclada na `main`, este diário e o
+`CHANGELOG.md` são atualizados.
+
+## Contexto
+
+O RedaWrite foi o TCC do curso no IFBA, apresentado em artigo de 2023: uma plataforma em
+que o professor cria atividades de redação, o aluno envia o texto e o professor corrige
+com marcadores coloridos e notas. O TCC já foi entregue; esta reformulação é um projeto
+pessoal, sem prazo.
+
+## 11/12/2026 — Análise do sistema antigo e requisitos
+
+- **00h52.** Análise completa da proposta do artigo contra o que o código antigo (Django
+  4.2, Bootstrap 4, jQuery, SQLite) fazia de fato. O núcleo do artigo estava implementado,
+  mas com divergências de regra (o prazo só valia na interface; um reenvio apagava a
+  correção) e falhas graves de segurança: quase nenhuma view checava o dono do recurso,
+  um aluno conseguia alterar a própria nota por POST, havia XSS armazenado nas marcações,
+  e o banco e a chave secreta estavam versionados. Não havia testes.
+- **01h02.** Decisão: **reconstruir do zero**, tirando os requisitos do artigo e não do
+  código. Saiu o documento de requisitos (RF01–RF29, RNF01–RNF11, RN01–RN14, RS01–RS08),
+  cada item ligado ao trecho do artigo, com 9 perguntas em aberto.
+
+## 12/12/2026 — Arquitetura, esqueleto e primeiros módulos
+
+### Manhã: requisitos fechados e características arquiteturais
+
+- **09h17.** Respostas às três perguntas que mudavam o projeto: o sistema **começa vazio**
+  (sem migrar o banco antigo); quem se cadastra como professor **precisa ser aprovado pelo
+  administrador**; o professor cria as turmas e o aluno escolhe em qual entrar (regra
+  alterada mais tarde, ver ECA Digital e módulo de contas).
+- **09h20.** Top 10 de características arquiteturais. **Revisão (09h35):** privacidade
+  (LGPD) entrou, porque há alunos menores de idade; portabilidade saiu; usabilidade passou
+  a incluir acessibilidade, porque os marcadores antigos dependiam só da cor. Entraram nos
+  requisitos o RNF12 (WCAG 2.1 AA) e o RNF13 (LGPD).
+- **09h57.** ADRs 0001 a 0010 (uma característica por ADR) e o índice, um commit por ADR
+  no padrão `doc: ...`. Primeiro push para o GitHub logo depois.
+- **10h05.** Comparação de estilos (monólito modular, camadas, baseada em serviços).
+  Decisão: **monólito modular** com quatro módulos por domínio (ADR 0011).
+- **10h28.** Backend: Django, Spring Boot com Spring Modulith, ASP.NET Core, Laravel,
+  NestJS e, a pedido, Ruby on Rails. Decisão: **Django** (ADR 0012). Entrou nos requisitos
+  a correção de redações em PDF (RF31–RF33, RNF14), com PDF.js no navegador.
+- **11h01.** Frontend: a primeira recomendação foi Bootstrap 5, trocada por **Tailwind
+  CSS 4** para ter liberdade visual. Decisão: templates do Django com HTMX, Alpine.js,
+  PDF.js e Tailwind 4 (ADR 0013).
+- **11h47.** Confirmado que não há prazo: o Django fica na 6.1 e passa para a 6.2 LTS
+  (abril de 2027). As perguntas abertas dos requisitos foram fechadas com as suposições
+  propostas, o que trouxe o banco pessoal de textos motivadores (RF34).
+- **11h50.** **PostgreSQL 18** em todos os ambientes (ADR 0014). O 19 tinha acabado de sair.
+- **12h28.** Hospedagem: a recomendação inicial foi uma VPS da Hostinger; por interesse em
+  aprender AWS, a decisão foi o **Amazon Lightsail em São Paulo**, começando pelo plano
+  gratuito da AWS, só com dados de teste (ADR 0015).
+
+### Tarde: análises em paralelo e revisões
+
+- **12h30.** Quatro análises em paralelo: testes e CI, autenticação e autorização, modelo
+  de dados, estrutura do repositório e deploy.
+- **12h40.** **Revisão crítica de cada análise com um modelo mais forte.** Achados: três
+  erros quebrariam o CI na primeira execução; o deploy como escrito não funcionaria, e o
+  GitHub Free não dá aprovação manual de deploy em repositório privado; a CSP proposta
+  quebrava o Alpine.js comum (exige o build `@alpinejs/csp`); o administrador teria acesso
+  a todas as redações, contra o RNF14; o modelo de dados podia cair de 16 para 12 tabelas.
+- **12h42.** Decisões: **não rasterizar PDFs** (o texto precisa ser selecionável), então
+  o PDF é sanitizado no envio; **MFA obrigatório para professor** e administrador; aluno
+  menor usa o **próprio email**; **repositório público**. Licença **MIT**.
+- **13h01.** LICENSE e ADRs 0016 (testes e CI), 0017 (autenticação e autorização),
+  0018 (modelo de dados) e 0019 (repositório e deploy); revisão de CSP no ADR 0013.
+- **Problema:** o push desses commits foi feito antes de uma correção local no LICENSE, e
+  as duas versões se juntaram num merge (13h11). Por isso os ADRs 0016 a 0019 aparecem
+  duplicados no histórico. O conteúdo final ficou correto e o histórico não foi reescrito.
+- **13h14.** Decisões: login por email, Python 3.13, imagem de deploy pública. Os ADRs
+  0003, 0004, 0010 e 0011 deixaram de citar o prazo do TCC.
+- **13h16.** Sete regras do modelo de dados decididas e registradas no ADR 0018: exclusão
+  de conta seguindo a LGPD, texto motivador só leitura depois que uma atividade que o usa
+  começa, prazo alterável com auditoria, autoria preservada na troca de professor, envio
+  novo de PDF substitui o anterior, matrícula única, troca de turma no escopo.
+- **13h17 a 14h13.** **Avaliação do ECA Digital** (Lei 15.211/2025, sem valor de parecer
+  jurídico). Conclusão: aplica-se de forma proporcional. Toda conta de aluno passa a ser
+  tratada como de adolescente; **o professor aprova a entrada do aluno na turma**; canal
+  de denúncia; avaliação de riscos pública. Registrado no ADR 0020, com revisões nos ADRs
+  0005, 0006, 0007, 0017 e 0018 e novos requisitos (RNF15 e outros).
+
+### Tarde: esqueleto e Docker
+
+- **14h35.** Esqueleto do projeto em 11 commits: uv, Python 3.13, settings por ambiente,
+  módulos com contratos do import-linter, usuário com login por email, template base
+  acessível, build do Tailwind sem Node, Docker Compose com PostgreSQL 18, pre-commit com
+  gitleaks, CI no GitHub Actions e Dependabot. 30 testes, 94% de cobertura.
+- **14h42.** Como não havia uv nem Python 3.13 na máquina de desenvolvimento, **a aplicação
+  inteira passou a rodar no Docker** (Dockerfile com alvos de desenvolvimento e produção).
+- **Problema (14h47):** no Windows o PostgreSQL não conseguiu usar a porta 5432. O compose
+  deixou de publicar a porta do banco. **14h51:** o sistema rodou no Docker local.
+- **14h52.** Decisão: focar na estrutura e na funcionalidade; a identidade visual fica para
+  depois. O desenvolvimento passou a rodar direto na máquina local, para usar o Docker de
+  lá e ver os erros na hora.
+
+### Fim da tarde: design system, contas e o nome Escriba
+
+- **15h05 a 15h31.** Design system: direção "papiro e tinta", inspirada no Egito antigo e
+  em Thoth, sem caricatura; fontes Atkinson Hyperlegible Next e Literata; marcadores pelas
+  5 competências do ENEM, cada uma com cor e estilo de sublinhado próprios. **Nome do
+  produto: Escriba.** Logo: cabeça de íbis dentro do disco com a lua crescente.
+- **15h00 a 15h31.** Módulo de contas e turmas em 10 commits: cadastro, login por email com
+  MFA obrigatório (django-allauth), aprovação de professor, turmas, pedido de entrada
+  aprovado pelo professor, exclusão de conta pela LGPD, trilha de auditoria imutável e
+  matriz de autorização perfil × view. 291 testes, 98% de cobertura. **Desvio:** em vez de
+  escolher numa lista, o aluno entra na turma com um código de 8 caracteres, para não
+  expor as turmas dos outros.
+- **15h50.** Criada a branch `feature/modulos`. **Revisão do código** e troca do nome
+  RedaWrite → Escriba em todo o projeto, inclusive no pacote Python (ADR 0021). A revisão
+  achou uma falha: o middleware do MFA aceitava só códigos de recuperação sem exigir o
+  TOTP. 294 testes.
+- **16h26.** Decisões: limite de tentativas de login com cache no PostgreSQL; aviso claro
+  de matrícula já cadastrada; entrada por código mais aprovação do professor. 295 testes.
+- **16h40.** **PR #1 mesclado:** tudo desde o esqueleto até o nome Escriba (35 commits,
+  131 arquivos). Em seguida entraram dois PRs do Dependabot: o #2 (uv-build) e o #3
+  (PostgreSQL 18 → 19 no compose de desenvolvimento).
+
+### Noite: atividades, decisões fora dos ADRs e o PR errado
+
+- **17h07.** Módulo de atividades em 6 commits na `feature/modulos`: banco pessoal de
+  textos motivadores, imagens validadas pelos bytes e guardadas fora da pasta pública,
+  atividades com prazo auditado, telas do professor e do aluno, 12 rotas novas na matriz
+  de autorização. 469 testes, 98% de cobertura. Foi feito numa worktree separada, porque
+  a pasta principal tinha voltado para a `main`.
+- **21h22.** **Nova regra:** toda decisão que não esteja coberta pelos ADRs precisa ser
+  revisada pelo autor e registrada em ADR. O levantamento encontrou **64 escolhas** fora
+  dos ADRs nos módulos de contas, turmas e atividades, agora em revisão. As mais
+  importantes: telas próprias de administração em vez do `/admin/` (diverge do ADR 0012),
+  sessão de 2 semanas, limite de tentativas do código da turma, tratamento de EXIF das
+  imagens, passkey adiada e CSP sem endpoint de relatório.
+- **Problema (21h30):** o CSS gerado pelo Tailwind aparecia como arquivo novo na `main`,
+  porque o `.gitignore` ainda usava o caminho antigo `redawrite`. Resolvido com o merge
+  da `feature/modulos`.
+- **21h44.** Push da `feature/modulos` com o módulo de atividades. O repositório no GitHub
+  passou a se chamar `RottyWheels/Escriba`.
+- **21h48.** Branch `fix/postgres-18`: o PR #3 do Dependabot tinha levado o compose de
+  desenvolvimento para o PostgreSQL 19, contra o ADR 0014 (o 19 não abre o volume do 18
+  sem `pg_upgrade`, e o CI continua no 18). A correção volta para o 18 e faz o Dependabot
+  ignorar versões major do PostgreSQL e major/minor do Python.
+- **Problema (21h59): o PR #4 foi aberto a partir da branch errada.** Ele levou o módulo de
+  atividades inteiro para a `main` com o título da correção do PostgreSQL. O conteúdo
+  estava certo e o CI passou, mas a mensagem do commit não batia com o que ele trazia, e a
+  correção do PostgreSQL não tinha entrado.
+- **22h01.** Escolha: **reescrever a `main`**. Ela voltou para o commit anterior ao PR #4
+  com `git push --force-with-lease`, sem perder nada, porque o conteúdo era o mesmo da
+  `feature/modulos`. O PR #4 continua aparecendo como mesclado no GitHub, mas o commit
+  dele não está mais na `main`. Lição: antes de criar um PR, conferir a branch em
+  "compare" e o número de arquivos.
+- **22h02.** **PR #5 mesclado:** PostgreSQL de volta ao 18 e Dependabot sem versões major.
+- **22h05.** **PR #6 mesclado:** módulo de atividades.
+- **22h14.** Criados este diário e o `CHANGELOG.md`.
+
+## Pendências em aberto
+
+- Revisar as 64 escolhas feitas fora dos ADRs e registrá-las em ADRs.
+- O README ainda descreve atividades como "próximos passos".
+- Próximos módulos: redações (envio em texto e PDF) e correção com marcadores; depois o
+  deploy no Lightsail e a identidade visual completa.
