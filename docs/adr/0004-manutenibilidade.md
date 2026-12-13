@@ -40,3 +40,4 @@ O código é organizado em módulos com fronteiras claras (contas, atividades, r
 ## Revisões
 
 - 2026-12-12: o TCC já foi entregue e a reformulação é um projeto pessoal, sem prazo; a menção ao prazo do TCC foi retirada.
+- 2026-12-13: o texto para o usuário passa pelo i18n do Django e fica num catálogo `.po`; cada erro de regra tem um código estável, usado pelos testes e pelos logs, para que mudar a redação de uma mensagem não quebre os testes (decisão do Edwu, ADR 0025).
