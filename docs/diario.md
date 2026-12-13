@@ -160,10 +160,17 @@ pessoal, sem prazo.
 - **22h02.** **PR #5 mesclado:** PostgreSQL de volta ao 18 e Dependabot sem versões major.
 - **22h05.** **PR #6 mesclado:** módulo de atividades.
 - **22h14.** Criados este diário e o `CHANGELOG.md`.
+- **22h25.** O Edwu revisou as escolhas feitas fora dos ADRs e **aprovou todas como estão
+  implementadas**. Elas viraram o **ADR 0022** (decisões de implementação de contas, turmas
+  e atividades), com os riscos aceitos de propósito (EXIF nas imagens, imagem sem sandbox,
+  código da turma sem limite de tentativas, sessão de 2 semanas, CSP sem endpoint) e o que
+  fica para depois. Os ADRs 0007, 0012, 0013, 0017, 0018 e 0021 ganharam linhas de
+  revisão apontando para ele. Branch `doc/decisoes-implementacao`.
 
 ## Pendências em aberto
 
-- Revisar as 64 escolhas feitas fora dos ADRs e registrá-las em ADRs.
+- Riscos aceitos no ADR 0022, a rever antes do primeiro usuário real; passkey, email de
+  aprovação ao professor, termos definitivos, canal de denúncia e página de riscos.
 - O README ainda descreve atividades como "próximos passos".
 - Próximos módulos: redações (envio em texto e PDF) e correção com marcadores; depois o
   deploy no Lightsail e a identidade visual completa.
