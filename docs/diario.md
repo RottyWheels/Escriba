@@ -224,11 +224,19 @@ pessoal, sem prazo.
 - **05h52.** O Edwu aprovou as 12 decisões do canal de denúncia como estão. Elas viraram o ADR 0026,
   com revisões nos ADRs 0007, 0011, 0017, 0018 e 0020. Os prazos de retenção e de resposta
   das denúncias continuam em aberto, e os textos legais seguem como rascunho.
+- **06h15.** Branch `doc/pendencias-denuncia-readme`. O Edwu fechou as pendências do ADR 0026:
+  resposta em até 15 dias (LGPD, art. 19), denúncias guardadas por 5 anos depois de
+  respondidas, auditoria por no mínimo 6 meses (Marco Civil, art. 15) e ele mesmo como
+  controlador dos dados enquanto o Escriba for projeto pessoal. As páginas de privacidade,
+  termos e segurança e a avaliação de riscos passaram a dizer isso, ainda como rascunho. A
+  exclusão das denúncias vencidas, a limpeza da auditoria e o destaque das denúncias perto
+  do prazo ficam como pendência de implementação. O README foi atualizado para o estado
+  atual do projeto.
 
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
-  aprovação ao professor, revisão dos textos de termos, privacidade e riscos, prazos de resposta e de retenção das denúncias (ADR 0026).
-- O README ainda descreve atividades como "próximos passos".
+  aprovação ao professor, revisão dos textos de termos, privacidade e riscos; exclusão das denúncias vencidas, limpeza da auditoria e
+  destaque das denúncias perto do prazo (ADR 0026).
 - E2E com Playwright e axe-core (ADR 0016).
 - Próximos passos: o deploy no Lightsail e a identidade visual completa.
