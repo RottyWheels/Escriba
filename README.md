@@ -20,8 +20,8 @@ Hoje o projeto pessoal tem os módulos principais prontos:
   conta, e páginas de termos, privacidade e segurança e riscos (ECA Digital), ainda em
   rascunho.
 
-Falta o teste ponta a ponta (E2E) com Playwright e axe-core. O deploy no Lightsail fica
-por último.
+Os testes ponta a ponta (E2E) com Playwright e axe-core cobrem os fluxos principais. O
+deploy no Lightsail fica por último.
 
 ## Documentação
 
@@ -58,7 +58,8 @@ src/escriba/
   static/          CSS gerado, fontes, imagens e JavaScript
   static_src/      entrada do Tailwind
 tests/             testes (pytest e Vitest)
-scripts/           utilitários (Tailwind, PDF.js e catálogo de mensagens)
+e2e/               testes ponta a ponta (Playwright e axe-core)
+scripts/           utilitários (Tailwind, PDF.js, axe-core e catálogo de mensagens)
 docs/              ADRs, diário e avaliação de riscos
 ```
 
@@ -159,8 +160,17 @@ npm ci
 npm test
 ```
 
-O CI (`.github/workflows/ci.yml`) roda tudo isso, mais o `check --deploy` com as
-settings de produção, o build do Tailwind, o build das imagens e o gitleaks.
+Os testes ponta a ponta (E2E) usam o Playwright com o Chromium e rodam o axe-core
+(WCAG 2.1 A e AA) em cada tela principal. Ficam em `e2e/`, fora da suíte comum, e têm
+um serviço próprio no compose, com o navegador dentro da imagem:
+
+```bash
+docker compose --profile e2e run --rm e2e
+```
+
+O CI (`.github/workflows/ci.yml`) roda tudo isso, mais o E2E num job próprio, o
+`check --deploy` com as settings de produção, o build do Tailwind, o build das imagens
+e o gitleaks.
 
 ### Sem Docker (opcional)
 
