@@ -17,6 +17,16 @@
   {% if pode_editar %}
     <p class="mt-4">{% url 'redacoes:enviar' redacao.atividade_id as url_enviar %}{% include "componentes/botao.html" with variante="secundario" texto="Editar envio" href=url_enviar %}</p>
   {% endif %}
+  {% if e_autor and redacao.status == "concluida" %}
+    <p class="mt-4">{% url 'correcao:resultado' redacao.pk as url_resultado %}{% include "componentes/botao.html" with variante="principal" texto="Ver a correção" href=url_resultado %}</p>
+  {% elif not e_autor %}
+    <p class="mt-4">{% url 'correcao:corrigir' redacao.pk as url_corrigir %}{% if redacao.status == "concluida" %}{% include "componentes/botao.html" with variante="secundario" texto="Abrir a correção" href=url_corrigir %}{% else %}{% include "componentes/botao.html" with variante="principal" texto="Corrigir redação" href=url_corrigir %}{% endif %}</p>
+  {% endif %}
+  {% if e_autor and redacao.status == "concluida" %}
+    <p class="mt-4">{% url 'correcao:resultado' redacao.pk as url_resultado %}{% include "componentes/botao.html" with variante="principal" texto="Ver a correção" href=url_resultado %}</p>
+  {% elif not e_autor %}
+    <p class="mt-4">{% url 'correcao:corrigir' redacao.pk as url_corrigir %}{% if redacao.status == "concluida" %}{% include "componentes/botao.html" with variante="secundario" texto="Abrir a correção" href=url_corrigir %}{% else %}{% include "componentes/botao.html" with variante="principal" texto="Corrigir redação" href=url_corrigir %}{% endif %}</p>
+  {% endif %}
 
   <section class="mt-6" aria-labelledby="titulo-texto">
     <h2 id="titulo-texto" class="titulo-2">Redação</h2>

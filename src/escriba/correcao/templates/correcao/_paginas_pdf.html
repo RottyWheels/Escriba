@@ -1,0 +1,16 @@
+{% comment %}
+  Páginas do PDF desenhadas pelo PDF.js (static/js/correcao/pdf.js), com as áreas marcadas por
+  cima. As posições vêm em data-*, porque a CSP não deixa estilo inline: o script as aplica.
+  Sem JavaScript, ficam a lista de marcadores e o download do PDF.
+{% endcomment %}<div class="mt-2 grid gap-6" data-pdf="{{ url_pdf }}" data-paginas="{{ redacao.pdf_paginas }}"{% if editavel %} data-editavel{% endif %}>
+  {% for pagina, areas in areas_por_pagina.items %}
+    <figure class="relative mx-auto w-full max-w-3xl rounded-sm border border-linha bg-folha" data-pagina="{{ pagina }}">
+      <figcaption class="sr-only">Página {{ pagina }} de {{ redacao.pdf_paginas }}{% if areas %}, com {{ areas|length }} área{{ areas|length|pluralize }} marcada{{ areas|length|pluralize }}{% endif %}</figcaption>
+      <canvas class="block w-full" aria-hidden="true"></canvas>
+      {% for area in areas %}
+        <a class="area-pdf marca--{{ area.tipo.codigo }}" href="#marcador-{{ area.numero }}" data-x="{{ area.x|stringformat:'f' }}" data-y="{{ area.y|stringformat:'f' }}" data-largura="{{ area.largura|stringformat:'f' }}" data-altura="{{ area.altura|stringformat:'f' }}"><span class="selo-c" aria-hidden="true">{{ area.numero }} {{ area.tipo.sigla }}</span><span class="sr-only">Marcador {{ area.numero }}: {{ area.tipo.nome }}</span></a>
+      {% endfor %}
+    </figure>
+  {% endfor %}
+  <p class="pequeno text-tinta-suave" data-pdf-aviso>Para ver as páginas aqui, o navegador precisa de JavaScript. Você pode baixar o PDF.</p>
+</div>

@@ -268,6 +268,8 @@
     color: var(--color-tinta);
   }
   .marca {
+    --cor: var(--color-tinta-suave);
+    --fundo: var(--color-papiro-escuro);
     color: inherit;
     background: var(--fundo);
     border-radius: var(--radius-sm);
@@ -283,6 +285,13 @@
   .marca--c3 { --cor: var(--color-marcador-c3); --fundo: var(--color-marcador-c3-fundo); text-decoration-style: solid; }
   .marca--c4 { --cor: var(--color-marcador-c4); --fundo: var(--color-marcador-c4-fundo); text-decoration-style: dashed; }
   .marca--c5 { --cor: var(--color-marcador-c5); --fundo: var(--color-marcador-c5-fundo); text-decoration-style: dotted; text-decoration-thickness: 3px; }
+  /* Tipos de marcador da correção (tabela correcao_marcador_tipo): cor e estilo próprios. */
+  .marca--ortografia { --cor: var(--color-marcador-c1); --fundo: var(--color-marcador-c1-fundo); text-decoration-style: wavy; }
+  .marca--gramatica { --cor: var(--color-marcador-c2); --fundo: var(--color-marcador-c2-fundo); text-decoration-style: double; text-decoration-thickness: 3px; }
+  .marca--repeticao { --cor: var(--color-marcador-c4); --fundo: var(--color-marcador-c4-fundo); text-decoration-style: dashed; }
+  .marca--estrutura { --cor: var(--color-marcador-c5); --fundo: var(--color-marcador-c5-fundo); text-decoration-style: dotted; text-decoration-thickness: 3px; }
+  .marca--argumentacao { --cor: var(--color-marcador-c3); --fundo: var(--color-marcador-c3-fundo); text-decoration-style: solid; }
+  .marca[data-sobreposto] { box-shadow: inset 0 -2px 0 var(--color-tinta-suave); }
   .marca:hover,
   .marca[aria-current="true"] { outline: 2px solid var(--cor); outline-offset: 1px; }
   .selo-c {
@@ -303,4 +312,10 @@
     border-radius: var(--radius-sm);
   }
   .area-pdf .selo-c { position: absolute; top: -10px; left: -2px; margin: 0; }
+  a.area-pdf { display: block; }
+  a.area-pdf:focus-visible { outline: 3px solid var(--color-foco); outline-offset: 2px; }
+  .area-pdf--rascunho { --cor: var(--color-foco); --fundo: var(--color-info-fundo); pointer-events: none; }
+  [data-folha]::selection, [data-folha] *::selection { background: var(--color-info-fundo); }
+  ::highlight(ocorrencias) { background-color: var(--color-alerta-fundo); text-decoration: underline 2px dashed var(--color-ocre); }
+  [data-pdf] canvas { touch-action: none; cursor: crosshair; }
 }

@@ -1,0 +1,98 @@
+// Funções puras da correção (ADR 0016: testadas com Vitest em frontend/testes/).
+// Sem DOM e sem estado: só posições, retângulos, ocorrências e a soma das notas.
+
+/** Quantos code points tem o texto (o servidor indexa o texto em NFC por code point). */
+export function contarCodePoints(texto) {
+  let total = 0;
+  for (const _ of texto) total += 1;
+  return total;
+}
+
+/**
+ * Posição em code points de um ponto dentro do texto: `antes` são os textos dos nós
+ * que vêm antes do ponto, `parcial` é o início do nó onde o ponto cai (em UTF-16,
+ * como o navegador dá).
+ */
+export function deslocamento(antes, parcial = "") {
+  return antes.reduce((soma, texto) => soma + contarCodePoints(texto), 0) + contarCodePoints(parcial);
+}
+
+/** Converte um índice UTF-16 do texto em índice de code points. */
+export function utf16ParaCodePoints(texto, indice) {
+  return contarCodePoints(texto.slice(0, indice));
+}
+
+/** Converte um índice de code points em índice UTF-16. */
+export function codePointsParaUtf16(texto, indice) {
+  let utf16 = 0;
+  let contados = 0;
+  for (const caractere of texto) {
+    if (contados === indice) break;
+    utf16 += caractere.length;
+    contados += 1;
+  }
+  return utf16;
+}
+
+const LETRA = "[\\p{L}\\p{M}\\p{N}_]";
+
+function escapar(texto) {
+  return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * RF23: posições [inicio, fim) em code points de todas as ocorrências do trecho como
+ * palavra inteira, sem diferenciar maiúsculas. Mesma regra de correcao/marcacao.py.
+ */
+export function ocorrencias(texto, trecho) {
+  const limpo = trecho.trim();
+  if (!limpo) return [];
+  const padrao = new RegExp(`(?<!${LETRA})${escapar(limpo)}(?!${LETRA})`, "giu");
+  const achados = [];
+  for (const achado of texto.matchAll(padrao)) {
+    const inicio = utf16ParaCodePoints(texto, achado.index);
+    achados.push([inicio, inicio + contarCodePoints(achado[0])]);
+  }
+  return achados;
+}
+
+function limitar(valor) {
+  return Math.min(1, Math.max(0, valor));
+}
+
+function arredondar(valor) {
+  return Math.round(valor * 10000) / 10000;
+}
+
+/**
+ * Retângulo arrastado sobre a página (dois cantos em pixels, em qualquer ordem) em
+ * coordenadas entre 0 e 1, com a origem no canto superior esquerdo. Fica dentro da
+ * página; um retângulo sem área dá null.
+ */
+export function normalizarRetangulo(ax, ay, bx, by, largura, altura) {
+  if (!(largura > 0 && altura > 0)) return null;
+  const x0 = arredondar(limitar(Math.min(ax, bx) / largura));
+  const y0 = arredondar(limitar(Math.min(ay, by) / altura));
+  const x1 = arredondar(limitar(Math.max(ax, bx) / largura));
+  const y1 = arredondar(limitar(Math.max(ay, by) / altura));
+  const resultado = { x: x0, y: y0, largura: arredondar(x1 - x0), altura: arredondar(y1 - y0) };
+  if (resultado.largura <= 0 || resultado.altura <= 0) return null;
+  return resultado;
+}
+
+/** Em porcentagem com até duas casas, como o formulário recebe. */
+export function emPorcentagem(retangulo) {
+  const porcento = (valor) => Math.round(valor * 10000) / 100;
+  return {
+    x: porcento(retangulo.x),
+    y: porcento(retangulo.y),
+    largura: porcento(retangulo.largura),
+    altura: porcento(retangulo.altura),
+  };
+}
+
+/** RF27: a soma das cinco notas; enquanto faltar alguma, null. */
+export function somarNotas(valores) {
+  if (valores.length !== 5 || valores.some((valor) => valor === "" || valor == null)) return null;
+  return valores.reduce((soma, valor) => soma + Number(valor), 0);
+}

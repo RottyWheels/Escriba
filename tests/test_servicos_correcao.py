@@ -375,3 +375,21 @@ def test_aluno_sem_turma_nao_corrige():
     redacao = criar_redacao()
     with pytest.raises(ErroDeRegra):
         servicos.concluir(aluno, redacao)
+
+
+def test_area_que_passa_da_borda_por_arredondamento_e_encolhida():
+    """O navegador manda porcentagens com duas casas: 7% + 93% não pode ser recusado
+    pelo CHECK do banco por causa do ponto flutuante."""
+    redacao = _redacao_em_pdf()
+    marcador = servicos.marcar_area(
+        redacao.turma.professor,
+        redacao,
+        tipo=tipo(),
+        pagina=1,
+        x=0.07,
+        y=0.07,
+        largura=0.93,
+        altura=0.9300001,
+    )
+    assert marcador.x <= 1 - marcador.largura
+    assert marcador.y <= 1 - marcador.altura

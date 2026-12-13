@@ -10,6 +10,7 @@ ao aluno (RN14); reabrir devolve a correção ao rascunho para ajustes (RF26).
 Mudança de nota vai para a auditoria sem os valores (ADR 0007 e 0018).
 """
 
+import math
 import uuid
 
 from django.db import transaction
@@ -44,6 +45,9 @@ __all__ = [
 ]
 
 TIPO_REPETICAO = "repeticao"
+# Arredondamento do navegador (porcentagem com duas casas): até isto além da borda, a
+# área é encolhida para caber, em vez de recusada.
+FOLGA = 1e-6
 
 
 # ------------------------------------------------------------------ correção
@@ -65,6 +69,15 @@ def _comentario(texto: str, limite: int) -> str:
     if len(texto) > limite:
         raise ErroDeRegra(f"O comentário passa de {limite} caracteres.")
     return texto
+
+
+def _caber(inicio: float, tamanho: float) -> float:
+    """Encolhe o tamanho até `inicio <= 1 - tamanho` valer em ponto flutuante, que é a
+    conta do CHECK do banco."""
+    tamanho = min(tamanho, 1 - inicio)
+    while inicio > 1 - tamanho:
+        tamanho = math.nextafter(tamanho, 0)
+    return tamanho
 
 
 # ---------------------------------------------------------------- marcadores
@@ -126,8 +139,9 @@ def marcar_area(
     if not 1 <= pagina <= redacao.pdf_paginas:
         raise ErroDeRegra("Essa página não existe no PDF.")
     dentro = x >= 0 and y >= 0 and largura > 0 and altura > 0
-    if not (dentro and x + largura <= 1 and y + altura <= 1):
+    if not (dentro and x + largura <= 1 + FOLGA and y + altura <= 1 + FOLGA):
         raise ErroDeRegra("Marque uma área dentro da página.")
+    largura, altura = _caber(x, largura), _caber(y, altura)
     comentario = _comentario(comentario, TAMANHO_MAXIMO_COMENTARIO_MARCADOR)
     correcao = _correcao_para_editar(professor, redacao)
     return Marcador.objects.create(

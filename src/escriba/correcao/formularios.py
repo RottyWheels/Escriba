@@ -1,0 +1,114 @@
+"""Formulários do módulo correcao: só validam o formato; a regra fica em `servicos`."""
+
+from django import forms
+
+from .models import (
+    COMPETENCIAS,
+    NOTAS_VALIDAS,
+    TAMANHO_MAXIMO_COMENTARIO,
+    TAMANHO_MAXIMO_COMENTARIO_MARCADOR,
+    MarcadorTipo,
+)
+
+ESCALA = [("", "Sem nota"), *[(nota, str(nota)) for nota in NOTAS_VALIDAS]]
+NOMES_DAS_COMPETENCIAS = [
+    "Competência 1: norma escrita",
+    "Competência 2: compreensão da proposta",
+    "Competência 3: seleção e organização dos argumentos",
+    "Competência 4: coesão",
+    "Competência 5: proposta de intervenção",
+]
+
+
+class FormularioDeMarcador(forms.Form):
+    """Marca um trecho (texto) ou uma área (PDF).
+
+    Com JavaScript, a seleção na folha preenche `inicio` e `fim` (ou o retângulo).
+    Sem ele, o professor digita o trecho e qual ocorrência marcar, ou a área em
+    porcentagem da página: os dois caminhos funcionam só com o teclado (RNF12).
+    """
+
+    tipo = forms.ModelChoiceField(
+        label="Tipo", queryset=MarcadorTipo.objects.all(), empty_label=None
+    )
+    comentario = forms.CharField(
+        label="Comentário (opcional)",
+        required=False,
+        max_length=TAMANHO_MAXIMO_COMENTARIO_MARCADOR,
+        widget=forms.Textarea(attrs={"rows": 2}),
+    )
+    # Texto
+    inicio = forms.IntegerField(required=False, min_value=0, widget=forms.HiddenInput)
+    fim = forms.IntegerField(required=False, min_value=1, widget=forms.HiddenInput)
+    trecho = forms.CharField(
+        label="Trecho",
+        required=False,
+        max_length=500,
+        help_text="Selecione o trecho na redação ou digite-o aqui, como está escrito.",
+    )
+    ocorrencia = forms.IntegerField(
+        label="Ocorrência",
+        required=False,
+        min_value=1,
+        initial=1,
+        help_text="Se o trecho aparece mais de uma vez: 1 para a primeira, 2 para a segunda…",
+    )
+    # PDF, em porcentagem da página como é exibida (origem no canto superior esquerdo)
+    pagina = forms.IntegerField(label="Página", required=False, min_value=1)
+    x = forms.DecimalField(label="Esquerda (%)", required=False, min_value=0, max_value=100)
+    y = forms.DecimalField(label="Topo (%)", required=False, min_value=0, max_value=100)
+    largura = forms.DecimalField(label="Largura (%)", required=False, min_value=0, max_value=100)
+    altura = forms.DecimalField(label="Altura (%)", required=False, min_value=0, max_value=100)
+
+    def trecho_em(self, texto: str) -> tuple[int, int]:
+        """Posições do trecho: as da seleção ou a n-ésima ocorrência do que foi digitado."""
+        dados = self.cleaned_data
+        if dados.get("inicio") is not None and dados.get("fim") is not None:
+            return dados["inicio"], dados["fim"]
+        trecho = dados.get("trecho") or ""
+        if not trecho.strip():
+            raise forms.ValidationError("Selecione ou digite o trecho a marcar.")
+        inicio = -1
+        for _ in range(dados.get("ocorrencia") or 1):
+            inicio = texto.find(trecho, inicio + 1)
+            if inicio < 0:
+                raise forms.ValidationError("Esse trecho não aparece na redação.")
+        return inicio, inicio + len(trecho)
+
+    def area(self) -> dict:
+        """Área em coordenadas entre 0 e 1."""
+        dados = self.cleaned_data
+        campos = ("x", "y", "largura", "altura")
+        if dados.get("pagina") is None or any(dados.get(c) is None for c in campos):
+            raise forms.ValidationError("Marque a área na página ou preencha os cinco campos.")
+        return {"pagina": dados["pagina"], **{c: float(dados[c]) / 100 for c in campos}}
+
+
+class FormularioDeNotas(forms.Form):
+    """RF25: as cinco competências (vazias até o professor decidir) e o comentário geral."""
+
+    comentario = forms.CharField(
+        label="Comentário geral",
+        required=False,
+        max_length=TAMANHO_MAXIMO_COMENTARIO,
+        widget=forms.Textarea(attrs={"rows": 5}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for campo, rotulo in zip(COMPETENCIAS, NOMES_DAS_COMPETENCIAS, strict=True):
+            self.fields[campo] = forms.TypedChoiceField(
+                label=rotulo,
+                choices=ESCALA,
+                coerce=int,
+                empty_value=None,
+                required=False,
+                widget=forms.Select(attrs={"data-nota": ""}),
+            )
+        self.order_fields([*COMPETENCIAS, "comentario"])
+
+    def notas(self) -> dict:
+        return {campo: self.cleaned_data.get(campo) for campo in COMPETENCIAS}
+
+    def campos_de_nota(self):
+        return [self[campo] for campo in COMPETENCIAS]

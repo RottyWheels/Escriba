@@ -2,7 +2,8 @@
 
 302 para o login quando anônimo; 403 para perfil sem permissão ou ação proibida;
 404 para objeto fora do escopo `visiveis_para`. Toda rota dos módulos contas,
-atividades e redacoes tem de estar na matriz; o teste de test_politicas.py confere as demais.
+atividades, redacoes e correcao tem de estar na matriz; o teste de
+test_politicas.py confere as demais.
 """
 
 import pytest
@@ -14,6 +15,8 @@ from django.urls import reverse
 from escriba.atividades import servicos as atividades
 from escriba.atividades.urls import urlpatterns as rotas_de_atividades
 from escriba.contas.urls import urlpatterns as rotas_de_contas
+from escriba.correcao import servicos as correcao
+from escriba.correcao.urls import urlpatterns as rotas_de_correcao
 from escriba.redacoes.urls import urlpatterns as rotas_de_redacoes
 
 from . import pdfs
@@ -25,6 +28,7 @@ from .fabricas import (
     criar_redacao,
     criar_texto,
     criar_turma,
+    tipo,
 )
 
 pytestmark = pytest.mark.django_db
@@ -121,6 +125,20 @@ MATRIZ = [
     # A redação segue o escopo: o autor e o professor da turma; o administrador, nunca.
     ("redacoes:detalhe", lambda c: [c["redacao"].pk], "get", DA_REDACAO),
     ("redacoes:pdf", lambda c: [c["redacao"].pk], "get", DA_REDACAO),
+    # correção: só o professor da turma corrige; as ações voltam para a tela (302)
+    ("correcao:corrigir", lambda c: [c["redacao"].pk], "get", DA_TURMA),
+    ("correcao:marcar", lambda c: [c["redacao"].pk], "post", ACAO_NA_TURMA),
+    (
+        "correcao:excluir_marcador",
+        lambda c: [c["corrigida"].pk, c["marcador"].pk],
+        "post",
+        ACAO_NA_TURMA,
+    ),
+    ("correcao:notas", lambda c: [c["redacao"].pk], "post", ACAO_NA_TURMA),
+    ("correcao:reabrir", lambda c: [c["corrigida"].pk], "post", ACAO_NA_TURMA),
+    # O resultado segue o escopo da redação; para o aluno, só a correção concluída.
+    ("correcao:resultado", lambda c: [c["corrigida"].pk], "get", DA_REDACAO),
+    ("correcao:resultado_pdf", lambda c: [c["corrigida"].pk], "get", DA_REDACAO),
 ]
 
 # Objetos fora do escopo, para perfis que teriam acesso à rota.
@@ -141,6 +159,12 @@ FORA_DO_ESCOPO = [
     ("redacoes:pdf", lambda c: [c["redacao_de_colega"].pk], "aluno"),
     ("redacoes:enviar", lambda c: [c["atividade_de_outra"].pk], "aluno"),
     ("redacoes:detalhe", lambda c: [999_999], "professor"),
+    # correção: redação inexistente, marcador de outra redação, resultado de colega e,
+    # para o aluno, a correção ainda não concluída (RN14)
+    ("correcao:corrigir", lambda c: [999_999], "professor"),
+    ("correcao:excluir_marcador", lambda c: [c["redacao"].pk, c["marcador"].pk], "professor"),
+    ("correcao:resultado", lambda c: [c["redacao_de_colega"].pk], "aluno"),
+    ("correcao:resultado", lambda c: [c["redacao"].pk], "aluno"),
 ]
 
 
@@ -160,7 +184,22 @@ def cenario(settings, tmp_path):
     aluno = criar_aluno(turma)
     atividade = criar_atividade(professor, turmas=[turma], textos=[texto])
     nome_do_pdf = default_storage.save("redacoes/matriz.pdf", ContentFile(pdfs.simples()))
+    corrigida = criar_redacao(
+        aluno,
+        criar_atividade(professor, turmas=[turma]),
+        formato="pdf",
+        pdf_nome=default_storage.save("redacoes/corrigida.pdf", ContentFile(pdfs.simples())),
+        pdf_tamanho=1,
+        pdf_paginas=1,
+    )
+    correcao.marcar_area(
+        professor, corrigida, tipo=tipo(), pagina=1, x=0.1, y=0.1, largura=0.2, altura=0.1
+    )
+    correcao.salvar_notas(professor, corrigida, notas=dict.fromkeys(correcao.COMPETENCIAS, 120))
+    concluida = correcao.concluir(professor, corrigida)
     return {
+        "corrigida": corrigida,
+        "marcador": concluida.marcadores.get(),
         "anonimo": None,
         "aluno_sem_turma": criar_aluno(),
         "aluno_pendente": criar_aluno(turma, aprovado=False),
@@ -216,12 +255,13 @@ def test_acao_que_muda_estado_nao_aceita_get(entrar, cenario):
     assert cliente.get(url).status_code == 405
 
 
-def test_toda_rota_de_contas_atividades_e_redacoes_esta_na_matriz():
+def test_toda_rota_dos_modulos_esta_na_matriz():
     na_matriz = {rota for rota, *_ in MATRIZ}
     rotas = [
         ("contas", rotas_de_contas),
         ("atividades", rotas_de_atividades),
         ("redacoes", rotas_de_redacoes),
+        ("correcao", rotas_de_correcao),
     ]
     todas = {f"{modulo}:{padrao.name}" for modulo, padroes in rotas for padrao in padroes}
     faltando = todas - na_matriz

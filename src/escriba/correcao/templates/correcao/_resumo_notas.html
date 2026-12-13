@@ -1,0 +1,14 @@
+{% comment %}RF26: resumo das notas por competência, a nota final e o comentário geral.{% endcomment %}<table class="mt-3 w-full max-w-xl text-left">
+  <caption class="sr-only">Notas por competência</caption>
+  <thead><tr><th scope="col">Competência</th><th scope="col" class="text-right">Nota</th></tr></thead>
+  <tbody>
+    {% for rotulo, nota in notas %}
+      <tr><td>{{ rotulo }}</td><td class="text-right">{{ nota|default_if_none:"—" }}</td></tr>
+    {% endfor %}
+  </tbody>
+  <tfoot><tr><th scope="row">Nota final</th><td class="text-right font-semibold">{{ correcao.nota_final|default_if_none:"—" }} / 1000</td></tr></tfoot>
+</table>
+{% if correcao.comentario %}
+  <h3 class="mt-4 font-semibold">Comentário geral</h3>
+  <p class="mt-1 whitespace-pre-wrap">{{ correcao.comentario }}</p>
+{% endif %}

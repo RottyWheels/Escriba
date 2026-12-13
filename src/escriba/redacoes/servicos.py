@@ -45,6 +45,7 @@ __all__ = [
     "enviar",
     "iniciar_correcao",
     "pode_corrigir",
+    "pode_ver_redacoes_recebidas",
     "reabrir_correcao",
     "redacoes_visiveis_para",
     "registrar_acesso",
@@ -56,6 +57,7 @@ MAXIMO_DE_PAGINAS = pdf.MAXIMO_DE_PAGINAS
 PASTA_DOS_PDFS = "redacoes"
 
 pode_corrigir = politicas.pode_corrigir
+pode_ver_redacoes_recebidas = politicas.pode_ver_redacoes_recebidas
 
 
 def redacoes_visiveis_para(user):

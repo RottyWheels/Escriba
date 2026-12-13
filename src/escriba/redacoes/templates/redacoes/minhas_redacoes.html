@@ -15,7 +15,7 @@
           <td><a class="underline" href="{% url 'redacoes:detalhe' redacao.pk %}">{{ redacao.atividade.tema }}</a></td>
           <td>{{ redacao.enviado_em|date:"d/m/Y H:i" }}</td>
           <td>{{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</td>
-          <td>{% include "redacoes/_status.html" with redacao=redacao %}</td>
+          <td>{% include "redacoes/_status.html" with redacao=redacao %}{% if redacao.status == "concluida" %} <a class="underline" href="{% url 'correcao:resultado' redacao.pk %}">Ver a correção</a>{% endif %}</td>
         </tr>
       {% empty %}
         <tr><td colspan="4">Você ainda não enviou nenhuma redação.</td></tr>
