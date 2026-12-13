@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}Alterar turma{% endblock %}
+{% block titulo %}{% translate "Alterar turma" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">Alterar a turma de {{ aluno.nome }}</h1>
-  <p class="mt-2">Turma atual: {{ aluno.turma.nome|default:"nenhuma" }}.</p>
-  <p class="mt-2 max-w-prose">A entrada na turma nova precisa da aprovação do professor dela. A mudança é registrada na auditoria.</p>
-  {% include "contas/_formulario.html" with botao="Alterar turma" %}
+  <h1 class="titulo-1">{% blocktranslate with nome=aluno.nome %}Alterar a turma de {{ nome }}{% endblocktranslate %}</h1>
+  <p class="mt-2">{% blocktranslate with nome=aluno.turma.nome|default:_("nenhuma") %}Turma atual: {{ nome }}.{% endblocktranslate %}</p>
+  <p class="mt-2 max-w-prose">{% translate "A entrada na turma nova precisa da aprovação do professor dela. A mudança é registrada na auditoria." %}</p>
+  {% include "contas/_formulario.html" with botao=_("Alterar turma") %}
 {% endblock %}

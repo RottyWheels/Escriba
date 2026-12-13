@@ -6,6 +6,7 @@ sem permissão recebe 403 (mixin); objeto fora do escopo `visiveis_para` recebe
 """
 
 from allauth.account.decorators import reauthentication_required
+from django import forms
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_not_required
@@ -16,6 +17,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 from django.views.generic import (
     CreateView,
@@ -91,7 +93,7 @@ class TurmaCriarView(ProfessorMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.professor = self.request.user
-        messages.success(self.request, "Turma criada. Passe o código de entrada aos alunos.")
+        messages.success(self.request, _("Turma criada. Passe o código de entrada aos alunos."))
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -150,7 +152,7 @@ class TurmaEditarView(TurmaAlteravelMixin, UpdateView):
         }
 
     def form_valid(self, form):
-        messages.success(self.request, "Turma atualizada.")
+        messages.success(self.request, _("Turma atualizada."))
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -170,13 +172,13 @@ class TurmaAcaoView(TurmaAlteravelMixin, TemplateView):
         try:
             if self.acao == "arquivar":
                 servicos.arquivar_turma(request.user, self.turma)
-                messages.success(request, "Turma arquivada.")
+                messages.success(request, _("Turma arquivada."))
                 return redirect("contas:turma_detalhe", pk=self.turma.pk)
             servicos.excluir_turma(self.turma)
         except ErroDeRegra as erro:
             messages.error(request, str(erro))
             return redirect("contas:turma_detalhe", pk=self.turma.pk)
-        messages.success(request, "Turma excluída.")
+        messages.success(request, _("Turma excluída."))
         return redirect("contas:turma_lista")
 
 
@@ -186,9 +188,9 @@ class DecisaoDeEntradaView(TurmaDoProfessorMixin, View):
     http_method_names = ["post"]
     acao = ""  # "aprovar", "recusar" ou "remover", definido no urls.py
     _SERVICOS = {
-        "aprovar": (servicos.aprovar_entrada, "Entrada aprovada."),
-        "recusar": (servicos.recusar_entrada, "Entrada recusada."),
-        "remover": (servicos.remover_aluno, "Aluno removido da turma."),
+        "aprovar": (servicos.aprovar_entrada, _("Entrada aprovada.")),
+        "recusar": (servicos.recusar_entrada, _("Entrada recusada.")),
+        "remover": (servicos.remover_aluno, _("Aluno removido da turma.")),
     }
 
     def post(self, request, *args, **kwargs):
@@ -223,9 +225,9 @@ class PedirTurmaView(AlunoMixin, FormView):
         try:
             servicos.pedir_entrada(self.request.user, form.cleaned_data["codigo"])
         except ErroDeRegra as erro:
-            form.add_error("codigo", str(erro))
+            form.add_error("codigo", forms.ValidationError(erro.mensagem, code=erro.codigo))
             return self.form_invalid(form)
-        messages.success(self.request, "Pedido enviado. Aguarde a aprovação do professor.")
+        messages.success(self.request, _("Pedido enviado. Aguarde a aprovação do professor."))
         return super().form_valid(form)
 
 
@@ -258,10 +260,14 @@ class DecisaoDeProfessorView(AdministradorMixin, View):
         try:
             if self.acao == "aprovar":
                 servicos.aprovar_professor(request.user, professor)
-                messages.success(request, f"{professor.nome} foi aprovado como professor.")
+                messages.success(
+                    request, _("%(nome)s foi aprovado como professor.") % {"nome": professor.nome}
+                )
             else:
                 servicos.recusar_professor(request.user, professor)
-                messages.success(request, f"O cadastro de {professor.nome} foi recusado.")
+                messages.success(
+                    request, _("O cadastro de %(nome)s foi recusado.") % {"nome": professor.nome}
+                )
         except ErroDeRegra as erro:
             messages.error(request, str(erro))
         return redirect("contas:professores_pendentes")
@@ -327,9 +333,9 @@ class AlterarTurmaDoAlunoView(AdministradorMixin, FormView):
                 self.request.user, self.aluno, form.cleaned_data["turma"]
             )
         except ErroDeRegra as erro:
-            form.add_error("turma", str(erro))
+            form.add_error("turma", forms.ValidationError(erro.mensagem, code=erro.codigo))
             return self.form_invalid(form)
-        messages.success(self.request, "Turma alterada. A entrada aguarda o professor da turma.")
+        messages.success(self.request, _("Turma alterada. A entrada aguarda o professor da turma."))
         return super().form_valid(form)
 
 
@@ -349,5 +355,5 @@ class ExcluirContaView(PoliticaMixin, FormView):
     def form_valid(self, form):
         servicos.excluir_conta(self.request.user)
         logout(self.request)
-        messages.success(self.request, "Sua conta foi excluída.")
+        messages.success(self.request, _("Sua conta foi excluída."))
         return redirect("inicio")

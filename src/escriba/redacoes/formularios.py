@@ -5,6 +5,8 @@ O formulário só colhe os dados; a regra fica no serviço `enviar()`, que devol
 """
 
 from django import forms
+from django.utils.text import format_lazy
+from django.utils.translation import gettext_lazy as _
 
 from .models import TAMANHO_MAXIMO_TEXTO, Formato
 
@@ -14,32 +16,39 @@ class FormularioDeRedacao(forms.Form):
     formato escolhido."""
 
     formato = forms.ChoiceField(
-        label="Como você vai enviar",
-        choices=[(Formato.TEXTO, "Escrever aqui"), (Formato.PDF, "Enviar um PDF")],
+        label=_("Como você vai enviar"),
+        choices=[(Formato.TEXTO, _("Escrever aqui")), (Formato.PDF, _("Enviar um PDF"))],
         widget=forms.RadioSelect,
         initial=Formato.TEXTO,
     )
     texto = forms.CharField(
-        label="Texto da redação",
+        label=_("Texto da redação"),
         required=False,
         max_length=TAMANHO_MAXIMO_TEXTO,
         strip=False,
         widget=forms.Textarea(attrs={"rows": 20}),
-        help_text=f"Até {TAMANHO_MAXIMO_TEXTO} caracteres.",
+        help_text=format_lazy(_("Até {limite} caracteres."), limite=TAMANHO_MAXIMO_TEXTO),
     )
     arquivo = forms.FileField(
-        label="Arquivo PDF",
+        label=_("Arquivo PDF"),
         required=False,
         widget=forms.FileInput(attrs={"accept": "application/pdf"}),
-        help_text="Até 10 MB e 10 páginas, sem senha. Um PDF novo substitui o anterior.",
+        help_text=_("Até 10 MB e 10 páginas, sem senha. Um PDF novo substitui o anterior."),
     )
 
     def clean(self):
         dados = super().clean()
         if dados.get("formato") == Formato.PDF and not dados.get("arquivo"):
-            self.add_error("arquivo", "Escolha o arquivo PDF.")
+            self.add_error(
+                "arquivo", forms.ValidationError(_("Escolha o arquivo PDF."), code="sem_arquivo")
+            )
         if dados.get("formato") == Formato.TEXTO and not (dados.get("texto") or "").strip():
-            self.add_error("texto", "Escreva a redação antes de enviar.")
+            self.add_error(
+                "texto",
+                forms.ValidationError(
+                    _("Escreva a redação antes de enviar."), code="redacao_vazia"
+                ),
+            )
         return dados
 
     def envio(self) -> dict:

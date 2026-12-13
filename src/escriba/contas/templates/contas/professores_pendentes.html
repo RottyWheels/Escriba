@@ -1,17 +1,17 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}Professores aguardando aprovação{% endblock %}
+{% block titulo %}{% translate "Professores aguardando aprovação" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">Professores aguardando aprovação</h1>
+  <h1 class="titulo-1">{% translate "Professores aguardando aprovação" %}</h1>
   <p class="mt-2 max-w-prose">
-    Confirme pelo SIAPE ou por outro canal que a pessoa é professora antes de aprovar.
-    A recusa desativa a conta e encerra as sessões dela.
+    {% translate "Confirme pelo SIAPE ou por outro canal que a pessoa é professora antes de aprovar. A recusa desativa a conta e encerra as sessões dela." %}
   </p>
   <table class="mt-4 w-full text-left">
-    <caption class="sr-only">Professores pendentes</caption>
+    <caption class="sr-only">{% translate "Professores pendentes" %}</caption>
     <thead>
-      <tr><th scope="col">Nome</th><th scope="col">Email</th><th scope="col">SIAPE</th><th scope="col">Cadastro</th><th scope="col">Ações</th></tr>
+      <tr><th scope="col">{% translate "Nome" %}</th><th scope="col">{% translate "Email" %}</th><th scope="col">{% translate "SIAPE" %}</th><th scope="col">{% translate "Cadastro" %}</th><th scope="col">{% translate "Ações" %}</th></tr>
     </thead>
     <tbody>
       {% for professor in professores %}
@@ -23,12 +23,14 @@
           <td class="space-x-2">
             {% url 'contas:professor_aprovar' professor.pk as url_aprovar %}
             {% url 'contas:professor_recusar' professor.pk as url_recusar %}
-            {% include "contas/_botao_post.html" with url=url_aprovar rotulo="Aprovar" descricao="Aprovar "|add:professor.nome %}
-            {% include "contas/_botao_post.html" with url=url_recusar rotulo="Recusar" descricao="Recusar "|add:professor.nome %}
+            {% blocktranslate asvar descricao with nome=professor.nome %}Aprovar {{ nome }}{% endblocktranslate %}
+            {% include "contas/_botao_post.html" with url=url_aprovar rotulo=_("Aprovar") descricao=descricao %}
+            {% blocktranslate asvar descricao with nome=professor.nome %}Recusar {{ nome }}{% endblocktranslate %}
+            {% include "contas/_botao_post.html" with url=url_recusar rotulo=_("Recusar") descricao=descricao %}
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="5">Nenhum professor aguardando aprovação.</td></tr>
+        <tr><td colspan="5">{% translate "Nenhum professor aguardando aprovação." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

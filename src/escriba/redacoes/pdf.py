@@ -18,6 +18,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from django.utils.translation import gettext as _
+
 from escriba.contas.servicos import ErroDeRegra
 
 TAMANHO_MAXIMO_PDF = 10 * 1024 * 1024  # 10 MiB
@@ -30,11 +32,20 @@ ASSINATURA = b"%PDF-"
 
 _SCRIPT = Path(__file__).with_name("_sanitizador.py")
 _DESENHADOR = Path(__file__).with_name("_desenhador.py")
-_ERROS = {
-    2: "O arquivo não é um PDF válido.",
-    3: f"O PDF passa de {MAXIMO_DE_PAGINAS} páginas.",
-    4: "O PDF está protegido por senha. Envie uma versão sem senha.",
-}
+# Código de saída do sanitizador -> código do erro de regra.
+_ERROS = {2: "pdf_invalido", 3: "pdf_com_paginas_demais", 4: "pdf_com_senha"}
+
+
+def _erro_do_sanitizador(codigo: str | None) -> ErroDeRegra:
+    mensagens = {
+        "pdf_invalido": _("O arquivo não é um PDF válido."),
+        "pdf_com_paginas_demais": _("O PDF passa de %(limite)s páginas.")
+        % {"limite": MAXIMO_DE_PAGINAS},
+        "pdf_com_senha": _("O PDF está protegido por senha. Envie uma versão sem senha."),
+    }
+    if codigo is None:
+        return ErroDeRegra(_("Não foi possível ler o PDF."), codigo="pdf_ilegivel")
+    return ErroDeRegra(mensagens[codigo], codigo=codigo)
 
 
 @dataclass(frozen=True)
@@ -59,11 +70,11 @@ def _limitar_recursos() -> None:  # pragma: no cover (roda no processo filho)
 def ler_arquivo(arquivo) -> bytes:
     """Confere tamanho e assinatura do arquivo enviado e devolve os bytes."""
     if arquivo.size > TAMANHO_MAXIMO_PDF:
-        raise ErroDeRegra("O PDF passa de 10 MB. Envie um arquivo menor.")
+        raise ErroDeRegra(_("O PDF passa de 10 MB. Envie um arquivo menor."), codigo="pdf_grande")
     arquivo.seek(0)
     dados = arquivo.read()
     if not dados.startswith(ASSINATURA):
-        raise ErroDeRegra("O arquivo não é um PDF válido.")
+        raise ErroDeRegra(_("O arquivo não é um PDF válido."), codigo="pdf_invalido")
     return dados
 
 
@@ -84,7 +95,8 @@ def _rodar(script: Path, argumentos: list[str], entrada: bytes) -> subprocess.Co
         return resultado
     except subprocess.TimeoutExpired:
         raise ErroDeRegra(
-            "O PDF demorou demais para ser processado. Tente outro arquivo."
+            _("O PDF demorou demais para ser processado. Tente outro arquivo."),
+            codigo="pdf_demorado",
         ) from None
 
 
@@ -92,11 +104,11 @@ def sanitizar(dados: bytes) -> PdfSanitizado:
     """Roda o sanitizador no processo filho e devolve o PDF limpo e o número de páginas."""
     resultado = _rodar(_SCRIPT, [str(MAXIMO_DE_PAGINAS)], dados)
     if resultado.returncode != 0:
-        raise ErroDeRegra(_ERROS.get(resultado.returncode, "Não foi possível ler o PDF."))
+        raise _erro_do_sanitizador(_ERROS.get(resultado.returncode))
     saida = resultado.stdout
     paginas, conteudo = int.from_bytes(saida[:4], "big"), saida[4:]
     if not conteudo.startswith(ASSINATURA) or paginas < 1:
-        raise ErroDeRegra("Não foi possível ler o PDF.")
+        raise ErroDeRegra(_("Não foi possível ler o PDF."), codigo="pdf_ilegivel")
     return PdfSanitizado(conteudo=conteudo, paginas=paginas)
 
 
@@ -109,5 +121,7 @@ def desenhar(dados: bytes, areas: list[dict]) -> bytes:
     entrada = json.dumps(areas).encode()
     resultado = _rodar(_DESENHADOR, [], len(entrada).to_bytes(4, "big") + entrada + dados)
     if resultado.returncode != 0 or not resultado.stdout.startswith(ASSINATURA):
-        raise ErroDeRegra("Não foi possível gerar o PDF com as marcações.")
+        raise ErroDeRegra(
+            _("Não foi possível gerar o PDF com as marcações."), codigo="pdf_marcado_falhou"
+        )
     return resultado.stdout

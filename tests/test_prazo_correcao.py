@@ -25,6 +25,7 @@ from .fabricas import (
     encerrar_prazo,
     tipo,
 )
+from .regras import erro_de_regra
 
 pytestmark = pytest.mark.django_db
 NOTAS = {f"nota_c{i}": 160 for i in range(1, 6)}
@@ -57,7 +58,7 @@ def test_antes_do_prazo_o_servico_recusa_e_nada_congela():
         lambda: servicos.concluir(professor, redacao),
     ]
     for acao in acoes:
-        with pytest.raises(servicos.ErroDeRegra, match="depois do prazo da atividade"):
+        with erro_de_regra("prazo_em_aberto"):
             acao()
     redacao.refresh_from_db()
     assert redacao.status == Status.AGUARDANDO
@@ -119,7 +120,7 @@ def test_prazo_estendido_antes_de_iniciar_volta_a_esperar():
     professor espera o novo prazo."""
     redacao = criar_redacao_vencida()
     _estender_prazo(redacao.atividade)
-    with pytest.raises(servicos.ErroDeRegra, match="depois do prazo"):
+    with erro_de_regra("prazo_em_aberto"):
         servicos.marcar_trecho(redacao.turma.professor, redacao, tipo=tipo(), inicio=0, fim=5)
     redacoes.enviar(redacao.aluno, redacao.atividade, texto="Texto revisto")
     encerrar_prazo(redacao.atividade)
@@ -129,5 +130,5 @@ def test_prazo_estendido_antes_de_iniciar_volta_a_esperar():
 
 def test_outro_professor_continua_sem_acesso():
     redacao = criar_redacao()
-    with pytest.raises(servicos.ErroDeRegra, match="Só o professor da turma"):
+    with erro_de_regra("sem_permissao"):
         servicos.marcar_trecho(criar_professor(), redacao, tipo=tipo(), inicio=0, fim=5)

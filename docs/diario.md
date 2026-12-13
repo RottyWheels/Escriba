@@ -196,6 +196,22 @@ pessoal, sem prazo.
   Antes do prazo, o professor vê a redação, mas a tela de correção e as ações dão 403 com
   a explicação; o aluno edita até o fim. Revisões nos ADRs 0023 e 0024. De quebra, saiu o
   botão de correção que aparecia duplicado na página da redação. 818 testes.
+- **04h21.** O Edwu perguntou se as mensagens de erro saem do backend e são só mostradas
+  pelo frontend. Não saíam assim: eram textos em português espalhados pelo código, sem
+  gettext, sem catálogo e sem código de erro, e duas frases eram montadas no JavaScript.
+  Ele escolheu o i18n completo do Django. Às 04h24 pediu uma pausa para mesclar a
+  `feature/correcao`, e às 04h28 mandou continuar.
+- **08h12.** Branch `feature/i18n`. Os 64 erros de regra ganharam um código estável, que os
+  testes conferem no lugar do texto. As mensagens, os rótulos e os nomes dos modelos passam
+  pelo gettext, e os templates usam `{% translate %}`. O JavaScript recebe as frases do
+  servidor em `data-*`. O catálogo `.po` do português tem 495 textos, o CI confere se ele
+  está em dia, e a imagem de produção leva o `.mo` compilado. Testes de varredura barram
+  erro sem código, texto sem gettext, texto solto nos templates e frase escrita no
+  JavaScript. Ficou registrado no **ADR 0025**, com revisões nos ADRs 0004 e 0013. 874
+  testes no pytest e 17 no Vitest.
+- **05h17.** O Edwu aprovou as 15 decisões de implementação do i18n e as 3 da regra do
+  prazo que estavam pendentes (prazo estendido, página 403 e "ver como o aluno vê").
+  Viraram revisões nos ADRs 0025, 0016 e 0024.
 
 ## Pendências em aberto
 

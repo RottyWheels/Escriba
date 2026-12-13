@@ -13,6 +13,8 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.functional import cached_property
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.generic import TemplateView, View
 
 from escriba.contas import servicos as contas
@@ -124,7 +126,7 @@ class MarcarView(CorrecaoMixin, View):
         redacao = self.redacao
         try:
             if not form.is_valid():
-                raise forms.ValidationError(_primeiro_erro(form))
+                raise forms.ValidationError(_primeiro_erro(form), code="dados_invalidos")
             dados = form.cleaned_data
             comum = {"tipo": dados["tipo"], "comentario": dados["comentario"]}
             if redacao.formato == "pdf":
@@ -138,9 +140,13 @@ class MarcarView(CorrecaoMixin, View):
             messages.error(request, _mensagem(erro))
             return self.voltar("marcar")
         if len(criados) > 1:
-            messages.success(request, f"{len(criados)} ocorrências marcadas.")
+            messages.success(
+                request,
+                ngettext("%(n)s ocorrência marcada.", "%(n)s ocorrências marcadas.", len(criados))
+                % {"n": len(criados)},
+            )
         else:
-            messages.success(request, "Marcador adicionado.")
+            messages.success(request, _("Marcador adicionado."))
         return self.voltar("marcadores")
 
 
@@ -156,7 +162,9 @@ class ExcluirMarcadorView(CorrecaoMixin, View):
         except ErroDeRegra as erro:
             messages.error(request, _mensagem(erro))
         else:
-            texto = "Marcador removido." if apagados == 1 else f"{apagados} marcadores removidos."
+            texto = ngettext("Marcador removido.", "%(n)s marcadores removidos.", apagados) % {
+                "n": apagados
+            }
             messages.success(request, texto)
         return self.voltar("marcadores")
 
@@ -171,7 +179,7 @@ class NotasView(CorrecaoMixin, View):
         concluir = request.POST.get("acao") == "concluir"
         try:
             if not form.is_valid():
-                raise forms.ValidationError(_primeiro_erro(form))
+                raise forms.ValidationError(_primeiro_erro(form), code="dados_invalidos")
             servicos.salvar_notas(
                 request.user,
                 self.redacao,
@@ -184,9 +192,9 @@ class NotasView(CorrecaoMixin, View):
             messages.error(request, _mensagem(erro))
             return self.voltar("notas")
         if concluir:
-            messages.success(request, "Correção concluída. O aluno já pode ver o resultado.")
+            messages.success(request, _("Correção concluída. O aluno já pode ver o resultado."))
         else:
-            messages.success(request, "Notas salvas.")
+            messages.success(request, _("Notas salvas."))
         return self.voltar("notas")
 
 
@@ -197,10 +205,10 @@ class ReabrirView(CorrecaoMixin, View):
         try:
             servicos.reabrir(request.user, self.redacao)
         except (ErroDeRegra, Correcao.DoesNotExist):
-            messages.error(request, "Só uma correção concluída pode ser reaberta.")
+            messages.error(request, _("Só uma correção concluída pode ser reaberta."))
         else:
             messages.success(
-                request, "Correção reaberta. O aluno deixa de ver o resultado até você concluir."
+                request, _("Correção reaberta. O aluno deixa de ver o resultado até você concluir.")
             )
         return self.voltar()
 
@@ -261,7 +269,7 @@ class ResultadoPdfView(ResultadoMixin, View):
 def _primeiro_erro(form) -> str:
     for erros in form.errors.values():
         return erros[0]
-    return "Confira os dados."  # pragma: no cover
+    return _("Confira os dados.")  # pragma: no cover
 
 
 def _mensagem(erro) -> str:

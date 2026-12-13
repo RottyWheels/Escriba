@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}{% if texto %}Editar texto motivador{% else %}Novo texto motivador{% endif %}{% endblock %}
+{% block titulo %}{% if texto %}{% translate "Editar texto motivador" %}{% else %}{% translate "Novo texto motivador" %}{% endif %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">{% if texto %}Editar {{ texto.titulo }}{% else %}Novo texto motivador{% endif %}</h1>
+  <h1 class="titulo-1">{% if texto %}{% blocktranslate with titulo=texto.titulo %}Editar {{ titulo }}{% endblocktranslate %}{% else %}{% translate "Novo texto motivador" %}{% endif %}</h1>
   {% if texto.tem_imagem %}
     <figure class="mt-4">
       <img src="{% url 'atividades:texto_imagem' texto.pk %}" alt="{{ texto.imagem_descricao }}" class="max-h-64">
-      <figcaption class="text-sm text-tinta-suave">Imagem atual</figcaption>
+      <figcaption class="text-sm text-tinta-suave">{% translate "Imagem atual" %}</figcaption>
     </figure>
   {% endif %}
-  {% include "atividades/_formulario.html" with botao="Salvar" %}
+  {% include "atividades/_formulario.html" with botao=_("Salvar") %}
 {% endblock %}

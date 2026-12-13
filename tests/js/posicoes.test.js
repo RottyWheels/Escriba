@@ -7,6 +7,7 @@ import {
   emPorcentagem,
   normalizarRetangulo,
   ocorrencias,
+  preencher,
   somarNotas,
   utf16ParaCodePoints,
 } from "../../src/escriba/static/js/correcao/posicoes.js";
@@ -116,5 +117,17 @@ describe("soma das notas (RF27)", () => {
   it("fica vazia enquanto falta alguma", () => {
     expect(somarNotas(["200", "", "120", "80", "40"])).toBeNull();
     expect(somarNotas(["200"])).toBeNull();
+  });
+});
+
+describe("preencher", () => {
+  it("troca os nomes pelos valores no texto vindo do servidor", () => {
+    expect(preencher("“{trecho}” aparece {n} vezes na redação.", { trecho: "casa", n: 3 })).toBe(
+      "“casa” aparece 3 vezes na redação.",
+    );
+  });
+
+  it("deixa como está o nome sem valor", () => {
+    expect(preencher("{a} e {b}", { a: 1 })).toBe("1 e {b}");
   });
 });

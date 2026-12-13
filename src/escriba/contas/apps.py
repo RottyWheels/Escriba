@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class ContasConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "escriba.contas"
-    verbose_name = "Contas e turmas"
+    verbose_name = _("Contas e turmas")
 
     def ready(self) -> None:
         from . import sinais  # noqa: F401  (liga os receptores de auditoria)

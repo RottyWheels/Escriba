@@ -1,13 +1,14 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}{% if redacao %}Editar envio{% else %}Enviar redação{% endif %}: {{ atividade.tema }}{% endblock %}
+{% block titulo %}{% if redacao %}{% translate "Editar envio" %}{% else %}{% translate "Enviar redação" %}{% endif %}: {{ atividade.tema }}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">{% if redacao %}Editar envio{% else %}Enviar redação{% endif %}</h1>
-  <p class="mt-2"><span class="font-semibold">Tema:</span> {{ atividade.tema }}</p>
-  <p class="text-sm text-tinta-suave">Prazo: {{ atividade.prazo_em|date:"d/m/Y H:i" }}. <a class="underline" href="{% url 'atividades:atividade_detalhe' atividade.pk %}">Ver os textos motivadores</a></p>
+  <h1 class="titulo-1">{% if redacao %}{% translate "Editar envio" %}{% else %}{% translate "Enviar redação" %}{% endif %}</h1>
+  <p class="mt-2"><span class="font-semibold">{% translate "Tema:" %}</span> {{ atividade.tema }}</p>
+  <p class="text-sm text-tinta-suave">{% blocktranslate with prazo_em=atividade.prazo_em|date:"d/m/Y H:i" %}Prazo: {{ prazo_em }}.{% endblocktranslate %} <a class="underline" href="{% url 'atividades:atividade_detalhe' atividade.pk %}">{% translate "Ver os textos motivadores" %}</a></p>
   {% if redacao %}
-    <p class="mt-2 text-sm">Primeiro envio em {{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}; último em {{ redacao.enviado_em|date:"d/m/Y H:i" }}{% if redacao.formato == "pdf" %}, em PDF{% endif %}. O novo envio substitui o anterior.</p>
+    <p class="mt-2 text-sm">{% blocktranslate with primeiro_envio_em=redacao.primeiro_envio_em|date:"d/m/Y H:i" enviado_em=redacao.enviado_em|date:"d/m/Y H:i" %}Primeiro envio em {{ primeiro_envio_em }}; último em {{ enviado_em }}{% endblocktranslate %}{% if redacao.formato == "pdf" %}{% translate ", em PDF" %}{% endif %}{% translate ". O novo envio substitui o anterior." %}</p>
   {% endif %}
   <form method="post" enctype="multipart/form-data" novalidate class="mt-4 max-w-prose space-y-4">
     {% csrf_token %}
@@ -23,6 +24,6 @@
     </fieldset>
     {% include "componentes/campo.html" with campo=form.texto %}
     {% include "componentes/campo.html" with campo=form.arquivo %}
-    {% include "componentes/botao.html" with variante="principal" texto="Enviar redação" %}
+    {% include "componentes/botao.html" with variante="principal" texto=_("Enviar redação") %}
   </form>
 {% endblock %}

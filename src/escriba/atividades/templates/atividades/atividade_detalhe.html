@@ -1,27 +1,28 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block titulo %}{{ atividade.tema }}{% endblock %}
 
 {% block conteudo %}
   <h1 class="titulo-1">{{ atividade.tema }}</h1>
   <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-    <dt class="font-semibold">Situação</dt><dd>{% include "atividades/_situacao.html" %}</dd>
-    <dt class="font-semibold">Início</dt><dd>{{ atividade.inicio_em|date:"d/m/Y H:i" }}</dd>
-    <dt class="font-semibold">Prazo</dt><dd>{{ atividade.prazo_em|date:"d/m/Y H:i" }}</dd>
+    <dt class="font-semibold">{% translate "Situação" %}</dt><dd>{% include "atividades/_situacao.html" %}</dd>
+    <dt class="font-semibold">{% translate "Início" %}</dt><dd>{{ atividade.inicio_em|date:"d/m/Y H:i" }}</dd>
+    <dt class="font-semibold">{% translate "Prazo" %}</dt><dd>{{ atividade.prazo_em|date:"d/m/Y H:i" }}</dd>
     {% if turmas %}
-      <dt class="font-semibold">Turmas</dt>
+      <dt class="font-semibold">{% translate "Turmas" %}</dt>
       <dd>{% for turma in turmas %}{{ turma.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
     {% endif %}
   </dl>
   {% if pode_editar %}
-    <p class="mt-4"><a href="{% url 'atividades:atividade_editar' atividade.pk %}" class="underline">Editar</a></p>
+    <p class="mt-4"><a href="{% url 'atividades:atividade_editar' atividade.pk %}" class="underline">{% translate "Editar" %}</a></p>
   {% endif %}
 
   <section class="mt-6" aria-labelledby="titulo-textos">
-    <h2 id="titulo-textos" class="titulo-2">Textos motivadores</h2>
+    <h2 id="titulo-textos" class="titulo-2">{% translate "Textos motivadores" %}</h2>
     {% for texto in textos %}
       <article class="mt-4 rounded border border-linha bg-folha p-4" aria-labelledby="texto-{{ texto.pk }}">
-        <h3 id="texto-{{ texto.pk }}" class="font-semibold">Texto {{ forloop.counter }}: {{ texto.titulo }}</h3>
+        <h3 id="texto-{{ texto.pk }}" class="font-semibold">{% blocktranslate with counter=forloop.counter titulo=texto.titulo %}Texto {{ counter }}: {{ titulo }}{% endblocktranslate %}</h3>
         <div class="mt-2">{% include "atividades/_texto.html" %}</div>
       </article>
     {% endfor %}

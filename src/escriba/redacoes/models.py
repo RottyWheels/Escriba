@@ -10,6 +10,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models.functions import Length
 from django.db.models.lookups import LessThanOrEqual
+from django.utils.translation import gettext_lazy as _
 
 from escriba.contas import servicos as contas
 
@@ -17,14 +18,14 @@ TAMANHO_MAXIMO_TEXTO = 20_000
 
 
 class Formato(models.TextChoices):
-    TEXTO = "texto", "Texto"
-    PDF = "pdf", "PDF"
+    TEXTO = "texto", _("Texto")
+    PDF = "pdf", _("PDF")
 
 
 class Status(models.TextChoices):
-    AGUARDANDO = "aguardando", "Aguardando correção"
-    EM_CORRECAO = "em_correcao", "Em correção"
-    CONCLUIDA = "concluida", "Corrigida"
+    AGUARDANDO = "aguardando", _("Aguardando correção")
+    EM_CORRECAO = "em_correcao", _("Em correção")
+    CONCLUIDA = "concluida", _("Corrigida")
 
 
 class RedacaoQuerySet(models.QuerySet):
@@ -51,13 +52,13 @@ class Redacao(models.Model):
     # PDFs. Um delete por fora falha em vez de deixar arquivo órfão.
     aluno = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        verbose_name="aluno",
+        verbose_name=_("aluno"),
         on_delete=models.PROTECT,
         related_name="redacoes",
     )
     atividade = models.ForeignKey(
         "atividades.Atividade",
-        verbose_name="atividade",
+        verbose_name=_("atividade"),
         on_delete=models.PROTECT,
         related_name="redacoes",
     )
@@ -65,34 +66,34 @@ class Redacao(models.Model):
     # aluno troca de turma (ADR 0018).
     turma = models.ForeignKey(
         "contas.Turma",
-        verbose_name="turma",
+        verbose_name=_("turma"),
         on_delete=models.PROTECT,
         related_name="redacoes",
     )
-    formato = models.CharField("formato", max_length=10, choices=Formato.choices)
+    formato = models.CharField(_("formato"), max_length=10, choices=Formato.choices)
     # Nulo (e não vazio) no envio em PDF: o CHECK de exclusividade fica simples.
-    texto = models.TextField("texto", null=True, blank=True)  # noqa: DJ001
+    texto = models.TextField(_("texto"), null=True, blank=True)  # noqa: DJ001
     pdf_nome = models.CharField(  # noqa: DJ001
-        "arquivo do PDF",
+        _("arquivo do PDF"),
         max_length=100,
         null=True,
         blank=True,
     )
-    pdf_tamanho = models.PositiveIntegerField("tamanho do PDF (bytes)", null=True, blank=True)
-    pdf_paginas = models.PositiveSmallIntegerField("páginas do PDF", null=True, blank=True)
-    hash_conteudo = models.CharField("hash SHA-256 do conteúdo", max_length=64)
+    pdf_tamanho = models.PositiveIntegerField(_("tamanho do PDF (bytes)"), null=True, blank=True)
+    pdf_paginas = models.PositiveSmallIntegerField(_("páginas do PDF"), null=True, blank=True)
+    hash_conteudo = models.CharField(_("hash SHA-256 do conteúdo"), max_length=64)
     status = models.CharField(
-        "status", max_length=20, choices=Status.choices, default=Status.AGUARDANDO
+        _("status"), max_length=20, choices=Status.choices, default=Status.AGUARDANDO
     )
-    primeiro_envio_em = models.DateTimeField("primeiro envio em")
-    enviado_em = models.DateTimeField("enviado em")
+    primeiro_envio_em = models.DateTimeField(_("primeiro envio em"))
+    enviado_em = models.DateTimeField(_("enviado em"))
 
     objects = RedacaoQuerySet.as_manager()
 
     class Meta:
         db_table = "redacoes_redacao"
-        verbose_name = "redação"
-        verbose_name_plural = "redações"
+        verbose_name = _("redação")
+        verbose_name_plural = _("redações")
         ordering = ["-enviado_em", "id"]
         constraints = [
             # RN06: uma redação por aluno por atividade.

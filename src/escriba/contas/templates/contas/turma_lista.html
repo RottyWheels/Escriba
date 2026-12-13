@@ -1,24 +1,25 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}Suas turmas{% endblock %}
+{% block titulo %}{% translate "Suas turmas" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">Suas turmas</h1>
-  <p class="mt-2"><a href="{% url 'contas:turma_criar' %}" class="underline">Criar turma</a></p>
+  <h1 class="titulo-1">{% translate "Suas turmas" %}</h1>
+  <p class="mt-2"><a href="{% url 'contas:turma_criar' %}" class="underline">{% translate "Criar turma" %}</a></p>
   <table class="mt-4 w-full text-left">
-    <caption class="sr-only">Turmas do professor</caption>
+    <caption class="sr-only">{% translate "Turmas do professor" %}</caption>
     <thead>
-      <tr><th scope="col">Turma</th><th scope="col">Campus</th><th scope="col">Situação</th></tr>
+      <tr><th scope="col">{% translate "Turma" %}</th><th scope="col">{% translate "Campus" %}</th><th scope="col">{% translate "Situação" %}</th></tr>
     </thead>
     <tbody>
       {% for turma in turmas %}
         <tr>
           <td><a href="{% url 'contas:turma_detalhe' turma.pk %}" class="underline">{{ turma.nome }}</a></td>
           <td>{{ turma.campus }}</td>
-          <td>{% if turma.arquivada %}Arquivada{% else %}Ativa{% endif %}</td>
+          <td>{% if turma.arquivada %}{% translate "Arquivada" %}{% else %}{% translate "Ativa" %}{% endif %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="3">Nenhuma turma ainda.</td></tr>
+        <tr><td colspan="3">{% translate "Nenhuma turma ainda." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

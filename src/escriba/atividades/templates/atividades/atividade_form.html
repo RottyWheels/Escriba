@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}{% if atividade %}Editar atividade{% else %}Criar atividade{% endif %}{% endblock %}
+{% block titulo %}{% if atividade %}{% translate "Editar atividade" %}{% else %}{% translate "Criar atividade" %}{% endif %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">{% if atividade %}Editar {{ atividade.tema }}{% else %}Criar atividade{% endif %}</h1>
+  <h1 class="titulo-1">{% if atividade %}{% blocktranslate with tema=atividade.tema %}Editar {{ tema }}{% endblocktranslate %}{% else %}{% translate "Criar atividade" %}{% endif %}</h1>
   <form method="post" novalidate class="mt-4 max-w-prose space-y-4">
     {% csrf_token %}
     {% for erro in form.non_field_errors %}
@@ -14,26 +15,26 @@
     {% include "componentes/campo.html" with campo=form.prazo_em %}
 
     <fieldset class="campo{% if form.turmas.errors %} campo--erro{% endif %}">
-      <legend class="campo__rotulo">Turmas</legend>
+      <legend class="campo__rotulo">{% translate "Turmas" %}</legend>
       <p class="campo__dica">{{ form.turmas.help_text }}</p>
       {% for opcao in form.turmas %}
         <div><label>{{ opcao.tag }} {{ opcao.choice_label }}</label></div>
       {% empty %}
-        <p>Você não tem turmas ativas. <a href="{% url 'contas:turma_criar' %}" class="underline">Crie uma turma</a> primeiro.</p>
+        {% url 'contas:turma_criar' as url_turma %}<p>{% blocktranslate %}Você não tem turmas ativas. <a href="{{ url_turma }}" class="underline">Crie uma turma</a> primeiro.{% endblocktranslate %}</p>
       {% endfor %}
       {% for erro in form.turmas.errors %}<p class="campo__erro">{% include "componentes/icone.html" with nome="erro" %}{{ erro }}</p>{% endfor %}
     </fieldset>
 
     <fieldset class="campo">
-      <legend class="campo__rotulo">Textos motivadores</legend>
-      <p class="campo__dica">Dê a posição de cada texto que entra na atividade (1, 2, 3…). Deixe em branco os que ficam de fora.</p>
+      <legend class="campo__rotulo">{% translate "Textos motivadores" %}</legend>
+      <p class="campo__dica">{% translate "Dê a posição de cada texto que entra na atividade (1, 2, 3…). Deixe em branco os que ficam de fora." %}</p>
       {% for campo in form.campos_de_texto %}
         {% include "componentes/campo.html" with campo=campo %}
       {% empty %}
-        <p>Seu banco está vazio. <a href="{% url 'atividades:texto_criar' %}" class="underline">Crie um texto motivador</a> primeiro.</p>
+        {% url 'atividades:texto_criar' as url_texto %}<p>{% blocktranslate %}Seu banco está vazio. <a href="{{ url_texto }}" class="underline">Crie um texto motivador</a> primeiro.{% endblocktranslate %}</p>
       {% endfor %}
     </fieldset>
 
-    {% include "componentes/botao.html" with variante="principal" texto="Salvar" %}
+    {% include "componentes/botao.html" with variante="principal" texto=_("Salvar") %}
   </form>
 {% endblock %}

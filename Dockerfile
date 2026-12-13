@@ -33,6 +33,12 @@ WORKDIR /app
 # ------------------------------------------------------------------- dev
 FROM base AS dev
 
+# gettext: makemessages e compilemessages do catálogo de mensagens (ADR 0025).
+# Fica só no dev e no assets; a imagem de produção recebe o .mo já compilado.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gettext \
+    && rm -rf /var/lib/apt/lists/*
+
 USER escriba
 
 # Dependências primeiro, para aproveitar o cache das camadas.
@@ -54,6 +60,8 @@ CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 # ---------------------------------------------------------------- assets
 FROM dev AS assets
 RUN python scripts/tailwind.py build
+# Compila o catálogo de mensagens (.po -> .mo); o .mo não vai para o Git.
+RUN cd src/escriba && django-admin compilemessages
 
 # ------------------------------------------------------------------ prod
 FROM base AS prod
@@ -67,6 +75,7 @@ COPY --chown=escriba:escriba manage.py ./
 COPY --chown=escriba:escriba src ./src
 COPY --chown=escriba:escriba --from=assets /app/src/escriba/static/css/app.css ./src/escriba/static/css/app.css
 COPY --chown=escriba:escriba --from=assets /opt/pdfjs /opt/pdfjs
+COPY --chown=escriba:escriba --from=assets /app/src/escriba/locale ./src/escriba/locale
 RUN uv sync --locked --no-dev
 
 # collectstatic não usa segredos nem banco: os valores abaixo valem só para este comando.

@@ -3,6 +3,7 @@
 from allauth.account.forms import SignupForm
 from django import forms
 from django.contrib.auth import get_user_model
+from django.utils.translation import gettext_lazy as _
 
 from .models import Campus, Perfil, Turma, normalizar_matricula
 
@@ -17,24 +18,24 @@ class FormularioDeCadastro(SignupForm):
     nascimento não é coletada.
     """
 
-    nome = forms.CharField(label="Nome completo", max_length=150)
+    nome = forms.CharField(label=_("Nome completo"), max_length=150)
     perfil = forms.ChoiceField(
-        label="Você é",
-        choices=[(Perfil.ALUNO, "Aluno"), (Perfil.PROFESSOR, "Professor")],
+        label=_("Você é"),
+        choices=[(Perfil.ALUNO, _("Aluno")), (Perfil.PROFESSOR, _("Professor"))],
         widget=forms.RadioSelect,
     )
     matricula = forms.CharField(
-        label="Matrícula (aluno) ou SIAPE (professor)",
+        label=_("Matrícula (aluno) ou SIAPE (professor)"),
         max_length=20,
     )
     declara_idade = forms.BooleanField(
-        label="Tenho 12 anos ou mais",
+        label=_("Tenho 12 anos ou mais"),
         required=False,
-        help_text="Obrigatório para alunos. Menores de 12 anos não podem ter conta.",
+        help_text=_("Obrigatório para alunos. Menores de 12 anos não podem ter conta."),
     )
     aceita_termos = forms.BooleanField(
-        label="Li e aceito os termos de uso e a política de privacidade",
-        help_text="Os termos estão no link “Termos e privacidade”, no rodapé da página.",
+        label=_("Li e aceito os termos de uso e a política de privacidade"),
+        help_text=_("Os termos estão no link “Termos e privacidade”, no rodapé da página."),
         required=True,
     )
 
@@ -52,16 +53,22 @@ class FormularioDeCadastro(SignupForm):
     def clean_matricula(self) -> str:
         matricula = normalizar_matricula(self.cleaned_data["matricula"])
         if not matricula:
-            raise forms.ValidationError("Informe a matrícula ou o SIAPE.")
+            raise forms.ValidationError(_("Informe a matrícula ou o SIAPE."), code="sem_matricula")
         if Usuario.objects.filter(matricula=matricula).exists():
-            raise forms.ValidationError("Já existe uma conta com esta matrícula.")
+            raise forms.ValidationError(
+                _("Já existe uma conta com esta matrícula."), code="matricula_em_uso"
+            )
         return matricula
 
     def clean(self):
         dados = super().clean()
         if dados.get("perfil") == Perfil.ALUNO and not dados.get("declara_idade"):
             self.add_error(
-                "declara_idade", "Para criar uma conta de aluno, é preciso ter 12 anos ou mais."
+                "declara_idade",
+                forms.ValidationError(
+                    _("Para criar uma conta de aluno, é preciso ter 12 anos ou mais."),
+                    code="menor_de_12_anos",
+                ),
             )
         return dados
 
@@ -78,15 +85,15 @@ class FormularioDeTurma(forms.ModelForm):
 
 class FormularioDeCodigo(forms.Form):
     codigo = forms.CharField(
-        label="Código da turma",
+        label=_("Código da turma"),
         max_length=20,
-        help_text="Peça o código ao professor da turma.",
+        help_text=_("Peça o código ao professor da turma."),
         widget=forms.TextInput(attrs={"autocomplete": "off", "autocapitalize": "characters"}),
     )
 
 
 class FormularioDeTrocaDeTurma(forms.Form):
-    turma = forms.ModelChoiceField(label="Turma nova", queryset=Turma.objects.none())
+    turma = forms.ModelChoiceField(label=_("Turma nova"), queryset=Turma.objects.none())
 
     def __init__(self, *args, turmas=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -96,6 +103,6 @@ class FormularioDeTrocaDeTurma(forms.Form):
 
 class FormularioDeExclusao(forms.Form):
     confirmo = forms.BooleanField(
-        label="Entendo que a exclusão é imediata e não pode ser desfeita",
+        label=_("Entendo que a exclusão é imediata e não pode ser desfeita"),
         required=True,
     )

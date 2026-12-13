@@ -1,13 +1,14 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}Acesso negado{% endblock %}
+{% block titulo %}{% translate "Acesso negado" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">Você não pode fazer isso</h1>
+  <h1 class="titulo-1">{% translate "Você não pode fazer isso" %}</h1>
   {% if exception and exception != "None" %}
-    <div class="mt-4">{% include "componentes/aviso.html" with tipo="alerta" titulo="Ação indisponível" texto=exception %}</div>
+    <div class="mt-4">{% include "componentes/aviso.html" with tipo="alerta" titulo=_("Ação indisponível") texto=exception %}</div>
   {% else %}
-    <p class="mt-4">Seu perfil não tem permissão para esta página.</p>
+    <p class="mt-4">{% translate "Seu perfil não tem permissão para esta página." %}</p>
   {% endif %}
-  <p class="mt-4"><a class="underline" href="{% url 'contas:painel' %}">Voltar ao painel</a></p>
+  <p class="mt-4"><a class="underline" href="{% url 'contas:painel' %}">{% translate "Voltar ao painel" %}</a></p>
 {% endblock %}

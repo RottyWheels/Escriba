@@ -161,7 +161,9 @@ def test_prazo_que_acaba_durante_o_envio_mostra_o_erro(entrar, cenario, monkeypa
     """A tela abriu no prazo, mas o serviço confere de novo na hora de gravar."""
 
     def prazo_acabou(*_args, **_kwargs):
-        raise servicos.ErroDeRegra("O prazo desta atividade terminou. O envio não foi aceito.")
+        raise servicos.ErroDeRegra(
+            "O prazo desta atividade terminou. O envio não foi aceito.", codigo="prazo_encerrado"
+        )
 
     monkeypatch.setattr(servicos, "enviar", prazo_acabou)
     resposta = entrar(cenario["aluno"]).post(

@@ -12,6 +12,7 @@ from django.db import models
 from django.db.models.functions import Length
 from django.db.models.lookups import LessThanOrEqual
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from escriba.contas import servicos as contas
 
@@ -44,41 +45,43 @@ class TextoMotivador(models.Model):
 
     autor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        verbose_name="autor",
+        verbose_name=_("autor"),
         on_delete=models.PROTECT,
         related_name="textos_motivadores",
     )
-    titulo = models.CharField("título", max_length=150)
-    texto = models.TextField("texto", blank=True)
+    titulo = models.CharField(_("título"), max_length=150)
+    texto = models.TextField(_("texto"), blank=True)
     # Nulo (e não vazio) quando não há imagem: o CHECK "tudo ou nada" fica simples.
     imagem_nome = models.CharField(  # noqa: DJ001
-        "arquivo da imagem",
+        _("arquivo da imagem"),
         max_length=100,
         null=True,
         blank=True,
     )
     imagem_tipo = models.CharField(  # noqa: DJ001
-        "tipo da imagem",
+        _("tipo da imagem"),
         max_length=20,
         null=True,
         blank=True,
     )
-    imagem_tamanho = models.PositiveIntegerField("tamanho da imagem (bytes)", null=True, blank=True)
+    imagem_tamanho = models.PositiveIntegerField(
+        _("tamanho da imagem (bytes)"), null=True, blank=True
+    )
     imagem_descricao = models.CharField(  # noqa: DJ001
-        "descrição da imagem",
+        _("descrição da imagem"),
         max_length=500,
         null=True,
         blank=True,
     )
-    criado_em = models.DateTimeField("criado em", auto_now_add=True)
-    atualizado_em = models.DateTimeField("atualizado em", auto_now=True)
+    criado_em = models.DateTimeField(_("criado em"), auto_now_add=True)
+    atualizado_em = models.DateTimeField(_("atualizado em"), auto_now=True)
 
     objects = TextoMotivadorQuerySet.as_manager()
 
     class Meta:
         db_table = "atividades_texto_motivador"
-        verbose_name = "texto motivador"
-        verbose_name_plural = "textos motivadores"
+        verbose_name = _("texto motivador")
+        verbose_name_plural = _("textos motivadores")
         ordering = ["titulo", "id"]
         constraints = [
             models.CheckConstraint(
@@ -139,31 +142,34 @@ class AtividadeQuerySet(models.QuerySet):
 class Atividade(models.Model):
     autor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        verbose_name="autor",
+        verbose_name=_("autor"),
         on_delete=models.PROTECT,
         related_name="atividades_criadas",
     )
-    tema = models.CharField("tema", max_length=300)
-    inicio_em = models.DateTimeField("início")
-    prazo_em = models.DateTimeField("prazo")
+    tema = models.CharField(_("tema"), max_length=300)
+    inicio_em = models.DateTimeField(_("início"))
+    prazo_em = models.DateTimeField(_("prazo"))
     turmas = models.ManyToManyField(
-        "contas.Turma", through="AtividadeTurma", related_name="atividades", verbose_name="turmas"
+        "contas.Turma",
+        through="AtividadeTurma",
+        related_name="atividades",
+        verbose_name=_("turmas"),
     )
     textos = models.ManyToManyField(
         TextoMotivador,
         through="AtividadeTextoMotivador",
         related_name="atividades",
-        verbose_name="textos motivadores",
+        verbose_name=_("textos motivadores"),
     )
-    criado_em = models.DateTimeField("criado em", auto_now_add=True)
-    atualizado_em = models.DateTimeField("atualizado em", auto_now=True)
+    criado_em = models.DateTimeField(_("criado em"), auto_now_add=True)
+    atualizado_em = models.DateTimeField(_("atualizado em"), auto_now=True)
 
     objects = AtividadeQuerySet.as_manager()
 
     class Meta:
         db_table = "atividades_atividade"
-        verbose_name = "atividade"
-        verbose_name_plural = "atividades"
+        verbose_name = _("atividade")
+        verbose_name_plural = _("atividades")
         ordering = ["-prazo_em", "id"]
         constraints = [
             models.CheckConstraint(
@@ -209,7 +215,7 @@ class AtividadeTextoMotivador(models.Model):
     atividade = models.ForeignKey(Atividade, on_delete=models.CASCADE)
     # Texto em uso não pode ser apagado do banco do professor.
     texto = models.ForeignKey(TextoMotivador, on_delete=models.PROTECT)
-    ordem = models.PositiveSmallIntegerField("ordem")
+    ordem = models.PositiveSmallIntegerField(_("ordem"))
 
     class Meta:
         db_table = "atividades_atividade_texto_motivador"

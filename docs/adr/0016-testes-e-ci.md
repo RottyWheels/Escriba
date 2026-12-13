@@ -75,3 +75,4 @@ A testabilidade é uma das três características motoras (ADR 0003). O sistema 
 
 - 2026-12-12: pendência resolvida: Python 3.13 em todo o projeto, por compatibilidade com o pytest-playwright (decisão do Edwu).
 - 2026-12-13: o Vitest 5.1.2 entra com `package.json` privado na raiz e testes em `tests/js/`, rodando no job `frontend` com Node 24 só no CI. O E2E com Playwright e axe-core continua pendente (decisão do Edwu, ADR 0024).
+- 2026-12-13: o CI confere se o catálogo de mensagens `.po` está em dia e compila o `.mo`; testes de varredura barram erro de regra sem código e texto para o usuário fora do gettext (decisão do Edwu, ADR 0025).

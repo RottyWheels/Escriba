@@ -15,6 +15,7 @@ import uuid
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from escriba.contas.servicos import ErroDeRegra
 from escriba.nucleo.servicos import TipoEvento, registrar_evento
@@ -54,13 +55,17 @@ FOLGA = 1e-6
 def _correcao_para_editar(professor, redacao) -> Correcao:
     """Trava (ou cria) a correção da redação e passa a redação para "em correção"."""
     if politicas.aguarda_o_prazo(professor, redacao):
-        raise ErroDeRegra(politicas.mensagem_do_prazo(redacao))
+        raise ErroDeRegra(politicas.mensagem_do_prazo(redacao), codigo="prazo_em_aberto")
     if not politicas.pode_corrigir(professor, redacao):
-        raise ErroDeRegra("Só o professor da turma corrige esta redação.")
+        raise ErroDeRegra(
+            _("Só o professor da turma corrige esta redação."), codigo="sem_permissao"
+        )
     redacao = redacoes.iniciar_correcao(redacao)
     if not politicas.pode_editar(professor, redacao):
-        raise ErroDeRegra("A correção está concluída. Reabra para ajustar.")
-    correcao, _ = Correcao.objects.select_for_update().get_or_create(
+        raise ErroDeRegra(
+            _("A correção está concluída. Reabra para ajustar."), codigo="correcao_concluida"
+        )
+    correcao, _criada = Correcao.objects.select_for_update().get_or_create(
         redacao=redacao, defaults={"professor": professor}
     )
     return correcao
@@ -69,7 +74,10 @@ def _correcao_para_editar(professor, redacao) -> Correcao:
 def _comentario(texto: str, limite: int) -> str:
     texto = texto.replace("\r\n", "\n").strip()
     if len(texto) > limite:
-        raise ErroDeRegra(f"O comentário passa de {limite} caracteres.")
+        raise ErroDeRegra(
+            _("O comentário passa de %(limite)s caracteres.") % {"limite": limite},
+            codigo="comentario_longo",
+        )
     return texto
 
 
@@ -90,12 +98,15 @@ def marcar_trecho(
     """Marca um trecho do texto (RF21, RF22 e RF24). Na repetição (RF23), marca todas as
     ocorrências do trecho, ligadas pelo mesmo grupo."""
     if redacao.formato != "texto":
-        raise ErroDeRegra("Esta redação foi enviada em PDF: marque uma área da página.")
+        raise ErroDeRegra(
+            _("Esta redação foi enviada em PDF: marque uma área da página."),
+            codigo="formato_errado",
+        )
     texto = redacao.texto
     if not 0 <= inicio < fim <= len(texto):
-        raise ErroDeRegra("Selecione um trecho do texto da redação.")
+        raise ErroDeRegra(_("Selecione um trecho do texto da redação."), codigo="trecho_invalido")
     if not texto[inicio:fim].strip():
-        raise ErroDeRegra("Selecione um trecho com alguma palavra.")
+        raise ErroDeRegra(_("Selecione um trecho com alguma palavra."), codigo="trecho_vazio")
     comentario = _comentario(comentario, TAMANHO_MAXIMO_COMENTARIO_MARCADOR)
     correcao = _correcao_para_editar(professor, redacao)
     if tipo.codigo != TIPO_REPETICAO:
@@ -137,12 +148,14 @@ def marcar_area(
 ) -> Marcador:
     """Marca uma área de uma página do PDF (RF32), em coordenadas entre 0 e 1."""
     if redacao.formato != "pdf":
-        raise ErroDeRegra("Esta redação foi enviada em texto: marque um trecho.")
+        raise ErroDeRegra(
+            _("Esta redação foi enviada em texto: marque um trecho."), codigo="formato_errado"
+        )
     if not 1 <= pagina <= redacao.pdf_paginas:
-        raise ErroDeRegra("Essa página não existe no PDF.")
+        raise ErroDeRegra(_("Essa página não existe no PDF."), codigo="pagina_invalida")
     dentro = x >= 0 and y >= 0 and largura > 0 and altura > 0
     if not (dentro and x + largura <= 1 + FOLGA and y + altura <= 1 + FOLGA):
-        raise ErroDeRegra("Marque uma área dentro da página.")
+        raise ErroDeRegra(_("Marque uma área dentro da página."), codigo="area_invalida")
     largura, altura = _caber(x, largura), _caber(y, altura)
     comentario = _comentario(comentario, TAMANHO_MAXIMO_COMENTARIO_MARCADOR)
     correcao = _correcao_para_editar(professor, redacao)
@@ -167,7 +180,7 @@ def excluir_marcador(professor, marcador: Marcador) -> int:
         marcadores = marcadores.filter(grupo=marcador.grupo)
     else:
         marcadores = marcadores.filter(pk=marcador.pk)
-    apagados, _ = marcadores.delete()
+    apagados, _por_tabela = marcadores.delete()
     return apagados
 
 
@@ -179,7 +192,9 @@ def salvar_notas(professor, redacao, *, notas: dict, comentario: str = "") -> Co
     for campo in COMPETENCIAS:
         valor = notas.get(campo)
         if valor is not None and valor not in NOTAS_VALIDAS:
-            raise ErroDeRegra("Cada competência vale 0, 40, 80, 120, 160 ou 200.")
+            raise ErroDeRegra(
+                _("Cada competência vale 0, 40, 80, 120, 160 ou 200."), codigo="nota_invalida"
+            )
     comentario = _comentario(comentario, TAMANHO_MAXIMO_COMENTARIO)
     correcao = _correcao_para_editar(professor, redacao)
     antes = correcao.notas()
@@ -199,7 +214,9 @@ def concluir(professor, redacao) -> Correcao:
     """RF26: com as cinco notas, a correção fica pronta e o aluno vê o resultado."""
     correcao = _correcao_para_editar(professor, redacao)
     if None in correcao.notas():
-        raise ErroDeRegra("Dê a nota das cinco competências antes de concluir.")
+        raise ErroDeRegra(
+            _("Dê a nota das cinco competências antes de concluir."), codigo="notas_incompletas"
+        )
     correcao.concluida_em = timezone.now()
     correcao.save(update_fields=["concluida_em", "atualizado_em"])
     redacoes.concluir_correcao(redacao)
@@ -210,7 +227,9 @@ def concluir(professor, redacao) -> Correcao:
 def reabrir(professor, redacao) -> Correcao:
     """RF26: volta ao rascunho para ajustar; o aluno deixa de ver até concluir de novo."""
     if not politicas.pode_corrigir(professor, redacao):
-        raise ErroDeRegra("Só o professor da turma corrige esta redação.")
+        raise ErroDeRegra(
+            _("Só o professor da turma corrige esta redação."), codigo="sem_permissao"
+        )
     correcao = Correcao.objects.select_for_update().get(redacao=redacao)
     redacoes.reabrir_correcao(redacao)
     correcao.concluida_em = None

@@ -1,6 +1,7 @@
 """Formulários do módulo correcao: só validam o formato; a regra fica em `servicos`."""
 
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from .models import (
     COMPETENCIAS,
@@ -10,13 +11,13 @@ from .models import (
     MarcadorTipo,
 )
 
-ESCALA = [("", "Sem nota"), *[(nota, str(nota)) for nota in NOTAS_VALIDAS]]
+ESCALA = [("", _("Sem nota")), *[(nota, str(nota)) for nota in NOTAS_VALIDAS]]
 NOMES_DAS_COMPETENCIAS = [
-    "Competência 1: norma escrita",
-    "Competência 2: compreensão da proposta",
-    "Competência 3: seleção e organização dos argumentos",
-    "Competência 4: coesão",
-    "Competência 5: proposta de intervenção",
+    _("Competência 1: norma escrita"),
+    _("Competência 2: compreensão da proposta"),
+    _("Competência 3: seleção e organização dos argumentos"),
+    _("Competência 4: coesão"),
+    _("Competência 5: proposta de intervenção"),
 ]
 
 
@@ -29,10 +30,10 @@ class FormularioDeMarcador(forms.Form):
     """
 
     tipo = forms.ModelChoiceField(
-        label="Tipo", queryset=MarcadorTipo.objects.all(), empty_label=None
+        label=_("Tipo"), queryset=MarcadorTipo.objects.all(), empty_label=None
     )
     comentario = forms.CharField(
-        label="Comentário (opcional)",
+        label=_("Comentário (opcional)"),
         required=False,
         max_length=TAMANHO_MAXIMO_COMENTARIO_MARCADOR,
         widget=forms.Textarea(attrs={"rows": 2}),
@@ -41,24 +42,24 @@ class FormularioDeMarcador(forms.Form):
     inicio = forms.IntegerField(required=False, min_value=0, widget=forms.HiddenInput)
     fim = forms.IntegerField(required=False, min_value=1, widget=forms.HiddenInput)
     trecho = forms.CharField(
-        label="Trecho",
+        label=_("Trecho"),
         required=False,
         max_length=500,
-        help_text="Selecione o trecho na redação ou digite-o aqui, como está escrito.",
+        help_text=_("Selecione o trecho na redação ou digite-o aqui, como está escrito."),
     )
     ocorrencia = forms.IntegerField(
-        label="Ocorrência",
+        label=_("Ocorrência"),
         required=False,
         min_value=1,
         initial=1,
-        help_text="Se o trecho aparece mais de uma vez: 1 para a primeira, 2 para a segunda…",
+        help_text=_("Se o trecho aparece mais de uma vez: 1 para a primeira, 2 para a segunda…"),
     )
     # PDF, em porcentagem da página como é exibida (origem no canto superior esquerdo)
-    pagina = forms.IntegerField(label="Página", required=False, min_value=1)
-    x = forms.DecimalField(label="Esquerda (%)", required=False, min_value=0, max_value=100)
-    y = forms.DecimalField(label="Topo (%)", required=False, min_value=0, max_value=100)
-    largura = forms.DecimalField(label="Largura (%)", required=False, min_value=0, max_value=100)
-    altura = forms.DecimalField(label="Altura (%)", required=False, min_value=0, max_value=100)
+    pagina = forms.IntegerField(label=_("Página"), required=False, min_value=1)
+    x = forms.DecimalField(label=_("Esquerda (%)"), required=False, min_value=0, max_value=100)
+    y = forms.DecimalField(label=_("Topo (%)"), required=False, min_value=0, max_value=100)
+    largura = forms.DecimalField(label=_("Largura (%)"), required=False, min_value=0, max_value=100)
+    altura = forms.DecimalField(label=_("Altura (%)"), required=False, min_value=0, max_value=100)
 
     def trecho_em(self, texto: str) -> tuple[int, int]:
         """Posições do trecho: as da seleção ou a n-ésima ocorrência do que foi digitado."""
@@ -67,12 +68,16 @@ class FormularioDeMarcador(forms.Form):
             return dados["inicio"], dados["fim"]
         trecho = dados.get("trecho") or ""
         if not trecho.strip():
-            raise forms.ValidationError("Selecione ou digite o trecho a marcar.")
+            raise forms.ValidationError(
+                _("Selecione ou digite o trecho a marcar."), code="sem_trecho"
+            )
         inicio = -1
-        for _ in range(dados.get("ocorrencia") or 1):
+        for _vez in range(dados.get("ocorrencia") or 1):
             inicio = texto.find(trecho, inicio + 1)
             if inicio < 0:
-                raise forms.ValidationError("Esse trecho não aparece na redação.")
+                raise forms.ValidationError(
+                    _("Esse trecho não aparece na redação."), code="trecho_ausente"
+                )
         return inicio, inicio + len(trecho)
 
     def area(self) -> dict:
@@ -80,7 +85,9 @@ class FormularioDeMarcador(forms.Form):
         dados = self.cleaned_data
         campos = ("x", "y", "largura", "altura")
         if dados.get("pagina") is None or any(dados.get(c) is None for c in campos):
-            raise forms.ValidationError("Marque a área na página ou preencha os cinco campos.")
+            raise forms.ValidationError(
+                _("Marque a área na página ou preencha os cinco campos."), code="area_incompleta"
+            )
         return {"pagina": dados["pagina"], **{c: float(dados[c]) / 100 for c in campos}}
 
 
@@ -88,7 +95,7 @@ class FormularioDeNotas(forms.Form):
     """RF25: as cinco competências (vazias até o professor decidir) e o comentário geral."""
 
     comentario = forms.CharField(
-        label="Comentário geral",
+        label=_("Comentário geral"),
         required=False,
         max_length=TAMANHO_MAXIMO_COMENTARIO,
         widget=forms.Textarea(attrs={"rows": 5}),

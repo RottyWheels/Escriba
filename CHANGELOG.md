@@ -9,6 +9,23 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 13/12/2026 — mensagens com o i18n do Django
+
+#### Adicionado
+- Catálogo de mensagens `src/escriba/locale/pt_BR` gerado por `scripts/mensagens.sh`; o CI
+  confere se ele está em dia e compila o `.mo`, que a imagem de produção já leva pronto.
+- Código estável em cada erro de regra (`ErroDeRegra(..., codigo="prazo_encerrado")`) e
+  `code` nos erros de validação.
+- Testes de varredura do i18n: erro sem código, texto sem gettext, texto solto nos
+  templates e frase escrita no JavaScript.
+
+#### Alterado
+- Mensagens, rótulos, dicas e nomes dos modelos passam pelo gettext, e os templates usam
+  `{% translate %}` (ADR 0025).
+- O aviso de falha do PDF e o anúncio das ocorrências vêm do servidor em `data-*`, já
+  traduzidos.
+- Os testes de serviço conferem o código do erro, não o texto.
+
 ### 13/12/2026 — módulo de correção
 
 #### Adicionado

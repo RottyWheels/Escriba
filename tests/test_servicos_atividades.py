@@ -19,6 +19,7 @@ from .fabricas import (
     criar_texto,
     criar_turma,
 )
+from .regras import erro_de_regra
 
 pytestmark = pytest.mark.django_db
 
@@ -71,12 +72,12 @@ def test_cria_texto_com_imagem_fora_da_pasta_publica(midia):
 
 def test_recusa_imagem_de_tipo_falso_ou_grande_demais(midia, monkeypatch):
     professor = criar_professor()
-    with pytest.raises(ErroDeRegra, match="PNG, JPEG ou WebP"):
+    with erro_de_regra("imagem_formato_invalido"):
         servicos.criar_texto(
             professor, titulo="T", imagem=_imagem(b"<svg></svg>"), imagem_descricao="x"
         )
     monkeypatch.setattr(servicos, "TAMANHO_MAXIMO_IMAGEM", 10)
-    with pytest.raises(ErroDeRegra, match="5 MB"):
+    with erro_de_regra("imagem_grande"):
         servicos.criar_texto(professor, titulo="T", imagem=_imagem(), imagem_descricao="x")
     assert _arquivos(midia) == []
     assert not TextoMotivador.objects.exists()
@@ -84,11 +85,11 @@ def test_recusa_imagem_de_tipo_falso_ou_grande_demais(midia, monkeypatch):
 
 def test_texto_precisa_de_conteudo_titulo_e_descricao_da_imagem():
     professor = criar_professor()
-    with pytest.raises(ErroDeRegra, match="texto, envie uma imagem"):
+    with erro_de_regra("texto_vazio"):
         servicos.criar_texto(professor, titulo="T", texto="   ")
-    with pytest.raises(ErroDeRegra, match="título"):
+    with erro_de_regra("texto_sem_titulo"):
         servicos.criar_texto(professor, titulo=" ", texto="x")
-    with pytest.raises(ErroDeRegra, match="leitor de tela"):
+    with erro_de_regra("imagem_sem_descricao"):
         servicos.criar_texto(professor, titulo="T", imagem=_imagem())
     with pytest.raises(ErroDeRegra, match="caracteres"):
         servicos.criar_texto(professor, titulo="T", texto="a" * (servicos.TAMANHO_MAXIMO_TEXTO + 1))
@@ -140,7 +141,7 @@ def test_edita_texto_e_troca_a_imagem_depois_do_commit(midia, django_capture_on_
 def test_remover_a_imagem_de_texto_so_de_imagem_e_recusado(midia):
     professor = criar_professor()
     texto = servicos.criar_texto(professor, titulo="T", imagem=_imagem(), imagem_descricao="d")
-    with pytest.raises(ErroDeRegra, match="texto, envie uma imagem"):
+    with erro_de_regra("texto_vazio"):
         servicos.editar_texto(professor, texto, titulo="T", remover_imagem=True)
     texto.refresh_from_db()
     assert texto.imagem_nome is not None
@@ -159,7 +160,7 @@ def test_texto_em_atividade_iniciada_fica_so_leitura(midia):
     )
     servicos.editar_texto(professor, texto, titulo="Ainda pode", texto="x")
     criar_atividade(professor, textos=[texto])
-    with pytest.raises(ErroDeRegra, match="Duplique"):
+    with erro_de_regra("texto_em_atividade_iniciada"):
         servicos.editar_texto(
             professor, texto, titulo="Não pode", texto="x", imagem=_imagem(), imagem_descricao="d"
         )
@@ -213,7 +214,7 @@ def test_exclui_texto_sem_uso_e_apaga_a_imagem(midia, django_capture_on_commit_c
     texto = servicos.criar_texto(professor, titulo="T", imagem=_imagem(), imagem_descricao="d")
     em_uso = criar_texto(professor)
     criar_atividade(professor, textos=[em_uso])
-    with pytest.raises(ErroDeRegra, match="em uso"):
+    with erro_de_regra("texto_em_uso"):
         servicos.excluir_texto(professor, em_uso)
     with django_capture_on_commit_callbacks(execute=True):
         servicos.excluir_texto(professor, texto)
@@ -259,15 +260,15 @@ def test_criar_atividade_valida_os_dados(campos, mensagem):
 
 def test_turma_e_texto_precisam_ser_do_professor():
     professor = criar_professor()
-    with pytest.raises(ErroDeRegra, match="turmas suas"):
+    with erro_de_regra("turma_invalida"):
         servicos.criar_atividade(professor, **_dados(professor, turmas=[criar_turma()]))
     arquivada = criar_turma(professor, arquivada=True)
-    with pytest.raises(ErroDeRegra, match="turmas suas"):
+    with erro_de_regra("turma_invalida"):
         servicos.criar_atividade(professor, **_dados(professor, turmas=[arquivada]))
-    with pytest.raises(ErroDeRegra, match="seu banco"):
+    with erro_de_regra("texto_motivador_invalido"):
         servicos.criar_atividade(professor, **_dados(professor, textos=[criar_texto()]))
     pendente = criar_professor(aprovado=False)
-    with pytest.raises(ErroDeRegra, match="professor aprovado"):
+    with erro_de_regra("sem_permissao"):
         servicos.criar_atividade(pendente, **_dados(professor))
 
 
@@ -320,7 +321,7 @@ def test_prazo_nunca_vai_para_antes_de_agora_e_a_mudanca_e_auditada():
         "turmas": list(atividade.turmas.all()),
         "textos": list(atividade.textos.all()),
     }
-    with pytest.raises(ErroDeRegra, match="depois de agora"):
+    with erro_de_regra("prazo_no_passado"):
         servicos.editar_atividade(
             professor, atividade, **dados, prazo_em=timezone.now() - timedelta(minutes=1)
         )
@@ -362,7 +363,7 @@ def test_so_o_autor_edita_mesmo_com_a_turma_em_outro_professor():
     turma.save()
     assert atividade in Atividade.objects.visiveis_para(novo)
     assert not politicas.pode_editar_atividade(novo, atividade)
-    with pytest.raises(ErroDeRegra, match="Só quem criou"):
+    with erro_de_regra("sem_permissao"):
         servicos.editar_atividade(
             novo,
             atividade,

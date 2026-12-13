@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}Início{% endblock %}
+{% block titulo %}{% translate "Início" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="text-2xl font-bold">Escriba</h1>
+  <h1 class="text-2xl font-bold">{% translate "Escriba" %}</h1>
   <p class="mt-2 max-w-prose">
-    Plataforma de apoio à correção de redações. Em construção.
+    {% translate "Plataforma de apoio à correção de redações. Em construção." %}
   </p>
 {% endblock %}

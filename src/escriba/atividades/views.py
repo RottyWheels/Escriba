@@ -5,12 +5,14 @@ sem permissão recebe 403 (mixin); objeto fora do escopo `visiveis_para` recebe
 404; ação proibida sobre um objeto visível recebe 403.
 """
 
+from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.utils.functional import cached_property
+from django.utils.translation import gettext as _
 from django.views.generic import FormView, ListView, TemplateView, View
 
 from escriba.contas import servicos as contas
@@ -48,9 +50,9 @@ class TextoCriarView(ProfessorMixin, FormView):
         try:
             texto = servicos.criar_texto(self.request.user, **form.cleaned_data)
         except ErroDeRegra as erro:
-            form.add_error(None, str(erro))
+            form.add_error(None, forms.ValidationError(erro.mensagem, code=erro.codigo))
             return self.form_invalid(form)
-        messages.success(self.request, "Texto motivador salvo no seu banco.")
+        messages.success(self.request, _("Texto motivador salvo no seu banco."))
         return redirect("atividades:texto_detalhe", pk=texto.pk)
 
 
@@ -114,9 +116,9 @@ class TextoEditarView(ProfessorMixin, TextoMixin, FormView):
         try:
             servicos.editar_texto(self.request.user, self.texto, **form.cleaned_data)
         except ErroDeRegra as erro:
-            form.add_error(None, str(erro))
+            form.add_error(None, forms.ValidationError(erro.mensagem, code=erro.codigo))
             return self.form_invalid(form)
-        messages.success(self.request, "Texto motivador atualizado.")
+        messages.success(self.request, _("Texto motivador atualizado."))
         return redirect("atividades:texto_detalhe", pk=self.texto.pk)
 
 
@@ -127,7 +129,7 @@ class TextoDuplicarView(ProfessorMixin, TextoMixin, View):
 
     def post(self, request, *args, **kwargs):
         copia = servicos.duplicar_texto(request.user, self.texto)
-        messages.success(request, "Cópia criada no seu banco. Ela pode ser editada.")
+        messages.success(request, _("Cópia criada no seu banco. Ela pode ser editada."))
         return redirect("atividades:texto_detalhe", pk=copia.pk)
 
 
@@ -153,7 +155,7 @@ class TextoExcluirView(ProfessorMixin, TextoMixin, TemplateView):
         except ErroDeRegra as erro:
             messages.error(request, str(erro))
             return redirect("atividades:texto_detalhe", pk=self.texto.pk)
-        messages.success(request, "Texto motivador excluído.")
+        messages.success(request, _("Texto motivador excluído."))
         return redirect("atividades:texto_lista")
 
 
@@ -243,9 +245,9 @@ class AtividadeCriarView(ProfessorMixin, AtividadeFormMixin, FormView):
         try:
             atividade = servicos.criar_atividade(self.request.user, **self._dados(form))
         except ErroDeRegra as erro:
-            form.add_error(None, str(erro))
+            form.add_error(None, forms.ValidationError(erro.mensagem, code=erro.codigo))
             return self.form_invalid(form)
-        messages.success(self.request, "Atividade criada.")
+        messages.success(self.request, _("Atividade criada."))
         return redirect("atividades:atividade_detalhe", pk=atividade.pk)
 
 
@@ -310,7 +312,7 @@ class AtividadeEditarView(ProfessorMixin, AtividadeMixin, AtividadeFormMixin, Fo
         try:
             servicos.editar_atividade(self.request.user, self.atividade, **self._dados(form))
         except ErroDeRegra as erro:
-            form.add_error(None, str(erro))
+            form.add_error(None, forms.ValidationError(erro.mensagem, code=erro.codigo))
             return self.form_invalid(form)
-        messages.success(self.request, "Atividade atualizada.")
+        messages.success(self.request, _("Atividade atualizada."))
         return redirect("atividades:atividade_detalhe", pk=self.atividade.pk)

@@ -3,7 +3,13 @@
 // - destaca todas as ocorrências da palavra selecionada e diz quantas são (RF23);
 // - soma as notas enquanto o professor preenche (RF27).
 // Sem eval, sem estilo inline e sem HTML montado a partir de texto (CSP e RS05).
-import { deslocamento, ocorrencias, somarNotas, codePointsParaUtf16 } from "./posicoes.js";
+import {
+  codePointsParaUtf16,
+  deslocamento,
+  ocorrencias,
+  preencher,
+  somarNotas,
+} from "./posicoes.js";
 
 const folha = document.querySelector("[data-folha]");
 const formMarcador = document.querySelector('[data-form-marcador="texto"]');
@@ -67,7 +73,8 @@ function destacarOcorrencias(nos, trecho) {
   if (achados.length < 2) return;
   const ranges = achados.map(([inicio, fim]) => rangeDe(nos, inicio, fim)).filter(Boolean);
   CSS.highlights.set("ocorrencias", new Highlight(...ranges));
-  anunciar(`“${trecho.trim()}” aparece ${achados.length} vezes na redação.`);
+  const modelo = document.querySelector("[data-anuncio]")?.dataset.ocorrencias;
+  if (modelo) anunciar(preencher(modelo, { trecho: trecho.trim(), n: achados.length }));
 }
 
 if (folha && formMarcador) {

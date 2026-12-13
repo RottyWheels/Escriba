@@ -11,6 +11,7 @@ from django.db import models
 from django.db.models import Func, IntegerField
 from django.db.models.functions import Length
 from django.db.models.lookups import Exact, LessThanOrEqual
+from django.utils.translation import gettext_lazy as _
 
 from escriba.contas import servicos as contas
 from escriba.redacoes import servicos as redacoes
@@ -39,17 +40,17 @@ class MarcadorTipo(models.Model):
     distinguirem só pela cor.
     """
 
-    codigo = models.SlugField("código", max_length=30, unique=True)
-    nome = models.CharField("nome", max_length=50, unique=True)
-    sigla = models.CharField("sigla", max_length=4, unique=True)
-    cor = models.CharField("cor", max_length=7)
-    estilo = models.CharField("estilo", max_length=20, unique=True)
-    ordem = models.PositiveSmallIntegerField("ordem", unique=True)
+    codigo = models.SlugField(_("código"), max_length=30, unique=True)
+    nome = models.CharField(_("nome"), max_length=50, unique=True)
+    sigla = models.CharField(_("sigla"), max_length=4, unique=True)
+    cor = models.CharField(_("cor"), max_length=7)
+    estilo = models.CharField(_("estilo"), max_length=20, unique=True)
+    ordem = models.PositiveSmallIntegerField(_("ordem"), unique=True)
 
     class Meta:
         db_table = "correcao_marcador_tipo"
-        verbose_name = "tipo de marcador"
-        verbose_name_plural = "tipos de marcador"
+        verbose_name = _("tipo de marcador")
+        verbose_name_plural = _("tipos de marcador")
         ordering = ["ordem"]
         constraints = [
             models.CheckConstraint(
@@ -79,22 +80,22 @@ class Correcao(models.Model):
 
     redacao = models.OneToOneField(
         "redacoes.Redacao",
-        verbose_name="redação",
+        verbose_name=_("redação"),
         on_delete=models.CASCADE,
         related_name="correcao",
     )
     # Quem corrigiu. O professor que exclui a conta é anonimizado, não apagado.
     professor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        verbose_name="professor",
+        verbose_name=_("professor"),
         on_delete=models.PROTECT,
         related_name="correcoes",
     )
-    nota_c1 = models.PositiveSmallIntegerField("competência 1", null=True, blank=True)
-    nota_c2 = models.PositiveSmallIntegerField("competência 2", null=True, blank=True)
-    nota_c3 = models.PositiveSmallIntegerField("competência 3", null=True, blank=True)
-    nota_c4 = models.PositiveSmallIntegerField("competência 4", null=True, blank=True)
-    nota_c5 = models.PositiveSmallIntegerField("competência 5", null=True, blank=True)
+    nota_c1 = models.PositiveSmallIntegerField(_("competência 1"), null=True, blank=True)
+    nota_c2 = models.PositiveSmallIntegerField(_("competência 2"), null=True, blank=True)
+    nota_c3 = models.PositiveSmallIntegerField(_("competência 3"), null=True, blank=True)
+    nota_c4 = models.PositiveSmallIntegerField(_("competência 4"), null=True, blank=True)
+    nota_c5 = models.PositiveSmallIntegerField(_("competência 5"), null=True, blank=True)
     # Nula enquanto falta alguma competência (soma com nulo é nulo no SQL).
     nota_final = models.GeneratedField(
         expression=models.F("nota_c1")
@@ -104,19 +105,19 @@ class Correcao(models.Model):
         + models.F("nota_c5"),
         output_field=models.PositiveSmallIntegerField(),
         db_persist=True,
-        verbose_name="nota final",
+        verbose_name=_("nota final"),
     )
-    comentario = models.TextField("comentário geral", blank=True)
-    concluida_em = models.DateTimeField("concluída em", null=True, blank=True)
-    criado_em = models.DateTimeField("criada em", auto_now_add=True)
-    atualizado_em = models.DateTimeField("atualizada em", auto_now=True)
+    comentario = models.TextField(_("comentário geral"), blank=True)
+    concluida_em = models.DateTimeField(_("concluída em"), null=True, blank=True)
+    criado_em = models.DateTimeField(_("criada em"), auto_now_add=True)
+    atualizado_em = models.DateTimeField(_("atualizada em"), auto_now=True)
 
     objects = CorrecaoQuerySet.as_manager()
 
     class Meta:
         db_table = "correcao_correcao"
-        verbose_name = "correção"
-        verbose_name_plural = "correções"
+        verbose_name = _("correção")
+        verbose_name_plural = _("correções")
         constraints = [
             *[
                 models.CheckConstraint(
@@ -162,26 +163,26 @@ class Marcador(models.Model):
     """
 
     correcao = models.ForeignKey(
-        Correcao, verbose_name="correção", on_delete=models.CASCADE, related_name="marcadores"
+        Correcao, verbose_name=_("correção"), on_delete=models.CASCADE, related_name="marcadores"
     )
     tipo = models.ForeignKey(
-        MarcadorTipo, verbose_name="tipo", on_delete=models.PROTECT, related_name="marcadores"
+        MarcadorTipo, verbose_name=_("tipo"), on_delete=models.PROTECT, related_name="marcadores"
     )
-    comentario = models.TextField("comentário", blank=True)
-    inicio = models.PositiveIntegerField("início", null=True, blank=True)
-    fim = models.PositiveIntegerField("fim", null=True, blank=True)
-    pagina = models.PositiveSmallIntegerField("página", null=True, blank=True)
-    x = models.FloatField("x", null=True, blank=True)
-    y = models.FloatField("y", null=True, blank=True)
-    largura = models.FloatField("largura", null=True, blank=True)
-    altura = models.FloatField("altura", null=True, blank=True)
-    grupo = models.UUIDField("grupo", null=True, blank=True)
-    criado_em = models.DateTimeField("criado em", auto_now_add=True)
+    comentario = models.TextField(_("comentário"), blank=True)
+    inicio = models.PositiveIntegerField(_("início"), null=True, blank=True)
+    fim = models.PositiveIntegerField(_("fim"), null=True, blank=True)
+    pagina = models.PositiveSmallIntegerField(_("página"), null=True, blank=True)
+    x = models.FloatField(_("x"), null=True, blank=True)
+    y = models.FloatField(_("y"), null=True, blank=True)
+    largura = models.FloatField(_("largura"), null=True, blank=True)
+    altura = models.FloatField(_("altura"), null=True, blank=True)
+    grupo = models.UUIDField(_("grupo"), null=True, blank=True)
+    criado_em = models.DateTimeField(_("criado em"), auto_now_add=True)
 
     class Meta:
         db_table = "correcao_marcador"
-        verbose_name = "marcador"
-        verbose_name_plural = "marcadores"
+        verbose_name = _("marcador")
+        verbose_name_plural = _("marcadores")
         ordering = ["pagina", "inicio", "y", "x", "id"]
         constraints = [
             models.CheckConstraint(

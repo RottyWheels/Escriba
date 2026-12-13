@@ -5,12 +5,14 @@ sem permissão recebe 403 (mixin); objeto fora do escopo `visiveis_para` recebe
 404; ação proibida sobre um objeto visível recebe 403.
 """
 
+from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.utils.functional import cached_property
+from django.utils.translation import gettext as _
 from django.views.generic import FormView, ListView, TemplateView, View
 
 from escriba.atividades import servicos as atividades
@@ -126,9 +128,9 @@ class EnviarView(AlunoMixin, FormView):
         try:
             redacao = servicos.enviar(self.request.user, self.atividade, **form.envio())
         except ErroDeRegra as erro:
-            form.add_error(None, str(erro))
+            form.add_error(None, forms.ValidationError(erro.mensagem, code=erro.codigo))
             return self.form_invalid(form)
-        messages.success(self.request, "Redação enviada.")
+        messages.success(self.request, _("Redação enviada."))
         return redirect("redacoes:detalhe", pk=redacao.pk)
 
 
