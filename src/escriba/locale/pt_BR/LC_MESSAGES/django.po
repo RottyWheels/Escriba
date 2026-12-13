@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 06:56-0300\n"
+"POT-Creation-Date: 2026-12-13 08:34-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1495,6 +1495,18 @@ msgid ""
 msgstr ""
 
 #, python-format
+msgid "Vencido há %(dias)s dia"
+msgid_plural "Vencido há %(dias)s dias"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Vence em %(dias)s dia"
+msgid_plural "Vence em %(dias)s dias"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "Denúncia %(protocolo)s"
 msgstr ""
 
@@ -1503,6 +1515,9 @@ msgid "Protocolo %(protocolo)s"
 msgstr ""
 
 msgid "Enviada em"
+msgstr ""
+
+msgid "Prazo de resposta"
 msgstr ""
 
 msgid "Quem enviou"
@@ -1540,7 +1555,7 @@ msgstr ""
 msgid "Ainda sem resposta. Você também recebe a resposta por email."
 msgstr ""
 
-msgid "Toda denúncia precisa de resposta (ADR 0020). Comece pelas mais antigas que ainda estão abertas."
+msgid "Toda denúncia precisa de resposta em até 15 dias (ADR 0026). As que esperam resposta vêm primeiro, da mais antiga para a mais nova; as que vencem em até 5 dias e as vencidas aparecem destacadas."
 msgstr ""
 
 msgid "Filtrar"
@@ -1669,6 +1684,12 @@ msgid "Denúncia registrada"
 msgstr ""
 
 msgid "Denúncia respondida"
+msgstr ""
+
+msgid "Denúncias vencidas excluídas"
+msgstr ""
+
+msgid "Eventos antigos da auditoria expurgados"
 msgstr ""
 
 msgid "id do ator"

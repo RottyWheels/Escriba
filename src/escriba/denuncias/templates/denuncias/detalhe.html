@@ -9,6 +9,7 @@
     <dt class="font-semibold">{% translate "Assunto" %}</dt><dd>{{ denuncia.get_tipo_display }}</dd>
     <dt class="font-semibold">{% translate "Status" %}</dt><dd>{% include "denuncias/_status.html" %}</dd>
     <dt class="font-semibold">{% translate "Enviada em" %}</dt><dd>{{ denuncia.criado_em|date:"d/m/Y H:i" }}</dd>
+    {% if denuncia.status != "respondida" %}<dt class="font-semibold">{% translate "Prazo de resposta" %}</dt><dd>{% include "denuncias/_prazo.html" %}</dd>{% endif %}
     {% if pode_tratar %}
       <dt class="font-semibold">{% translate "Quem enviou" %}</dt>
       <dd>{% if denuncia.autor %}{{ denuncia.autor.nome }} ({{ denuncia.autor.get_perfil_display }}) · {{ denuncia.autor.email }}{% elif denuncia.email %}{% blocktranslate with nome=denuncia.nome email=denuncia.email %}{{ nome }}, sem conta · {{ email }}{% endblocktranslate %}{% else %}{% translate "Conta excluída depois do envio" %}{% endif %}</dd>
