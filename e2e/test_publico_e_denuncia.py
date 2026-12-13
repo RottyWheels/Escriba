@@ -1,0 +1,68 @@
+"""Páginas públicas, denúncia sem conta e resposta pelo administrador (ADR 0020, RF36 e RF37)."""
+
+import re
+
+import pytest
+from playwright.sync_api import expect
+from tests.fabricas import SENHA, criar_administrador
+
+from escriba.denuncias.models import Denuncia
+
+from .conftest import criar_com_totp, entrar, verificar_acessibilidade
+
+pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
+
+
+def test_paginas_publicas_e_denuncia_sem_conta(site, mailoutbox):
+    page = site.page
+    admin, segredo = criar_com_totp(criar_administrador)
+
+    site("/")
+    verificar_acessibilidade(page, "página inicial")
+    rodape = page.get_by_role("contentinfo")
+    for nome, titulo in [
+        ("Termos de uso", "Termos de uso"),
+        ("Privacidade", "Política de privacidade"),
+        ("Segurança e riscos", "Segurança e riscos"),
+    ]:
+        rodape.get_by_role("link", name=nome).click()
+        expect(page.get_by_role("heading", level=1, name=titulo)).to_be_visible()
+        expect(page.get_by_text("Rascunho para revisão")).to_be_visible()
+        verificar_acessibilidade(page, nome)
+
+    # Denúncia de um responsável, sem conta, só pelo teclado
+    rodape.get_by_role("link", name="Denúncia e contato").click()
+    verificar_acessibilidade(page, "denúncia e contato")
+    page.get_by_role("radio", name=re.compile("exclusão", re.I)).focus()
+    page.keyboard.press("Space")
+    page.keyboard.press("Tab")
+    expect(page.get_by_label("O que aconteceu?")).to_be_focused()
+    page.keyboard.type("Quero excluir a conta do meu filho, Pedro, do 1º B.")
+    page.keyboard.press("Tab")
+    page.keyboard.type("Maria Responsável")
+    page.keyboard.press("Tab")
+    page.keyboard.type("maria@exemplo.com")
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("button", name="Enviar")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("status")).to_contain_text("protocolo", ignore_case=True)
+    denuncia = Denuncia.objects.get()
+    assert denuncia.nome == "Maria Responsável"
+    assert denuncia.tipo == "exclusao_da_conta"
+    expect(page.get_by_role("status")).to_contain_text(denuncia.protocolo)
+    verificar_acessibilidade(page, "denúncia enviada")
+
+    # O administrador responde pela fila; a resposta vai por email
+    entrar(site, admin.email, SENHA, segredo)
+    page.get_by_role("link", name="Denúncias e pedidos").click()
+    verificar_acessibilidade(page, "fila de denúncias")
+    page.get_by_role("link", name=denuncia.protocolo).click()
+    expect(page.get_by_text("maria@exemplo.com")).to_be_visible()
+    verificar_acessibilidade(page, "denúncia para o administrador")
+    page.get_by_role("button", name="Marcar como em análise").click()
+    page.get_by_role("textbox", name="Resposta").fill("A conta foi excluída hoje.")
+    page.get_by_role("button", name="Responder e encerrar").click()
+    expect(page.get_by_text("A conta foi excluída hoje.")).to_be_visible()
+    verificar_acessibilidade(page, "denúncia respondida")
+    assert mailoutbox[-1].to == ["maria@exemplo.com"]
+    assert denuncia.protocolo in mailoutbox[-1].subject
