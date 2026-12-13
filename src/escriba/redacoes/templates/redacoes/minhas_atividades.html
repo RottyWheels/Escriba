@@ -11,9 +11,9 @@
   {% else %}
     <section class="mt-6" aria-labelledby="titulo-abertas">
       <h2 id="titulo-abertas" class="titulo-2">Abertas</h2>
-      <ul class="mt-2 space-y-2 [&_a]:underline">
-        {% for atividade in abertas %}
-          <li><a href="{% url 'atividades:atividade_detalhe' atividade.pk %}">{{ atividade.tema }}</a> <span class="text-sm text-tinta-suave">(prazo {{ atividade.prazo_em|date:"d/m/Y H:i" }})</span></li>
+      <ul class="mt-2 space-y-3">
+        {% for item in abertas %}
+          {% include "redacoes/_item_atividade.html" with aberta=True %}
         {% empty %}
           <li>Nenhuma atividade aberta.</li>
         {% endfor %}
@@ -21,9 +21,9 @@
     </section>
     <section class="mt-6" aria-labelledby="titulo-encerradas">
       <h2 id="titulo-encerradas" class="titulo-2">Encerradas</h2>
-      <ul class="mt-2 space-y-2 [&_a]:underline">
-        {% for atividade in encerradas %}
-          <li><a href="{% url 'atividades:atividade_detalhe' atividade.pk %}">{{ atividade.tema }}</a> <span class="text-sm text-tinta-suave">(encerrada em {{ atividade.prazo_em|date:"d/m/Y H:i" }})</span></li>
+      <ul class="mt-2 space-y-3">
+        {% for item in encerradas %}
+          {% include "redacoes/_item_atividade.html" with aberta=False %}
         {% empty %}
           <li>Nenhuma atividade encerrada.</li>
         {% endfor %}

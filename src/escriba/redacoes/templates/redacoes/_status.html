@@ -1,0 +1,4 @@
+{% comment %}
+  Etiqueta de status da redação (componentes/etiqueta.html). Uso:
+  {% include "redacoes/_status.html" with redacao=redacao %}; sem redação, "Não enviada".
+{% endcomment %}{% if not redacao %}{% include "componentes/etiqueta.html" with status="pendente" texto="Não enviada" %}{% elif redacao.status == "aguardando" %}{% include "componentes/etiqueta.html" with status="enviada" texto="Aguardando correção" %}{% elif redacao.status == "em_correcao" %}{% include "componentes/etiqueta.html" with status="em-correcao" texto="Em correção" %}{% else %}{% include "componentes/etiqueta.html" with status="corrigida" texto="Corrigida" %}{% endif %}

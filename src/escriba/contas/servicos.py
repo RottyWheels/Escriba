@@ -13,6 +13,7 @@ from allauth.account.models import EmailAddress
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
 from django.db import transaction
+from django.db.models import ProtectedError
 from django.utils import timezone
 
 from escriba.nucleo.servicos import TipoEvento, executar_ganchos_exclusao, registrar_evento
@@ -125,7 +126,13 @@ def excluir_turma(turma) -> None:
     turma = Turma.objects.select_for_update().get(pk=turma.pk)
     if Usuario.objects.filter(turma=turma).exists():
         raise ErroDeRegra("A turma tem alunos. Arquive a turma em vez de excluir.")
-    turma.delete()
+    try:
+        turma.delete()
+    except ProtectedError:
+        # Redações de alunos que já saíram guardam a turma do envio (ADR 0018).
+        raise ErroDeRegra(
+            "A turma tem redações enviadas. Arquive a turma em vez de excluir."
+        ) from None
 
 
 # ------------------------------------------------------ entrada na turma

@@ -70,3 +70,4 @@ Regras:
 ## Revisões
 
 - 2026-12-12: o TCC já foi entregue e a reformulação é um projeto pessoal, sem prazo; a menção ao prazo do TCC foi retirada.
+- 2026-12-13: uma tela que junta dados de dois módulos fica no módulo de cima. A lista de atividades do aluno, que mostra também o envio da redação, passou de `atividades` para `redacoes` (mesmo endereço `/minhas-atividades/`), e `atividades.servicos` passou a expor o escopo das atividades. Assim um módulo de baixo nunca depende de um de cima (decisão do Edwu, ADR 0023).

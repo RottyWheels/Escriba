@@ -26,8 +26,10 @@
               {% if user.perfil == "professor" and user.professor_aprovado_em %}
                 <li><a href="{% url 'atividades:atividade_lista' %}">Atividades</a></li>
                 <li><a href="{% url 'atividades:atividade_criar' %}">Criar atividade</a></li>
+                <li><a href="{% url 'redacoes:lista' %}">Redações</a></li>
               {% elif user.perfil == "aluno" %}
-                <li><a href="{% url 'atividades:minhas_atividades' %}">Atividades</a></li>
+                <li><a href="{% url 'redacoes:minhas_atividades' %}">Atividades</a></li>
+                <li><a href="{% url 'redacoes:minhas_redacoes' %}">Redações</a></li>
               {% endif %}
               <li><a href="{% url 'account_change_password' %}">Senha</a></li>
               {% if user.perfil != "aluno" %}

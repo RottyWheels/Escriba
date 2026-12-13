@@ -9,6 +9,28 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 12/12/2026 — módulo de redações
+
+#### Adicionado
+- Módulo `redacoes`: envio da redação em texto ou PDF, edição dentro do prazo, lista de
+  redações do aluno com status e lista do professor filtrável por atividade (RF15 a RF19
+  e RF31).
+- PDFs limpos pelo pikepdf 10.18 num processo separado, com tempo, CPU e memória limitados
+  e sem rasterizar; servidos só para download, com nome genérico.
+- Tabela `redacoes_redacao` com CHECKs e o gatilho que congela o conteúdo quando a
+  correção começa (RS02).
+- Eventos de auditoria `redacao_acessada` e `redacao_pdf_acessado`.
+- Gancho de exclusão: a conta do aluno leva as redações e os PDFs.
+- 6 rotas novas na matriz de autorização.
+
+#### Alterado
+- A lista de atividades do aluno (`/minhas-atividades/`) passou para o módulo de redações.
+- Turma com redações não pode ser excluída, só arquivada.
+
+#### Documentação
+- ADR 0023 com as decisões do módulo de redações e revisões nos ADRs 0007, 0011, 0017 e
+  0018.
+
 ### 12/12/2026 — decisões de implementação nos ADRs
 
 #### Documentação

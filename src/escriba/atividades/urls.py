@@ -23,6 +23,4 @@ urlpatterns = [
         views.AtividadeEditarView.as_view(),
         name="atividade_editar",
     ),
-    # aluno (RF12 a RF14)
-    path("minhas-atividades/", views.MinhasAtividadesView.as_view(), name="minhas_atividades"),
 ]

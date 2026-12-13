@@ -166,11 +166,23 @@ pessoal, sem prazo.
   código da turma sem limite de tentativas, sessão de 2 semanas, CSP sem endpoint) e o que
   fica para depois. Os ADRs 0007, 0012, 0013, 0017, 0018 e 0021 ganharam linhas de
   revisão apontando para ele. Branch `doc/decisoes-implementacao`.
+- **22h38.** Limpeza: as três worktrees extras saíram, e a pasta principal voltou a ser o
+  único lugar de trabalho, na `main` atualizada.
+- **22h41.** Branch `feature/redacoes`: módulo de redações em 6 commits. O aluno envia em
+  texto ou PDF e edita dentro do prazo; o professor lista as redações das turmas dele. O PDF
+  é limpo pelo pikepdf num processo separado, sem rasterizar. Um gatilho congela o
+  conteúdo quando a correção começa (RS02). Abrir a redação e baixar o PDF ficam na
+  auditoria, e a exclusão do aluno apaga as redações e os PDFs. A lista de atividades do
+  aluno passou para o módulo de redações. 616 testes, 97,5% de cobertura.
+- **23h19.** O Edwu aprovou as 33 decisões do módulo que não estavam nos ADRs. Elas viraram
+  o **ADR 0023**, com revisões nos ADRs 0007, 0011, 0017 e 0018. Risco registrado: a
+  correção pode começar antes do fim do prazo (diverge da RN10), a tratar no módulo de
+  correção.
 
 ## Pendências em aberto
 
-- Riscos aceitos no ADR 0022, a rever antes do primeiro usuário real; passkey, email de
+- Riscos aceitos nos ADRs 0022 e 0023, a rever antes do primeiro usuário real; passkey, email de
   aprovação ao professor, termos definitivos, canal de denúncia e página de riscos.
 - O README ainda descreve atividades como "próximos passos".
-- Próximos módulos: redações (envio em texto e PDF) e correção com marcadores; depois o
+- Próximo módulo: correção com marcadores e o PDF.js, respeitando o prazo (RN10); depois o
   deploy no Lightsail e a identidade visual completa.

@@ -314,26 +314,3 @@ class AtividadeEditarView(ProfessorMixin, AtividadeMixin, AtividadeFormMixin, Fo
             return self.form_invalid(form)
         messages.success(self.request, "Atividade atualizada.")
         return redirect("atividades:atividade_detalhe", pk=self.atividade.pk)
-
-
-# ------------------------------------------------------------------ aluno
-class MinhasAtividadesView(PoliticaMixin, TemplateView):
-    """RF12 e RF13: abertas e encerradas da turma em que o aluno está aprovado. Aluno
-    pendente ou recusado vê só o aviso, nenhuma atividade (RN04)."""
-
-    politica_autorizacao = "aluno"
-    template_name = "atividades/minhas_atividades.html"
-
-    def tem_permissao(self) -> bool:
-        return contas.e_aluno(self.request.user)
-
-    def get_context_data(self, **kwargs):
-        user = self.request.user
-        agora = timezone.now()
-        atividades = Atividade.objects.visiveis_para(user)
-        return {
-            **super().get_context_data(**kwargs),
-            "aprovado": politicas.pode_ver_atividades_da_turma(user),
-            "abertas": atividades.filter(prazo_em__gt=agora).order_by("prazo_em"),
-            "encerradas": atividades.filter(prazo_em__lte=agora).order_by("-prazo_em"),
-        }

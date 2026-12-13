@@ -41,6 +41,7 @@ __all__ = [
     "TAMANHO_MAXIMO_TEXTO",
     "ErroDeRegra",
     "abrir_imagem",
+    "atividades_visiveis_para",
     "criar_atividade",
     "criar_texto",
     "duplicar_texto",
@@ -91,6 +92,12 @@ def _apagar_depois_do_commit(nome: str | None) -> None:
 def abrir_imagem(texto: TextoMotivador):
     """Arquivo da imagem, para a view autenticada servir (ADR 0017)."""
     return default_storage.open(texto.imagem_nome, "rb")
+
+
+def atividades_visiveis_para(user):
+    """Escopo das atividades (ADR 0017), para os módulos de cima: professor, as dele e
+    as das turmas dele; aluno aprovado, as já iniciadas da turma; os demais, nada."""
+    return Atividade.objects.visiveis_para(user)
 
 
 # ------------------------------------------------------ textos motivadores

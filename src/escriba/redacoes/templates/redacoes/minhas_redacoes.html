@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block titulo %}Suas redações{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">Suas redações</h1>
+  <table class="mt-4 w-full text-left">
+    <caption class="sr-only">Redações enviadas, com o status de cada uma</caption>
+    <thead>
+      <tr><th scope="col">Atividade</th><th scope="col">Último envio</th><th scope="col">Primeiro envio</th><th scope="col">Status</th></tr>
+    </thead>
+    <tbody>
+      {% for redacao in redacoes %}
+        <tr>
+          <td><a class="underline" href="{% url 'redacoes:detalhe' redacao.pk %}">{{ redacao.atividade.tema }}</a></td>
+          <td>{{ redacao.enviado_em|date:"d/m/Y H:i" }}</td>
+          <td>{{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</td>
+          <td>{% include "redacoes/_status.html" with redacao=redacao %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">Você ainda não enviou nenhuma redação.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% if redacao %}Editar envio{% else %}Enviar redação{% endif %}: {{ atividade.tema }}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% if redacao %}Editar envio{% else %}Enviar redação{% endif %}</h1>
+  <p class="mt-2"><span class="font-semibold">Tema:</span> {{ atividade.tema }}</p>
+  <p class="text-sm text-tinta-suave">Prazo: {{ atividade.prazo_em|date:"d/m/Y H:i" }}. <a class="underline" href="{% url 'atividades:atividade_detalhe' atividade.pk %}">Ver os textos motivadores</a></p>
+  {% if redacao %}
+    <p class="mt-2 text-sm">Primeiro envio em {{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}; último em {{ redacao.enviado_em|date:"d/m/Y H:i" }}{% if redacao.formato == "pdf" %}, em PDF{% endif %}. O novo envio substitui o anterior.</p>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" novalidate class="mt-4 max-w-prose space-y-4">
+    {% csrf_token %}
+    {% for erro in form.non_field_errors %}
+      {% include "componentes/aviso.html" with tipo="erro" texto=erro %}
+    {% endfor %}
+    <fieldset class="campo{% if form.formato.errors %} campo--erro{% endif %}">
+      <legend class="campo__rotulo">{{ form.formato.label }}</legend>
+      {% for opcao in form.formato %}
+        <div><label>{{ opcao.tag }} {{ opcao.choice_label }}</label></div>
+      {% endfor %}
+      {% for erro in form.formato.errors %}<p class="campo__erro">{{ erro }}</p>{% endfor %}
+    </fieldset>
+    {% include "componentes/campo.html" with campo=form.texto %}
+    {% include "componentes/campo.html" with campo=form.arquivo %}
+    {% include "componentes/botao.html" with variante="principal" texto="Enviar redação" %}
+  </form>
+{% endblock %}
