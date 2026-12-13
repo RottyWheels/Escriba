@@ -28,6 +28,7 @@ class TipoEvento(models.TextChoices):
     ATIVIDADE_PRAZO_ALTERADO = "atividade_prazo_alterado", "Prazo da atividade alterado"
     REDACAO_ACESSADA = "redacao_acessada", "Redação aberta pelo professor"
     REDACAO_PDF_ACESSADO = "redacao_pdf_acessado", "PDF da redação baixado"
+    NOTA_ALTERADA = "nota_alterada", "Nota da redação alterada"
 
 
 class EventoAuditoria(models.Model):

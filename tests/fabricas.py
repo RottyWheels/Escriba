@@ -17,6 +17,7 @@ from escriba.atividades.models import (
     TextoMotivador,
 )
 from escriba.contas.models import Campus, Perfil, Turma
+from escriba.correcao.models import Correcao, MarcadorTipo
 from escriba.redacoes.models import Formato, Redacao
 
 SENHA = "senha de teste longa"  # só para os testes
@@ -119,3 +120,18 @@ def criar_redacao(aluno=None, atividade=None, **campos) -> Redacao:
     campos.setdefault("enviado_em", agora)
     campos.setdefault("turma", aluno.turma)
     return Redacao.objects.create(aluno=aluno, atividade=atividade, **campos)
+
+
+def tipo(codigo: str = "ortografia") -> MarcadorTipo:
+    """Tipo de marcador semeado pela migração (ortografia, gramatica, repeticao...)."""
+    return MarcadorTipo.objects.get(codigo=codigo)
+
+
+def criar_correcao(redacao=None, **campos) -> Correcao:
+    """Correção em rascunho gravada direto no banco; a redação passa a "em correção"."""
+    redacao = redacao or criar_redacao()
+    if redacao.status == "aguardando":
+        redacao.status = "em_correcao"
+        redacao.save(update_fields=["status"])
+    campos.setdefault("professor", redacao.turma.professor)
+    return Correcao.objects.create(redacao=redacao, **campos)
