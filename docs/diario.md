@@ -201,7 +201,7 @@ pessoal, sem prazo.
   gettext, sem catálogo e sem código de erro, e duas frases eram montadas no JavaScript.
   Ele escolheu o i18n completo do Django. Às 04h24 pediu uma pausa para mesclar a
   `feature/correcao`, e às 04h28 mandou continuar.
-- **08h12.** Branch `feature/i18n`. Os 64 erros de regra ganharam um código estável, que os
+- **05h12.** Branch `feature/i18n`. Os 64 erros de regra ganharam um código estável, que os
   testes conferem no lugar do texto. As mensagens, os rótulos e os nomes dos modelos passam
   pelo gettext, e os templates usam `{% translate %}`. O JavaScript recebe as frases do
   servidor em `data-*`. O catálogo `.po` do português tem 495 textos, o CI confere se ele
@@ -212,11 +212,20 @@ pessoal, sem prazo.
 - **05h17.** O Edwu aprovou as 15 decisões de implementação do i18n e as 3 da regra do
   prazo que estavam pendentes (prazo estendido, página 403 e "ver como o aluno vê").
   Viraram revisões nos ADRs 0025, 0016 e 0024.
+- **05h28.** Branch `feature/denuncia`: canal de denúncia e contato (ADR 0020, RF36). O
+  formulário é público, então um responsável sem conta também pode denunciar ou pedir acesso
+  aos dados e a exclusão da conta. Cada envio recebe um protocolo, e há uma armadilha para
+  robôs e um limite de 5 envios por hora por IP. Na tela do resultado, o aluno denuncia a
+  correção com um clique, e uma cópia dos comentários vai junto. O administrador trata a
+  fila e responde, e a resposta vai por email. Registro e resposta entram na auditoria.
+  Também entraram as páginas públicas de termos, privacidade e segurança e riscos, e o
+  rascunho da avaliação de riscos em `docs/avaliacao-de-riscos.md`, todos para o Edwu
+  revisar. 973 testes no pytest e 17 no Vitest.
 
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
-  aprovação ao professor, termos definitivos, canal de denúncia e página de riscos.
+  aprovação ao professor, revisão dos textos de termos, privacidade e riscos, prazos de resposta e de retenção das denúncias.
 - O README ainda descreve atividades como "próximos passos".
 - E2E com Playwright e axe-core (ADR 0016).
 - Próximos passos: o deploy no Lightsail e a identidade visual completa.

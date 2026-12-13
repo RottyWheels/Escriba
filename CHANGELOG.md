@@ -9,6 +9,22 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 13/12/2026 — canal de denúncia e páginas públicas
+
+#### Adicionado
+- Módulo `denuncias` (tabela `nucleo_denuncia`): formulário público de denúncia e contato,
+  com protocolo, também para quem não tem conta (RF36 e ADR 0020).
+- Denúncia da correção a partir do resultado, com uma cópia dos comentários.
+- Fila do administrador com filtro por status, "em análise" e resposta enviada por email.
+- Página "Suas denúncias e pedidos" para quem tem conta.
+- Eventos de auditoria `denuncia_registrada` e `denuncia_respondida`.
+- Páginas públicas `/privacidade/` e `/seguranca-e-riscos/`, com links no rodapé (RF37).
+- Rascunho da avaliação de riscos em `docs/avaliacao-de-riscos.md`.
+
+#### Alterado
+- `/termos/` passa a tratar só dos termos de uso; a privacidade ganhou página própria.
+  Os três textos estão marcados como rascunho.
+
 ### 13/12/2026 — mensagens com o i18n do Django
 
 #### Adicionado
