@@ -47,19 +47,20 @@ Escala: B (baixa), M (média), A (alta).
 | R3 | Vazamento de dados por invasão | B | A | Senhas com Argon2; MFA obrigatório para professor e administrador; HTTPS com HSTS; CSP; autorização em três camadas com matriz testada no CI | B |
 | R4 | PDF malicioso | M | M | Sanitização num processo separado, sem rede, com limites; remoção de JavaScript, anexos e ações; PDF servido com `sandbox` | B |
 | R5 | Uso compulsivo ou padrões enganosos | B | M | Sem rankings, sequências de dias, notificações de engajamento nem rolagem infinita (ADR 0005) | B |
-| R6 | Denúncia falsa ou spam no canal público | M | B | Limite de 5 envios por hora por IP; campo-armadilha para robôs; protocolo e resposta pelo administrador | B |
-| R7 | Responsável sem conta não consegue exercer direitos do aluno | M | M | Canal aberto sem conta para pedir acesso aos dados ou exclusão; resposta por email | B |
+| R6 | Denúncia falsa ou spam no canal público | M | B | Limite de 5 envios por hora por IP; campo-armadilha para robôs; protocolo e resposta pelo administrador em até 15 dias | B |
+| R7 | Responsável sem conta não consegue exercer direitos do aluno | M | M | Canal aberto sem conta para pedir acesso aos dados ou exclusão; resposta por email em até 15 dias (LGPD, art. 19) | B |
 | R8 | Denunciante exposto a quem foi denunciado | B | A | A denúncia vai só para o administrador; o professor não vê denúncias nem quem as fez | B |
-| R9 | Dados guardados além do necessário | M | M | Exclusão da conta pelo painel: aluno apagado com redações e correções; professor anonimizado; auditoria só com ids | M (sem prazo de retenção definido para denúncias e auditoria) |
+| R9 | Dados guardados além do necessário | M | M | Exclusão da conta pelo painel: aluno apagado com redações e correções; professor anonimizado; auditoria só com ids; prazos de retenção definidos (denúncias por 5 anos depois de respondidas, auditoria por no mínimo 6 meses) | M (a exclusão das denúncias vencidas ainda não é automática) |
 
 ## 4. Riscos aceitos e pendências
 
 - **Riscos aceitos nos ADRs 0022, 0023 e 0024**, como a sessão de 2 semanas e o código da turma sem limite de tentativas. Devem ser revistos antes do primeiro usuário real.
-- **Prazo de retenção** das denúncias e da trilha de auditoria: não definido.
-- **Prazo de resposta** às denúncias: não definido no sistema; só a fila ordenada pelas mais antigas.
-- **Controlador dos dados:** hoje é o responsável pelo projeto pessoal. Se o IFBA adotar o sistema, o instituto passa a ser o controlador, e esta avaliação deve ser refeita com o jurídico dele (ADR 0020).
+- **Prazo de retenção:** denúncias por 5 anos depois de respondidas (prazo geral de reparação civil); trilha de auditoria, que inclui as entradas na conta, por no mínimo 6 meses (Marco Civil da Internet, art. 15). Pendência de implementação: o sistema ainda não apaga as denúncias vencidas nem limpa a auditoria; hoje a exclusão das denúncias vencidas cabe ao administrador, sem tela própria.
+- **Prazo de resposta:** até 15 dias para denúncias e pedidos sobre dados (LGPD, art. 19). Pendência de implementação: a fila ainda não destaca as denúncias perto do prazo.
+- **Controlador dos dados:** o responsável pelo projeto, enquanto o Escriba for projeto pessoal. Se uma escola (como o IFBA) adotar o sistema, ela passa a ser a controladora e o responsável pelo projeto, o operador; esta avaliação deve ser refeita com o jurídico dela (ADR 0020).
 - **Aferição de idade** pelo contexto escolar: será revista se o guia final da ANPD exigir outro método (ADR 0020).
 
 ## 5. Revisões
 
 - 13/12/2026: primeira versão (rascunho), junto com o canal de denúncia e as páginas públicas.
+- 13/12/2026: prazos de resposta (15 dias) e de retenção (denúncias por 5 anos; auditoria por no mínimo 6 meses) e o controlador definidos pelo Edwu (ADR 0026). Continua rascunho.

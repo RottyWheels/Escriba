@@ -8,6 +8,9 @@
     <h1 class="titulo-1">{% translate "Política de privacidade" %}</h1>
     {% include "contas/_rascunho_legal.html" %}
 
+    <h2 class="titulo-2">{% translate "Quem cuida dos seus dados" %}</h2>
+    <p>{% translate "Hoje o Escriba é um projeto pessoal. O responsável pelo projeto decide como os dados são usados: na LGPD, ele é o controlador. Se uma escola adotar o Escriba, ela passa a ser a controladora, e o responsável pelo projeto passa a cuidar dos dados em nome dela (operador). Para falar com ele, use o canal de denúncia e contato." %}</p>
+
     <h2 class="titulo-2">{% translate "O que guardamos" %}</h2>
     <ul class="list-disc space-y-1 pl-6">
       <li>{% translate "Da sua conta: nome, email, matrícula ou SIAPE, se você é aluno ou professor, e quando aceitou estes termos." %}</li>
@@ -36,8 +39,14 @@
     <ul class="list-disc space-y-1 pl-6">
       <li>{% translate "Excluir a conta a qualquer momento, pelo painel. A conta de aluno é apagada com as redações e as correções. A conta de professor fica anônima, para as correções que ele fez continuarem com os alunos." %}</li>
       <li>{% translate "Pedir acesso aos seus dados ou a correção de algum dado, pelo canal de denúncia e contato." %}</li>
+      <li>{% translate "Receber resposta a esses pedidos em até 15 dias." %}</li>
       <li>{% translate "Se você é responsável por um aluno, pode pedir pelo mesmo canal, mesmo sem conta, acesso aos dados dele ou a exclusão da conta." %}</li>
     </ul>
-    <p>{% translate "Uma denúncia continua guardada se a conta de quem a enviou for excluída, para mostrar que ela foi respondida; ela só deixa de estar ligada à conta." %}</p>
+    <h2 class="titulo-2">{% translate "Por quanto tempo guardamos" %}</h2>
+    <ul class="list-disc space-y-1 pl-6">
+      <li>{% translate "Conta, redações e correções: enquanto a conta existir. Quando você exclui a conta, eles saem na hora, como explicado acima." %}</li>
+      <li>{% translate "Denúncias: por 5 anos depois de respondidas, mesmo se a conta de quem enviou for excluída; nesse caso, a denúncia só deixa de estar ligada à conta. Depois desse prazo, o administrador apaga a denúncia." %}</li>
+      <li>{% translate "Registro de ações, como as entradas na conta: por pelo menos 6 meses, como pede o Marco Civil da Internet." %}</li>
+    </ul>
   </article>
 {% endblock %}
