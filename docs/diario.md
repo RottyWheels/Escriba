@@ -209,6 +209,9 @@ pessoal, sem prazo.
   erro sem código, texto sem gettext, texto solto nos templates e frase escrita no
   JavaScript. Ficou registrado no **ADR 0025**, com revisões nos ADRs 0004 e 0013. 874
   testes no pytest e 17 no Vitest.
+- **05h17.** O Edwu aprovou as 15 decisões de implementação do i18n e as 3 da regra do
+  prazo que estavam pendentes (prazo estendido, página 403 e "ver como o aluno vê").
+  Viraram revisões nos ADRs 0025, 0016 e 0024.
 
 ## Pendências em aberto
 
