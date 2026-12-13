@@ -255,12 +255,13 @@ pessoal, sem prazo.
   prazo de 15 dias e a mostrar, em texto e com ícone, "Vence em N dias" a partir do 10º dia
   e "Vencido há N dias" depois. Agendar os comandos fica para o deploy. 993 testes no
   pytest, 17 no Vitest e 5 no E2E. As decisões fora dos ADRs foram para a revisão do Edwu.
+- **08h47.** O Edwu aprovou as 10 decisões da retenção como estão. Elas viraram o ADR 0028,
+  com revisões nos ADRs 0018 e 0026.
 
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
-  aprovação ao professor, revisão dos textos de termos, privacidade e riscos; revisão das decisões
-  da retenção (ADR 0026) e agendamento diário de `excluir_denuncias_vencidas` e
+  aprovação ao professor, revisão dos textos de termos, privacidade e riscos; agendamento diário de `excluir_denuncias_vencidas` e
   `expurgar_auditoria` no deploy.
 - Verificação manual com o NVDA antes de deploys que mudem as telas de marcação (ADR 0016).
 - Frases do allauth que aparecem em inglês, como "sign in" no cadastro (ADR 0027).
