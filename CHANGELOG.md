@@ -1,0 +1,104 @@
+# Changelog
+
+O que entrou na `main` do Escriba, do mais recente para o mais antigo. O formato segue o
+[Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Ainda não há versões
+publicadas, então cada entrada corresponde a um merge na `main`. A história completa, com
+os motivos, as revisões e os problemas, está em [`docs/diario.md`](docs/diario.md).
+
+A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados.
+
+## [Não lançado]
+
+### 12/12/2026 — PR #6: módulo de atividades
+
+#### Adicionado
+- Módulo `atividades`: banco pessoal de textos motivadores do professor (texto e imagem),
+  atividades por turma com início e prazo, telas do professor e do aluno, atalhos
+  "Atividades" e "Criar atividade" (RF07 a RF14 e RF34).
+- Quatro tabelas do ADR 0018 com CHECKs e ordem dos textos com UNIQUE adiável.
+- Imagens validadas pelos bytes (PNG, JPEG ou WebP, até 5 MB), com descrição obrigatória,
+  guardadas fora da pasta pública.
+- Evento de auditoria `atividade_prazo_alterado`.
+- `contas.servicos` expõe perfil, turma e o `PoliticaMixin` para os outros módulos.
+- 12 rotas novas na matriz de autorização; teste da exclusão de conta com atividades.
+
+#### Documentação
+- Decisões do módulo de atividades registradas nas revisões do ADR 0018.
+
+### 12/12/2026 — PR #5: PostgreSQL 18 de volta
+
+#### Corrigido
+- O compose de desenvolvimento volta para `postgres:18-trixie`, desfazendo o bump
+  automático do PR #3 (ADR 0014).
+
+#### Alterado
+- O Dependabot ignora versões major do PostgreSQL e versões major e minor do Python (3.13).
+
+### 12/12/2026 — PR #4 (desfeito)
+
+- Aberto a partir da branch errada: levou o módulo de atividades com o título da correção
+  do PostgreSQL. A `main` voltou ao commit anterior e o conteúdo entrou certo pelos PRs
+  #5 e #6.
+
+### 12/12/2026 — PRs #2 e #3 do Dependabot
+
+#### Alterado
+- Limite de versão do `uv-build` ampliado (PR #2).
+- Compose de desenvolvimento no PostgreSQL 19 (PR #3), desfeito no PR #5.
+
+### 12/12/2026 — PR #1: fundação, contas e turmas, design system e nome Escriba
+
+#### Adicionado
+- Esqueleto do projeto: uv, Python 3.13, Django 6.1, settings por ambiente (dev, test,
+  prod), monólito modular em `src/escriba/` com contratos do import-linter.
+- Usuário customizado com login por email.
+- Página inicial, healthcheck e template base acessível.
+- Build do Tailwind CSS 4 com o CLI standalone (sem Node), com SHA-256 fixado.
+- Docker: Dockerfile com alvos de desenvolvimento e produção; Docker Compose com
+  PostgreSQL 18, aplicação e Tailwind com recarga automática.
+- CI no GitHub Actions (testes contra PostgreSQL, ruff, import-linter, build das imagens,
+  busca de segredos com gitleaks), Dependabot e ganchos de pre-commit.
+- README e SECURITY.md.
+- Módulo `contas`: cadastro de aluno e professor, login por email com verificação, MFA
+  obrigatório (TOTP) para professor e administrador com django-allauth, aprovação de
+  professores, campus e turmas, entrada na turma por código com aprovação do professor,
+  troca de turma, exclusão de conta pela LGPD, comando `criar_administrador`.
+- Trilha de auditoria imutável e ganchos de exclusão no núcleo.
+- Matriz de autorização perfil × view e varredura de `|safe`, `mark_safe` e
+  `csrf_exempt`, com teste de CSRF nos formulários.
+- Design system Escriba: tokens, fontes Atkinson Hyperlegible Next e Literata,
+  componentes como partials do Django, catálogo em `/design/` (só em desenvolvimento).
+- Logo, favicon e nome no cabeçalho.
+- Limite de tentativas de login com cache no PostgreSQL.
+
+#### Alterado
+- O sistema passa a se chamar Escriba, inclusive no pacote Python (ADR 0021).
+
+#### Corrigido
+- O middleware do MFA passa a exigir o TOTP, e não só códigos de recuperação.
+- O compose de desenvolvimento não publica mais a porta do PostgreSQL (conflito no
+  Windows).
+
+#### Documentação
+- ADR 0020: conformidade com o ECA Digital.
+- ADR 0021: nome Escriba.
+- Revisões: ADRs 0003, 0004, 0010 e 0011 sem o prazo do TCC; login por email (0017 e
+  0018); Python 3.13 (0016 e 0019); regras do modelo de dados (0018); ECA Digital
+  (0005, 0006, 0007, 0017 e 0018); novos eventos de auditoria (0007); cache, matrícula e
+  código da turma (0017, 0018 e 0020).
+
+### 12/12/2026 — Decisões de arquitetura (push direto na `main`)
+
+#### Documentação
+- ADRs 0001 a 0010: as dez características arquiteturais, com índice.
+- ADR 0011: monólito modular.
+- ADR 0012: Django como backend.
+- ADR 0013: frontend com templates do Django, HTMX, Alpine.js, PDF.js e Tailwind CSS 4,
+  com revisão de CSP.
+- ADR 0014: PostgreSQL 18.
+- ADR 0015: hospedagem no Amazon Lightsail em São Paulo.
+- ADR 0016: testes e CI.
+- ADR 0017: autenticação e autorização.
+- ADR 0018: modelo de dados.
+- ADR 0019: estrutura do repositório e deploy.
+- Licença MIT.
