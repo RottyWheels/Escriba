@@ -245,6 +245,16 @@ pessoal, sem prazo.
 - **07h07.** O Edwu aprovou as 14 decisões dos testes E2E como estão. Elas viraram o ADR 0027,
   com uma revisão no ADR 0016. Ficam pendentes a verificação manual com o NVDA e as frases do
   allauth em inglês.
+- **09h10.** Branch `feature/identidade-visual`, a partir da `main`: o design system "papiro e
+  tinta" passa a valer em todas as telas, que até aqui tinham HTML semântico e Tailwind mínimo.
+  Entraram o cabeçalho com a assinatura do Escriba e um friso de pigmentos, a navegação com a
+  página atual marcada (`aria-current` e sublinhado grosso), as mensagens com o visual de
+  aviso, o rodapé, e padrões novos no `app.css` (topo de página, ficha, tabela, lista de
+  itens, grade de cartões, filtros, paginação, texto corrido e abertura). As telas do allauth
+  ganharam o visual dos campos e botões. Os marcadores continuam pelos tipos de erro (ADR
+  0018), não pelas competências. Nenhum texto mudou. O axe não achou violações em 27 telas,
+  inclusive no celular. 977 testes no pytest, 17 no Vitest e 5 no E2E. As escolhas fora dos
+  ADRs foram listadas para o Edwu revisar.
 
 ## Pendências em aberto
 
@@ -253,4 +263,5 @@ pessoal, sem prazo.
   destaque das denúncias perto do prazo (ADR 0026).
 - Verificação manual com o NVDA antes de deploys que mudem as telas de marcação (ADR 0016).
 - Frases do allauth que aparecem em inglês, como "sign in" no cadastro (ADR 0027).
-- Próximos passos: o deploy no Lightsail e a identidade visual completa.
+- Próximos passos: o deploy no Lightsail. A identidade visual aguarda a revisão das decisões
+  (branch `feature/identidade-visual`).
