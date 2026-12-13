@@ -5,12 +5,15 @@ turma gravada na redação, pela regra de `redacoes.servicos.pode_corrigir`;
 este módulo não conhece atividades (contrato do import-linter).
 """
 
+from django.utils import formats, timezone
+
 from escriba.contas import servicos as contas
 from escriba.redacoes import servicos as redacoes
 
 
 def pode_corrigir(user, redacao) -> bool:
-    """RS04: só o professor da turma grava nota, comentário ou marcador."""
+    """RS04: só o professor da turma grava nota, comentário ou marcador; RN10: só depois
+    do prazo da atividade (ou numa correção já começada)."""
     return redacoes.pode_corrigir(user, redacao)
 
 
@@ -24,4 +27,14 @@ def pode_ver_resultado(user, redacao) -> bool:
     """RF28 e RF29: o aluno autor, só depois de concluída; o professor da turma, sempre."""
     if contas.e_aluno(user):
         return redacao.aluno_id == user.pk and redacao.status == redacoes.Status.CONCLUIDA
-    return pode_corrigir(user, redacao)
+    return redacoes.e_professor_da_redacao(user, redacao)
+
+
+def aguarda_o_prazo(user, redacao) -> bool:
+    """O professor da turma que só não corrige ainda porque o prazo não acabou (RN10)."""
+    return redacoes.e_professor_da_redacao(user, redacao) and not pode_corrigir(user, redacao)
+
+
+def mensagem_do_prazo(redacao) -> str:
+    prazo = formats.date_format(timezone.localtime(redacao.atividade.prazo_em), "d/m/Y H:i")
+    return f"A correção fica disponível depois do prazo da atividade ({prazo})."

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block titulo %}Acesso negado{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">Você não pode fazer isso</h1>
+  {% if exception and exception != "None" %}
+    <div class="mt-4">{% include "componentes/aviso.html" with tipo="alerta" titulo="Ação indisponível" texto=exception %}</div>
+  {% else %}
+    <p class="mt-4">Seu perfil não tem permissão para esta página.</p>
+  {% endif %}
+  <p class="mt-4"><a class="underline" href="{% url 'contas:painel' %}">Voltar ao painel</a></p>
+{% endblock %}

@@ -17,7 +17,8 @@ from escriba.redacoes import servicos as redacoes
 from escriba.redacoes.models import Redacao, Status
 
 from . import pdfs
-from .fabricas import criar_aluno, criar_professor, criar_redacao, tipo
+from .fabricas import criar_aluno, criar_professor, tipo
+from .fabricas import criar_redacao_vencida as criar_redacao
 
 pytestmark = pytest.mark.django_db
 TEXTO = "O carro andou. Depois o carro parou, e o Carro voltou; o carrossel girou."
@@ -62,7 +63,7 @@ def test_marcar_trecho_inicia_a_correcao(redacao, professor):
     redacao.refresh_from_db()
     assert redacao.status == Status.EM_CORRECAO
     assert Correcao.objects.get().professor == professor
-    with pytest.raises(ErroDeRegra, match="correção desta redação já começou"):
+    with pytest.raises(ErroDeRegra):  # depois do prazo; o congelamento está em test_prazo_correcao
         redacoes.enviar(redacao.aluno, redacao.atividade, texto="Troca")
 
 

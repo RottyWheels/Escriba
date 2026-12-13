@@ -19,6 +19,7 @@ from .fabricas import (
     criar_atividade,
     criar_professor,
     criar_redacao,
+    criar_redacao_vencida,
     criar_turma,
 )
 
@@ -258,7 +259,7 @@ def test_pdf_depois_do_prazo_nao_deixa_arquivo(cenario, pasta_de_arquivos):
 
 # -------------------------------------------------------------- políticas
 def test_pode_corrigir_e_do_professor_atual_da_turma_gravada():
-    redacao = criar_redacao()
+    redacao = criar_redacao_vencida()
     professor = redacao.turma.professor
     assert servicos.pode_corrigir(professor, redacao)
     assert not servicos.pode_corrigir(criar_professor(), redacao)

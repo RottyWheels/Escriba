@@ -42,10 +42,12 @@ __all__ = [
     "apagar_redacoes_do_aluno",
     "concluir_correcao",
     "desenhar_areas",
+    "e_professor_da_redacao",
     "enviar",
     "iniciar_correcao",
     "pode_corrigir",
     "pode_ver_redacoes_recebidas",
+    "prazo_encerrado",
     "reabrir_correcao",
     "redacoes_visiveis_para",
     "registrar_acesso",
@@ -57,6 +59,8 @@ MAXIMO_DE_PAGINAS = pdf.MAXIMO_DE_PAGINAS
 PASTA_DOS_PDFS = "redacoes"
 
 pode_corrigir = politicas.pode_corrigir
+e_professor_da_redacao = politicas.e_professor_da_redacao
+prazo_encerrado = politicas.prazo_encerrado
 pode_ver_redacoes_recebidas = politicas.pode_ver_redacoes_recebidas
 
 

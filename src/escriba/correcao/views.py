@@ -51,6 +51,8 @@ class CorrecaoMixin(RedacaoMixin):
         return redacoes.pode_ver_redacoes_recebidas(self.request.user)
 
     def checar_objeto(self) -> None:
+        if politicas.aguarda_o_prazo(self.request.user, self.redacao):
+            raise PermissionDenied(politicas.mensagem_do_prazo(self.redacao))
         if not politicas.pode_corrigir(self.request.user, self.redacao):
             raise PermissionDenied
 

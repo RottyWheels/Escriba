@@ -135,3 +135,21 @@ def criar_correcao(redacao=None, **campos) -> Correcao:
         redacao.save(update_fields=["status"])
     campos.setdefault("professor", redacao.turma.professor)
     return Correcao.objects.create(redacao=redacao, **campos)
+
+
+def encerrar_prazo(atividade, *, ha=timedelta(minutes=1)) -> Atividade:
+    """Põe o prazo da atividade no passado (direto no banco): a correção só começa
+    depois do prazo (RN10)."""
+    agora = timezone.now()
+    Atividade.objects.filter(pk=atividade.pk).update(
+        inicio_em=agora - timedelta(days=2), prazo_em=agora - ha
+    )
+    atividade.refresh_from_db()
+    return atividade
+
+
+def criar_redacao_vencida(aluno=None, atividade=None, **campos) -> Redacao:
+    """Redação aguardando correção cuja atividade já passou do prazo (pronta para corrigir)."""
+    redacao = criar_redacao(aluno, atividade, **campos)
+    encerrar_prazo(redacao.atividade)
+    return redacao

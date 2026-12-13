@@ -19,11 +19,8 @@
   {% endif %}
   {% if e_autor and redacao.status == "concluida" %}
     <p class="mt-4">{% url 'correcao:resultado' redacao.pk as url_resultado %}{% include "componentes/botao.html" with variante="principal" texto="Ver a correção" href=url_resultado %}</p>
-  {% elif not e_autor %}
-    <p class="mt-4">{% url 'correcao:corrigir' redacao.pk as url_corrigir %}{% if redacao.status == "concluida" %}{% include "componentes/botao.html" with variante="secundario" texto="Abrir a correção" href=url_corrigir %}{% else %}{% include "componentes/botao.html" with variante="principal" texto="Corrigir redação" href=url_corrigir %}{% endif %}</p>
-  {% endif %}
-  {% if e_autor and redacao.status == "concluida" %}
-    <p class="mt-4">{% url 'correcao:resultado' redacao.pk as url_resultado %}{% include "componentes/botao.html" with variante="principal" texto="Ver a correção" href=url_resultado %}</p>
+  {% elif not e_autor and not pode_corrigir %}
+    <p class="mt-4 text-tinta-suave">Correção disponível após o prazo ({{ redacao.atividade.prazo_em|date:"d/m/Y H:i" }}).</p>
   {% elif not e_autor %}
     <p class="mt-4">{% url 'correcao:corrigir' redacao.pk as url_corrigir %}{% if redacao.status == "concluida" %}{% include "componentes/botao.html" with variante="secundario" texto="Abrir a correção" href=url_corrigir %}{% else %}{% include "componentes/botao.html" with variante="principal" texto="Corrigir redação" href=url_corrigir %}{% endif %}</p>
   {% endif %}

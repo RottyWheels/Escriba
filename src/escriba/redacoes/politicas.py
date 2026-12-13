@@ -5,6 +5,8 @@ respondem sim ou não. Objeto fora do escopo já deu 404 antes, pelo
 `visiveis_para`.
 """
 
+from django.utils import timezone
+
 from escriba.contas import servicos as contas
 
 
@@ -38,6 +40,17 @@ def e_professor_da_redacao(user, redacao) -> bool:
     return contas.e_professor_aprovado(user) and redacao.turma.professor_id == user.pk
 
 
-def pode_corrigir(user, redacao) -> bool:
-    """Exposta ao módulo correcao pelos serviços, para que ele não importe atividades."""
-    return e_professor_da_redacao(user, redacao)
+def prazo_encerrado(redacao, agora) -> bool:
+    """O prazo da atividade da redação já passou (o limite exato já conta como encerrado)."""
+    return agora >= redacao.atividade.prazo_em
+
+
+def pode_corrigir(user, redacao, agora=None) -> bool:
+    """Exposta ao módulo correcao pelos serviços, para que ele não importe atividades.
+
+    RN10: a correção só começa depois do prazo, para o aluno poder editar até o fim.
+    A correção já começada (texto congelado) continua mesmo se o prazo for estendido.
+    """
+    if not e_professor_da_redacao(user, redacao):
+        return False
+    return not redacao.aguardando or prazo_encerrado(redacao, agora or timezone.now())

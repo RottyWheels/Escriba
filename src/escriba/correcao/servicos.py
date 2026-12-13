@@ -53,6 +53,8 @@ FOLGA = 1e-6
 # ------------------------------------------------------------------ correção
 def _correcao_para_editar(professor, redacao) -> Correcao:
     """Trava (ou cria) a correção da redação e passa a redação para "em correção"."""
+    if politicas.aguarda_o_prazo(professor, redacao):
+        raise ErroDeRegra(politicas.mensagem_do_prazo(redacao))
     if not politicas.pode_corrigir(professor, redacao):
         raise ErroDeRegra("Só o professor da turma corrige esta redação.")
     redacao = redacoes.iniciar_correcao(redacao)

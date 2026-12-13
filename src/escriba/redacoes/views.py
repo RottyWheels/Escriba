@@ -215,6 +215,7 @@ class RedacaoDetalheView(RedacaoMixin, TemplateView):
             "e_autor": redacao.aluno_id == user.pk,
             "pode_editar": redacao.aluno_id == user.pk
             and politicas.pode_enviar(user, redacao.atividade, redacao, timezone.now()),
+            "pode_corrigir": politicas.pode_corrigir(user, redacao),
         }
 
 

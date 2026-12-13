@@ -11,7 +11,8 @@ from escriba.nucleo.models import EventoAuditoria, TipoEvento
 from escriba.redacoes.models import Status
 
 from . import pdfs
-from .fabricas import criar_redacao, tipo
+from .fabricas import criar_redacao_vencida as criar_redacao
+from .fabricas import tipo
 
 pytestmark = pytest.mark.django_db
 TEXTO = "O carro andou. Depois o carro parou."

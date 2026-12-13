@@ -26,8 +26,10 @@ from .fabricas import (
     criar_atividade,
     criar_professor,
     criar_redacao,
+    criar_redacao_vencida,
     criar_texto,
     criar_turma,
+    encerrar_prazo,
     tipo,
 )
 
@@ -62,6 +64,7 @@ ENVIO = _matriz(403, aluno_sem_turma=404, aluno_pendente=404, aluno=200)
 DA_REDACAO = _matriz(
     403, aluno_sem_turma=404, aluno_pendente=404, aluno=200, professor=200, outro_professor=404
 )
+ANTES_DO_PRAZO = _matriz(403, outro_professor=404)
 
 # (nome da rota, argumentos a partir do cenário, método, códigos por perfil)
 MATRIZ = [
@@ -126,15 +129,19 @@ MATRIZ = [
     ("redacoes:detalhe", lambda c: [c["redacao"].pk], "get", DA_REDACAO),
     ("redacoes:pdf", lambda c: [c["redacao"].pk], "get", DA_REDACAO),
     # correção: só o professor da turma corrige; as ações voltam para a tela (302)
-    ("correcao:corrigir", lambda c: [c["redacao"].pk], "get", DA_TURMA),
-    ("correcao:marcar", lambda c: [c["redacao"].pk], "post", ACAO_NA_TURMA),
+    ("correcao:corrigir", lambda c: [c["a_corrigir"].pk], "get", DA_TURMA),
+    ("correcao:marcar", lambda c: [c["a_corrigir"].pk], "post", ACAO_NA_TURMA),
     (
         "correcao:excluir_marcador",
         lambda c: [c["corrigida"].pk, c["marcador"].pk],
         "post",
         ACAO_NA_TURMA,
     ),
-    ("correcao:notas", lambda c: [c["redacao"].pk], "post", ACAO_NA_TURMA),
+    ("correcao:notas", lambda c: [c["a_corrigir"].pk], "post", ACAO_NA_TURMA),
+    # RN10: antes do prazo, o professor da turma recebe 403 (a redação está no escopo).
+    ("correcao:corrigir", lambda c: [c["redacao"].pk], "get", ANTES_DO_PRAZO),
+    ("correcao:marcar", lambda c: [c["redacao"].pk], "post", ANTES_DO_PRAZO),
+    ("correcao:notas", lambda c: [c["redacao"].pk], "post", ANTES_DO_PRAZO),
     ("correcao:reabrir", lambda c: [c["corrigida"].pk], "post", ACAO_NA_TURMA),
     # O resultado segue o escopo da redação; para o aluno, só a correção concluída.
     ("correcao:resultado", lambda c: [c["corrigida"].pk], "get", DA_REDACAO),
@@ -162,7 +169,7 @@ FORA_DO_ESCOPO = [
     # correção: redação inexistente, marcador de outra redação, resultado de colega e,
     # para o aluno, a correção ainda não concluída (RN14)
     ("correcao:corrigir", lambda c: [999_999], "professor"),
-    ("correcao:excluir_marcador", lambda c: [c["redacao"].pk, c["marcador"].pk], "professor"),
+    ("correcao:excluir_marcador", lambda c: [c["a_corrigir"].pk, c["marcador"].pk], "professor"),
     ("correcao:resultado", lambda c: [c["redacao_de_colega"].pk], "aluno"),
     ("correcao:resultado", lambda c: [c["redacao"].pk], "aluno"),
 ]
@@ -192,6 +199,7 @@ def cenario(settings, tmp_path):
         pdf_tamanho=1,
         pdf_paginas=1,
     )
+    encerrar_prazo(corrigida.atividade)
     correcao.marcar_area(
         professor, corrigida, tipo=tipo(), pagina=1, x=0.1, y=0.1, largura=0.2, altura=0.1
     )
@@ -199,6 +207,7 @@ def cenario(settings, tmp_path):
     concluida = correcao.concluir(professor, corrigida)
     return {
         "corrigida": corrigida,
+        "a_corrigir": criar_redacao_vencida(aluno),
         "marcador": concluida.marcadores.get(),
         "anonimo": None,
         "aluno_sem_turma": criar_aluno(),
