@@ -18,6 +18,19 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
   estão no `app.css` e no catálogo `/design/`. Os marcadores seguem pelos tipos de erro.
   Decisões no ADR 0029.
 
+### 13/12/2026 — prazos de guarda e de resposta das denúncias
+
+#### Adicionado
+- Comando `excluir_denuncias_vencidas`, que apaga as denúncias respondidas há mais de 5
+  anos, e comando `expurgar_auditoria`, que apaga os registros de acesso com mais de 1 ano
+  e os demais eventos com mais de 5 anos; os dois com `--dry-run` (ADR 0026).
+- A fila de denúncias ordena pelo prazo de 15 dias e destaca, em texto, as que vencem em
+  até 5 dias e as vencidas; quem enviou vê o prazo na página da denúncia.
+
+#### Alterado
+- O gatilho da auditoria aceita o DELETE do expurgo, só de eventos com mais de 183 dias;
+  UPDATE continua recusado.
+
 ### 13/12/2026 — testes ponta a ponta com acessibilidade
 
 #### Adicionado

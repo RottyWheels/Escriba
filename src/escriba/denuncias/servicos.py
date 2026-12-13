@@ -17,10 +17,11 @@ from django.utils.translation import gettext as _
 
 from escriba.contas.servicos import ErroDeRegra
 from escriba.correcao import servicos as correcao
-from escriba.nucleo.servicos import TipoEvento, registrar_evento
+from escriba.nucleo.servicos import TipoEvento, anos_antes, registrar_evento
 
 from . import politicas
 from .models import (
+    ANOS_DE_GUARDA,
     TAMANHO_MAXIMO_RESPOSTA,
     TAMANHO_MAXIMO_TEXTO,
     Denuncia,
@@ -34,6 +35,7 @@ __all__ = [
     "Tipo",
     "alvo_da_correcao",
     "analisar",
+    "excluir_vencidas",
     "registrar",
     "responder",
 ]
@@ -168,3 +170,21 @@ def _enviar_resposta(denuncia, destino: str) -> None:
         "Se precisar, responda por um novo envio no canal, citando o protocolo."
     ) % {"protocolo": denuncia.protocolo, "resposta": denuncia.resposta}
     send_mail(assunto, corpo, None, [destino])
+
+
+def excluir_vencidas(*, agora=None, simular: bool = False) -> int:
+    """Apaga as denúncias respondidas há mais de 5 anos (ADR 0026).
+
+    As abertas e em análise nunca vencem. A denúncia não tem anexos: o conteúdo
+    denunciado é uma cópia em texto, que sai junto. A exclusão fica na auditoria só
+    com a quantidade. Com `simular`, só conta. Devolve quantas saíram (ou sairiam).
+    """
+    corte = anos_antes(agora or timezone.now(), ANOS_DE_GUARDA)
+    vencidas = Denuncia.objects.filter(status=Status.RESPONDIDA, respondida_em__lt=corte)
+    if simular:
+        return vencidas.count()
+    with transaction.atomic():
+        quantidade, _por_tabela = vencidas.delete()
+        if quantidade:
+            registrar_evento(TipoEvento.DENUNCIAS_EXCLUIDAS, dados={"quantidade": quantidade})
+    return quantidade
