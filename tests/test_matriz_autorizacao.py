@@ -2,7 +2,7 @@
 
 302 para o login quando anônimo; 403 para perfil sem permissão ou ação proibida;
 404 para objeto fora do escopo `visiveis_para`. Toda rota dos módulos contas,
-atividades, redacoes e correcao tem de estar na matriz; o teste de
+atividades, redacoes, correcao e denuncias tem de estar na matriz; o teste de
 test_politicas.py confere as demais.
 """
 
@@ -17,6 +17,8 @@ from escriba.atividades.urls import urlpatterns as rotas_de_atividades
 from escriba.contas.urls import urlpatterns as rotas_de_contas
 from escriba.correcao import servicos as correcao
 from escriba.correcao.urls import urlpatterns as rotas_de_correcao
+from escriba.denuncias import servicos as denuncias
+from escriba.denuncias.urls import urlpatterns as rotas_de_denuncias
 from escriba.redacoes.urls import urlpatterns as rotas_de_redacoes
 
 from . import pdfs
@@ -69,6 +71,8 @@ ANTES_DO_PRAZO = _matriz(403, outro_professor=404)
 # (nome da rota, argumentos a partir do cenário, método, códigos por perfil)
 MATRIZ = [
     ("contas:termos", lambda c: [], "get", _matriz(200, anonimo=200)),
+    ("contas:privacidade", lambda c: [], "get", _matriz(200, anonimo=200)),
+    ("contas:seguranca_e_riscos", lambda c: [], "get", _matriz(200, anonimo=200)),
     ("contas:painel", lambda c: [], "get", _matriz(200)),
     # Exclusão: quem pode é mandado reautenticar (302); o administrador, não (403).
     ("contas:excluir_conta", lambda c: [], "get", _matriz(302, administrador=403)),
@@ -146,6 +150,18 @@ MATRIZ = [
     # O resultado segue o escopo da redação; para o aluno, só a correção concluída.
     ("correcao:resultado", lambda c: [c["corrigida"].pk], "get", DA_REDACAO),
     ("correcao:resultado_pdf", lambda c: [c["corrigida"].pk], "get", DA_REDACAO),
+    # canal de denúncia (ADR 0020): formulário público; cada um vê as próprias denúncias,
+    # e o administrador trata a fila
+    ("denuncias:nova", lambda c: [], "get", _matriz(200, anonimo=200)),
+    ("denuncias:minhas", lambda c: [], "get", _matriz(200, administrador=403)),
+    (
+        "denuncias:detalhe",
+        lambda c: [c["denuncia"].pk],
+        "get",
+        _matriz(404, aluno=200, administrador=200),
+    ),
+    ("denuncias:fila", lambda c: [], "get", SO_ADMIN),
+    ("denuncias:tratar", lambda c: [c["denuncia"].pk], "post", ACAO_DO_ADMIN),
 ]
 
 # Objetos fora do escopo, para perfis que teriam acesso à rota.
@@ -172,6 +188,9 @@ FORA_DO_ESCOPO = [
     ("correcao:excluir_marcador", lambda c: [c["a_corrigir"].pk, c["marcador"].pk], "professor"),
     ("correcao:resultado", lambda c: [c["redacao_de_colega"].pk], "aluno"),
     ("correcao:resultado", lambda c: [c["redacao"].pk], "aluno"),
+    # denúncia de outra pessoa e denúncia que não existe
+    ("denuncias:detalhe", lambda c: [c["denuncia_de_outro"].pk], "aluno"),
+    ("denuncias:detalhe", lambda c: [999_999], "administrador"),
 ]
 
 
@@ -232,6 +251,10 @@ def cenario(settings, tmp_path):
         ),
         "redacao_de_colega": criar_redacao(atividade=atividade),
         "atividade_de_outra": criar_atividade(outro_professor, turmas=[outra_turma]),
+        "denuncia": denuncias.registrar(aluno, tipo="violacao", texto="Comentário ofensivo."),
+        "denuncia_de_outro": denuncias.registrar(
+            None, tipo="outro", texto="Dúvida.", nome="Responsável", email="r@exemplo.com"
+        ),
     }
 
 
@@ -271,6 +294,7 @@ def test_toda_rota_dos_modulos_esta_na_matriz():
         ("atividades", rotas_de_atividades),
         ("redacoes", rotas_de_redacoes),
         ("correcao", rotas_de_correcao),
+        ("denuncias", rotas_de_denuncias),
     ]
     todas = {f"{modulo}:{padrao.name}" for modulo, padroes in rotas for padrao in padroes}
     faltando = todas - na_matriz

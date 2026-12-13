@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "escriba.atividades",
     "escriba.redacoes",
     "escriba.correcao",
+    "escriba.denuncias",
 ]
 
 MIDDLEWARE = [
@@ -104,6 +105,8 @@ ACCOUNT_CHANGE_EMAIL = True
 ACCOUNT_REAUTHENTICATION_REQUIRED = True
 ACCOUNT_LOGOUT_REDIRECT_URL = "inicio"
 ACCOUNT_EMAIL_SUBJECT_PREFIX = "[Escriba] "
+# Limite do formulário público de denúncia (ADR 0020), no mesmo cache do allauth.
+ACCOUNT_RATE_LIMITS = {"denuncia": "5/h/ip"}
 PASSWORD_RESET_TIMEOUT = 3600
 
 # MFA por TOTP com 10 códigos de recuperação. A passkey opcional do ADR 0017 fica

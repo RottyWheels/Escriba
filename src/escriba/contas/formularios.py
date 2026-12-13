@@ -35,7 +35,7 @@ class FormularioDeCadastro(SignupForm):
     )
     aceita_termos = forms.BooleanField(
         label=_("Li e aceito os termos de uso e a política de privacidade"),
-        help_text=_("Os termos estão no link “Termos e privacidade”, no rodapé da página."),
+        help_text=_("Os termos e a política de privacidade estão nos links do rodapé da página."),
         required=True,
     )
 

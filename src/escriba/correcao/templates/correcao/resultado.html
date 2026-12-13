@@ -36,6 +36,14 @@
   </section>
 
   {% include "correcao/_lista_marcadores.html" %}
+
+  {% if e_autor %}
+    <section class="mt-8 max-w-prose" aria-labelledby="titulo-denunciar">
+      <h2 id="titulo-denunciar" class="titulo-2">{% translate "Algo nesta correção desrespeitou você?" %}</h2>
+      <p class="mt-2">{% translate "Comentários ofensivos ou que fogem da redação podem ser denunciados. A denúncia vai para o administrador do sistema, não para o professor, com uma cópia dos comentários." %}</p>
+      <p class="mt-2">{% include "componentes/botao.html" with variante="secundario" texto=_("Denunciar esta correção") href=url_denuncia %}</p>
+    </section>
+  {% endif %}
 {% endblock %}
 
 {% block scripts %}

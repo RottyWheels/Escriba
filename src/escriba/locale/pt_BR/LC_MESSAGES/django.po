@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 05:05-0300\n"
+"POT-Creation-Date: 2026-12-13 05:38-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -343,7 +343,7 @@ msgstr ""
 msgid "Li e aceito os termos de uso e a política de privacidade"
 msgstr ""
 
-msgid "Os termos estão no link “Termos e privacidade”, no rodapé da página."
+msgid "Os termos e a política de privacidade estão nos links do rodapé da página."
 msgstr ""
 
 msgid "Informe a matrícula ou o SIAPE."
@@ -484,6 +484,9 @@ msgid_plural "%(n)s professores aguardando aprovação"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Denúncias e pedidos"
+msgstr ""
+
 msgid "Alunos e troca de turma"
 msgstr ""
 
@@ -520,6 +523,9 @@ msgstr ""
 msgid "Excluir conta"
 msgstr ""
 
+msgid "Suas denúncias e pedidos"
+msgstr ""
+
 msgid "Suas turmas"
 msgstr ""
 
@@ -536,6 +542,28 @@ msgid "Criar turma"
 msgstr ""
 
 msgid "Todas as turmas, inclusive arquivadas"
+msgstr ""
+
+msgid "Rascunho para revisão"
+msgstr ""
+
+#, python-format
+msgid "Versão %(versao)s. Este texto é um rascunho em linguagem simples e ainda vai ser revisado. Não é um parecer jurídico."
+msgstr ""
+
+msgid "Páginas sobre o Escriba"
+msgstr ""
+
+msgid "Termos de uso"
+msgstr ""
+
+msgid "Privacidade"
+msgstr ""
+
+msgid "Segurança e riscos"
+msgstr ""
+
+msgid "Denúncia e contato"
 msgstr ""
 
 msgid "Alterar turma"
@@ -624,6 +652,72 @@ msgstr ""
 msgid "Pedir entrada"
 msgstr ""
 
+msgid "Política de privacidade"
+msgstr ""
+
+msgid "O que guardamos"
+msgstr ""
+
+msgid "Da sua conta: nome, email, matrícula ou SIAPE, se você é aluno ou professor, e quando aceitou estes termos."
+msgstr ""
+
+msgid "Do aluno: a turma e as redações que ele envia, em texto ou PDF, com as correções."
+msgstr ""
+
+msgid "Do professor: as turmas, as atividades, os textos motivadores e as correções que ele faz."
+msgstr ""
+
+msgid "Das denúncias: o que você contou e, se você não tem conta, seu nome e seu email."
+msgstr ""
+
+msgid "Um registro de ações importantes, como entrar na conta, aprovar um aluno ou abrir uma redação. Esse registro guarda só números de identificação, sem nomes, emails nem endereço IP."
+msgstr ""
+
+msgid "Não pedimos data de nascimento. Para ter conta de aluno, você declara ter 12 anos ou mais."
+msgstr ""
+
+msgid "Quem vê o quê"
+msgstr ""
+
+msgid "Sua redação só é vista por você e pelo professor da sua turma. O resultado da correção aparece para você depois que o professor conclui."
+msgstr ""
+
+msgid "Os colegas da turma não veem sua redação, sua nota nem seu nome."
+msgstr ""
+
+msgid "O administrador aprova professores e trata as denúncias. Ele não vê as redações."
+msgstr ""
+
+msgid "Nada é público: não há perfis, rankings nem mensagens entre alunos."
+msgstr ""
+
+msgid "O que não fazemos"
+msgstr ""
+
+msgid "Não mostramos anúncios, não vendemos dados, não montamos perfis de comportamento e não usamos cookies de propaganda nem de estatística. O site usa só os cookies necessários para manter você na conta e proteger os formulários."
+msgstr ""
+
+msgid "Onde os dados ficam"
+msgstr ""
+
+msgid "Num servidor no Brasil, em São Paulo. Os emails do sistema, como a confirmação de cadastro e a resposta a uma denúncia, saem por um serviço de envio de emails."
+msgstr ""
+
+msgid "Seus direitos"
+msgstr ""
+
+msgid "Excluir a conta a qualquer momento, pelo painel. A conta de aluno é apagada com as redações e as correções. A conta de professor fica anônima, para as correções que ele fez continuarem com os alunos."
+msgstr ""
+
+msgid "Pedir acesso aos seus dados ou a correção de algum dado, pelo canal de denúncia e contato."
+msgstr ""
+
+msgid "Se você é responsável por um aluno, pode pedir pelo mesmo canal, mesmo sem conta, acesso aos dados dele ou a exclusão da conta."
+msgstr ""
+
+msgid "Uma denúncia continua guardada se a conta de quem a enviou for excluída, para mostrar que ela foi respondida; ela só deixa de estar ligada à conta."
+msgstr ""
+
 msgid "Professores aguardando aprovação"
 msgstr ""
 
@@ -656,32 +750,89 @@ msgstr ""
 msgid "Nenhum professor aguardando aprovação."
 msgstr ""
 
-msgid "Termos de uso e privacidade"
+msgid "Este é o resumo da avaliação de riscos do Escriba, pedida pelo ECA Digital para sistemas usados por adolescentes. Ela é revista sempre que muda alguma coisa que afeta os alunos."
 msgstr ""
 
-msgid "Termos de uso e política de privacidade"
+msgid "O principal risco"
+msgstr ""
+
+msgid "No Escriba, um adulto, o professor, lê e comenta textos de adolescentes. Um comentário pode ser ofensivo ou ir além da redação."
+msgstr ""
+
+msgid "O que fazemos para diminuir esse risco:"
+msgstr ""
+
+msgid "O professor só usa o sistema depois que o administrador confere e aprova o cadastro."
+msgstr ""
+
+msgid "O aluno só entra numa turma com o código que o professor passa e depois que o professor aprova o pedido."
+msgstr ""
+
+msgid "A redação só é vista pelo aluno e pelo professor da turma. Os comentários ficam só na correção: não há chat nem mensagens privadas."
+msgstr ""
+
+msgid "Fica registrado quando o professor abre uma redação e quando uma nota muda."
+msgstr ""
+
+msgid "Qualquer pessoa, com ou sem conta, pode denunciar pelo canal de denúncia e contato. Na tela do resultado, o aluno denuncia a correção com um clique, e uma cópia dos comentários vai junto."
+msgstr ""
+
+msgid "Outros riscos"
+msgstr ""
+
+msgid "Vazamento de dados: as senhas são guardadas com Argon2, professores e administradores usam a verificação em duas etapas, e o site só funciona com HTTPS."
+msgstr ""
+
+msgid "Arquivo malicioso: o PDF da redação é limpo no envio, num processo separado, sem scripts nem anexos."
+msgstr ""
+
+msgid "Uso exagerado: não há rankings, sequências de dias, notificações para chamar você de volta nem rolagem infinita."
+msgstr ""
+
+msgid "Estranhos na turma: sem o código e a aprovação do professor, ninguém entra."
+msgstr ""
+
+msgid "Viu algum problema?"
 msgstr ""
 
 #, python-format
-msgid "Versão %(versao)s. Texto provisório, em linguagem simples, até a versão final (ADR 0020)."
+msgid "Conte pelo <a href=\"%(url_denuncia)s\" class=\"underline\">canal de denúncia e contato</a>. Toda mensagem recebe um protocolo e uma resposta."
+msgstr ""
+
+msgid "O que é o Escriba"
+msgstr ""
+
+msgid "Um sistema para treinar a redação do ENEM. O professor cria atividades para a turma, o aluno envia a redação e o professor corrige com marcações, comentários e as notas das cinco competências. O Escriba é software livre e não tem anúncios."
 msgstr ""
 
 msgid "Quem pode usar"
 msgstr ""
 
-msgid "Alunos com 12 anos ou mais e professores. O professor só usa o sistema depois que o administrador aprova o cadastro. O aluno só entra numa turma depois que o professor da turma aprova."
+msgid "Alunos com 12 anos ou mais e professores. O professor só usa o sistema depois que o administrador aprova o cadastro. O aluno só entra numa turma depois que o professor da turma aprova o pedido."
 msgstr ""
 
-msgid "O que guardamos"
+msgid "O que combinamos"
 msgstr ""
 
-msgid "Nome, email, matrícula ou SIAPE, a turma e as redações que você envia. Não pedimos data de nascimento. Não há anúncios, rankings públicos nem perfis públicos. Sua redação só é vista por você e pelo professor da sua turma."
+msgid "Envie só redações escritas por você."
 msgstr ""
 
-msgid "Seus direitos"
+msgid "Não compartilhe sua senha. Professores usam também a verificação em duas etapas."
 msgstr ""
 
-msgid "Você pode excluir sua conta a qualquer momento, pelo painel. A conta de aluno é apagada com as redações e as correções. Responsáveis podem pedir acesso aos dados ou a exclusão pelo canal de contato."
+msgid "O professor comenta o texto da redação com respeito, sem ofensas nem assuntos pessoais."
+msgstr ""
+
+msgid "Se algo desrespeitar você ou outra pessoa, use o canal de denúncia e contato."
+msgstr ""
+
+msgid "Você pode excluir sua conta a qualquer momento, pelo painel. O que acontece com os seus dados está na página de privacidade."
+msgstr ""
+
+msgid "Mudanças nestes termos"
+msgstr ""
+
+msgid "Quando estes termos mudarem, a versão no topo da página muda também."
 msgstr ""
 
 msgid "Arquivar turma"
@@ -1001,6 +1152,10 @@ msgid "Dê a nota das cinco competências antes de concluir."
 msgstr ""
 
 #, python-format
+msgid "Comentário geral: %(texto)s"
+msgstr ""
+
+#, python-format
 msgid "Marcadores (%(marcadores)s)"
 msgstr ""
 
@@ -1150,6 +1305,15 @@ msgstr ""
 msgid "Baixar o PDF com as marcações"
 msgstr ""
 
+msgid "Algo nesta correção desrespeitou você?"
+msgstr ""
+
+msgid "Comentários ofensivos ou que fogem da redação podem ser denunciados. A denúncia vai para o administrador do sistema, não para o professor, com uma cópia dos comentários."
+msgstr ""
+
+msgid "Denunciar esta correção"
+msgstr ""
+
 #, python-format
 msgid "%(n)s ocorrência marcada."
 msgid_plural "%(n)s ocorrências marcadas."
@@ -1178,6 +1342,243 @@ msgid "Correção reaberta. O aluno deixa de ver o resultado até você concluir
 msgstr ""
 
 msgid "Confira os dados."
+msgstr ""
+
+msgid "Denúncias"
+msgstr ""
+
+msgid "Assunto"
+msgstr ""
+
+msgid "O que aconteceu?"
+msgstr ""
+
+msgid "Conte com suas palavras: o que aconteceu, onde e quando. Para pedir acesso aos dados ou a exclusão de uma conta, diga de qual conta se trata."
+msgstr ""
+
+msgid "Seu nome"
+msgstr ""
+
+msgid "Seu email"
+msgstr ""
+
+msgid "A resposta vai para este email."
+msgstr ""
+
+msgid "Deixe este campo em branco"
+msgstr ""
+
+msgid "Resposta"
+msgstr ""
+
+msgid "Vai por email para quem enviou e aparece para quem tem conta."
+msgstr ""
+
+msgid "Todas"
+msgstr ""
+
+msgid "Violação de direitos ou conteúdo abusivo"
+msgstr ""
+
+msgid "Pedido de acesso aos dados"
+msgstr ""
+
+msgid "Pedido de exclusão da conta"
+msgstr ""
+
+msgid "Outro assunto"
+msgstr ""
+
+msgid "Em análise"
+msgstr ""
+
+msgid "Respondida"
+msgstr ""
+
+msgid "protocolo"
+msgstr ""
+
+msgid "nome de quem não tem conta"
+msgstr ""
+
+msgid "email de quem não tem conta"
+msgstr ""
+
+msgid "tipo do conteúdo denunciado"
+msgstr ""
+
+msgid "id do conteúdo denunciado"
+msgstr ""
+
+msgid "cópia do conteúdo denunciado"
+msgstr ""
+
+msgid "relato"
+msgstr ""
+
+msgid "status"
+msgstr ""
+
+msgid "resposta"
+msgstr ""
+
+msgid "respondida por"
+msgstr ""
+
+msgid "respondida em"
+msgstr ""
+
+msgid "denúncia"
+msgstr ""
+
+msgid "denúncias"
+msgstr ""
+
+msgid "Escolha o assunto."
+msgstr ""
+
+msgid "Conte o que aconteceu."
+msgstr ""
+
+msgid "Sem conta, informe seu nome e um email para a resposta."
+msgstr ""
+
+msgid "Entre na sua conta para denunciar um conteúdo do sistema."
+msgstr ""
+
+msgid "Só o administrador trata as denúncias."
+msgstr ""
+
+msgid "Esta denúncia já foi respondida."
+msgstr ""
+
+msgid "Escreva a resposta."
+msgstr ""
+
+#, python-format
+msgid "[Escriba] Resposta à sua denúncia %(protocolo)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"Olá.\n"
+"\n"
+"Respondemos à sua mensagem de protocolo %(protocolo)s, enviada pelo canal de denúncia e contato do Escriba.\n"
+"\n"
+"%(resposta)s\n"
+"\n"
+"Se precisar, responda por um novo envio no canal, citando o protocolo."
+msgstr ""
+
+#, python-format
+msgid "Denúncia %(protocolo)s"
+msgstr ""
+
+#, python-format
+msgid "Protocolo %(protocolo)s"
+msgstr ""
+
+msgid "Enviada em"
+msgstr ""
+
+msgid "Quem enviou"
+msgstr ""
+
+#, python-format
+msgid "%(nome)s, sem conta · %(email)s"
+msgstr ""
+
+msgid "Conta excluída depois do envio"
+msgstr ""
+
+msgid "Conteúdo"
+msgstr ""
+
+msgid "Relato"
+msgstr ""
+
+msgid "Conteúdo denunciado, como estava no envio"
+msgstr ""
+
+msgid "(sem comentários)"
+msgstr ""
+
+#, python-format
+msgid "Respondida em %(respondida_em)s"
+msgstr ""
+
+msgid "Marcar como em análise"
+msgstr ""
+
+msgid "Responder e encerrar"
+msgstr ""
+
+msgid "Ainda sem resposta. Você também recebe a resposta por email."
+msgstr ""
+
+msgid "Toda denúncia precisa de resposta (ADR 0020). Comece pelas mais antigas que ainda estão abertas."
+msgstr ""
+
+msgid "Filtrar"
+msgstr ""
+
+msgid "Denúncias e pedidos recebidos"
+msgstr ""
+
+msgid "Protocolo"
+msgstr ""
+
+msgid "Nenhuma denúncia aqui."
+msgstr ""
+
+msgid "Fazer uma denúncia ou um pedido"
+msgstr ""
+
+#, python-format
+msgid "Enviada em %(criado_em)s"
+msgstr ""
+
+msgid "Você ainda não enviou nenhuma denúncia nem pedido."
+msgstr ""
+
+msgid "Use este canal para contar algo que desrespeitou você ou outra pessoa no Escriba, como um comentário ofensivo numa correção. Responsáveis também podem pedir aqui acesso aos dados de um aluno ou a exclusão da conta."
+msgstr ""
+
+msgid "Quem trata as mensagens é o administrador do sistema. Sua identificação fica com ele e não é mostrada a quem você denunciar."
+msgstr ""
+
+msgid "Como você não entrou numa conta, informe seu nome e um email para receber a resposta."
+msgstr ""
+
+msgid "Você está denunciando a correção da sua redação"
+msgstr ""
+
+msgid "Os comentários dela vão junto, como estão agora:"
+msgstr ""
+
+msgid "A correção não tem comentários."
+msgstr ""
+
+msgid "Enviar"
+msgstr ""
+
+msgid "Muitos envios seguidos. Tente de novo mais tarde."
+msgstr ""
+
+msgid "Denúncia registrada."
+msgstr ""
+
+#, python-format
+msgid "Denúncia registrada com o protocolo %(protocolo)s."
+msgstr ""
+
+msgid "A resposta vai para o email que você informou."
+msgstr ""
+
+msgid "Denúncia marcada como em análise."
+msgstr ""
+
+msgid "Resposta registrada e enviada por email."
 msgstr ""
 
 msgid "Núcleo"
@@ -1238,6 +1639,12 @@ msgid "PDF da redação baixado"
 msgstr ""
 
 msgid "Nota da redação alterada"
+msgstr ""
+
+msgid "Denúncia registrada"
+msgstr ""
+
+msgid "Denúncia respondida"
 msgstr ""
 
 msgid "id do ator"
@@ -1325,9 +1732,6 @@ msgstr ""
 msgid "hash SHA-256 do conteúdo"
 msgstr ""
 
-msgid "status"
-msgstr ""
-
 msgid "primeiro envio em"
 msgstr ""
 
@@ -1389,9 +1793,6 @@ msgid "Primeiro envio em %(primeiro_envio_em)s"
 msgstr ""
 
 msgid "Editar envio"
-msgstr ""
-
-msgid "Enviar"
 msgstr ""
 
 msgid "Ver redação"
@@ -1479,12 +1880,6 @@ msgid_plural "Enviada em PDF, com %(n)s páginas (%(tamanho)s)."
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Todas"
-msgstr ""
-
-msgid "Filtrar"
-msgstr ""
-
 msgid "Redações das suas turmas"
 msgstr ""
 
@@ -1535,7 +1930,4 @@ msgid "Criar conta"
 msgstr ""
 
 msgid "Escriba · software livre sob a licença MIT ·"
-msgstr ""
-
-msgid "Termos e privacidade"
 msgstr ""
