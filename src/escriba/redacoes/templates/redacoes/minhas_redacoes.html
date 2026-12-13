@@ -5,7 +5,7 @@
 
 {% block conteudo %}
   <h1 class="titulo-1">{% translate "Suas redações" %}</h1>
-  <table class="mt-4 w-full text-left">
+  <table class="tabela mt-6">
     <caption class="sr-only">{% translate "Redações enviadas, com o status de cada uma" %}</caption>
     <thead>
       <tr><th scope="col">{% translate "Atividade" %}</th><th scope="col">{% translate "Último envio" %}</th><th scope="col">{% translate "Primeiro envio" %}</th><th scope="col">{% translate "Status" %}</th></tr>
@@ -13,10 +13,10 @@
     <tbody>
       {% for redacao in redacoes %}
         <tr>
-          <td><a class="underline" href="{% url 'redacoes:detalhe' redacao.pk %}">{{ redacao.atividade.tema }}</a></td>
+          <td><a href="{% url 'redacoes:detalhe' redacao.pk %}">{{ redacao.atividade.tema }}</a></td>
           <td>{{ redacao.enviado_em|date:"d/m/Y H:i" }}</td>
           <td>{{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</td>
-          <td>{% include "redacoes/_status.html" with redacao=redacao %}{% if redacao.status == "concluida" %} <a class="underline" href="{% url 'correcao:resultado' redacao.pk %}">{% translate "Ver a correção" %}</a>{% endif %}</td>
+          <td>{% include "redacoes/_status.html" with redacao=redacao %}{% if redacao.status == "concluida" %} <a href="{% url 'correcao:resultado' redacao.pk %}">{% translate "Ver a correção" %}</a>{% endif %}</td>
         </tr>
       {% empty %}
         <tr><td colspan="4">{% translate "Você ainda não enviou nenhuma redação." %}</td></tr>

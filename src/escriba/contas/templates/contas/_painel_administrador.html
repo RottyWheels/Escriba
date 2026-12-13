@@ -1,7 +1,7 @@
 {% load i18n %}
-<section class="mt-6" aria-labelledby="titulo-administracao">
-  <h2 id="titulo-administracao" class="titulo-2">{% translate "Administração" %}</h2>
-  <ul class="mt-2 list-disc pl-6 [&_a]:underline">
+<section class="cartao" aria-labelledby="titulo-administracao">
+  <h2 id="titulo-administracao">{% translate "Administração" %}</h2>
+  <ul class="lista-links">
     <li><a href="{% url 'contas:professores_pendentes' %}">{% blocktranslate count n=professores_pendentes %}{{ n }} professor aguardando aprovação{% plural %}{{ n }} professores aguardando aprovação{% endblocktranslate %}</a></li>
     <li><a href="{% url 'denuncias:fila' %}">{% translate "Denúncias e pedidos" %}</a></li>
     <li><a href="{% url 'contas:alunos' %}">{% translate "Alunos e troca de turma" %}</a></li>

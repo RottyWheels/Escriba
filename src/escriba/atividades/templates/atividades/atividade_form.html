@@ -5,7 +5,7 @@
 
 {% block conteudo %}
   <h1 class="titulo-1">{% if atividade %}{% blocktranslate with tema=atividade.tema %}Editar {{ tema }}{% endblocktranslate %}{% else %}{% translate "Criar atividade" %}{% endif %}</h1>
-  <form method="post" novalidate class="mt-4 max-w-prose space-y-4">
+  <form method="post" novalidate class="mt-6 max-w-prose space-y-6">
     {% csrf_token %}
     {% for erro in form.non_field_errors %}
       {% include "componentes/aviso.html" with tipo="erro" texto=erro %}
@@ -16,9 +16,9 @@
 
     <fieldset class="campo{% if form.turmas.errors %} campo--erro{% endif %}">
       <legend class="campo__rotulo">{% translate "Turmas" %}</legend>
-      <p class="campo__dica">{{ form.turmas.help_text }}</p>
+      {% if form.turmas.help_text %}<p class="campo__dica">{{ form.turmas.help_text }}</p>{% endif %}
       {% for opcao in form.turmas %}
-        <div><label>{{ opcao.tag }} {{ opcao.choice_label }}</label></div>
+        <div><label class="opcao">{{ opcao.tag }} {{ opcao.choice_label }}</label></div>
       {% empty %}
         {% url 'contas:turma_criar' as url_turma %}<p>{% blocktranslate %}Você não tem turmas ativas. <a href="{{ url_turma }}" class="underline">Crie uma turma</a> primeiro.{% endblocktranslate %}</p>
       {% endfor %}

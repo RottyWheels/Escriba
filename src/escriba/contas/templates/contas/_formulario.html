@@ -2,7 +2,7 @@
   Formulário com os componentes do Escriba (campo, aviso e botão).
   Uso: {% include "contas/_formulario.html" with botao="Salvar" variante="principal" %}
 {% endcomment %}
-<form method="post" novalidate class="mt-4 max-w-prose space-y-4">
+<form method="post" novalidate class="mt-6 max-w-prose space-y-6">
   {% csrf_token %}
   {% for erro in form.non_field_errors %}
     {% include "componentes/aviso.html" with tipo="erro" texto=erro %}

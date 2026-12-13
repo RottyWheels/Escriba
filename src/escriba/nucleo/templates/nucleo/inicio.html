@@ -1,11 +1,22 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block titulo %}{% translate "Início" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="text-2xl font-bold">{% translate "Escriba" %}</h1>
-  <p class="mt-2 max-w-prose">
-    {% translate "Plataforma de apoio à correção de redações. Em construção." %}
-  </p>
+  <section class="abertura" aria-labelledby="titulo-inicio">
+    <img src="{% static 'img/escriba-simbolo.svg' %}" alt="" width="80" height="80">
+    <h1 id="titulo-inicio" class="titulo-1">{% translate "Escriba" %}</h1>
+    <p class="introducao mt-0">
+      {% translate "Plataforma de apoio à correção de redações. Em construção." %}
+    </p>
+    {% if user.is_authenticated %}
+      {% url 'contas:painel' as url_painel %}{% include "componentes/botao.html" with variante="principal" texto=_("Painel") href=url_painel %}
+    {% else %}
+      <div class="flex flex-wrap gap-3">
+        {% url 'account_login' as url_entrar %}{% include "componentes/botao.html" with variante="principal" texto=_("Entrar") href=url_entrar %}
+        {% url 'account_signup' as url_cadastro %}{% include "componentes/botao.html" with variante="secundario" texto=_("Criar conta") href=url_cadastro %}
+      </div>
+    {% endif %}
+  </section>
 {% endblock %}

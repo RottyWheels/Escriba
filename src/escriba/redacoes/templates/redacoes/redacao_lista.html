@@ -5,7 +5,7 @@
 
 {% block conteudo %}
   <h1 class="titulo-1">{% translate "Redações recebidas" %}</h1>
-  <form method="get" class="mt-4 flex flex-wrap items-end gap-2">
+  <form method="get" class="filtros mt-6">
     <div class="campo">
       <label class="campo__rotulo" for="filtro-atividade">{% translate "Atividade" %}</label>
       <select id="filtro-atividade" name="atividade">
@@ -17,7 +17,7 @@
     </div>
     {% include "componentes/botao.html" with variante="secundario" texto=_("Filtrar") %}
   </form>
-  <table class="mt-4 w-full text-left">
+  <table class="tabela mt-6">
     <caption class="sr-only">{% translate "Redações das suas turmas" %}{% if atividade_escolhida %} {% blocktranslate with tema=atividade_escolhida.tema %}na atividade {{ tema }}{% endblocktranslate %}{% endif %}</caption>
     <thead>
       <tr><th scope="col">{% translate "Aluno" %}</th><th scope="col">{% translate "Atividade" %}</th><th scope="col">{% translate "Turma" %}</th><th scope="col">{% translate "Último envio" %}</th><th scope="col">{% translate "Primeiro envio" %}</th><th scope="col">{% translate "Status" %}</th></tr>
@@ -25,7 +25,7 @@
     <tbody>
       {% for redacao in redacoes %}
         <tr>
-          <td><a class="underline" href="{% url 'redacoes:detalhe' redacao.pk %}">{{ redacao.aluno.nome }}</a></td>
+          <td><a href="{% url 'redacoes:detalhe' redacao.pk %}">{{ redacao.aluno.nome }}</a></td>
           <td>{{ redacao.atividade.tema }}</td>
           <td>{{ redacao.turma.nome }}</td>
           <td>{{ redacao.enviado_em|date:"d/m/Y H:i" }}</td>

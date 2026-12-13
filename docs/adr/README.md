@@ -55,5 +55,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0026](0026-decisoes-do-canal-de-denuncia.md) | Decisões de implementação do canal de denúncia e das páginas públicas aprovadas pelo Edwu: módulo `denuncias`, protocolo, proteção contra spam, tratamento pelo administrador, email da resposta e textos legais em rascunho |
 | [0027](0027-decisoes-dos-testes-e2e.md) | Decisões de implementação dos testes E2E aprovadas pelo Edwu: pasta `e2e/`, grupo de dependências, axe-core conferido por hash, alvo e serviço `e2e`, TOTP real, escopo do axe e job no CI |
 | [0028](0028-decisoes-da-retencao-de-denuncias-e-auditoria.md) | Decisões dos prazos de guarda e de resposta aprovadas pelo Edwu: expurgo da auditoria pelo gatilho com piso de 183 dias, 1 ano para registros de acesso e 5 anos para o resto, exclusão das denúncias vencidas e prazo de 15 dias destacado na fila |
+| [0029](0029-decisoes-da-identidade-visual.md) | Decisões de implementação da identidade visual aprovadas pelo Edwu: cabeçalho e friso, página atual na navegação, padrões de tela, ações como botões e telas do allauth |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".

@@ -5,20 +5,20 @@
 
 {% block conteudo %}
   <h1 class="titulo-1">{% translate "Correção da redação" %}</h1>
-  <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-    <dt class="font-semibold">{% translate "Tema" %}</dt><dd>{{ redacao.atividade.tema }}</dd>
+  <dl class="ficha mt-6">
+    <dt>{% translate "Tema" %}</dt><dd>{{ redacao.atividade.tema }}</dd>
     {% if not e_autor %}
-      <dt class="font-semibold">{% translate "Aluno" %}</dt><dd>{{ redacao.aluno.nome }}</dd>
-      <dt class="font-semibold">{% translate "Turma" %}</dt><dd>{{ redacao.turma.nome }}</dd>
+      <dt>{% translate "Aluno" %}</dt><dd>{{ redacao.aluno.nome }}</dd>
+      <dt>{% translate "Turma" %}</dt><dd>{{ redacao.turma.nome }}</dd>
     {% endif %}
-    <dt class="font-semibold">{% translate "Status" %}</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd>
-    {% if correcao.concluida_em %}<dt class="font-semibold">{% translate "Corrigida em" %}</dt><dd>{{ correcao.concluida_em|date:"d/m/Y H:i" }}</dd>{% endif %}
+    <dt>{% translate "Status" %}</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd>
+    {% if correcao.concluida_em %}<dt>{% translate "Corrigida em" %}</dt><dd>{{ correcao.concluida_em|date:"d/m/Y H:i" }}</dd>{% endif %}
   </dl>
   {% if not e_autor and redacao.status != "concluida" %}
     <div class="mt-4">{% include "componentes/aviso.html" with tipo="alerta" titulo=_("Rascunho") texto=_("O aluno ainda não vê esta correção.") %}</div>
   {% endif %}
 
-  <section class="mt-6" aria-labelledby="titulo-notas">
+  <section class="mt-8" aria-labelledby="titulo-notas">
     <h2 id="titulo-notas" class="titulo-2">{% translate "Notas" %}</h2>
     {% include "correcao/_resumo_notas.html" %}
   </section>

@@ -10,23 +10,23 @@
       {% include "componentes/aviso.html" with tipo="info" texto=_("As atividades aparecem aqui depois que o professor aprovar sua entrada na turma.") %}
     </div>
   {% else %}
-    <section class="mt-6" aria-labelledby="titulo-abertas">
+    <section class="mt-8" aria-labelledby="titulo-abertas">
       <h2 id="titulo-abertas" class="titulo-2">{% translate "Abertas" %}</h2>
-      <ul class="mt-2 space-y-3">
+      <ul class="mt-3 grid gap-3">
         {% for item in abertas %}
           {% include "redacoes/_item_atividade.html" with aberta=True %}
         {% empty %}
-          <li>{% translate "Nenhuma atividade aberta." %}</li>
+          <li class="text-tinta-suave">{% translate "Nenhuma atividade aberta." %}</li>
         {% endfor %}
       </ul>
     </section>
-    <section class="mt-6" aria-labelledby="titulo-encerradas">
+    <section class="mt-8" aria-labelledby="titulo-encerradas">
       <h2 id="titulo-encerradas" class="titulo-2">{% translate "Encerradas" %}</h2>
-      <ul class="mt-2 space-y-3">
+      <ul class="mt-3 grid gap-3">
         {% for item in encerradas %}
           {% include "redacoes/_item_atividade.html" with aberta=False %}
         {% empty %}
-          <li>{% translate "Nenhuma atividade encerrada." %}</li>
+          <li class="text-tinta-suave">{% translate "Nenhuma atividade encerrada." %}</li>
         {% endfor %}
       </ul>
     </section>

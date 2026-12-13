@@ -6,11 +6,11 @@
 {% block conteudo %}
   <h1 class="titulo-1">{% translate "Excluir sua conta" %}</h1>
   {% if user.perfil == "aluno" %}
-    <p class="mt-2 max-w-prose">
+    <p class="introducao">
       {% translate "Sua conta, suas redações, as correções e as notas são apagadas na hora. Isso não pode ser desfeito." %}
     </p>
   {% else %}
-    <p class="mt-2 max-w-prose">
+    <p class="introducao">
       {% translate "Seus dados pessoais são apagados e a conta é desativada. Suas turmas são arquivadas; as atividades e correções continuam no sistema, sem o seu nome." %}
     </p>
   {% endif %}

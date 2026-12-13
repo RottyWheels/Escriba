@@ -2,7 +2,7 @@
   Formulário com os componentes do Escriba, aceitando arquivo (multipart).
   Uso: {% include "atividades/_formulario.html" with botao="Salvar" %}
 {% endcomment %}
-<form method="post" enctype="multipart/form-data" novalidate class="mt-4 max-w-prose space-y-4">
+<form method="post" enctype="multipart/form-data" novalidate class="mt-6 max-w-prose space-y-6">
   {% csrf_token %}
   {% for erro in form.non_field_errors %}
     {% include "componentes/aviso.html" with tipo="erro" texto=erro %}

@@ -5,12 +5,12 @@
 
 {% block conteudo %}
   <h1 class="titulo-1">{% translate "Denúncias e pedidos" %}</h1>
-  <p class="mt-2 max-w-prose">{% translate "Toda denúncia precisa de resposta em até 15 dias (ADR 0026). As que esperam resposta vêm primeiro, da mais antiga para a mais nova; as que vencem em até 5 dias e as vencidas aparecem destacadas." %}</p>
-  <form method="get" class="mt-4 flex flex-wrap items-end gap-3">
+  <p class="introducao">{% translate "Toda denúncia precisa de resposta em até 15 dias (ADR 0026). As que esperam resposta vêm primeiro, da mais antiga para a mais nova; as que vencem em até 5 dias e as vencidas aparecem destacadas." %}</p>
+  <form method="get" class="filtros mt-6">
     {% include "componentes/campo.html" with campo=filtro.status %}
     {% include "componentes/botao.html" with variante="secundario" texto=_("Filtrar") %}
   </form>
-  <table class="mt-4 w-full text-left">
+  <table class="tabela mt-6">
     <caption class="sr-only">{% translate "Denúncias e pedidos recebidos" %}</caption>
     <thead>
       <tr><th scope="col">{% translate "Protocolo" %}</th><th scope="col">{% translate "Assunto" %}</th><th scope="col">{% translate "Enviada em" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Prazo de resposta" %}</th></tr>
@@ -18,7 +18,7 @@
     <tbody>
       {% for denuncia in denuncias %}
         <tr>
-          <td><a class="underline" href="{% url 'denuncias:detalhe' denuncia.pk %}">{{ denuncia.protocolo }}</a></td>
+          <td><a href="{% url 'denuncias:detalhe' denuncia.pk %}">{{ denuncia.protocolo }}</a></td>
           <td>{{ denuncia.get_tipo_display }}</td>
           <td>{{ denuncia.criado_em|date:"d/m/Y H:i" }}</td>
           <td>{% include "denuncias/_status.html" %}</td>
@@ -30,7 +30,7 @@
     </tbody>
   </table>
   {% if page_obj.has_other_pages %}
-    <nav aria-label="{% translate "Páginas" %}" class="mt-4 flex gap-4 [&_a]:underline">
+    <nav aria-label="{% translate "Páginas" %}" class="paginacao mt-6">
       {% if page_obj.has_previous %}<a href="?status={{ request.GET.status|urlencode }}&page={{ page_obj.previous_page_number }}">{% translate "Anterior" %}</a>{% endif %}
       <span>{% blocktranslate with number=page_obj.number num_pages=page_obj.paginator.num_pages %}Página {{ number }} de {{ num_pages }}{% endblocktranslate %}</span>
       {% if page_obj.has_next %}<a href="?status={{ request.GET.status|urlencode }}&page={{ page_obj.next_page_number }}">{% translate "Próxima" %}</a>{% endif %}

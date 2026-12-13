@@ -7,7 +7,10 @@
   <h1 class="titulo-1">{% blocktranslate with nome=user.nome %}Olá, {{ nome }}{% endblocktranslate %}</h1>
 
   {% if user.perfil == "professor" and user.professor_pendente %}
-    <p class="mt-4">{% translate "Seu cadastro de professor está aguardando a aprovação do administrador." %}</p>
+    <div class="mt-6">{% include "componentes/aviso.html" with tipo="info" texto=_("Seu cadastro de professor está aguardando a aprovação do administrador.") %}</div>
+  {% endif %}
+  <div class="grade-cartoes mt-6">
+  {% if user.perfil == "professor" and user.professor_pendente %}
     {% include "contas/_painel_conta.html" %}
   {% elif user.perfil == "professor" %}
     {% include "contas/_painel_professor.html" %}
@@ -16,4 +19,5 @@
   {% else %}
     {% include "contas/_painel_aluno.html" %}
   {% endif %}
+  </div>
 {% endblock %}

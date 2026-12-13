@@ -5,54 +5,58 @@
 
 {% block conteudo %}
   <h1 class="titulo-1">{{ turma.nome }}</h1>
-  <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-    <dt class="font-semibold">{% translate "Campus" %}</dt><dd>{{ turma.campus }}</dd>
-    <dt class="font-semibold">{% translate "Situação" %}</dt><dd>{% if turma.arquivada %}{% blocktranslate with arquivada_em=turma.arquivada_em|date:"d/m/Y" %}Arquivada em {{ arquivada_em }}{% endblocktranslate %}{% else %}{% translate "Ativa" %}{% endif %}</dd>
+  <dl class="ficha mt-6">
+    <dt>{% translate "Campus" %}</dt><dd>{{ turma.campus }}</dd>
+    <dt>{% translate "Situação" %}</dt><dd>{% if turma.arquivada %}{% blocktranslate with arquivada_em=turma.arquivada_em|date:"d/m/Y" %}Arquivada em {{ arquivada_em }}{% endblocktranslate %}{% else %}{% translate "Ativa" %}{% endif %}</dd>
     {% if not turma.arquivada %}
-      <dt class="font-semibold">{% translate "Código de entrada" %}</dt>
-      <dd><code class="text-lg">{{ turma.codigo }}</code> <span class="text-sm text-tinta-suave">{% translate "(passe aos alunos)" %}</span></dd>
+      <dt>{% translate "Código de entrada" %}</dt>
+      <dd><code class="rounded-sm bg-papiro-escuro px-2 py-1 font-texto text-xl font-semibold tracking-wider">{{ turma.codigo }}</code> <span class="pequeno text-tinta-suave">{% translate "(passe aos alunos)" %}</span></dd>
     {% endif %}
   </dl>
 
   {% if not turma.arquivada %}
-    <ul class="mt-4 flex flex-wrap gap-4 [&_a]:underline">
-      <li><a href="{% url 'contas:turma_editar' turma.pk %}">{% translate "Editar" %}</a></li>
-      <li><a href="{% url 'contas:turma_arquivar' turma.pk %}">{% translate "Arquivar" %}</a></li>
-      <li><a href="{% url 'contas:turma_excluir' turma.pk %}">{% translate "Excluir" %}</a></li>
+    <ul class="mt-4 flex flex-wrap gap-3">
+      <li>{% url 'contas:turma_editar' turma.pk as url_editar %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar") href=url_editar %}</li>
+      <li>{% url 'contas:turma_arquivar' turma.pk as url_arquivar %}{% include "componentes/botao.html" with variante="secundario" texto=_("Arquivar") href=url_arquivar %}</li>
+      <li>{% url 'contas:turma_excluir' turma.pk as url_excluir %}{% include "componentes/botao.html" with variante="perigo" texto=_("Excluir") href=url_excluir icone="lixeira" %}</li>
     </ul>
   {% endif %}
 
-  <section class="mt-6" aria-labelledby="titulo-pendentes">
+  <section class="mt-8" aria-labelledby="titulo-pendentes">
     <h2 id="titulo-pendentes" class="titulo-2">{% translate "Pedidos de entrada" %}</h2>
-    <ul class="mt-2 space-y-2">
+    <ul class="lista-itens mt-3">
       {% for aluno in pendentes %}
         <li>
-          {{ aluno.nome }} <span class="text-sm text-tinta-suave">{% blocktranslate with matricula=aluno.matricula|default:_("não informada") %}(matrícula {{ matricula }}){% endblocktranslate %}</span>
+          <span>{{ aluno.nome }} <span class="pequeno text-tinta-suave">{% blocktranslate with matricula=aluno.matricula|default:_("não informada") %}(matrícula {{ matricula }}){% endblocktranslate %}</span></span>
+          <div class="lista-itens__acoes">
           {% url 'contas:turma_aprovar_aluno' turma.pk aluno.pk as url_aprovar %}
           {% url 'contas:turma_recusar_aluno' turma.pk aluno.pk as url_recusar %}
           {% blocktranslate asvar descricao with nome=aluno.nome %}Aprovar {{ nome }}{% endblocktranslate %}
           {% include "contas/_botao_post.html" with url=url_aprovar rotulo=_("Aprovar") descricao=descricao %}
           {% blocktranslate asvar descricao with nome=aluno.nome %}Recusar {{ nome }}{% endblocktranslate %}
-          {% include "contas/_botao_post.html" with url=url_recusar rotulo=_("Recusar") descricao=descricao %}
+          {% include "contas/_botao_post.html" with url=url_recusar rotulo=_("Recusar") descricao=descricao variante="perigo" %}
+          </div>
         </li>
       {% empty %}
-        <li>{% translate "Nenhum pedido pendente." %}</li>
+        <li class="text-tinta-suave">{% translate "Nenhum pedido pendente." %}</li>
       {% endfor %}
     </ul>
   </section>
 
-  <section class="mt-6" aria-labelledby="titulo-alunos">
+  <section class="mt-8" aria-labelledby="titulo-alunos">
     <h2 id="titulo-alunos" class="titulo-2">{% translate "Alunos" %}</h2>
-    <ul class="mt-2 space-y-2">
+    <ul class="lista-itens mt-3">
       {% for aluno in aprovados %}
         <li>
-          {{ aluno.nome }} <span class="text-sm text-tinta-suave">{% blocktranslate with matricula=aluno.matricula|default:_("não informada") %}(matrícula {{ matricula }}){% endblocktranslate %}</span>
+          <span>{{ aluno.nome }} <span class="pequeno text-tinta-suave">{% blocktranslate with matricula=aluno.matricula|default:_("não informada") %}(matrícula {{ matricula }}){% endblocktranslate %}</span></span>
+          <div class="lista-itens__acoes">
           {% url 'contas:turma_remover_aluno' turma.pk aluno.pk as url_remover %}
           {% blocktranslate asvar descricao with nome=aluno.nome %}Remover {{ nome }}{% endblocktranslate %}
-          {% include "contas/_botao_post.html" with url=url_remover rotulo=_("Remover") descricao=descricao %}
+          {% include "contas/_botao_post.html" with url=url_remover rotulo=_("Remover") descricao=descricao variante="perigo" %}
+          </div>
         </li>
       {% empty %}
-        <li>{% translate "Nenhum aluno aprovado." %}</li>
+        <li class="text-tinta-suave">{% translate "Nenhum aluno aprovado." %}</li>
       {% endfor %}
     </ul>
   </section>

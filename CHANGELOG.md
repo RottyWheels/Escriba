@@ -9,6 +9,15 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 13/12/2026 — identidade visual em todas as telas
+
+#### Alterado
+- Todas as telas passam a usar o design system "papiro e tinta": cabeçalho com a assinatura
+  e o friso, navegação com a página atual marcada, mensagens como avisos, tabelas, fichas,
+  listas e cartões, e as telas do allauth com os campos e botões do Escriba. Os padrões novos
+  estão no `app.css` e no catálogo `/design/`. Os marcadores seguem pelos tipos de erro.
+  Decisões no ADR 0029.
+
 ### 13/12/2026 — prazos de guarda e de resposta das denúncias
 
 #### Adicionado

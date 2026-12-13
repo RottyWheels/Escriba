@@ -4,12 +4,14 @@
 {% block titulo %}{% translate "Atividades" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">{% translate "Atividades" %}</h1>
-  <p class="mt-2 space-x-4 [&_a]:underline">
-    <a href="{% url 'atividades:atividade_criar' %}">{% translate "Criar atividade" %}</a>
-    <a href="{% url 'atividades:texto_lista' %}">{% translate "Textos motivadores" %}</a>
-  </p>
-  <table class="mt-4 w-full text-left">
+  <div class="pagina-topo">
+    <h1 class="titulo-1">{% translate "Atividades" %}</h1>
+    <div class="pagina-topo__acoes">
+      <a href="{% url 'atividades:texto_lista' %}">{% translate "Textos motivadores" %}</a>
+      {% url 'atividades:atividade_criar' as url_criar %}{% include "componentes/botao.html" with variante="principal" texto=_("Criar atividade") href=url_criar %}
+    </div>
+  </div>
+  <table class="tabela mt-6">
     <caption class="sr-only">{% translate "Atividades criadas por você e as das suas turmas" %}</caption>
     <thead>
       <tr><th scope="col">{% translate "Tema" %}</th><th scope="col">{% translate "Turmas" %}</th><th scope="col">{% translate "Prazo" %}</th><th scope="col">{% translate "Situação" %}</th></tr>
@@ -18,8 +20,8 @@
       {% for atividade in atividades %}
         <tr>
           <td>
-            <a href="{% url 'atividades:atividade_detalhe' atividade.pk %}" class="underline">{{ atividade.tema }}</a>
-            {% if atividade.autor_id != user.pk %}<span class="text-sm text-tinta-suave">{% translate "(de outro professor)" %}</span>{% endif %}
+            <a href="{% url 'atividades:atividade_detalhe' atividade.pk %}">{{ atividade.tema }}</a>
+            {% if atividade.autor_id != user.pk %}<span class="pequeno text-tinta-suave">{% translate "(de outro professor)" %}</span>{% endif %}
           </td>
           <td>{% for turma in atividade.turmas.all %}{{ turma.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
           <td>{{ atividade.prazo_em|date:"d/m/Y H:i" }}</td>

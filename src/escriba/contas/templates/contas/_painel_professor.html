@@ -1,18 +1,18 @@
 {% load i18n %}
-<section class="mt-6" aria-labelledby="titulo-turmas">
-  <h2 id="titulo-turmas" class="titulo-2">{% translate "Suas turmas" %}</h2>
+<section class="cartao" aria-labelledby="titulo-turmas">
+  <h2 id="titulo-turmas">{% translate "Suas turmas" %}</h2>
   {% if pedidos_pendentes %}
-    <p class="mt-2">{% blocktranslate count n=pedidos_pendentes %}{{ n }} pedido de entrada aguardando sua decisão.{% plural %}{{ n }} pedidos de entrada aguardando sua decisão.{% endblocktranslate %}</p>
+    <p class="pequeno text-tinta-suave">{% blocktranslate count n=pedidos_pendentes %}{{ n }} pedido de entrada aguardando sua decisão.{% plural %}{{ n }} pedidos de entrada aguardando sua decisão.{% endblocktranslate %}</p>
   {% endif %}
-  <ul class="mt-2 list-disc pl-6 [&_a]:underline">
+  <ul class="lista-links">
     {% for turma in turmas %}
       <li><a href="{% url 'contas:turma_detalhe' turma.pk %}">{{ turma.nome }}</a> ({{ turma.campus }})</li>
     {% empty %}
       <li>{% translate "Nenhuma turma ativa." %}</li>
     {% endfor %}
   </ul>
-  <p class="mt-2 space-x-4 [&_a]:underline">
-    <a href="{% url 'contas:turma_criar' %}">{% translate "Criar turma" %}</a>
+  <p class="flex flex-wrap items-center gap-4">
+    {% url 'contas:turma_criar' as url_criar %}{% include "componentes/botao.html" with variante="principal" texto=_("Criar turma") href=url_criar %}
     <a href="{% url 'contas:turma_lista' %}">{% translate "Todas as turmas, inclusive arquivadas" %}</a>
   </p>
 </section>

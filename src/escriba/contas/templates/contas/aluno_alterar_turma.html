@@ -5,7 +5,7 @@
 
 {% block conteudo %}
   <h1 class="titulo-1">{% blocktranslate with nome=aluno.nome %}Alterar a turma de {{ nome }}{% endblocktranslate %}</h1>
-  <p class="mt-2">{% blocktranslate with nome=aluno.turma.nome|default:_("nenhuma") %}Turma atual: {{ nome }}.{% endblocktranslate %}</p>
-  <p class="mt-2 max-w-prose">{% translate "A entrada na turma nova precisa da aprovação do professor dela. A mudança é registrada na auditoria." %}</p>
+  <p class="introducao">{% blocktranslate with nome=aluno.turma.nome|default:_("nenhuma") %}Turma atual: {{ nome }}.{% endblocktranslate %}</p>
+  <p class="introducao">{% translate "A entrada na turma nova precisa da aprovação do professor dela. A mudança é registrada na auditoria." %}</p>
   {% include "contas/_formulario.html" with botao=_("Alterar turma") %}
 {% endblock %}

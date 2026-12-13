@@ -1,0 +1,6 @@
+{% load allauth %}
+{% comment %}
+  Botão do allauth com as classes de componentes/botao.html. As tags que o allauth
+  passa (danger, link, secondary...) escolhem a variante; sem elas, é o principal.
+{% endcomment %}
+{% if attrs.href %}<a href="{{ attrs.href }}" class="botao botao--{% if "danger" in attrs.tags %}perigo{% elif "link" in attrs.tags %}discreto{% elif "secondary" in attrs.tags or "outline" in attrs.tags %}secundario{% else %}principal{% endif %}"{% if attrs.id %} id="{{ attrs.id }}"{% endif %}>{% slot %}{% endslot %}</a>{% else %}<button class="botao botao--{% if "danger" in attrs.tags %}perigo{% elif "link" in attrs.tags %}discreto{% elif "secondary" in attrs.tags or "outline" in attrs.tags %}secundario{% else %}principal{% endif %}"{% if attrs.form %} form="{{ attrs.form }}"{% endif %}{% if attrs.id %} id="{{ attrs.id }}"{% endif %}{% if attrs.name %} name="{{ attrs.name }}"{% endif %}{% if attrs.value %} value="{{ attrs.value }}"{% endif %}{% if attrs.type %} type="{{ attrs.type }}"{% endif %}>{% slot %}{% endslot %}</button>{% endif %}
