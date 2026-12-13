@@ -1,5 +1,7 @@
 """Telas do módulo correcao: corrigir (texto e PDF), notas, conclusão e resultado."""
 
+import re
+
 import pytest
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
@@ -57,6 +59,15 @@ def test_tela_mostra_aluno_turma_e_texto(professor, redacao):
     assert "O carro andou." in html
     assert 'data-form-marcador="texto"' in html
     assert EventoAuditoria.objects.filter(tipo=TipoEvento.REDACAO_ACESSADA).count() == 1
+
+
+def test_tela_nao_repete_ids(professor, redacao):
+    """Os dois comentários (marcador e geral) não dividem o id; cada rótulo aponta para o
+    seu campo (WCAG 1.3.1 e 4.1.2, achado no E2E)."""
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    ids = re.findall(r'\sid="([^"]+)"', html)
+    assert len(ids) == len(set(ids)), sorted({i for i in ids if ids.count(i) > 1})
+    assert 'for="notas_comentario">Comentário geral<' in html
 
 
 def test_marcar_pela_selecao(professor, redacao):

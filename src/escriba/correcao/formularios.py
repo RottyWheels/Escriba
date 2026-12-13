@@ -102,6 +102,10 @@ class FormularioDeNotas(forms.Form):
     )
 
     def __init__(self, *args, **kwargs):
+        # A tela de correção também tem o comentário do marcador: sem o prefixo, os dois
+        # campos teriam o id `id_comentario`, e o rótulo "Comentário geral" apontaria para o
+        # campo errado (WCAG 1.3.1 e 4.1.2).
+        kwargs.setdefault("auto_id", "notas_%s")
         super().__init__(*args, **kwargs)
         for campo, rotulo in zip(COMPETENCIAS, NOMES_DAS_COMPETENCIAS, strict=True):
             self.fields[campo] = forms.TypedChoiceField(
