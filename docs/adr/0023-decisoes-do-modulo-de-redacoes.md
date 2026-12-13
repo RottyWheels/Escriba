@@ -119,3 +119,7 @@ As decisões abaixo valem como estão no código (decisão do Edwu, 2026-12-13).
 ## Referências
 
 - Lista de decisões do módulo de redações, aprovada pelo Edwu em 2026-12-13 (conversa do projeto).
+
+## Revisões
+
+- 2026-12-13: a correção só começa depois do prazo da atividade (RN10), por decisão do Edwu. `pode_corrigir` passa a exigir o prazo encerrado, e o risco aceito "Correção antes do fim do prazo" deixa de valer. Antes do prazo, o professor da turma continua vendo a redação; só as ações de correção ficam bloqueadas (ADR 0024).
