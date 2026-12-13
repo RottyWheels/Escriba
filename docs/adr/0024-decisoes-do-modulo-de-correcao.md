@@ -71,3 +71,7 @@ As decisões abaixo valem como estão no código (decisão do Edwu, 2026-12-13).
 ## Referências
 
 - Lista de decisões do módulo de correção, aprovada pelo Edwu em 2026-12-13 (conversa do projeto).
+
+## Revisões
+
+- 2026-12-13: a correção só começa depois do prazo da atividade (RN10), por decisão do Edwu, e a pendência "correção antes do fim do prazo" está resolvida. Antes do prazo, a tela de correção, marcar, salvar e concluir respondem 403 com a explicação, e a página da redação mostra "Correção disponível após o prazo" no lugar do botão; o professor da turma continua vendo a redação.
