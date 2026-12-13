@@ -170,12 +170,19 @@ def test_envio_simultaneo_vira_edicao(cenario, monkeypatch):
     segunda criação e o serviço edita a que já existe."""
     aluno, atividade = cenario["aluno"], cenario["atividade"]
     existente = criar_redacao(aluno, atividade)
-    buscas = iter([None])
     travar = servicos._travar
-    monkeypatch.setattr(servicos, "_travar", lambda *a: next(buscas, None) or travar(*a))
+    chamadas = []
+
+    def travar_atrasado(*argumentos):
+        # A primeira busca não vê a linha que o outro envio acabou de criar.
+        chamadas.append(argumentos)
+        return None if len(chamadas) == 1 else travar(*argumentos)
+
+    monkeypatch.setattr(servicos, "_travar", travar_atrasado)
     redacao = servicos.enviar(aluno, atividade, texto="Venceu a corrida")
     assert redacao.pk == existente.pk
     assert redacao.texto == "Venceu a corrida"
+    assert len(chamadas) == 2
 
 
 # -------------------------------------------------------------------- PDF
