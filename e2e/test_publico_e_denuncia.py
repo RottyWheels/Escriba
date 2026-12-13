@@ -1,16 +1,21 @@
 """Páginas públicas, denúncia sem conta e resposta pelo administrador (ADR 0020, RF36 e RF37)."""
 
 import re
+from datetime import timedelta
 
 import pytest
+from django.utils import timezone
 from playwright.sync_api import expect
 from tests.fabricas import SENHA, criar_administrador
 
+from escriba.denuncias import servicos as denuncias
 from escriba.denuncias.models import Denuncia
 
 from .conftest import criar_com_totp, entrar, verificar_acessibilidade
 
 pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
+
+ANONIMO = {"nome": "Outra Pessoa", "email": "outra@exemplo.com"}
 
 
 def test_paginas_publicas_e_denuncia_sem_conta(site, mailoutbox):
@@ -52,9 +57,17 @@ def test_paginas_publicas_e_denuncia_sem_conta(site, mailoutbox):
     expect(page.get_by_role("status")).to_contain_text(denuncia.protocolo)
     verificar_acessibilidade(page, "denúncia enviada")
 
+    # Uma denúncia antiga, sem resposta, aparece antes e destacada em texto (ADR 0026)
+    antiga = denuncias.registrar(None, tipo="outro", texto="Sem resposta.", **ANONIMO)
+    Denuncia.objects.filter(pk=antiga.pk).update(criado_em=timezone.now() - timedelta(days=20))
+
     # O administrador responde pela fila; a resposta vai por email
     entrar(site, admin.email, SENHA, segredo)
     page.get_by_role("link", name="Denúncias e pedidos").click()
+    linhas = page.get_by_role("row")
+    expect(linhas.nth(1)).to_contain_text(antiga.protocolo)
+    expect(linhas.nth(1)).to_contain_text("Vencido há 5 dias")
+    expect(linhas.nth(2)).to_contain_text(denuncia.protocolo)
     verificar_acessibilidade(page, "fila de denúncias")
     page.get_by_role("link", name=denuncia.protocolo).click()
     expect(page.get_by_text("maria@exemplo.com")).to_be_visible()

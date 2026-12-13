@@ -1,17 +1,25 @@
 """Modelos do módulo denuncias. Uso interno: outros módulos usam servicos.py."""
 
+import math
 import secrets
+from datetime import timedelta
 
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Length
 from django.db.models.lookups import LessThanOrEqual
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 TAMANHO_MAXIMO_TEXTO = 5000
 TAMANHO_MAXIMO_RESPOSTA = 5000
 TAMANHO_PROTOCOLO = 10
+# Prazos do ADR 0026: resposta em até 15 dias (LGPD, art. 19), com destaque na fila a
+# partir do 10º dia; a denúncia respondida fica guardada por 5 anos.
+PRAZO_DE_RESPOSTA = timedelta(days=15)
+AVISO_ANTES_DO_PRAZO = timedelta(days=5)
+ANOS_DE_GUARDA = 5
 # Sem letras e algarismos que se confundem (0/O, 1/I/L), para ditar por telefone.
 ALFABETO_PROTOCOLO = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 
@@ -133,3 +141,21 @@ class Denuncia(models.Model):
     @property
     def email_de_contato(self) -> str:
         return self.autor.email if self.autor_id else self.email
+
+    @property
+    def prazo_em(self):
+        """Até quando a denúncia deve ser respondida (15 dias depois do envio)."""
+        return self.criado_em + PRAZO_DE_RESPOSTA
+
+    @property
+    def situacao_do_prazo(self) -> tuple[str, int] | None:
+        """("vencido", dias de atraso) ou ("perto", dias que faltam), para a fila do
+        administrador; None se já respondida ou longe do prazo."""
+        if self.status == Status.RESPONDIDA:
+            return None
+        falta = self.prazo_em - timezone.now()
+        if falta <= timedelta(0):
+            return ("vencido", max(1, math.floor(-falta / timedelta(days=1))))
+        if falta <= AVISO_ANTES_DO_PRAZO:
+            return ("perto", math.ceil(falta / timedelta(days=1)))
+        return None

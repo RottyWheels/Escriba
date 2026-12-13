@@ -245,12 +245,24 @@ pessoal, sem prazo.
 - **07h07.** O Edwu aprovou as 14 decisões dos testes E2E como estão. Elas viraram o ADR 0027,
   com uma revisão no ADR 0016. Ficam pendentes a verificação manual com o NVDA e as frases do
   allauth em inglês.
+- **08h44.** Branch `feature/retencao-denuncias`: as pendências de implementação do ADR 0026.
+  O comando `excluir_denuncias_vencidas` apaga as denúncias respondidas há mais de 5 anos. O
+  `expurgar_auditoria` apaga da trilha os registros de acesso com mais de 1 ano e os demais
+  eventos com mais de 5 anos. A trilha continua imutável: o gatilho só aceita o DELETE feito
+  pelo expurgo, com uma marca ligada na transação, e só de eventos com mais de 183 dias;
+  UPDATE segue recusado. Os dois comandos têm `--dry-run`, podem rodar de novo sem efeito e
+  registram na auditoria só a quantidade. A fila do administrador passou a ordenar pelo
+  prazo de 15 dias e a mostrar, em texto e com ícone, "Vence em N dias" a partir do 10º dia
+  e "Vencido há N dias" depois. Agendar os comandos fica para o deploy. 993 testes no
+  pytest, 17 no Vitest e 5 no E2E. As decisões fora dos ADRs foram para a revisão do Edwu.
+- **08h47.** O Edwu aprovou as 10 decisões da retenção como estão. Elas viraram o ADR 0028,
+  com revisões nos ADRs 0018 e 0026.
 
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
-  aprovação ao professor, revisão dos textos de termos, privacidade e riscos; exclusão das denúncias vencidas, limpeza da auditoria e
-  destaque das denúncias perto do prazo (ADR 0026).
+  aprovação ao professor, revisão dos textos de termos, privacidade e riscos; agendamento diário de `excluir_denuncias_vencidas` e
+  `expurgar_auditoria` no deploy.
 - Verificação manual com o NVDA antes de deploys que mudem as telas de marcação (ADR 0016).
 - Frases do allauth que aparecem em inglês, como "sign in" no cadastro (ADR 0027).
 - Próximos passos: o deploy no Lightsail e a identidade visual completa.

@@ -7,6 +7,7 @@ acompanha as próprias denúncias; o administrador trata a fila e responde.
 from allauth.core import ratelimit
 from django import forms
 from django.contrib import messages
+from django.db.models import F
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.translation import gettext as _
@@ -123,7 +124,9 @@ class FilaView(PoliticaMixin, ListView):
         denuncias = Denuncia.objects.visiveis_para(self.request.user).select_related("autor")
         if self.filtro.is_valid() and self.filtro.cleaned_data["status"]:
             denuncias = denuncias.filter(status=self.filtro.cleaned_data["status"])
-        return denuncias
+        # Pelo prazo (ADR 0026): primeiro as que esperam resposta, da mais antiga (prazo
+        # mais perto) para a mais nova; depois as respondidas, da mais recente.
+        return denuncias.order_by(F("respondida_em").desc(nulls_first=True), "criado_em", "id")
 
     def get_context_data(self, **kwargs):
         return {**super().get_context_data(**kwargs), "filtro": self.filtro}

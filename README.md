@@ -18,10 +18,12 @@ Hoje o projeto pessoal tem os módulos principais prontos:
 - **Mensagens:** todos os textos passam pelo i18n do Django, com o catálogo `pt_BR`.
 - **Denúncia e páginas públicas:** canal de denúncia e contato, também para quem não tem
   conta, e páginas de termos, privacidade e segurança e riscos (ECA Digital), ainda em
-  rascunho.
+  rascunho. A fila destaca o prazo de resposta de 15 dias, e dois comandos apagam as
+  denúncias e os eventos de auditoria com o prazo de guarda vencido (ADR 0026).
 
 Os testes ponta a ponta (E2E) com Playwright e axe-core cobrem os fluxos principais. O
-deploy no Lightsail fica por último.
+deploy no Lightsail fica por último; nele, os dois comandos de exclusão passam a rodar
+uma vez por dia.
 
 ## Documentação
 
@@ -134,6 +136,8 @@ no log do serviço `web`: `docker compose logs -f web`.
 ```bash
 docker compose run --rm web python manage.py makemigrations
 docker compose run --rm web python manage.py criar_administrador --email voce@exemplo.com --nome "Seu nome"
+docker compose run --rm web python manage.py excluir_denuncias_vencidas --dry-run
+docker compose run --rm web python manage.py expurgar_auditoria --dry-run
 docker compose run --rm web python manage.py shell
 ```
 
