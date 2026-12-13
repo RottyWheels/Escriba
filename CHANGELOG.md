@@ -16,6 +16,7 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
   e o friso, navegação com a página atual marcada, mensagens como avisos, tabelas, fichas,
   listas e cartões, e as telas do allauth com os campos e botões do Escriba. Os padrões novos
   estão no `app.css` e no catálogo `/design/`. Os marcadores seguem pelos tipos de erro.
+  Decisões no ADR 0029.
 
 ### 13/12/2026 — testes ponta a ponta com acessibilidade
 
