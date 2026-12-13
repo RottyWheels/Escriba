@@ -38,3 +38,4 @@ Registros de redação, correção, marcador e aprovação de conta guardam auto
 ## Revisões
 
 - 2026-12-12: pelo ADR 0020 (ECA Digital), a trilha de auditoria passa a registrar também a entrada do aluno na turma (pedido, aprovação e recusa), as denúncias com sua resposta, e o acesso do professor às redações. É a forma de mostrar como o risco de um adulto comentar textos de menores é acompanhado.
+- 2026-12-13: a trilha ganha os eventos `administrador_criado`, `aluno_turma_removida`, `conta_excluida`, `mfa_falhou`, `mfa_codigos_regenerados` e `atividade_prazo_alterado`. O `login_falhou` guarda só o id da conta tentada, quando ela existe, e nunca o email digitado; a redefinição do MFA pelo `/admin/` é gravada como `mfa_desativado`, com o administrador como ator (decisão do Edwu, ADR 0022).
