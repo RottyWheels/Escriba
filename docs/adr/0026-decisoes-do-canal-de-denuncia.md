@@ -83,3 +83,7 @@ As decisões abaixo valem como estão no código (decisão do Edwu, 2026-12-13).
 
 - Lista de decisões do canal de denúncia, aprovada pelo Edwu em 2026-12-13 (conversa do projeto).
 - `docs/avaliacao-de-riscos.md`.
+
+## Revisões
+
+- 2026-12-13: pendências fechadas pelo Edwu. Denúncias e pedidos sobre dados são respondidos em até 15 dias (LGPD, art. 19). As denúncias ficam guardadas por 5 anos depois de respondidas, e a trilha de auditoria, que inclui as entradas na conta, por no mínimo 6 meses (Marco Civil da Internet, art. 15). O controlador dos dados é o responsável pelo projeto enquanto o Escriba for projeto pessoal; se uma escola adotar o sistema, ela passa a ser a controladora e ele, o operador. Ficam como pendência de implementação a exclusão das denúncias vencidas (hoje feita pelo administrador, sem tela própria), a limpeza da auditoria e o destaque na fila das denúncias perto do prazo. Os textos legais continuam rascunho (decisão do Edwu).

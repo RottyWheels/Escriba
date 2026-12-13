@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 05:38-0300\n"
+"POT-Creation-Date: 2026-12-13 06:16-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -655,6 +655,12 @@ msgstr ""
 msgid "Política de privacidade"
 msgstr ""
 
+msgid "Quem cuida dos seus dados"
+msgstr ""
+
+msgid "Hoje o Escriba é um projeto pessoal. O responsável pelo projeto decide como os dados são usados: na LGPD, ele é o controlador. Se uma escola adotar o Escriba, ela passa a ser a controladora, e o responsável pelo projeto passa a cuidar dos dados em nome dela (operador). Para falar com ele, use o canal de denúncia e contato."
+msgstr ""
+
 msgid "O que guardamos"
 msgstr ""
 
@@ -712,10 +718,22 @@ msgstr ""
 msgid "Pedir acesso aos seus dados ou a correção de algum dado, pelo canal de denúncia e contato."
 msgstr ""
 
+msgid "Receber resposta a esses pedidos em até 15 dias."
+msgstr ""
+
 msgid "Se você é responsável por um aluno, pode pedir pelo mesmo canal, mesmo sem conta, acesso aos dados dele ou a exclusão da conta."
 msgstr ""
 
-msgid "Uma denúncia continua guardada se a conta de quem a enviou for excluída, para mostrar que ela foi respondida; ela só deixa de estar ligada à conta."
+msgid "Por quanto tempo guardamos"
+msgstr ""
+
+msgid "Conta, redações e correções: enquanto a conta existir. Quando você exclui a conta, eles saem na hora, como explicado acima."
+msgstr ""
+
+msgid "Denúncias: por 5 anos depois de respondidas, mesmo se a conta de quem enviou for excluída; nesse caso, a denúncia só deixa de estar ligada à conta. Depois desse prazo, o administrador apaga a denúncia."
+msgstr ""
+
+msgid "Registro de ações, como as entradas na conta: por pelo menos 6 meses, como pede o Marco Civil da Internet."
 msgstr ""
 
 msgid "Professores aguardando aprovação"
@@ -796,7 +814,7 @@ msgid "Viu algum problema?"
 msgstr ""
 
 #, python-format
-msgid "Conte pelo <a href=\"%(url_denuncia)s\" class=\"underline\">canal de denúncia e contato</a>. Toda mensagem recebe um protocolo e uma resposta."
+msgid "Conte pelo <a href=\"%(url_denuncia)s\" class=\"underline\">canal de denúncia e contato</a>. Toda mensagem recebe um protocolo e uma resposta em até 15 dias."
 msgstr ""
 
 msgid "O que é o Escriba"
@@ -824,6 +842,12 @@ msgid "O professor comenta o texto da redação com respeito, sem ofensas nem as
 msgstr ""
 
 msgid "Se algo desrespeitar você ou outra pessoa, use o canal de denúncia e contato."
+msgstr ""
+
+msgid "Quem é responsável"
+msgstr ""
+
+msgid "O responsável pelo projeto Escriba cuida do sistema e dos dados. Dúvidas, pedidos e denúncias vão pelo canal de denúncia e contato, que responde em até 15 dias."
 msgstr ""
 
 msgid "Você pode excluir sua conta a qualquer momento, pelo painel. O que acontece com os seus dados está na página de privacidade."

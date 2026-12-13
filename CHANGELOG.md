@@ -9,6 +9,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 13/12/2026 — prazos do canal de denúncia e README
+
+#### Alterado
+- Privacidade, termos, segurança e riscos e a avaliação de riscos passam a trazer o prazo de
+  resposta (15 dias), a retenção (denúncias por 5 anos; auditoria por no mínimo 6 meses) e o
+  controlador dos dados. Continuam como rascunho (ADR 0026).
+- README atualizado com os módulos prontos, o catálogo de mensagens, o Vitest e a documentação.
+
 ### 13/12/2026 — canal de denúncia e páginas públicas
 
 #### Adicionado

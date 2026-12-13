@@ -5,11 +5,32 @@ turmas e atividades, o aluno envia a redação (texto ou PDF) e o professor corr
 com marcadores, comentários e notas por competência.
 
 Esta é a reformulação, feita do zero, do sistema apresentado no TCC do IFBA em 2023.
-O projeto está no começo. Já existem a fundação (estrutura, configuração, testes e CI)
-e o módulo de contas e turmas: cadastro de aluno e professor, login por email com
-verificação, MFA obrigatório para professor e administrador, aprovação de professores,
-turmas com pedido de entrada aprovado pelo professor, exclusão de conta (LGPD) e trilha
-de auditoria. Atividades, redações e correção vêm nos próximos passos.
+Hoje o projeto pessoal tem os módulos principais prontos:
+
+- **Contas e turmas:** cadastro de aluno e professor, login por email com verificação, MFA
+  obrigatório para professor e administrador, aprovação de professores, turmas com código
+  e pedido de entrada aprovado pelo professor, exclusão de conta (LGPD) e trilha de
+  auditoria.
+- **Atividades:** prazos, turmas e textos motivadores.
+- **Redações:** envio em texto ou PDF, com o PDF limpo num processo isolado.
+- **Correção:** marcadores, comentários e notas das cinco competências, sobre o texto ou
+  sobre o PDF (PDF.js), só depois do prazo da atividade.
+- **Mensagens:** todos os textos passam pelo i18n do Django, com o catálogo `pt_BR`.
+- **Denúncia e páginas públicas:** canal de denúncia e contato, também para quem não tem
+  conta, e páginas de termos, privacidade e segurança e riscos (ECA Digital), ainda em
+  rascunho.
+
+Falta o teste ponta a ponta (E2E) com Playwright e axe-core. O deploy no Lightsail fica
+por último.
+
+## Documentação
+
+- [`docs/adr/`](docs/adr/README.md): as decisões de arquitetura (ADRs) e as revisões
+  de cada uma.
+- [`docs/diario.md`](docs/diario.md): o diário de desenvolvimento, dia a dia.
+- [`CHANGELOG.md`](CHANGELOG.md): o que mudou em cada etapa.
+- [`docs/avaliacao-de-riscos.md`](docs/avaliacao-de-riscos.md): a avaliação de riscos
+  do ECA Digital, ainda em rascunho.
 
 ## Decisões de arquitetura
 
@@ -30,17 +51,20 @@ src/escriba/
   contas/          usuários, turmas e vínculo aluno-turma
   atividades/      atividades, prazos e textos motivadores
   redacoes/        envio da redação
-  correcao/        marcadores, comentários e notas
+  correcao/        marcadores, comentários, notas e visualizador do PDF
+  denuncias/       canal de denúncia e contato
+  locale/          catálogo de mensagens (pt_BR)
   templates/       template base
+  static/          CSS gerado, fontes, imagens e JavaScript
   static_src/      entrada do Tailwind
-tests/             testes (pytest)
-scripts/           utilitários (build do Tailwind)
-docs/adr/          decisões de arquitetura
+tests/             testes (pytest e Vitest)
+scripts/           utilitários (Tailwind, PDF.js e catálogo de mensagens)
+docs/              ADRs, diário e avaliação de riscos
 ```
 
 Cada módulo expõe sua interface pública em `servicos.py`. Um módulo não importa os
 modelos de outro, e as dependências só vão de cima para baixo
-(`correcao → redacoes → atividades → contas → nucleo`). O import-linter confere isso
+(`denuncias → correcao → redacoes → atividades → contas → nucleo`). O import-linter confere isso
 a cada mudança (contratos no `pyproject.toml`).
 
 ## Como rodar
@@ -121,6 +145,18 @@ docker compose run --rm web ruff check .           # lint
 docker compose run --rm web ruff format .          # formatação
 docker compose run --rm web lint-imports           # fronteiras entre módulos
 docker compose run --rm web python manage.py makemigrations --check --dry-run
+docker compose run --rm web sh scripts/mensagens.sh  # catálogo de mensagens (.po)
+```
+
+O `scripts/mensagens.sh` regera o `.po` em `src/escriba/locale/`. Depois de mudar um texto
+para o usuário, rode e faça commit do `.po` junto; o CI falha se ele estiver desatualizado.
+
+As funções puras de JavaScript têm testes no Vitest, que rodam fora do Docker, com o
+Node 24:
+
+```bash
+npm ci
+npm test
 ```
 
 O CI (`.github/workflows/ci.yml`) roda tudo isso, mais o `check --deploy` com as
