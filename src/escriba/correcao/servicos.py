@@ -37,6 +37,7 @@ __all__ = [
     "NOTAS_VALIDAS",
     "ErroDeRegra",
     "concluir",
+    "conteudo_para_denuncia",
     "excluir_marcador",
     "marcar_area",
     "marcar_trecho",
@@ -256,3 +257,24 @@ def pdf_marcado(redacao, correcao: Correcao) -> bytes:
         for m in marcadores
     ]
     return redacoes.desenhar_areas(redacao, areas)
+
+
+# ---------------------------------------------------------------- denúncia
+def conteudo_para_denuncia(user, redacao_id: int) -> tuple[int, str] | None:
+    """Para o canal de denúncia (ADR 0020): o id da correção e uma cópia dos comentários
+    dela, se `user` a vê (o aluno, só concluída). None se não a vê."""
+    correcao = (
+        Correcao.objects.visiveis_para(user)
+        .filter(redacao_id=redacao_id)
+        .prefetch_related("marcadores__tipo")
+        .first()
+    )
+    if correcao is None:
+        return None
+    linhas = []
+    if correcao.comentario:
+        linhas.append(_("Comentário geral: %(texto)s") % {"texto": correcao.comentario})
+    for numero, marcador in enumerate(correcao.marcadores.all(), 1):
+        if marcador.comentario:
+            linhas.append(f"{numero} {marcador.tipo.sigla}: {marcador.comentario}")
+    return correcao.pk, "\n".join(linhas)

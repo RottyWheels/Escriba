@@ -70,7 +70,10 @@
     <div class="mx-auto max-w-5xl px-4 py-4 text-sm text-tinta-suave">
       {% block rodape %}
         {% translate "Escriba · software livre sob a licença MIT ·" %}
-        <a href="{% url 'contas:termos' %}" class="underline">{% translate "Termos e privacidade" %}</a>
+        <a href="{% url 'contas:termos' %}" class="underline">{% translate "Termos de uso" %}</a> ·
+        <a href="{% url 'contas:privacidade' %}" class="underline">{% translate "Privacidade" %}</a> ·
+        <a href="{% url 'contas:seguranca_e_riscos' %}" class="underline">{% translate "Segurança e riscos" %}</a> ·
+        <a href="{% url 'denuncias:nova' %}" class="underline">{% translate "Denúncia e contato" %}</a>
       {% endblock %}
     </div>
   </footer>

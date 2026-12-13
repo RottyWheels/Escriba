@@ -1,0 +1,10 @@
+{% load i18n %}{% translate "Rascunho para revisão" as titulo_rascunho %}{% blocktranslate asvar texto_rascunho %}Versão {{ versao }}. Este texto é um rascunho em linguagem simples e ainda vai ser revisado. Não é um parecer jurídico.{% endblocktranslate %}
+<div class="mt-2">{% include "componentes/aviso.html" with tipo="alerta" titulo=titulo_rascunho texto=texto_rascunho %}</div>
+<nav class="mt-4 text-sm" aria-label="{% translate "Páginas sobre o Escriba" %}">
+  <ul class="flex flex-wrap gap-4 [&_a]:underline">
+    <li><a href="{% url 'contas:termos' %}">{% translate "Termos de uso" %}</a></li>
+    <li><a href="{% url 'contas:privacidade' %}">{% translate "Privacidade" %}</a></li>
+    <li><a href="{% url 'contas:seguranca_e_riscos' %}">{% translate "Segurança e riscos" %}</a></li>
+    <li><a href="{% url 'denuncias:nova' %}">{% translate "Denúncia e contato" %}</a></li>
+  </ul>
+</nav>

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Denúncia e contato" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Denúncia e contato" %}</h1>
+  <div class="mt-2 max-w-prose space-y-2">
+    <p>{% translate "Use este canal para contar algo que desrespeitou você ou outra pessoa no Escriba, como um comentário ofensivo numa correção. Responsáveis também podem pedir aqui acesso aos dados de um aluno ou a exclusão da conta." %}</p>
+    <p>{% translate "Quem trata as mensagens é o administrador do sistema. Sua identificação fica com ele e não é mostrada a quem você denunciar." %}</p>
+    {% if not user.is_authenticated %}
+      <p>{% translate "Como você não entrou numa conta, informe seu nome e um email para receber a resposta." %}</p>
+    {% endif %}
+  </div>
+
+  {% if alvo %}
+    <section class="mt-4 max-w-prose rounded border border-linha bg-folha p-3" aria-labelledby="titulo-alvo">
+      <h2 id="titulo-alvo" class="font-semibold">{% translate "Você está denunciando a correção da sua redação" %}</h2>
+      <p class="mt-1 text-sm text-tinta-suave">{% translate "Os comentários dela vão junto, como estão agora:" %}</p>
+      {% if alvo.conteudo %}<p class="mt-1 whitespace-pre-wrap">{{ alvo.conteudo }}</p>{% else %}<p class="mt-1">{% translate "A correção não tem comentários." %}</p>{% endif %}
+    </section>
+  {% endif %}
+
+  <form method="post" novalidate class="mt-4 max-w-prose space-y-4">
+    {% csrf_token %}
+    {% for erro in form.non_field_errors %}
+      {% include "componentes/aviso.html" with tipo="erro" texto=erro %}
+    {% endfor %}
+    {% for campo in form.visible_fields %}
+      {% if campo.name == "site" %}
+        {# Armadilha para robôs: escondida de quem usa o site e do leitor de tela. #}
+        <div hidden aria-hidden="true">{{ campo.label_tag }} {{ campo }}</div>
+      {% else %}
+        {% include "componentes/campo.html" with campo=campo %}
+      {% endif %}
+    {% endfor %}
+    {% include "componentes/botao.html" with variante="principal" texto=_("Enviar") %}
+  </form>
+{% endblock %}

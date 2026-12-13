@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Privacidade" %}{% endblock %}
+
+{% block conteudo %}
+  <article class="max-w-prose space-y-4">
+    <h1 class="titulo-1">{% translate "Política de privacidade" %}</h1>
+    {% include "contas/_rascunho_legal.html" %}
+
+    <h2 class="titulo-2">{% translate "O que guardamos" %}</h2>
+    <ul class="list-disc space-y-1 pl-6">
+      <li>{% translate "Da sua conta: nome, email, matrícula ou SIAPE, se você é aluno ou professor, e quando aceitou estes termos." %}</li>
+      <li>{% translate "Do aluno: a turma e as redações que ele envia, em texto ou PDF, com as correções." %}</li>
+      <li>{% translate "Do professor: as turmas, as atividades, os textos motivadores e as correções que ele faz." %}</li>
+      <li>{% translate "Das denúncias: o que você contou e, se você não tem conta, seu nome e seu email." %}</li>
+      <li>{% translate "Um registro de ações importantes, como entrar na conta, aprovar um aluno ou abrir uma redação. Esse registro guarda só números de identificação, sem nomes, emails nem endereço IP." %}</li>
+    </ul>
+    <p>{% translate "Não pedimos data de nascimento. Para ter conta de aluno, você declara ter 12 anos ou mais." %}</p>
+
+    <h2 class="titulo-2">{% translate "Quem vê o quê" %}</h2>
+    <ul class="list-disc space-y-1 pl-6">
+      <li>{% translate "Sua redação só é vista por você e pelo professor da sua turma. O resultado da correção aparece para você depois que o professor conclui." %}</li>
+      <li>{% translate "Os colegas da turma não veem sua redação, sua nota nem seu nome." %}</li>
+      <li>{% translate "O administrador aprova professores e trata as denúncias. Ele não vê as redações." %}</li>
+      <li>{% translate "Nada é público: não há perfis, rankings nem mensagens entre alunos." %}</li>
+    </ul>
+
+    <h2 class="titulo-2">{% translate "O que não fazemos" %}</h2>
+    <p>{% translate "Não mostramos anúncios, não vendemos dados, não montamos perfis de comportamento e não usamos cookies de propaganda nem de estatística. O site usa só os cookies necessários para manter você na conta e proteger os formulários." %}</p>
+
+    <h2 class="titulo-2">{% translate "Onde os dados ficam" %}</h2>
+    <p>{% translate "Num servidor no Brasil, em São Paulo. Os emails do sistema, como a confirmação de cadastro e a resposta a uma denúncia, saem por um serviço de envio de emails." %}</p>
+
+    <h2 class="titulo-2">{% translate "Seus direitos" %}</h2>
+    <ul class="list-disc space-y-1 pl-6">
+      <li>{% translate "Excluir a conta a qualquer momento, pelo painel. A conta de aluno é apagada com as redações e as correções. A conta de professor fica anônima, para as correções que ele fez continuarem com os alunos." %}</li>
+      <li>{% translate "Pedir acesso aos seus dados ou a correção de algum dado, pelo canal de denúncia e contato." %}</li>
+      <li>{% translate "Se você é responsável por um aluno, pode pedir pelo mesmo canal, mesmo sem conta, acesso aos dados dele ou a exclusão da conta." %}</li>
+    </ul>
+    <p>{% translate "Uma denúncia continua guardada se a conta de quem a enviou for excluída, para mostrar que ela foi respondida; ela só deixa de estar ligada à conta." %}</p>
+  </article>
+{% endblock %}

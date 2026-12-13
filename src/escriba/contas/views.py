@@ -44,8 +44,22 @@ from .servicos import VERSAO_TERMOS, ErroDeRegra
 @login_not_required
 @require_GET
 def termos(request: HttpRequest) -> HttpResponse:
-    """Termos de uso e política de privacidade, públicos (ADR 0020)."""
+    """Termos de uso, públicos (ADR 0020)."""
     return render(request, "contas/termos.html", {"versao": VERSAO_TERMOS})
+
+
+@login_not_required
+@require_GET
+def privacidade(request: HttpRequest) -> HttpResponse:
+    """Política de privacidade, pública e em linguagem para adolescentes (ADR 0020)."""
+    return render(request, "contas/privacidade.html", {"versao": VERSAO_TERMOS})
+
+
+@login_not_required
+@require_GET
+def seguranca_e_riscos(request: HttpRequest) -> HttpResponse:
+    """Resumo público da avaliação de riscos (ECA Digital, art. 8, I; ADR 0020)."""
+    return render(request, "contas/seguranca_e_riscos.html", {"versao": VERSAO_TERMOS})
 
 
 class PainelView(PoliticaMixin, TemplateView):

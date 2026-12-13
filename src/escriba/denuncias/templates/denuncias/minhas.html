@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Suas denúncias e pedidos" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Suas denúncias e pedidos" %}</h1>
+  <p class="mt-2"><a class="underline" href="{% url 'denuncias:nova' %}">{% translate "Fazer uma denúncia ou um pedido" %}</a></p>
+  {% if denuncias %}
+    <ul class="mt-4 grid gap-3">
+      {% for denuncia in denuncias %}
+        <li class="rounded border border-linha bg-folha p-3">
+          <p><a class="underline" href="{% url 'denuncias:detalhe' denuncia.pk %}">{% blocktranslate with protocolo=denuncia.protocolo %}Protocolo {{ protocolo }}{% endblocktranslate %}</a> · {{ denuncia.get_tipo_display }}</p>
+          <p class="mt-1 text-sm text-tinta-suave">{% blocktranslate with criado_em=denuncia.criado_em|date:"d/m/Y H:i" %}Enviada em {{ criado_em }}{% endblocktranslate %} · {% include "denuncias/_status.html" %}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="mt-4">{% translate "Você ainda não enviou nenhuma denúncia nem pedido." %}</p>
+  {% endif %}
+{% endblock %}

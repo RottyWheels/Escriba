@@ -1,26 +1,31 @@
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block titulo %}{% translate "Termos de uso e privacidade" %}{% endblock %}
+{% block titulo %}{% translate "Termos de uso" %}{% endblock %}
 
 {% block conteudo %}
   <article class="max-w-prose space-y-4">
-    <h1 class="titulo-1">{% translate "Termos de uso e política de privacidade" %}</h1>
-    <p>{% blocktranslate %}Versão {{ versao }}. Texto provisório, em linguagem simples, até a versão final (ADR 0020).{% endblocktranslate %}</p>
+    <h1 class="titulo-1">{% translate "Termos de uso" %}</h1>
+    {% include "contas/_rascunho_legal.html" %}
+
+    <h2 class="titulo-2">{% translate "O que é o Escriba" %}</h2>
+    <p>{% translate "Um sistema para treinar a redação do ENEM. O professor cria atividades para a turma, o aluno envia a redação e o professor corrige com marcações, comentários e as notas das cinco competências. O Escriba é software livre e não tem anúncios." %}</p>
 
     <h2 class="titulo-2">{% translate "Quem pode usar" %}</h2>
-    <p>
-      {% translate "Alunos com 12 anos ou mais e professores. O professor só usa o sistema depois que o administrador aprova o cadastro. O aluno só entra numa turma depois que o professor da turma aprova." %}
-    </p>
+    <p>{% translate "Alunos com 12 anos ou mais e professores. O professor só usa o sistema depois que o administrador aprova o cadastro. O aluno só entra numa turma depois que o professor da turma aprova o pedido." %}</p>
 
-    <h2 class="titulo-2">{% translate "O que guardamos" %}</h2>
-    <p>
-      {% translate "Nome, email, matrícula ou SIAPE, a turma e as redações que você envia. Não pedimos data de nascimento. Não há anúncios, rankings públicos nem perfis públicos. Sua redação só é vista por você e pelo professor da sua turma." %}
-    </p>
+    <h2 class="titulo-2">{% translate "O que combinamos" %}</h2>
+    <ul class="list-disc space-y-1 pl-6">
+      <li>{% translate "Envie só redações escritas por você." %}</li>
+      <li>{% translate "Não compartilhe sua senha. Professores usam também a verificação em duas etapas." %}</li>
+      <li>{% translate "O professor comenta o texto da redação com respeito, sem ofensas nem assuntos pessoais." %}</li>
+      <li>{% translate "Se algo desrespeitar você ou outra pessoa, use o canal de denúncia e contato." %}</li>
+    </ul>
 
-    <h2 class="titulo-2">{% translate "Seus direitos" %}</h2>
-    <p>
-      {% translate "Você pode excluir sua conta a qualquer momento, pelo painel. A conta de aluno é apagada com as redações e as correções. Responsáveis podem pedir acesso aos dados ou a exclusão pelo canal de contato." %}
-    </p>
+    <h2 class="titulo-2">{% translate "Sua conta" %}</h2>
+    <p>{% translate "Você pode excluir sua conta a qualquer momento, pelo painel. O que acontece com os seus dados está na página de privacidade." %}</p>
+
+    <h2 class="titulo-2">{% translate "Mudanças nestes termos" %}</h2>
+    <p>{% translate "Quando estes termos mudarem, a versão no topo da página muda também." %}</p>
   </article>
 {% endblock %}

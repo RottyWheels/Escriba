@@ -87,6 +87,7 @@ name = "Camadas do monólito modular (ADR 0011 e 0018)"
 type = "layers"
 layers = [
     "escriba.config",
+    "escriba.denuncias",
     "escriba.correcao",
     "escriba.redacoes",
     "escriba.atividades",
@@ -133,6 +134,19 @@ forbidden_modules = [
     "escriba.nucleo.models",
     "escriba.contas.models",
     "escriba.atividades.models",
+    "escriba.correcao.models",
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "denuncias usa só a interface pública dos outros módulos, nunca os modelos (ADR 0011)"
+type = "forbidden"
+source_modules = ["escriba.denuncias"]
+forbidden_modules = [
+    "escriba.nucleo.models",
+    "escriba.contas.models",
+    "escriba.atividades.models",
+    "escriba.redacoes.models",
     "escriba.correcao.models",
 ]
 allow_indirect_imports = true

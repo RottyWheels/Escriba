@@ -30,6 +30,8 @@ class TipoEvento(models.TextChoices):
     REDACAO_ACESSADA = "redacao_acessada", _("Redação aberta pelo professor")
     REDACAO_PDF_ACESSADO = "redacao_pdf_acessado", _("PDF da redação baixado")
     NOTA_ALTERADA = "nota_alterada", _("Nota da redação alterada")
+    DENUNCIA_REGISTRADA = "denuncia_registrada", _("Denúncia registrada")
+    DENUNCIA_RESPONDIDA = "denuncia_respondida", _("Denúncia respondida")
 
 
 class EventoAuditoria(models.Model):

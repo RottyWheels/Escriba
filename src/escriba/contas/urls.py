@@ -6,6 +6,8 @@ app_name = "contas"
 
 urlpatterns = [
     path("termos/", views.termos, name="termos"),
+    path("privacidade/", views.privacidade, name="privacidade"),
+    path("seguranca-e-riscos/", views.seguranca_e_riscos, name="seguranca_e_riscos"),
     path("painel/", views.PainelView.as_view(), name="painel"),
     path("conta/excluir/", views.ExcluirContaView.as_view(), name="excluir_conta"),
     # aluno

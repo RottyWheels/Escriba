@@ -239,6 +239,8 @@ class ResultadoView(ResultadoMixin, TemplateView):
             **super().get_context_data(**kwargs),
             **_contexto_da_correcao(self.redacao, self.correcao),
             "e_autor": self.redacao.aluno_id == self.request.user.pk,
+            # Canal de denúncia (ADR 0020), já apontando para esta correção.
+            "url_denuncia": f"{reverse('denuncias:nova')}?redacao={self.redacao.pk}",
         }
 
 
