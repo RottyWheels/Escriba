@@ -1,0 +1,65 @@
+# Avaliação de riscos do Escriba
+
+> **Rascunho para o Edwu revisar.** Não é parecer jurídico. Versão 2026-12, escrita em 13/12/2026.
+
+Esta é a avaliação de riscos pedida pelo ECA Digital (Lei 15.211/2025, art. 8, I; Decreto 12.880/2026, art. 47) para um sistema usado por adolescentes. Ela também serve de relatório de impacto à proteção de dados pessoais (LGPD, art. 38), como decidido no ADR 0020. O resumo público fica em `/seguranca-e-riscos/`.
+
+Ela deve ser revista a cada mudança de funcionalidade que afete os alunos (ADR 0020, "Como medir").
+
+## 1. O sistema
+
+O Escriba serve para treinar a redação do ENEM. O professor cria atividades para as turmas, o aluno envia a redação em texto ou PDF, e o professor corrige com marcadores, comentários e as notas das cinco competências.
+
+- **Público:** alunos do ensino médio, com 12 anos ou mais, e seus professores. Toda conta de aluno é tratada como de adolescente (ADR 0020).
+- **Sem:**
+  - anúncios;
+  - compras;
+  - recomendações;
+  - localização;
+  - conteúdo público;
+  - perfis;
+  - rankings;
+  - mensagens entre usuários.
+- **Hospedagem:** servidor no Brasil (Amazon Lightsail, São Paulo, ADR 0015). Os emails saem por um serviço de envio de emails.
+
+## 2. Dados tratados
+
+| Dado | De quem | Para quê | Quem vê |
+|---|---|---|---|
+| Nome, email, matrícula ou SIAPE, perfil | Todos | Conta e aprovação | A própria pessoa, o administrador e o professor da turma (nome do aluno) |
+| Aceite dos termos (data e versão) | Todos | Prova do aceite | Administrador (`/admin/`) |
+| Turma e aprovação da entrada | Aluno | Ligar o aluno à turma | Aluno e professor da turma |
+| Redação (texto ou PDF) | Aluno | Correção | Aluno e professor atual da turma |
+| Correção (notas, marcadores e comentários) | Professor, sobre o aluno | Devolutiva | Professor da turma; o aluno, depois de concluída |
+| Denúncia (relato, cópia do conteúdo denunciado; nome e email de quem não tem conta) | Qualquer pessoa | Canal de denúncia e contato | Quem enviou e o administrador |
+| Trilha de auditoria (só ids) | Todos | Comprovar ações sensíveis | Administrador (`/admin/`) |
+
+O sistema não coleta data de nascimento nem endereço IP na auditoria. Os cookies são só os de sessão e de proteção contra CSRF.
+
+## 3. Riscos e mitigações
+
+Escala: B (baixa), M (média), A (alta).
+
+| # | Risco | Prob. | Impacto | Mitigações no sistema | Risco residual |
+|---|---|---|---|---|---|
+| R1 | Um adulto (o professor) comenta textos de adolescentes de forma ofensiva ou fora da redação | M | A | Professor aprovado pelo administrador (RN15); aluno só na turma com código e aprovação; comentários só na correção, sem chat; auditoria de abertura da redação e de mudança de nota; canal de denúncia com cópia dos comentários e resposta auditada | M |
+| R2 | Estranho entra numa turma e vê alunos | B | A | Código de 8 caracteres e aprovação do professor; aluno não vê colegas | B |
+| R3 | Vazamento de dados por invasão | B | A | Senhas com Argon2; MFA obrigatório para professor e administrador; HTTPS com HSTS; CSP; autorização em três camadas com matriz testada no CI | B |
+| R4 | PDF malicioso | M | M | Sanitização num processo separado, sem rede, com limites; remoção de JavaScript, anexos e ações; PDF servido com `sandbox` | B |
+| R5 | Uso compulsivo ou padrões enganosos | B | M | Sem rankings, sequências de dias, notificações de engajamento nem rolagem infinita (ADR 0005) | B |
+| R6 | Denúncia falsa ou spam no canal público | M | B | Limite de 5 envios por hora por IP; campo-armadilha para robôs; protocolo e resposta pelo administrador | B |
+| R7 | Responsável sem conta não consegue exercer direitos do aluno | M | M | Canal aberto sem conta para pedir acesso aos dados ou exclusão; resposta por email | B |
+| R8 | Denunciante exposto a quem foi denunciado | B | A | A denúncia vai só para o administrador; o professor não vê denúncias nem quem as fez | B |
+| R9 | Dados guardados além do necessário | M | M | Exclusão da conta pelo painel: aluno apagado com redações e correções; professor anonimizado; auditoria só com ids | M (sem prazo de retenção definido para denúncias e auditoria) |
+
+## 4. Riscos aceitos e pendências
+
+- **Riscos aceitos nos ADRs 0022, 0023 e 0024**, como a sessão de 2 semanas e o código da turma sem limite de tentativas. Devem ser revistos antes do primeiro usuário real.
+- **Prazo de retenção** das denúncias e da trilha de auditoria: não definido.
+- **Prazo de resposta** às denúncias: não definido no sistema; só a fila ordenada pelas mais antigas.
+- **Controlador dos dados:** hoje é o responsável pelo projeto pessoal. Se o IFBA adotar o sistema, o instituto passa a ser o controlador, e esta avaliação deve ser refeita com o jurídico dele (ADR 0020).
+- **Aferição de idade** pelo contexto escolar: será revista se o guia final da ANPD exigir outro método (ADR 0020).
+
+## 5. Revisões
+
+- 13/12/2026: primeira versão (rascunho), junto com o canal de denúncia e as páginas públicas.
