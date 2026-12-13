@@ -26,6 +26,8 @@ class TipoEvento(models.TextChoices):
     ALUNO_TURMA_ALTERADA = "aluno_turma_alterada", "Turma do aluno alterada"
     CONTA_EXCLUIDA = "conta_excluida", "Conta excluída"
     ATIVIDADE_PRAZO_ALTERADO = "atividade_prazo_alterado", "Prazo da atividade alterado"
+    REDACAO_ACESSADA = "redacao_acessada", "Redação aberta pelo professor"
+    REDACAO_PDF_ACESSADO = "redacao_pdf_acessado", "PDF da redação baixado"
 
 
 class EventoAuditoria(models.Model):

@@ -1,4 +1,4 @@
-"""Fábricas de dados de teste para contas e turmas."""
+"""Fábricas de dados de teste para contas, turmas, atividades e redações."""
 
 import itertools
 from datetime import timedelta
@@ -17,6 +17,7 @@ from escriba.atividades.models import (
     TextoMotivador,
 )
 from escriba.contas.models import Campus, Perfil, Turma
+from escriba.redacoes.models import Formato, Redacao
 
 SENHA = "senha de teste longa"  # só para os testes
 _sequencia = itertools.count(1)
@@ -101,3 +102,20 @@ def criar_atividade(
     for ordem, texto in enumerate(textos if textos is not None else [criar_texto(autor)], 1):
         AtividadeTextoMotivador.objects.create(atividade=atividade, texto=texto, ordem=ordem)
     return atividade
+
+
+def criar_redacao(aluno=None, atividade=None, **campos) -> Redacao:
+    """Redação em texto, aguardando correção, gravada direto no banco (sem o serviço)."""
+    if aluno is None:
+        turma = atividade.turmas.first() if atividade is not None else criar_turma()
+        aluno = criar_aluno(turma)
+    atividade = atividade or criar_atividade(aluno.turma.professor, turmas=[aluno.turma])
+    agora = timezone.now()
+    campos.setdefault("formato", Formato.TEXTO)
+    if campos["formato"] == Formato.TEXTO:
+        campos.setdefault("texto", "Texto da redação.")
+    campos.setdefault("hash_conteudo", "0" * 64)
+    campos.setdefault("primeiro_envio_em", agora)
+    campos.setdefault("enviado_em", agora)
+    campos.setdefault("turma", aluno.turma)
+    return Redacao.objects.create(aluno=aluno, atividade=atividade, **campos)
