@@ -9,6 +9,26 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 13/12/2026 — módulo de correção
+
+#### Adicionado
+- Módulo `correcao`: tela de correção com o texto ou as páginas do PDF, marcadores por
+  trecho ou área com comentário, destaque das ocorrências da palavra selecionada, notas
+  das cinco competências com a soma ao vivo, rascunho, conclusão e reabertura (RF20 a
+  RF27 e RF32).
+- Resultado para o aluno depois da conclusão, com notas, comentários e marcadores, e o
+  PDF com as áreas desenhadas para redações em PDF (RF28, RF29 e RF33).
+- Tabelas `correcao_correcao`, `correcao_marcador` e `correcao_marcador_tipo`, com as notas
+  validadas e a nota final calculada pelo banco.
+- Evento de auditoria `nota_alterada`.
+- PDF.js 6.5.438 baixado e conferido pelo SHA-512, servido pelo próprio sistema.
+- Vitest 5.1.2 no job `frontend` do CI.
+- 7 rotas novas na matriz de autorização.
+
+#### Documentação
+- ADR 0024 com as decisões do módulo de correção e revisões nos ADRs 0007, 0011, 0013,
+  0016, 0017 e 0018.
+
 ### 12/12/2026 — módulo de redações
 
 #### Adicionado

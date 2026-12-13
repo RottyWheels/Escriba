@@ -179,10 +179,24 @@ pessoal, sem prazo.
   correção pode começar antes do fim do prazo (diverge da RN10), a tratar no módulo de
   correção.
 
+## 13/12/2026 — Módulo de correção
+
+- **Madrugada.** Branch `feature/correcao`: módulo de correção em 5 commits. O professor
+  marca trechos do texto (com a repetição marcando todas as ocorrências da palavra) ou
+  áreas do PDF, que agora aparece no navegador pelo PDF.js 6.5.438, baixado e conferido
+  pelo SHA-512. Dá as cinco notas com a soma ao vivo, salva rascunho, conclui e reabre. O
+  aluno só vê o resultado depois de concluído e, numa redação em PDF, baixa o PDF com as
+  áreas desenhadas. Cada tipo de marcador tem cor, estilo e selo próprios, para não
+  depender só da cor. O Vitest entrou no CI para as funções puras de JavaScript. 784
+  testes no pytest (97% de cobertura) e 15 no Vitest.
+- **01h47.** O Edwu aprovou as 16 decisões do módulo que não estavam nos ADRs. Elas viraram
+  o **ADR 0024**, com revisões nos ADRs 0007, 0011, 0013, 0016, 0017 e 0018. Ficam
+  pendentes o E2E com Playwright e axe-core e a correção antes do fim do prazo (RN10).
+
 ## Pendências em aberto
 
-- Riscos aceitos nos ADRs 0022 e 0023, a rever antes do primeiro usuário real; passkey, email de
+- Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
   aprovação ao professor, termos definitivos, canal de denúncia e página de riscos.
 - O README ainda descreve atividades como "próximos passos".
-- Próximo módulo: correção com marcadores e o PDF.js, respeitando o prazo (RN10); depois o
-  deploy no Lightsail e a identidade visual completa.
+- E2E com Playwright e axe-core (ADR 0016) e a regra do prazo na correção (RN10).
+- Próximos passos: o deploy no Lightsail e a identidade visual completa.
