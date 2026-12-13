@@ -192,11 +192,15 @@ pessoal, sem prazo.
 - **01h47.** O Edwu aprovou as 16 decisões do módulo que não estavam nos ADRs. Elas viraram
   o **ADR 0024**, com revisões nos ADRs 0007, 0011, 0013, 0016, 0017 e 0018. Ficam
   pendentes o E2E com Playwright e axe-core e a correção antes do fim do prazo (RN10).
+- **03h54.** O Edwu decidiu que a correção só começa depois do prazo da atividade (RN10).
+  Antes do prazo, o professor vê a redação, mas a tela de correção e as ações dão 403 com
+  a explicação; o aluno edita até o fim. Revisões nos ADRs 0023 e 0024. De quebra, saiu o
+  botão de correção que aparecia duplicado na página da redação. 818 testes.
 
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
   aprovação ao professor, termos definitivos, canal de denúncia e página de riscos.
 - O README ainda descreve atividades como "próximos passos".
-- E2E com Playwright e axe-core (ADR 0016) e a regra do prazo na correção (RN10).
+- E2E com Playwright e axe-core (ADR 0016).
 - Próximos passos: o deploy no Lightsail e a identidade visual completa.

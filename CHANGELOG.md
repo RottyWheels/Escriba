@@ -25,9 +25,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 - Vitest 5.1.2 no job `frontend` do CI.
 - 7 rotas novas na matriz de autorização.
 
+#### Alterado
+- A correção só começa depois do prazo da atividade (RN10); antes, a página da redação
+  mostra "Correção disponível após o prazo".
+
 #### Documentação
 - ADR 0024 com as decisões do módulo de correção e revisões nos ADRs 0007, 0011, 0013,
   0016, 0017 e 0018.
+- Revisões nos ADRs 0023 e 0024: correção só depois do prazo.
 
 ### 12/12/2026 — módulo de redações
 
