@@ -37,3 +37,12 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: python
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  # Só o Vitest (testes das funções puras de JavaScript, ADR 0016).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: vitest
+        update-types: ["version-update:semver-major"]
