@@ -28,3 +28,7 @@ O nome RedaWrite vem do sistema apresentado no TCC de 2023. A reformulação gan
 
 - Quem já rodava o ambiente de desenvolvimento ganha um projeto Compose novo, com volume novo e vazio. O volume antigo (`redawrite-dev_db-dados`) fica guardado até ser apagado à mão.
 - O nome do repositório no GitHub continua o antigo até ser renomeado lá.
+
+## Revisões
+
+- 2026-12-13: os detalhes deste ADR, escritos durante a troca de nome, foram aprovados pelo Edwu como estão: pacote `src/escriba/`, compose e imagem `escriba-dev`, banco, usuário e senha padrão `escriba` e emissor do TOTP "Escriba" (ADR 0022). O repositório no GitHub já foi renomeado para `RottyWheels/Escriba`.
