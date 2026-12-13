@@ -61,6 +61,16 @@ jobs:
         env:
           DJANGO_SETTINGS_MODULE: escriba.config.settings.test
 
+      - name: Catálogo de mensagens em dia (ADR 0025)
+        run: |
+          command -v msgfmt >/dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends gettext; }
+          uv run sh scripts/mensagens.sh
+          git diff --exit-code -I '^"POT-Creation-Date:' -- src/escriba/locale \
+            || { echo "::error::O .po está desatualizado. Rode scripts/mensagens.sh e faça commit."; exit 1; }
+          uv run sh -c "cd src/escriba && django-admin compilemessages"
+        env:
+          DJANGO_SETTINGS_MODULE: escriba.config.settings.test
+
       - name: check --deploy com as settings de produção
         run: |
           SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(60))')" \

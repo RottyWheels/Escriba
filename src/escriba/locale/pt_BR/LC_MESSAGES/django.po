@@ -1,0 +1,1541 @@
+# Catálogo de mensagens do Escriba (ADR 0025).
+# O texto-fonte (msgid) já é o português do Brasil: o msgstr vazio mostra o msgid.
+# Gerado por scripts/mensagens.sh; não edite os msgid à mão.
+msgid ""
+msgstr ""
+"Project-Id-Version: Escriba\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-13 05:05-0300\n"
+"PO-Revision-Date: 2026-12-13 00:00-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Atividades"
+msgstr ""
+
+msgid "Título"
+msgstr ""
+
+msgid "Texto"
+msgstr ""
+
+msgid "Texto simples. Pode deixar em branco se enviar uma imagem."
+msgstr ""
+
+msgid "Imagem"
+msgstr ""
+
+msgid "PNG, JPEG ou WebP, até 5 MB. Opcional."
+msgstr ""
+
+msgid "Descrição da imagem"
+msgstr ""
+
+msgid "Obrigatória com imagem: é o que o leitor de tela lê para quem não a vê."
+msgstr ""
+
+msgid "Remover a imagem atual"
+msgstr ""
+
+msgid "Envie outra só para trocar a atual. PNG, JPEG ou WebP, até 5 MB."
+msgstr ""
+
+msgid "Tema"
+msgstr ""
+
+msgid "Início"
+msgstr ""
+
+msgid "Prazo"
+msgstr ""
+
+msgid "Turmas"
+msgstr ""
+
+msgid "Só as suas turmas ativas."
+msgstr ""
+
+msgid "Posição na atividade (1 é o primeiro). Em branco: fica de fora."
+msgstr ""
+
+msgid "A atividade já começou: este campo não muda mais."
+msgstr ""
+
+msgid "autor"
+msgstr ""
+
+msgid "título"
+msgstr ""
+
+msgid "texto"
+msgstr ""
+
+msgid "arquivo da imagem"
+msgstr ""
+
+msgid "tipo da imagem"
+msgstr ""
+
+msgid "tamanho da imagem (bytes)"
+msgstr ""
+
+msgid "descrição da imagem"
+msgstr ""
+
+msgid "criado em"
+msgstr ""
+
+msgid "atualizado em"
+msgstr ""
+
+msgid "texto motivador"
+msgstr ""
+
+msgid "textos motivadores"
+msgstr ""
+
+msgid "tema"
+msgstr ""
+
+msgid "início"
+msgstr ""
+
+msgid "prazo"
+msgstr ""
+
+msgid "turmas"
+msgstr ""
+
+msgid "atividade"
+msgstr ""
+
+msgid "atividades"
+msgstr ""
+
+msgid "ordem"
+msgstr ""
+
+msgid "A imagem passa de 5 MB. Envie um arquivo menor."
+msgstr ""
+
+msgid "A imagem precisa ser PNG, JPEG ou WebP."
+msgstr ""
+
+msgid "Dê um título ao texto motivador."
+msgstr ""
+
+#, python-format
+msgid "O texto passa de %(limite)s caracteres."
+msgstr ""
+
+msgid "Escreva um texto, envie uma imagem ou os dois."
+msgstr ""
+
+msgid "Descreva a imagem para quem usa leitor de tela."
+msgstr ""
+
+msgid "Só professor aprovado cria textos motivadores."
+msgstr ""
+
+msgid "Este texto já está numa atividade iniciada. Duplique-o para fazer outro."
+msgstr ""
+
+msgid "Só professor aprovado duplica textos motivadores."
+msgstr ""
+
+msgid "Este texto está em uso numa atividade e não pode ser excluído."
+msgstr ""
+
+msgid "O prazo precisa ser depois de agora."
+msgstr ""
+
+msgid "O início precisa ser antes do prazo."
+msgstr ""
+
+msgid "Escolha ao menos uma turma."
+msgstr ""
+
+msgid "Escolha só turmas suas que não estejam arquivadas."
+msgstr ""
+
+msgid "Escolha ao menos um texto motivador."
+msgstr ""
+
+msgid "Escolha só textos do seu banco."
+msgstr ""
+
+msgid "Só professor aprovado cria atividades."
+msgstr ""
+
+msgid "Escreva o tema da atividade."
+msgstr ""
+
+msgid "Só quem criou a atividade pode editá-la."
+msgstr ""
+
+msgid "A atividade já começou: só o prazo e os textos motivadores podem mudar."
+msgstr ""
+
+msgid "Agendada"
+msgstr ""
+
+msgid "Aberta"
+msgstr ""
+
+msgid "Encerrada"
+msgstr ""
+
+msgid "Situação"
+msgstr ""
+
+msgid "Editar"
+msgstr ""
+
+msgid "Textos motivadores"
+msgstr ""
+
+#, python-format
+msgid "Texto %(counter)s: %(titulo)s"
+msgstr ""
+
+msgid "Editar atividade"
+msgstr ""
+
+msgid "Criar atividade"
+msgstr ""
+
+#, python-format
+msgid "Editar %(tema)s"
+msgstr ""
+
+#, python-format
+msgid "Você não tem turmas ativas. <a href=\"%(url_turma)s\" class=\"underline\">Crie uma turma</a> primeiro."
+msgstr ""
+
+msgid "Dê a posição de cada texto que entra na atividade (1, 2, 3…). Deixe em branco os que ficam de fora."
+msgstr ""
+
+#, python-format
+msgid "Seu banco está vazio. <a href=\"%(url_texto)s\" class=\"underline\">Crie um texto motivador</a> primeiro."
+msgstr ""
+
+msgid "Salvar"
+msgstr ""
+
+msgid "Atividades criadas por você e as das suas turmas"
+msgstr ""
+
+msgid "(de outro professor)"
+msgstr ""
+
+msgid "Nenhuma atividade ainda."
+msgstr ""
+
+msgid "Duplicar no meu banco"
+msgstr ""
+
+msgid "Excluir"
+msgstr ""
+
+msgid "Este texto está numa atividade que já começou e não pode mais ser editado. Duplique para fazer uma versão nova."
+msgstr ""
+
+msgid "Usado nas atividades"
+msgstr ""
+
+msgid "Nenhuma."
+msgstr ""
+
+msgid "Excluir texto motivador"
+msgstr ""
+
+#, python-format
+msgid "Excluir %(titulo)s?"
+msgstr ""
+
+msgid "A exclusão não pode ser desfeita. A imagem, se houver, também é apagada."
+msgstr ""
+
+msgid "Sim, excluir"
+msgstr ""
+
+msgid "Cancelar"
+msgstr ""
+
+msgid "Editar texto motivador"
+msgstr ""
+
+msgid "Novo texto motivador"
+msgstr ""
+
+#, python-format
+msgid "Editar %(titulo)s"
+msgstr ""
+
+msgid "Imagem atual"
+msgstr ""
+
+msgid "Seus textos motivadores"
+msgstr ""
+
+msgid "Seu banco pessoal: os textos ficam aqui para usar em várias atividades."
+msgstr ""
+
+msgid "e"
+msgstr ""
+
+msgid "imagem"
+msgstr ""
+
+msgid "Nenhum texto ainda."
+msgstr ""
+
+msgid "Texto motivador salvo no seu banco."
+msgstr ""
+
+msgid "Texto motivador atualizado."
+msgstr ""
+
+msgid "Cópia criada no seu banco. Ela pode ser editada."
+msgstr ""
+
+msgid "Texto motivador excluído."
+msgstr ""
+
+msgid "Atividade criada."
+msgstr ""
+
+msgid "Atividade atualizada."
+msgstr ""
+
+msgid "Escriba · administração"
+msgstr ""
+
+msgid "Contas e turmas"
+msgstr ""
+
+msgid "Nome completo"
+msgstr ""
+
+msgid "Você é"
+msgstr ""
+
+msgid "Aluno"
+msgstr ""
+
+msgid "Professor"
+msgstr ""
+
+msgid "Matrícula (aluno) ou SIAPE (professor)"
+msgstr ""
+
+msgid "Tenho 12 anos ou mais"
+msgstr ""
+
+msgid "Obrigatório para alunos. Menores de 12 anos não podem ter conta."
+msgstr ""
+
+msgid "Li e aceito os termos de uso e a política de privacidade"
+msgstr ""
+
+msgid "Os termos estão no link “Termos e privacidade”, no rodapé da página."
+msgstr ""
+
+msgid "Informe a matrícula ou o SIAPE."
+msgstr ""
+
+msgid "Já existe uma conta com esta matrícula."
+msgstr ""
+
+msgid "Para criar uma conta de aluno, é preciso ter 12 anos ou mais."
+msgstr ""
+
+msgid "Código da turma"
+msgstr ""
+
+msgid "Peça o código ao professor da turma."
+msgstr ""
+
+msgid "Turma nova"
+msgstr ""
+
+msgid "Entendo que a exclusão é imediata e não pode ser desfeita"
+msgstr ""
+
+msgid "Professores e administradores precisam ativar a verificação em duas etapas antes de continuar."
+msgstr ""
+
+msgid "Administrador"
+msgstr ""
+
+msgid "nome"
+msgstr ""
+
+msgid "campus"
+msgstr ""
+
+msgid "campi"
+msgstr ""
+
+msgid "professor"
+msgstr ""
+
+msgid "código de entrada"
+msgstr ""
+
+msgid "arquivada em"
+msgstr ""
+
+msgid "turma"
+msgstr ""
+
+msgid "email"
+msgstr ""
+
+msgid "Já existe uma conta com este email."
+msgstr ""
+
+msgid "perfil"
+msgstr ""
+
+msgid "matrícula ou SIAPE"
+msgstr ""
+
+msgid "ativo"
+msgstr ""
+
+msgid "acessa o admin"
+msgstr ""
+
+msgid "aceitou os termos em"
+msgstr ""
+
+msgid "versão dos termos"
+msgstr ""
+
+msgid "professor aprovado em"
+msgstr ""
+
+msgid "entrada na turma aprovada em"
+msgstr ""
+
+msgid "usuário"
+msgstr ""
+
+msgid "usuários"
+msgstr ""
+
+msgid "Este professor não está aguardando aprovação."
+msgstr ""
+
+msgid "A turma já está arquivada."
+msgstr ""
+
+msgid "A turma tem alunos. Arquive a turma em vez de excluir."
+msgstr ""
+
+msgid "A turma tem redações enviadas. Arquive a turma em vez de excluir."
+msgstr ""
+
+msgid "Você já tem uma turma. Só o administrador pode trocar."
+msgstr ""
+
+msgid "Nenhuma turma ativa com esse código."
+msgstr ""
+
+msgid "Este aluno não pediu entrada nesta turma."
+msgstr ""
+
+msgid "A entrada deste aluno já foi aprovada."
+msgstr ""
+
+msgid "A turma está arquivada."
+msgstr ""
+
+msgid "A entrada deste aluno já foi aprovada. Use remover."
+msgstr ""
+
+msgid "A entrada deste aluno ainda está pendente. Use recusar."
+msgstr ""
+
+msgid "Só o administrador muda a turma de um aluno."
+msgstr ""
+
+msgid "A turma escolhida está arquivada."
+msgstr ""
+
+msgid "O aluno já está nesta turma."
+msgstr ""
+
+msgid "Esta conta não pode ser excluída por aqui."
+msgstr ""
+
+msgid "Administração"
+msgstr ""
+
+#, python-format
+msgid "%(n)s professor aguardando aprovação"
+msgid_plural "%(n)s professores aguardando aprovação"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Alunos e troca de turma"
+msgstr ""
+
+msgid "Administração do Django (campi, auditoria e MFA)"
+msgstr ""
+
+msgid "Sua turma"
+msgstr ""
+
+msgid "(arquivada)"
+msgstr ""
+
+msgid "Seu pedido de entrada está aguardando a aprovação do professor."
+msgstr ""
+
+msgid "Você ainda não está em nenhuma turma."
+msgstr ""
+
+msgid "Escolher outra turma"
+msgstr ""
+
+msgid "Entrar numa turma"
+msgstr ""
+
+msgid "Sua conta"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Senha"
+msgstr ""
+
+msgid "Excluir conta"
+msgstr ""
+
+msgid "Suas turmas"
+msgstr ""
+
+#, python-format
+msgid "%(n)s pedido de entrada aguardando sua decisão."
+msgid_plural "%(n)s pedidos de entrada aguardando sua decisão."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Nenhuma turma ativa."
+msgstr ""
+
+msgid "Criar turma"
+msgstr ""
+
+msgid "Todas as turmas, inclusive arquivadas"
+msgstr ""
+
+msgid "Alterar turma"
+msgstr ""
+
+#, python-format
+msgid "Alterar a turma de %(nome)s"
+msgstr ""
+
+msgid "nenhuma"
+msgstr ""
+
+#, python-format
+msgid "Turma atual: %(nome)s."
+msgstr ""
+
+msgid "A entrada na turma nova precisa da aprovação do professor dela. A mudança é registrada na auditoria."
+msgstr ""
+
+msgid "Alunos"
+msgstr ""
+
+msgid "Buscar por nome, email ou matrícula"
+msgstr ""
+
+msgid "Buscar"
+msgstr ""
+
+msgid "Nome"
+msgstr ""
+
+msgid "Turma"
+msgstr ""
+
+msgid "Ações"
+msgstr ""
+
+msgid "(pendente)"
+msgstr ""
+
+#, python-format
+msgid "de %(nome)s"
+msgstr ""
+
+msgid "Nenhum aluno encontrado."
+msgstr ""
+
+msgid "Páginas"
+msgstr ""
+
+msgid "Anterior"
+msgstr ""
+
+#, python-format
+msgid "Página %(number)s de %(num_pages)s"
+msgstr ""
+
+msgid "Próxima"
+msgstr ""
+
+msgid "Excluir sua conta"
+msgstr ""
+
+msgid "Sua conta, suas redações, as correções e as notas são apagadas na hora. Isso não pode ser desfeito."
+msgstr ""
+
+msgid "Seus dados pessoais são apagados e a conta é desativada. Suas turmas são arquivadas; as atividades e correções continuam no sistema, sem o seu nome."
+msgstr ""
+
+msgid "Excluir minha conta"
+msgstr ""
+
+msgid "Painel"
+msgstr ""
+
+#, python-format
+msgid "Olá, %(nome)s"
+msgstr ""
+
+msgid "Seu cadastro de professor está aguardando a aprovação do administrador."
+msgstr ""
+
+msgid "Digite o código que o professor passou. Você entra na turma depois que o professor aprovar o pedido."
+msgstr ""
+
+msgid "Pedir entrada"
+msgstr ""
+
+msgid "Professores aguardando aprovação"
+msgstr ""
+
+msgid "Confirme pelo SIAPE ou por outro canal que a pessoa é professora antes de aprovar. A recusa desativa a conta e encerra as sessões dela."
+msgstr ""
+
+msgid "Professores pendentes"
+msgstr ""
+
+msgid "SIAPE"
+msgstr ""
+
+msgid "Cadastro"
+msgstr ""
+
+#, python-format
+msgid "Aprovar %(nome)s"
+msgstr ""
+
+msgid "Aprovar"
+msgstr ""
+
+#, python-format
+msgid "Recusar %(nome)s"
+msgstr ""
+
+msgid "Recusar"
+msgstr ""
+
+msgid "Nenhum professor aguardando aprovação."
+msgstr ""
+
+msgid "Termos de uso e privacidade"
+msgstr ""
+
+msgid "Termos de uso e política de privacidade"
+msgstr ""
+
+#, python-format
+msgid "Versão %(versao)s. Texto provisório, em linguagem simples, até a versão final (ADR 0020)."
+msgstr ""
+
+msgid "Quem pode usar"
+msgstr ""
+
+msgid "Alunos com 12 anos ou mais e professores. O professor só usa o sistema depois que o administrador aprova o cadastro. O aluno só entra numa turma depois que o professor da turma aprova."
+msgstr ""
+
+msgid "O que guardamos"
+msgstr ""
+
+msgid "Nome, email, matrícula ou SIAPE, a turma e as redações que você envia. Não pedimos data de nascimento. Não há anúncios, rankings públicos nem perfis públicos. Sua redação só é vista por você e pelo professor da sua turma."
+msgstr ""
+
+msgid "Seus direitos"
+msgstr ""
+
+msgid "Você pode excluir sua conta a qualquer momento, pelo painel. A conta de aluno é apagada com as redações e as correções. Responsáveis podem pedir acesso aos dados ou a exclusão pelo canal de contato."
+msgstr ""
+
+msgid "Arquivar turma"
+msgstr ""
+
+msgid "Excluir turma"
+msgstr ""
+
+#, python-format
+msgid "Arquivar %(nome)s?"
+msgstr ""
+
+#, python-format
+msgid "Excluir %(nome)s?"
+msgstr ""
+
+msgid "A turma arquivada não recebe novos alunos e não pode ser editada. Os pedidos de entrada pendentes são recusados. Os alunos aprovados continuam ligados a ela e podem escolher outra turma."
+msgstr ""
+
+msgid "A exclusão não pode ser desfeita. Só é possível excluir uma turma sem alunos e sem pedidos; nos outros casos, arquive."
+msgstr ""
+
+msgid "Sim, arquivar"
+msgstr ""
+
+msgid "Campus"
+msgstr ""
+
+#, python-format
+msgid "Arquivada em %(arquivada_em)s"
+msgstr ""
+
+msgid "Ativa"
+msgstr ""
+
+msgid "Código de entrada"
+msgstr ""
+
+msgid "(passe aos alunos)"
+msgstr ""
+
+msgid "Arquivar"
+msgstr ""
+
+msgid "Pedidos de entrada"
+msgstr ""
+
+msgid "não informada"
+msgstr ""
+
+#, python-format
+msgid "(matrícula %(matricula)s)"
+msgstr ""
+
+msgid "Nenhum pedido pendente."
+msgstr ""
+
+#, python-format
+msgid "Remover %(nome)s"
+msgstr ""
+
+msgid "Remover"
+msgstr ""
+
+msgid "Nenhum aluno aprovado."
+msgstr ""
+
+msgid "Editar turma"
+msgstr ""
+
+msgid "Nova turma"
+msgstr ""
+
+#, python-format
+msgid "Editar %(nome)s"
+msgstr ""
+
+msgid "Turmas do professor"
+msgstr ""
+
+msgid "Arquivada"
+msgstr ""
+
+msgid "Nenhuma turma ainda."
+msgstr ""
+
+msgid "Turma criada. Passe o código de entrada aos alunos."
+msgstr ""
+
+msgid "Turma atualizada."
+msgstr ""
+
+msgid "Turma arquivada."
+msgstr ""
+
+msgid "Turma excluída."
+msgstr ""
+
+msgid "Entrada aprovada."
+msgstr ""
+
+msgid "Entrada recusada."
+msgstr ""
+
+msgid "Aluno removido da turma."
+msgstr ""
+
+msgid "Pedido enviado. Aguarde a aprovação do professor."
+msgstr ""
+
+#, python-format
+msgid "%(nome)s foi aprovado como professor."
+msgstr ""
+
+#, python-format
+msgid "O cadastro de %(nome)s foi recusado."
+msgstr ""
+
+msgid "Turma alterada. A entrada aguarda o professor da turma."
+msgstr ""
+
+msgid "Sua conta foi excluída."
+msgstr ""
+
+msgid "Correção"
+msgstr ""
+
+msgid "Sem nota"
+msgstr ""
+
+msgid "Competência 1: norma escrita"
+msgstr ""
+
+msgid "Competência 2: compreensão da proposta"
+msgstr ""
+
+msgid "Competência 3: seleção e organização dos argumentos"
+msgstr ""
+
+msgid "Competência 4: coesão"
+msgstr ""
+
+msgid "Competência 5: proposta de intervenção"
+msgstr ""
+
+msgid "Tipo"
+msgstr ""
+
+msgid "Comentário (opcional)"
+msgstr ""
+
+msgid "Trecho"
+msgstr ""
+
+msgid "Selecione o trecho na redação ou digite-o aqui, como está escrito."
+msgstr ""
+
+msgid "Ocorrência"
+msgstr ""
+
+msgid "Se o trecho aparece mais de uma vez: 1 para a primeira, 2 para a segunda…"
+msgstr ""
+
+msgid "Página"
+msgstr ""
+
+msgid "Esquerda (%)"
+msgstr ""
+
+msgid "Topo (%)"
+msgstr ""
+
+msgid "Largura (%)"
+msgstr ""
+
+msgid "Altura (%)"
+msgstr ""
+
+msgid "Selecione ou digite o trecho a marcar."
+msgstr ""
+
+msgid "Esse trecho não aparece na redação."
+msgstr ""
+
+msgid "Marque a área na página ou preencha os cinco campos."
+msgstr ""
+
+msgid "Comentário geral"
+msgstr ""
+
+msgid "código"
+msgstr ""
+
+msgid "sigla"
+msgstr ""
+
+msgid "cor"
+msgstr ""
+
+msgid "estilo"
+msgstr ""
+
+msgid "tipo de marcador"
+msgstr ""
+
+msgid "tipos de marcador"
+msgstr ""
+
+msgid "redação"
+msgstr ""
+
+msgid "competência 1"
+msgstr ""
+
+msgid "competência 2"
+msgstr ""
+
+msgid "competência 3"
+msgstr ""
+
+msgid "competência 4"
+msgstr ""
+
+msgid "competência 5"
+msgstr ""
+
+msgid "nota final"
+msgstr ""
+
+msgid "comentário geral"
+msgstr ""
+
+msgid "concluída em"
+msgstr ""
+
+msgid "criada em"
+msgstr ""
+
+msgid "atualizada em"
+msgstr ""
+
+msgid "correção"
+msgstr ""
+
+msgid "correções"
+msgstr ""
+
+msgid "tipo"
+msgstr ""
+
+msgid "comentário"
+msgstr ""
+
+msgid "fim"
+msgstr ""
+
+msgid "página"
+msgstr ""
+
+msgid "x"
+msgstr ""
+
+msgid "y"
+msgstr ""
+
+msgid "largura"
+msgstr ""
+
+msgid "altura"
+msgstr ""
+
+msgid "grupo"
+msgstr ""
+
+msgid "marcador"
+msgstr ""
+
+msgid "marcadores"
+msgstr ""
+
+#, python-format
+msgid "A correção fica disponível depois do prazo da atividade (%(prazo)s)."
+msgstr ""
+
+msgid "Só o professor da turma corrige esta redação."
+msgstr ""
+
+msgid "A correção está concluída. Reabra para ajustar."
+msgstr ""
+
+#, python-format
+msgid "O comentário passa de %(limite)s caracteres."
+msgstr ""
+
+msgid "Esta redação foi enviada em PDF: marque uma área da página."
+msgstr ""
+
+msgid "Selecione um trecho do texto da redação."
+msgstr ""
+
+msgid "Selecione um trecho com alguma palavra."
+msgstr ""
+
+msgid "Esta redação foi enviada em texto: marque um trecho."
+msgstr ""
+
+msgid "Essa página não existe no PDF."
+msgstr ""
+
+msgid "Marque uma área dentro da página."
+msgstr ""
+
+msgid "Cada competência vale 0, 40, 80, 120, 160 ou 200."
+msgstr ""
+
+msgid "Dê a nota das cinco competências antes de concluir."
+msgstr ""
+
+#, python-format
+msgid "Marcadores (%(marcadores)s)"
+msgstr ""
+
+msgid "no trecho"
+msgstr ""
+
+#, python-format
+msgid "na página %(pagina)s"
+msgstr ""
+
+msgid "todas as ocorrências"
+msgstr ""
+
+#, python-format
+msgid "o marcador %(numero)s"
+msgstr ""
+
+msgid "Nenhum marcador."
+msgstr ""
+
+#, python-format
+msgid "Página %(pagina)s de %(total)s, com %(n)s área marcada"
+msgid_plural "Página %(pagina)s de %(total)s, com %(n)s áreas marcadas"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Página %(pagina)s de %(total)s"
+msgstr ""
+
+#, python-format
+msgid "Marcador %(numero)s: %(nome)s"
+msgstr ""
+
+msgid "Não foi possível mostrar o PDF aqui. Baixe o arquivo para ver."
+msgstr ""
+
+msgid "Para ver as páginas aqui, o navegador precisa de JavaScript. Você pode baixar o PDF."
+msgstr ""
+
+msgid "Notas por competência"
+msgstr ""
+
+msgid "Competência"
+msgstr ""
+
+msgid "Nota"
+msgstr ""
+
+msgid "Nota final"
+msgstr ""
+
+#, python-format
+msgid "(marcador %(numero)s: %(nome)s)"
+msgstr ""
+
+#, python-format
+msgid "Corrigir: %(nome)s"
+msgstr ""
+
+msgid "Redações recebidas"
+msgstr ""
+
+msgid "Corrigir redação"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Correção concluída"
+msgstr ""
+
+msgid "O aluno já vê o resultado. Para ajustar marcadores ou notas, reabra a correção."
+msgstr ""
+
+msgid "Reabrir para ajustar"
+msgstr ""
+
+msgid "Ver como o aluno vê"
+msgstr ""
+
+msgid "Ainda não corrigida"
+msgstr ""
+
+msgid "O primeiro marcador ou a primeira nota inicia a correção. A partir daí, o aluno não pode mais trocar o envio."
+msgstr ""
+
+msgid "Redação"
+msgstr ""
+
+msgid "Baixar o PDF"
+msgstr ""
+
+#, python-brace-format
+msgid "“{trecho}” aparece {n} vezes na redação."
+msgstr ""
+
+msgid "Novo marcador"
+msgstr ""
+
+msgid "Área"
+msgstr ""
+
+msgid "Arraste sobre a página para marcar, ou preencha os campos."
+msgstr ""
+
+msgid "Em “Repetição”, todas as ocorrências da palavra são marcadas juntas."
+msgstr ""
+
+msgid "Marcar"
+msgstr ""
+
+msgid "Notas"
+msgstr ""
+
+msgid "Nota final:"
+msgstr ""
+
+msgid "Salvar rascunho"
+msgstr ""
+
+msgid "Concluir correção"
+msgstr ""
+
+msgid "Concluir exige as cinco notas. O aluno só vê a correção depois de concluída."
+msgstr ""
+
+#, python-format
+msgid "Correção: %(tema)s"
+msgstr ""
+
+msgid "Correção da redação"
+msgstr ""
+
+msgid "Corrigida em"
+msgstr ""
+
+msgid "Rascunho"
+msgstr ""
+
+msgid "O aluno ainda não vê esta correção."
+msgstr ""
+
+msgid "Redação marcada"
+msgstr ""
+
+msgid "Baixar o PDF com as marcações"
+msgstr ""
+
+#, python-format
+msgid "%(n)s ocorrência marcada."
+msgid_plural "%(n)s ocorrências marcadas."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Marcador adicionado."
+msgstr ""
+
+#, python-format
+msgid "Marcador removido."
+msgid_plural "%(n)s marcadores removidos."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Correção concluída. O aluno já pode ver o resultado."
+msgstr ""
+
+msgid "Notas salvas."
+msgstr ""
+
+msgid "Só uma correção concluída pode ser reaberta."
+msgstr ""
+
+msgid "Correção reaberta. O aluno deixa de ver o resultado até você concluir."
+msgstr ""
+
+msgid "Confira os dados."
+msgstr ""
+
+msgid "Núcleo"
+msgstr ""
+
+msgid "Login"
+msgstr ""
+
+msgid "Falha de login"
+msgstr ""
+
+msgid "MFA ativado"
+msgstr ""
+
+msgid "MFA desativado"
+msgstr ""
+
+msgid "Códigos de recuperação regenerados"
+msgstr ""
+
+msgid "Falha no MFA"
+msgstr ""
+
+msgid "Administrador criado"
+msgstr ""
+
+msgid "Professor aprovado"
+msgstr ""
+
+msgid "Professor recusado"
+msgstr ""
+
+msgid "Entrada na turma solicitada"
+msgstr ""
+
+msgid "Entrada na turma aprovada"
+msgstr ""
+
+msgid "Entrada na turma recusada"
+msgstr ""
+
+msgid "Aluno removido da turma"
+msgstr ""
+
+msgid "Turma do aluno alterada"
+msgstr ""
+
+msgid "Conta excluída"
+msgstr ""
+
+msgid "Prazo da atividade alterado"
+msgstr ""
+
+msgid "Redação aberta pelo professor"
+msgstr ""
+
+msgid "PDF da redação baixado"
+msgstr ""
+
+msgid "Nota da redação alterada"
+msgstr ""
+
+msgid "id do ator"
+msgstr ""
+
+msgid "tipo do alvo"
+msgstr ""
+
+msgid "id do alvo"
+msgstr ""
+
+msgid "dados (só ids)"
+msgstr ""
+
+msgid "evento de auditoria"
+msgstr ""
+
+msgid "eventos de auditoria"
+msgstr ""
+
+msgid "Escriba"
+msgstr ""
+
+msgid "Plataforma de apoio à correção de redações. Em construção."
+msgstr ""
+
+msgid "Redações"
+msgstr ""
+
+msgid "Como você vai enviar"
+msgstr ""
+
+msgid "Escrever aqui"
+msgstr ""
+
+msgid "Enviar um PDF"
+msgstr ""
+
+msgid "Texto da redação"
+msgstr ""
+
+#, python-brace-format
+msgid "Até {limite} caracteres."
+msgstr ""
+
+msgid "Arquivo PDF"
+msgstr ""
+
+msgid "Até 10 MB e 10 páginas, sem senha. Um PDF novo substitui o anterior."
+msgstr ""
+
+msgid "Escolha o arquivo PDF."
+msgstr ""
+
+msgid "Escreva a redação antes de enviar."
+msgstr ""
+
+msgid "PDF"
+msgstr ""
+
+msgid "Aguardando correção"
+msgstr ""
+
+msgid "Em correção"
+msgstr ""
+
+msgid "Corrigida"
+msgstr ""
+
+msgid "aluno"
+msgstr ""
+
+msgid "formato"
+msgstr ""
+
+msgid "arquivo do PDF"
+msgstr ""
+
+msgid "tamanho do PDF (bytes)"
+msgstr ""
+
+msgid "páginas do PDF"
+msgstr ""
+
+msgid "hash SHA-256 do conteúdo"
+msgstr ""
+
+msgid "status"
+msgstr ""
+
+msgid "primeiro envio em"
+msgstr ""
+
+msgid "enviado em"
+msgstr ""
+
+msgid "redações"
+msgstr ""
+
+msgid "O arquivo não é um PDF válido."
+msgstr ""
+
+#, python-format
+msgid "O PDF passa de %(limite)s páginas."
+msgstr ""
+
+msgid "O PDF está protegido por senha. Envie uma versão sem senha."
+msgstr ""
+
+msgid "Não foi possível ler o PDF."
+msgstr ""
+
+msgid "O PDF passa de 10 MB. Envie um arquivo menor."
+msgstr ""
+
+msgid "O PDF demorou demais para ser processado. Tente outro arquivo."
+msgstr ""
+
+msgid "Não foi possível gerar o PDF com as marcações."
+msgstr ""
+
+#, python-format
+msgid "A redação passa de %(limite)s caracteres."
+msgstr ""
+
+msgid "Envie a redação como texto ou como PDF, um dos dois."
+msgstr ""
+
+msgid "Esta atividade não é da sua turma."
+msgstr ""
+
+msgid "Só aluno aprovado numa turma envia redações."
+msgstr ""
+
+msgid "O prazo desta atividade terminou. O envio não foi aceito."
+msgstr ""
+
+msgid "A correção desta redação já começou. Ela não pode mais ser alterada."
+msgstr ""
+
+msgid "A redação não está no estado esperado para esta ação."
+msgstr ""
+
+msgid "Encerrada em"
+msgstr ""
+
+#, python-format
+msgid "Primeiro envio em %(primeiro_envio_em)s"
+msgstr ""
+
+msgid "Editar envio"
+msgstr ""
+
+msgid "Enviar"
+msgstr ""
+
+msgid "Ver redação"
+msgstr ""
+
+msgid "Não enviada"
+msgstr ""
+
+msgid "Enviar redação"
+msgstr ""
+
+msgid "Tema:"
+msgstr ""
+
+#, python-format
+msgid "Prazo: %(prazo_em)s."
+msgstr ""
+
+msgid "Ver os textos motivadores"
+msgstr ""
+
+#, python-format
+msgid "Primeiro envio em %(primeiro_envio_em)s; último em %(enviado_em)s"
+msgstr ""
+
+msgid ", em PDF"
+msgstr ""
+
+msgid ". O novo envio substitui o anterior."
+msgstr ""
+
+msgid "Suas atividades"
+msgstr ""
+
+msgid "As atividades aparecem aqui depois que o professor aprovar sua entrada na turma."
+msgstr ""
+
+msgid "Abertas"
+msgstr ""
+
+msgid "Nenhuma atividade aberta."
+msgstr ""
+
+msgid "Encerradas"
+msgstr ""
+
+msgid "Nenhuma atividade encerrada."
+msgstr ""
+
+msgid "Suas redações"
+msgstr ""
+
+msgid "Redações enviadas, com o status de cada uma"
+msgstr ""
+
+msgid "Atividade"
+msgstr ""
+
+msgid "Último envio"
+msgstr ""
+
+msgid "Primeiro envio"
+msgstr ""
+
+msgid "Ver a correção"
+msgstr ""
+
+msgid "Você ainda não enviou nenhuma redação."
+msgstr ""
+
+#, python-format
+msgid "Redação: %(tema)s"
+msgstr ""
+
+#, python-format
+msgid "Correção disponível após o prazo (%(prazo_em)s)."
+msgstr ""
+
+msgid "Abrir a correção"
+msgstr ""
+
+#, python-format
+msgid "Enviada em PDF, com %(n)s página (%(tamanho)s)."
+msgid_plural "Enviada em PDF, com %(n)s páginas (%(tamanho)s)."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Todas"
+msgstr ""
+
+msgid "Filtrar"
+msgstr ""
+
+msgid "Redações das suas turmas"
+msgstr ""
+
+#, python-format
+msgid "na atividade %(tema)s"
+msgstr ""
+
+msgid "Nenhuma redação recebida."
+msgstr ""
+
+msgid "Redação enviada."
+msgstr ""
+
+msgid "Acesso negado"
+msgstr ""
+
+msgid "Você não pode fazer isso"
+msgstr ""
+
+msgid "Ação indisponível"
+msgstr ""
+
+msgid "Seu perfil não tem permissão para esta página."
+msgstr ""
+
+msgid "Voltar ao painel"
+msgstr ""
+
+msgid "· Escriba"
+msgstr ""
+
+msgid "Pular para o conteúdo"
+msgstr ""
+
+msgid "Navegação principal"
+msgstr ""
+
+msgid "Verificação em duas etapas"
+msgstr ""
+
+msgid "Sair"
+msgstr ""
+
+msgid "Entrar"
+msgstr ""
+
+msgid "Criar conta"
+msgstr ""
+
+msgid "Escriba · software livre sob a licença MIT ·"
+msgstr ""
+
+msgid "Termos e privacidade"
+msgstr ""

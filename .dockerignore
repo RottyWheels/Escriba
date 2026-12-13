@@ -15,3 +15,4 @@ staticfiles
 src/escriba/static/css/app.css
 **/__pycache__
 node_modules
+**/*.mo
