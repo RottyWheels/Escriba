@@ -33,6 +33,11 @@ WORKDIR /app
 # ------------------------------------------------------------------- dev
 FROM base AS dev
 
+# gettext: makemessages gera o catálogo de mensagens (ADR 0025). Só no desenvolvimento.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gettext \
+    && rm -rf /var/lib/apt/lists/*
+
 USER escriba
 
 # Dependências primeiro, para aproveitar o cache das camadas.

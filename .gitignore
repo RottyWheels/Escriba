@@ -47,3 +47,6 @@ playwright-report/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Catálogos compilados do gettext (gerados a partir do .po)
+*.mo

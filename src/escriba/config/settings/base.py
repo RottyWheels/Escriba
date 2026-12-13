@@ -150,6 +150,8 @@ SECURE_CSP_REPORT_ONLY = {
 LANGUAGE_CODE = "pt-br"
 TIME_ZONE = "America/Bahia"
 USE_I18N = True
+# Catálogo de mensagens do projeto (ADR 0025): o texto-fonte é o português do Brasil.
+LOCALE_PATHS = [PACKAGE_DIR / "locale"]
 USE_TZ = True
 
 # ----------------------------------------------------------------- cache
