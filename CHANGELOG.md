@@ -9,6 +9,16 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 13/12/2026 — testes ponta a ponta com acessibilidade
+
+#### Adicionado
+- Cinco testes E2E com Playwright e axe-core (WCAG 2.1 A e AA), em `e2e/`, com o serviço
+  `e2e` do compose (perfil `e2e`) e um job próprio no CI (ADR 0016).
+
+#### Corrigido
+- O rótulo "Comentário geral" da tela de correção apontava para o comentário do marcador.
+- O 404 passa a usar o layout do Escriba, em português.
+
 ### 13/12/2026 — prazos do canal de denúncia e README
 
 #### Alterado

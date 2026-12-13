@@ -2,6 +2,7 @@
 #
 #   docker compose up --build       # banco, aplicação (http://localhost:8000) e Tailwind
 #   docker compose run --rm web pytest
+#   docker compose --profile e2e run --rm e2e   # testes ponta a ponta
 #   docker compose down             # para (os dados ficam no volume)
 #   docker compose down -v          # para e APAGA os dados
 #
@@ -59,6 +60,26 @@ services:
     command: python scripts/tailwind.py watch
     environment:
       TAILWIND_POLL: "1"
+
+  # Testes ponta a ponta (ADR 0016), só com o perfil e2e:
+  #   docker compose --profile e2e run --rm e2e
+  # O servidor de teste do pytest-django sobe dentro do próprio contêiner, com o banco
+  # de teste; o CSS é gerado antes, porque o serviço tailwind pode não estar rodando.
+  e2e:
+    <<: *app
+    build:
+      context: .
+      target: e2e
+    image: escriba-e2e
+    profiles: ["e2e"]
+    command: sh -c "python scripts/tailwind.py build && pytest e2e"
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-escriba}:${POSTGRES_PASSWORD:-escriba}@db:5432/${POSTGRES_DB:-escriba}
+    # O Chromium usa a memória compartilhada; o padrão de 64 MB do Docker é pouco.
+    shm_size: 1gb
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   db-dados:

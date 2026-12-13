@@ -1,0 +1,136 @@
+"""Correção de redação em texto (só pelo teclado) e em PDF, e o resultado do aluno (RF20 a RF30)."""
+
+import re
+
+import pytest
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
+from playwright.sync_api import expect
+from tests import pdfs
+from tests.fabricas import (
+    SENHA,
+    criar_aluno,
+    criar_atividade,
+    criar_professor,
+    criar_redacao,
+    criar_turma,
+    encerrar_prazo,
+)
+
+from .conftest import criar_com_totp, entrar, sair, verificar_acessibilidade
+
+pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
+
+PAGINAS_DESENHADAS = "() => document.querySelector(\"[data-pagina='2'] canvas\").width !== 300"
+
+TEXTO = (
+    "A leitura forma cidadãos críticos. Sem leitura, a escola perde força.\n"
+    "Por isso, o governo deve investir em bibliotecas."
+)
+
+
+def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
+    page = site.page
+    professor, segredo = criar_com_totp(criar_professor, nome="Paula Professora")
+    turma = criar_turma(professor)
+    aluno = criar_aluno(turma, nome="Ana Aluna")
+    em_texto = criar_redacao(
+        aluno, criar_atividade(professor, turmas=[turma], tema="Leitura"), texto=TEXTO
+    )
+    nome_pdf = default_storage.save("redacoes/e2e.pdf", ContentFile(pdfs.simples(2)))
+    em_pdf = criar_redacao(
+        aluno,
+        criar_atividade(professor, turmas=[turma], tema="Cultura digital"),
+        formato="pdf",
+        pdf_nome=nome_pdf,
+        pdf_tamanho=1,
+        pdf_paginas=2,
+    )
+    encerrar_prazo(em_texto.atividade)
+    encerrar_prazo(em_pdf.atividade)
+
+    entrar(site, professor.email, SENHA, segredo)
+    site("/redacoes/")
+    verificar_acessibilidade(page, "redações recebidas")
+    site(f"/redacoes/{em_texto.pk}/correcao/")
+    verificar_acessibilidade(page, "corrigir texto")
+
+    # Marcador no texto só pelo teclado (ADR 0016): sem mouse e sem seleção
+    page.get_by_label("Tipo").focus()
+    page.keyboard.press("ArrowDown")  # Gramática
+    page.keyboard.press("Tab")
+    expect(page.get_by_label("Trecho")).to_be_focused()
+    page.keyboard.type("Sem leitura")
+    page.keyboard.press("Tab")
+    expect(page.get_by_label("Ocorrência")).to_be_focused()
+    page.keyboard.press("Tab")
+    page.keyboard.type("Use vírgula depois do adjunto.")
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("button", name="Marcar")).to_be_focused()
+    page.keyboard.press("Enter")
+    marcadores = page.get_by_role("region", name="Marcadores (1)")
+    expect(marcadores).to_be_visible()
+    # RNF12: o tipo aparece por extenso e pela sigla, não só pela cor
+    expect(marcadores.get_by_role("listitem")).to_contain_text("Gramática")
+    expect(marcadores.get_by_role("listitem")).to_contain_text("Sem leitura")
+    verificar_acessibilidade(page, "corrigir texto com marcador")
+
+    # Notas das cinco competências, comentário geral e conclusão
+    notas = page.get_by_role("region", name="Notas")
+    for competencia, nota in zip(range(1, 6), ["160", "120", "160", "200", "120"], strict=True):
+        notas.get_by_label(f"Competência {competencia}:").select_option(nota)
+    expect(notas.get_by_role("status")).to_have_text("760")
+    page.get_by_role("textbox", name="Comentário geral", exact=True).fill(
+        "Bom texto. Cuide da vírgula."
+    )
+    page.get_by_role("button", name="Concluir correção").click()
+    expect(page.get_by_text("Correção concluída. O aluno já pode ver o resultado.")).to_be_visible()
+    verificar_acessibilidade(page, "correção concluída")
+
+    # PDF: o PDF.js desenha as páginas e o professor arrasta sobre a primeira
+    site(f"/redacoes/{em_pdf.pk}/correcao/")
+    pagina = page.locator("[data-pagina='1'] canvas")
+    expect(pagina).to_be_visible()
+    # O arrasto da página 1 vale depois que ela é desenhada. A página 2 só ganha tamanho
+    # (o canvas nasce com 300 px) depois disso.
+    page.wait_for_function(PAGINAS_DESENHADAS)
+    verificar_acessibilidade(page, "corrigir PDF")
+    caixa = pagina.bounding_box()
+    page.mouse.move(caixa["x"] + caixa["width"] * 0.1, caixa["y"] + caixa["height"] * 0.1)
+    page.mouse.down()
+    page.mouse.move(caixa["x"] + caixa["width"] * 0.5, caixa["y"] + caixa["height"] * 0.2, steps=5)
+    page.mouse.up()
+    expect(page.get_by_label("Página")).to_have_value("1")
+    expect(page.get_by_label("Largura (%)")).not_to_have_value("")
+    page.get_by_label("Tipo").select_option(label="Argumentação")
+    page.get_by_label("Comentário (opcional)").fill("Desenvolva o argumento.")
+    page.get_by_role("button", name="Marcar").click()
+    expect(page.get_by_role("region", name="Marcadores (1)")).to_contain_text("Argumentação")
+    expect(page.locator("[data-pagina='1'] .area-pdf")).to_have_count(1)
+    verificar_acessibilidade(page, "corrigir PDF com marcador")
+    notas = page.get_by_role("region", name="Notas")
+    for competencia in range(1, 6):
+        notas.get_by_label(f"Competência {competencia}:").select_option("200")
+    page.get_by_role("button", name="Concluir correção").click()
+    expect(page.get_by_text("Correção concluída. O aluno já pode ver o resultado.")).to_be_visible()
+    sair(site)
+
+    # O aluno vê os dois resultados
+    entrar(site, aluno.email, SENHA)
+    site("/minhas-redacoes/")
+    verificar_acessibilidade(page, "minhas redações corrigidas")
+    page.get_by_role("row", name=re.compile("^Leitura")).get_by_role(
+        "link", name="Ver a correção"
+    ).click()
+    expect(page.get_by_text("760")).to_be_visible()
+    expect(page.get_by_text("Bom texto. Cuide da vírgula.")).to_be_visible()
+    expect(page.get_by_role("region", name="Marcadores (1)")).to_contain_text("Gramática")
+    # RNF12: na folha, o trecho marcado leva o número e a sigla, além da cor
+    expect(page.locator("[data-folha] .selo-c").first).to_have_text(re.compile(r"^1 [A-Z]+$"))
+    expect(page.get_by_role("link", name="Denunciar esta correção")).to_be_visible()
+    verificar_acessibilidade(page, "resultado em texto")
+    site(f"/redacoes/{em_pdf.pk}/resultado/")
+    expect(page.get_by_text("1000")).to_be_visible()
+    expect(page.locator("[data-pagina='1'] .area-pdf")).to_have_count(1)
+    page.wait_for_function(PAGINAS_DESENHADAS)
+    verificar_acessibilidade(page, "resultado em PDF")

@@ -2,6 +2,7 @@
 # Imagem do Escriba (ADR 0019): Python 3.13, uv e um usuário sem privilégios.
 #
 #   dev   -> desenvolvimento (compose.yaml): dependências de dev, código montado do host
+#   e2e   -> testes ponta a ponta: dev mais Playwright, Chromium e axe-core
 #   prod  -> produção: só dependências de runtime, CSS gerado e gunicorn
 #
 # A imagem base é fixada por digest; o Dependabot atualiza.
@@ -62,6 +63,32 @@ FROM dev AS assets
 RUN python scripts/tailwind.py build
 # Compila o catálogo de mensagens (.po -> .mo); o .mo não vai para o Git.
 RUN cd src/escriba && django-admin compilemessages
+
+# ------------------------------------------------------------------- e2e
+# Testes ponta a ponta (ADR 0016): o dev mais o Playwright com o Chromium e o axe-core.
+# Fica fora da imagem de produção e do compose padrão (perfil e2e).
+FROM dev AS e2e
+
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright \
+    AXE_CACHE=/opt/axe
+
+RUN uv sync --locked --group e2e
+
+USER root
+# Só o Chromium headless e as bibliotecas do sistema de que ele precisa. O Node.js
+# embutido no Playwright precisa da libatomic, que a imagem slim não traz.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && playwright install --with-deps --only-shell chromium \
+    && rm -rf /var/lib/apt/lists/* \
+    && install -d -o escriba -g escriba /opt/axe \
+    && chmod -R a+rX /opt/ms-playwright
+USER escriba
+
+COPY --chown=escriba:escriba scripts/axe.py scripts/axe.py
+RUN python scripts/axe.py
+
+CMD ["pytest", "e2e"]
 
 # ------------------------------------------------------------------ prod
 FROM base AS prod

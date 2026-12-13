@@ -53,5 +53,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0024](0024-decisoes-do-modulo-de-correcao.md) | Decisões de implementação do módulo de correção aprovadas pelo Edwu: tipos de marcador, rascunho e conclusão, auditoria, PDF.js e Vitest, e riscos aceitos |
 | [0025](0025-mensagens-e-i18n.md) | Texto para o usuário gerado no backend com o i18n do Django (gettext, `{% translate %}` e catálogo `.po`), JavaScript recebendo o texto do servidor e código estável em cada erro de regra |
 | [0026](0026-decisoes-do-canal-de-denuncia.md) | Decisões de implementação do canal de denúncia e das páginas públicas aprovadas pelo Edwu: módulo `denuncias`, protocolo, proteção contra spam, tratamento pelo administrador, email da resposta e textos legais em rascunho |
+| [0027](0027-decisoes-dos-testes-e2e.md) | Decisões de implementação dos testes E2E aprovadas pelo Edwu: pasta `e2e/`, grupo de dependências, axe-core conferido por hash, alvo e serviço `e2e`, TOTP real, escopo do axe e job no CI |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".
