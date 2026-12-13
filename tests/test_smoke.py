@@ -53,3 +53,11 @@ def test_csp_em_modo_report_only(client):
 
 def test_paginas_publicas_so_aceitam_get(client):
     assert client.post("/").status_code == 405
+
+
+def test_pagina_nao_encontrada_em_portugues(client):
+    """O 404 usa o layout do Escriba, em português, sem dizer se o objeto existe."""
+    resposta = client.get("/nao-existe/")
+    assert resposta.status_code == 404
+    assert 'lang="pt-BR"' in resposta.text
+    assert "Página não encontrada" in resposta.text

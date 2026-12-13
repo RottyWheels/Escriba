@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 06:16-0300\n"
+"POT-Creation-Date: 2026-12-13 06:56-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1930,6 +1930,15 @@ msgid "Seu perfil não tem permissão para esta página."
 msgstr ""
 
 msgid "Voltar ao painel"
+msgstr ""
+
+msgid "Página não encontrada"
+msgstr ""
+
+msgid "Esta página não existe ou não está disponível para você."
+msgstr ""
+
+msgid "Voltar ao início"
 msgstr ""
 
 msgid "· Escriba"

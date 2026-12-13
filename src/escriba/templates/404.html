@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Página não encontrada" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Página não encontrada" %}</h1>
+  {# Não diz se o objeto existe: o 404 também cobre o que está fora do seu escopo (ADR 0017). #}
+  <p class="mt-4">{% translate "Esta página não existe ou não está disponível para você." %}</p>
+  <p class="mt-4"><a class="underline" href="{% url 'inicio' %}">{% translate "Voltar ao início" %}</a></p>
+{% endblock %}
