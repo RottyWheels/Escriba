@@ -75,3 +75,7 @@ As decisões abaixo valem como estão no código (decisão do Edwu, 2026-12-13).
 ## Revisões
 
 - 2026-12-13: a correção só começa depois do prazo da atividade (RN10), por decisão do Edwu, e a pendência "correção antes do fim do prazo" está resolvida. Antes do prazo, a tela de correção, marcar, salvar e concluir respondem 403 com a explicação, e a página da redação mostra "Correção disponível após o prazo" no lugar do botão; o professor da turma continua vendo a redação.
+- 2026-12-13: três detalhes da regra do prazo aprovados pelo Edwu como estão no código:
+  - **Prazo estendido:** se a correção já começou, o texto continua congelado. Se não há marcação, o aluno volta a poder editar até o novo prazo.
+  - **Página 403 global:** `templates/403.html` mostra a explicação quando houver uma.
+  - **"Ver como o aluno vê":** o professor atual da turma usa esse link sem checar o prazo.
