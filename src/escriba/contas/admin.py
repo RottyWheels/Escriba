@@ -9,12 +9,13 @@ from allauth.mfa.admin import AuthenticatorAdmin
 from allauth.mfa.models import Authenticator
 from django.contrib import admin
 from django.contrib.auth.models import Group
+from django.utils.translation import gettext_lazy as _
 
 from escriba.nucleo.servicos import TipoEvento, registrar_evento
 
 from .models import Campus, Turma, Usuario
 
-admin.site.site_header = "Escriba · administração"
+admin.site.site_header = _("Escriba · administração")
 admin.site.site_title = "Escriba"
 
 # Sem Group nem permissões por objeto: o perfil decide tudo (ADR 0018).

@@ -10,12 +10,13 @@ import secrets
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
 from django.db.models.functions import Lower
+from django.utils.translation import gettext_lazy as _
 
 
 class Perfil(models.TextChoices):
-    ALUNO = "aluno", "Aluno"
-    PROFESSOR = "professor", "Professor"
-    ADMINISTRADOR = "administrador", "Administrador"
+    ALUNO = "aluno", _("Aluno")
+    PROFESSOR = "professor", _("Professor")
+    ADMINISTRADOR = "administrador", _("Administrador")
 
 
 def normalizar_matricula(matricula: str | None) -> str | None:
@@ -56,16 +57,16 @@ class CampusQuerySet(models.QuerySet):
 
 
 class Campus(models.Model):
-    nome = models.CharField("nome", max_length=150, unique=True)
-    criado_em = models.DateTimeField("criado em", auto_now_add=True)
-    atualizado_em = models.DateTimeField("atualizado em", auto_now=True)
+    nome = models.CharField(_("nome"), max_length=150, unique=True)
+    criado_em = models.DateTimeField(_("criado em"), auto_now_add=True)
+    atualizado_em = models.DateTimeField(_("atualizado em"), auto_now=True)
 
     objects = CampusQuerySet.as_manager()
 
     class Meta:
         db_table = "contas_campus"
-        verbose_name = "campus"
-        verbose_name_plural = "campi"
+        verbose_name = _("campus")
+        verbose_name_plural = _("campi")
         ordering = ["nome"]
         constraints = [
             models.CheckConstraint(condition=~models.Q(nome=""), name="contas_campus_nome"),
@@ -107,35 +108,35 @@ class TurmaQuerySet(models.QuerySet):
 
 
 class Turma(models.Model):
-    nome = models.CharField("nome", max_length=100)
+    nome = models.CharField(_("nome"), max_length=100)
     campus = models.ForeignKey(
-        Campus, verbose_name="campus", on_delete=models.PROTECT, related_name="turmas"
+        Campus, verbose_name=_("campus"), on_delete=models.PROTECT, related_name="turmas"
     )
     # Só professor aprovado pode ser professor da turma. A regra olha outra linha,
     # então fica no serviço e nos testes, não num CHECK (ADR 0018).
     professor = models.ForeignKey(
         "Usuario",
-        verbose_name="professor",
+        verbose_name=_("professor"),
         on_delete=models.PROTECT,
         related_name="turmas_lecionadas",
     )
     codigo = models.CharField(
-        "código de entrada",
+        _("código de entrada"),
         max_length=TAMANHO_CODIGO,
         unique=True,
         default=gerar_codigo_turma,
         editable=False,
     )
-    arquivada_em = models.DateTimeField("arquivada em", null=True, blank=True)
-    criado_em = models.DateTimeField("criado em", auto_now_add=True)
-    atualizado_em = models.DateTimeField("atualizado em", auto_now=True)
+    arquivada_em = models.DateTimeField(_("arquivada em"), null=True, blank=True)
+    criado_em = models.DateTimeField(_("criado em"), auto_now_add=True)
+    atualizado_em = models.DateTimeField(_("atualizado em"), auto_now=True)
 
     objects = TurmaQuerySet.as_manager()
 
     class Meta:
         db_table = "contas_turma"
-        verbose_name = "turma"
-        verbose_name_plural = "turmas"
+        verbose_name = _("turma")
+        verbose_name_plural = _("turmas")
         ordering = ["nome", "id"]
         constraints = [
             models.CheckConstraint(condition=~models.Q(nome=""), name="contas_turma_nome"),
@@ -201,35 +202,39 @@ class Usuario(AbstractBaseUser):
     # Guardado sempre em minúsculas: com o CHECK abaixo, o UNIQUE do campo vale
     # como UNIQUE (lower(email)) do ADR 0018, e o Django aceita como USERNAME_FIELD.
     email = models.EmailField(
-        "email",
+        _("email"),
         max_length=254,
         unique=True,
-        error_messages={"unique": "Já existe uma conta com este email."},
+        error_messages={"unique": _("Já existe uma conta com este email.")},
     )
-    nome = models.CharField("nome", max_length=150)
-    perfil = models.CharField("perfil", max_length=20, choices=Perfil.choices, default=Perfil.ALUNO)
+    nome = models.CharField(_("nome"), max_length=150)
+    perfil = models.CharField(
+        _("perfil"), max_length=20, choices=Perfil.choices, default=Perfil.ALUNO
+    )
     matricula = models.CharField(
-        "matrícula ou SIAPE", max_length=20, null=True, blank=True, unique=True
+        _("matrícula ou SIAPE"), max_length=20, null=True, blank=True, unique=True
     )
-    is_active = models.BooleanField("ativo", default=True)
-    is_staff = models.BooleanField("acessa o admin", default=False)
-    aceitou_termos_em = models.DateTimeField("aceitou os termos em", null=True, blank=True)
-    versao_termos = models.CharField("versão dos termos", max_length=20, blank=True)
+    is_active = models.BooleanField(_("ativo"), default=True)
+    is_staff = models.BooleanField(_("acessa o admin"), default=False)
+    aceitou_termos_em = models.DateTimeField(_("aceitou os termos em"), null=True, blank=True)
+    versao_termos = models.CharField(_("versão dos termos"), max_length=20, blank=True)
     # Professor só usa o sistema depois de aprovado pelo administrador (RN15).
-    professor_aprovado_em = models.DateTimeField("professor aprovado em", null=True, blank=True)
+    professor_aprovado_em = models.DateTimeField(_("professor aprovado em"), null=True, blank=True)
     # Vínculo aluno-turma (ADR 0018 e 0020): o pedido grava a turma, e a entrada só
     # vale depois que o professor aprova (turma_aprovada_em preenchido).
     turma = models.ForeignKey(
         Turma,
-        verbose_name="turma",
+        verbose_name=_("turma"),
         null=True,
         blank=True,
         on_delete=models.PROTECT,
         related_name="alunos",
     )
-    turma_aprovada_em = models.DateTimeField("entrada na turma aprovada em", null=True, blank=True)
-    criado_em = models.DateTimeField("criado em", auto_now_add=True)
-    atualizado_em = models.DateTimeField("atualizado em", auto_now=True)
+    turma_aprovada_em = models.DateTimeField(
+        _("entrada na turma aprovada em"), null=True, blank=True
+    )
+    criado_em = models.DateTimeField(_("criado em"), auto_now_add=True)
+    atualizado_em = models.DateTimeField(_("atualizado em"), auto_now=True)
 
     objects = UsuarioManager()
 
@@ -239,8 +244,8 @@ class Usuario(AbstractBaseUser):
 
     class Meta:
         db_table = "contas_usuario"
-        verbose_name = "usuário"
-        verbose_name_plural = "usuários"
+        verbose_name = _("usuário")
+        verbose_name_plural = _("usuários")
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(email=Lower("email")),

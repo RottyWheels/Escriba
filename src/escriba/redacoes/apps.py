@@ -1,12 +1,13 @@
 """Redações: envio e edição da redação, validação de prazo."""
 
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class RedacoesConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "escriba.redacoes"
-    verbose_name = "Redações"
+    verbose_name = _("Redações")
 
     def ready(self) -> None:
         from escriba.nucleo.servicos import registrar_gancho_exclusao

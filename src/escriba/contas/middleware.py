@@ -9,6 +9,7 @@ from allauth.mfa.models import Authenticator
 from allauth.mfa.utils import is_mfa_enabled
 from django.contrib import messages
 from django.shortcuts import redirect
+from django.utils.translation import gettext as _
 
 from .models import Perfil
 
@@ -42,7 +43,9 @@ class MFAObrigatorioMiddleware:
             return None
         messages.warning(
             request,
-            "Professores e administradores precisam ativar a verificação em duas etapas "
-            "antes de continuar.",
+            _(
+                "Professores e administradores precisam ativar a verificação em duas etapas "
+                "antes de continuar."
+            ),
         )
         return redirect("mfa_activate_totp")
