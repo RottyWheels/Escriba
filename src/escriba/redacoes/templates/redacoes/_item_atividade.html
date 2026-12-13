@@ -1,0 +1,18 @@
+{% comment %}Uma atividade na lista do aluno (RF17): tema, prazo, status, primeiro envio e a ação.{% endcomment %}
+<li class="rounded border border-linha bg-folha p-4">
+  <div class="flex flex-wrap items-start justify-between gap-2">
+    <div>
+      <a class="font-semibold underline" href="{% url 'atividades:atividade_detalhe' item.atividade.pk %}">{{ item.atividade.tema }}</a>
+      <p class="text-sm text-tinta-suave">{% if aberta %}Prazo{% else %}Encerrada em{% endif %} {{ item.atividade.prazo_em|date:"d/m/Y H:i" }}</p>
+      {% if item.redacao %}<p class="text-sm text-tinta-suave">Primeiro envio em {{ item.redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</p>{% endif %}
+    </div>
+    {% include "redacoes/_status.html" with redacao=item.redacao %}
+  </div>
+  <p class="mt-2 flex flex-wrap gap-4">
+    {% if item.pode_enviar %}
+      {% url 'redacoes:enviar' item.atividade.pk as url_enviar %}
+      {% if item.redacao %}{% include "componentes/botao.html" with variante="secundario" texto="Editar envio" href=url_enviar %}{% else %}{% include "componentes/botao.html" with variante="principal" texto="Enviar" href=url_enviar %}{% endif %}
+    {% endif %}
+    {% if item.redacao %}<a class="underline" href="{% url 'redacoes:detalhe' item.redacao.pk %}">Ver redação</a>{% endif %}
+  </p>
+</li>

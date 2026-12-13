@@ -1,23 +1,28 @@
 """Matriz de autorização (ADR 0016 e 0017): perfil x view -> código HTTP.
 
 302 para o login quando anônimo; 403 para perfil sem permissão ou ação proibida;
-404 para objeto fora do escopo `visiveis_para`. Toda rota dos módulos contas e
-atividades tem de estar na matriz; o teste de test_politicas.py confere as demais.
+404 para objeto fora do escopo `visiveis_para`. Toda rota dos módulos contas,
+atividades e redacoes tem de estar na matriz; o teste de test_politicas.py confere as demais.
 """
 
 import pytest
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
 from escriba.atividades import servicos as atividades
 from escriba.atividades.urls import urlpatterns as rotas_de_atividades
 from escriba.contas.urls import urlpatterns as rotas_de_contas
+from escriba.redacoes.urls import urlpatterns as rotas_de_redacoes
 
+from . import pdfs
 from .fabricas import (
     criar_administrador,
     criar_aluno,
     criar_atividade,
     criar_professor,
+    criar_redacao,
     criar_texto,
     criar_turma,
 )
@@ -47,6 +52,12 @@ DA_TURMA = _matriz(403, professor=200, outro_professor=404)
 ACAO_NA_TURMA = _matriz(403, professor=302, outro_professor=404)
 SO_ADMIN = _matriz(403, administrador=200)
 ACAO_DO_ADMIN = _matriz(403, administrador=302)
+DE_ALUNO = _matriz(403, aluno_sem_turma=200, aluno_pendente=200, aluno=200)
+# Aluno sem turma aprovada não vê a atividade: 404.
+ENVIO = _matriz(403, aluno_sem_turma=404, aluno_pendente=404, aluno=200)
+DA_REDACAO = _matriz(
+    403, aluno_sem_turma=404, aluno_pendente=404, aluno=200, professor=200, outro_professor=404
+)
 
 # (nome da rota, argumentos a partir do cenário, método, códigos por perfil)
 MATRIZ = [
@@ -102,12 +113,14 @@ MATRIZ = [
         _matriz(403, aluno=200, professor=200, outro_professor=404),
     ),
     ("atividades:atividade_editar", lambda c: [c["atividade"].pk], "get", DA_TURMA),
-    (
-        "atividades:minhas_atividades",
-        lambda c: [],
-        "get",
-        _matriz(403, aluno_sem_turma=200, aluno_pendente=200, aluno=200),
-    ),
+    # redações (aluno: envio e lista; professor: recebidas)
+    ("redacoes:minhas_atividades", lambda c: [], "get", DE_ALUNO),
+    ("redacoes:minhas_redacoes", lambda c: [], "get", DE_ALUNO),
+    ("redacoes:enviar", lambda c: [c["atividade"].pk], "get", ENVIO),
+    ("redacoes:lista", lambda c: [], "get", SO_PROFESSOR),
+    # A redação segue o escopo: o autor e o professor da turma; o administrador, nunca.
+    ("redacoes:detalhe", lambda c: [c["redacao"].pk], "get", DA_REDACAO),
+    ("redacoes:pdf", lambda c: [c["redacao"].pk], "get", DA_REDACAO),
 ]
 
 # Objetos fora do escopo, para perfis que teriam acesso à rota.
@@ -123,6 +136,11 @@ FORA_DO_ESCOPO = [
     # atividade de outra turma, para o aluno; texto que não existe
     ("atividades:atividade_detalhe", lambda c: [c["atividade_de_outra"].pk], "aluno"),
     ("atividades:texto_detalhe", lambda c: [999_999], "professor"),
+    # redação de colega, atividade de outra turma e redação que não existe
+    ("redacoes:detalhe", lambda c: [c["redacao_de_colega"].pk], "aluno"),
+    ("redacoes:pdf", lambda c: [c["redacao_de_colega"].pk], "aluno"),
+    ("redacoes:enviar", lambda c: [c["atividade_de_outra"].pk], "aluno"),
+    ("redacoes:detalhe", lambda c: [999_999], "professor"),
 ]
 
 
@@ -139,11 +157,14 @@ def cenario(settings, tmp_path):
         imagem=SimpleUploadedFile("c.png", b"\x89PNG\r\n\x1a\n" + bytes(32)),
         imagem_descricao="Charge sobre o tema",
     )
+    aluno = criar_aluno(turma)
+    atividade = criar_atividade(professor, turmas=[turma], textos=[texto])
+    nome_do_pdf = default_storage.save("redacoes/matriz.pdf", ContentFile(pdfs.simples()))
     return {
         "anonimo": None,
         "aluno_sem_turma": criar_aluno(),
         "aluno_pendente": criar_aluno(turma, aprovado=False),
-        "aluno": criar_aluno(turma),
+        "aluno": aluno,
         "aluno_de_outra": criar_aluno(outra_turma),
         "professor_pendente": criar_professor(aprovado=False),
         "professor": professor,
@@ -152,7 +173,16 @@ def cenario(settings, tmp_path):
         "turma": turma,
         "texto": texto,
         "texto_livre": criar_texto(professor),
-        "atividade": criar_atividade(professor, turmas=[turma], textos=[texto]),
+        "atividade": atividade,
+        "redacao": criar_redacao(
+            aluno,
+            atividade,
+            formato="pdf",
+            pdf_nome=nome_do_pdf,
+            pdf_tamanho=1,
+            pdf_paginas=1,
+        ),
+        "redacao_de_colega": criar_redacao(atividade=atividade),
         "atividade_de_outra": criar_atividade(outro_professor, turmas=[outra_turma]),
     }
 
@@ -186,9 +216,13 @@ def test_acao_que_muda_estado_nao_aceita_get(entrar, cenario):
     assert cliente.get(url).status_code == 405
 
 
-def test_toda_rota_de_contas_e_atividades_esta_na_matriz():
+def test_toda_rota_de_contas_atividades_e_redacoes_esta_na_matriz():
     na_matriz = {rota for rota, *_ in MATRIZ}
-    rotas = [("contas", rotas_de_contas), ("atividades", rotas_de_atividades)]
+    rotas = [
+        ("contas", rotas_de_contas),
+        ("atividades", rotas_de_atividades),
+        ("redacoes", rotas_de_redacoes),
+    ]
     todas = {f"{modulo}:{padrao.name}" for modulo, padroes in rotas for padrao in padroes}
     faltando = todas - na_matriz
     assert faltando == set(), f"Rotas sem linha na matriz de autorização: {sorted(faltando)}"

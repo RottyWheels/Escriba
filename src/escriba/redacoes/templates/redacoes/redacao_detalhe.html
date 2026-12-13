@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block titulo %}Redação: {{ redacao.atividade.tema }}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{{ redacao.atividade.tema }}</h1>
+  <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+    {% if not e_autor %}
+      <dt class="font-semibold">Aluno</dt><dd>{{ redacao.aluno.nome }}</dd>
+      <dt class="font-semibold">Turma</dt><dd>{{ redacao.turma.nome }}</dd>
+    {% endif %}
+    <dt class="font-semibold">Status</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd>
+    <dt class="font-semibold">Primeiro envio</dt><dd>{{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</dd>
+    <dt class="font-semibold">Último envio</dt><dd>{{ redacao.enviado_em|date:"d/m/Y H:i" }}</dd>
+    <dt class="font-semibold">Prazo</dt><dd>{{ redacao.atividade.prazo_em|date:"d/m/Y H:i" }}</dd>
+  </dl>
+  {% if pode_editar %}
+    <p class="mt-4">{% url 'redacoes:enviar' redacao.atividade_id as url_enviar %}{% include "componentes/botao.html" with variante="secundario" texto="Editar envio" href=url_enviar %}</p>
+  {% endif %}
+
+  <section class="mt-6" aria-labelledby="titulo-texto">
+    <h2 id="titulo-texto" class="titulo-2">Redação</h2>
+    {% if redacao.formato == "pdf" %}
+      <p class="mt-2">Enviada em PDF, com {{ redacao.pdf_paginas }} página{{ redacao.pdf_paginas|pluralize }} ({{ redacao.pdf_tamanho|filesizeformat }}).</p>
+      <p class="mt-2">{% url 'redacoes:pdf' redacao.pk as url_pdf %}{% include "componentes/botao.html" with variante="principal" texto="Baixar o PDF" href=url_pdf %}</p>
+    {% else %}
+      <div class="redacao mt-2 whitespace-pre-wrap rounded border border-linha bg-folha p-4">{{ redacao.texto }}</div>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -305,7 +305,7 @@ def test_aluno_ve_abertas_e_encerradas_da_turma(entrar):
         prazo_em=agora + timedelta(days=2),
     )
     cliente = entrar(criar_aluno(turma))
-    pagina = cliente.get(reverse("atividades:minhas_atividades")).content.decode()
+    pagina = cliente.get(reverse("redacoes:minhas_atividades")).content.decode()
     assert "Aberta" in pagina
     assert "Encerrada" in pagina
     assert "Agendada" not in pagina
@@ -319,7 +319,7 @@ def test_aluno_pendente_ve_so_o_aviso(entrar):
     turma = criar_turma()
     criar_atividade(turma.professor, turmas=[turma], tema="Tema secreto")
     cliente = entrar(criar_aluno(turma, aprovado=False))
-    pagina = cliente.get(reverse("atividades:minhas_atividades")).content.decode()
+    pagina = cliente.get(reverse("redacoes:minhas_atividades")).content.decode()
     assert "depois que o professor aprovar" in pagina
     assert "Tema secreto" not in pagina
 

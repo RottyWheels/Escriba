@@ -17,6 +17,7 @@ urlpatterns = [
     path("contas/", include("allauth.urls")),
     path("", include("escriba.contas.urls")),
     path("", include("escriba.atividades.urls")),
+    path("", include("escriba.redacoes.urls")),
 ]
 
 # Catálogo do design system Escriba, só em desenvolvimento.
