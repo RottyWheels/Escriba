@@ -221,11 +221,14 @@ pessoal, sem prazo.
   Também entraram as páginas públicas de termos, privacidade e segurança e riscos, e o
   rascunho da avaliação de riscos em `docs/avaliacao-de-riscos.md`, todos para o Edwu
   revisar. 973 testes no pytest e 17 no Vitest.
+- **05h52.** O Edwu aprovou as 12 decisões do canal de denúncia como estão. Elas viraram o ADR 0026,
+  com revisões nos ADRs 0007, 0011, 0017, 0018 e 0020. Os prazos de retenção e de resposta
+  das denúncias continuam em aberto, e os textos legais seguem como rascunho.
 
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
-  aprovação ao professor, revisão dos textos de termos, privacidade e riscos, prazos de resposta e de retenção das denúncias.
+  aprovação ao professor, revisão dos textos de termos, privacidade e riscos, prazos de resposta e de retenção das denúncias (ADR 0026).
 - O README ainda descreve atividades como "próximos passos".
 - E2E com Playwright e axe-core (ADR 0016).
 - Próximos passos: o deploy no Lightsail e a identidade visual completa.
