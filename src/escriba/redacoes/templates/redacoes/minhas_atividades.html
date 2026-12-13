@@ -1,31 +1,32 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}Suas atividades{% endblock %}
+{% block titulo %}{% translate "Suas atividades" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">Suas atividades</h1>
+  <h1 class="titulo-1">{% translate "Suas atividades" %}</h1>
   {% if not aprovado %}
     <div class="mt-4">
-      {% include "componentes/aviso.html" with tipo="info" texto="As atividades aparecem aqui depois que o professor aprovar sua entrada na turma." %}
+      {% include "componentes/aviso.html" with tipo="info" texto=_("As atividades aparecem aqui depois que o professor aprovar sua entrada na turma.") %}
     </div>
   {% else %}
     <section class="mt-6" aria-labelledby="titulo-abertas">
-      <h2 id="titulo-abertas" class="titulo-2">Abertas</h2>
+      <h2 id="titulo-abertas" class="titulo-2">{% translate "Abertas" %}</h2>
       <ul class="mt-2 space-y-3">
         {% for item in abertas %}
           {% include "redacoes/_item_atividade.html" with aberta=True %}
         {% empty %}
-          <li>Nenhuma atividade aberta.</li>
+          <li>{% translate "Nenhuma atividade aberta." %}</li>
         {% endfor %}
       </ul>
     </section>
     <section class="mt-6" aria-labelledby="titulo-encerradas">
-      <h2 id="titulo-encerradas" class="titulo-2">Encerradas</h2>
+      <h2 id="titulo-encerradas" class="titulo-2">{% translate "Encerradas" %}</h2>
       <ul class="mt-2 space-y-3">
         {% for item in encerradas %}
           {% include "redacoes/_item_atividade.html" with aberta=False %}
         {% empty %}
-          <li>Nenhuma atividade encerrada.</li>
+          <li>{% translate "Nenhuma atividade encerrada." %}</li>
         {% endfor %}
       </ul>
     </section>

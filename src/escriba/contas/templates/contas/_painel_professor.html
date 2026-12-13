@@ -1,18 +1,19 @@
+{% load i18n %}
 <section class="mt-6" aria-labelledby="titulo-turmas">
-  <h2 id="titulo-turmas" class="titulo-2">Suas turmas</h2>
+  <h2 id="titulo-turmas" class="titulo-2">{% translate "Suas turmas" %}</h2>
   {% if pedidos_pendentes %}
-    <p class="mt-2">{{ pedidos_pendentes }} pedido{{ pedidos_pendentes|pluralize }} de entrada aguardando sua decisão.</p>
+    <p class="mt-2">{% blocktranslate count n=pedidos_pendentes %}{{ n }} pedido de entrada aguardando sua decisão.{% plural %}{{ n }} pedidos de entrada aguardando sua decisão.{% endblocktranslate %}</p>
   {% endif %}
   <ul class="mt-2 list-disc pl-6 [&_a]:underline">
     {% for turma in turmas %}
       <li><a href="{% url 'contas:turma_detalhe' turma.pk %}">{{ turma.nome }}</a> ({{ turma.campus }})</li>
     {% empty %}
-      <li>Nenhuma turma ativa.</li>
+      <li>{% translate "Nenhuma turma ativa." %}</li>
     {% endfor %}
   </ul>
   <p class="mt-2 space-x-4 [&_a]:underline">
-    <a href="{% url 'contas:turma_criar' %}">Criar turma</a>
-    <a href="{% url 'contas:turma_lista' %}">Todas as turmas, inclusive arquivadas</a>
+    <a href="{% url 'contas:turma_criar' %}">{% translate "Criar turma" %}</a>
+    <a href="{% url 'contas:turma_lista' %}">{% translate "Todas as turmas, inclusive arquivadas" %}</a>
   </p>
 </section>
 {% include "contas/_painel_conta.html" %}

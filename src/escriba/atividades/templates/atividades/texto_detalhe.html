@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block titulo %}{{ texto.titulo }}{% endblock %}
 
@@ -7,24 +8,24 @@
   <div class="mt-4">{% include "atividades/_texto.html" %}</div>
 
   <ul class="mt-6 flex flex-wrap items-center gap-4 [&_a]:underline">
-    {% if pode_editar %}<li><a href="{% url 'atividades:texto_editar' texto.pk %}">Editar</a></li>{% endif %}
+    {% if pode_editar %}<li><a href="{% url 'atividades:texto_editar' texto.pk %}">{% translate "Editar" %}</a></li>{% endif %}
     <li>
       {% url 'atividades:texto_duplicar' texto.pk as url_duplicar %}
-      {% include "contas/_botao_post.html" with url=url_duplicar rotulo="Duplicar no meu banco" %}
+      {% include "contas/_botao_post.html" with url=url_duplicar rotulo=_("Duplicar no meu banco") %}
     </li>
-    {% if pode_excluir %}<li><a href="{% url 'atividades:texto_excluir' texto.pk %}">Excluir</a></li>{% endif %}
+    {% if pode_excluir %}<li><a href="{% url 'atividades:texto_excluir' texto.pk %}">{% translate "Excluir" %}</a></li>{% endif %}
   </ul>
   {% if not pode_editar and texto.autor_id == user.pk %}
-    <p class="mt-2 max-w-prose text-sm text-tinta-suave">Este texto está numa atividade que já começou e não pode mais ser editado. Duplique para fazer uma versão nova.</p>
+    <p class="mt-2 max-w-prose text-sm text-tinta-suave">{% translate "Este texto está numa atividade que já começou e não pode mais ser editado. Duplique para fazer uma versão nova." %}</p>
   {% endif %}
 
   <section class="mt-6" aria-labelledby="titulo-uso">
-    <h2 id="titulo-uso" class="titulo-2">Usado nas atividades</h2>
+    <h2 id="titulo-uso" class="titulo-2">{% translate "Usado nas atividades" %}</h2>
     <ul class="mt-2 list-disc pl-6 [&_a]:underline">
       {% for atividade in atividades %}
         <li><a href="{% url 'atividades:atividade_detalhe' atividade.pk %}">{{ atividade.tema }}</a></li>
       {% empty %}
-        <li>Nenhuma.</li>
+        <li>{% translate "Nenhuma." %}</li>
       {% endfor %}
     </ul>
   </section>

@@ -1,25 +1,26 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}Redações recebidas{% endblock %}
+{% block titulo %}{% translate "Redações recebidas" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">Redações recebidas</h1>
+  <h1 class="titulo-1">{% translate "Redações recebidas" %}</h1>
   <form method="get" class="mt-4 flex flex-wrap items-end gap-2">
     <div class="campo">
-      <label class="campo__rotulo" for="filtro-atividade">Atividade</label>
+      <label class="campo__rotulo" for="filtro-atividade">{% translate "Atividade" %}</label>
       <select id="filtro-atividade" name="atividade">
-        <option value="">Todas</option>
+        <option value="">{% translate "Todas" %}</option>
         {% for atividade in atividades %}
           <option value="{{ atividade.pk }}"{% if atividade == atividade_escolhida %} selected{% endif %}>{{ atividade.tema }}</option>
         {% endfor %}
       </select>
     </div>
-    {% include "componentes/botao.html" with variante="secundario" texto="Filtrar" %}
+    {% include "componentes/botao.html" with variante="secundario" texto=_("Filtrar") %}
   </form>
   <table class="mt-4 w-full text-left">
-    <caption class="sr-only">Redações das suas turmas{% if atividade_escolhida %} na atividade {{ atividade_escolhida.tema }}{% endif %}</caption>
+    <caption class="sr-only">{% translate "Redações das suas turmas" %}{% if atividade_escolhida %} {% blocktranslate with tema=atividade_escolhida.tema %}na atividade {{ tema }}{% endblocktranslate %}{% endif %}</caption>
     <thead>
-      <tr><th scope="col">Aluno</th><th scope="col">Atividade</th><th scope="col">Turma</th><th scope="col">Último envio</th><th scope="col">Primeiro envio</th><th scope="col">Status</th></tr>
+      <tr><th scope="col">{% translate "Aluno" %}</th><th scope="col">{% translate "Atividade" %}</th><th scope="col">{% translate "Turma" %}</th><th scope="col">{% translate "Último envio" %}</th><th scope="col">{% translate "Primeiro envio" %}</th><th scope="col">{% translate "Status" %}</th></tr>
     </thead>
     <tbody>
       {% for redacao in redacoes %}
@@ -32,7 +33,7 @@
           <td>{% include "redacoes/_status.html" with redacao=redacao %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="6">Nenhuma redação recebida.</td></tr>
+        <tr><td colspan="6">{% translate "Nenhuma redação recebida." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

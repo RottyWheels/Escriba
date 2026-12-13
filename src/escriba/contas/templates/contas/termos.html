@@ -1,31 +1,26 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}Termos de uso e privacidade{% endblock %}
+{% block titulo %}{% translate "Termos de uso e privacidade" %}{% endblock %}
 
 {% block conteudo %}
   <article class="max-w-prose space-y-4">
-    <h1 class="titulo-1">Termos de uso e política de privacidade</h1>
-    <p>Versão {{ versao }}. Texto provisório, em linguagem simples, até a versão final (ADR 0020).</p>
+    <h1 class="titulo-1">{% translate "Termos de uso e política de privacidade" %}</h1>
+    <p>{% blocktranslate %}Versão {{ versao }}. Texto provisório, em linguagem simples, até a versão final (ADR 0020).{% endblocktranslate %}</p>
 
-    <h2 class="titulo-2">Quem pode usar</h2>
+    <h2 class="titulo-2">{% translate "Quem pode usar" %}</h2>
     <p>
-      Alunos com 12 anos ou mais e professores. O professor só usa o sistema depois
-      que o administrador aprova o cadastro. O aluno só entra numa turma depois que o
-      professor da turma aprova.
+      {% translate "Alunos com 12 anos ou mais e professores. O professor só usa o sistema depois que o administrador aprova o cadastro. O aluno só entra numa turma depois que o professor da turma aprova." %}
     </p>
 
-    <h2 class="titulo-2">O que guardamos</h2>
+    <h2 class="titulo-2">{% translate "O que guardamos" %}</h2>
     <p>
-      Nome, email, matrícula ou SIAPE, a turma e as redações que você envia. Não
-      pedimos data de nascimento. Não há anúncios, rankings públicos nem perfis
-      públicos. Sua redação só é vista por você e pelo professor da sua turma.
+      {% translate "Nome, email, matrícula ou SIAPE, a turma e as redações que você envia. Não pedimos data de nascimento. Não há anúncios, rankings públicos nem perfis públicos. Sua redação só é vista por você e pelo professor da sua turma." %}
     </p>
 
-    <h2 class="titulo-2">Seus direitos</h2>
+    <h2 class="titulo-2">{% translate "Seus direitos" %}</h2>
     <p>
-      Você pode excluir sua conta a qualquer momento, pelo painel. A conta de aluno é
-      apagada com as redações e as correções. Responsáveis podem pedir acesso aos
-      dados ou a exclusão pelo canal de contato.
+      {% translate "Você pode excluir sua conta a qualquer momento, pelo painel. A conta de aluno é apagada com as redações e as correções. Responsáveis podem pedir acesso aos dados ou a exclusão pelo canal de contato." %}
     </p>
   </article>
 {% endblock %}

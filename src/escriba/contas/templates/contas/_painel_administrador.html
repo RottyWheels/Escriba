@@ -1,8 +1,9 @@
+{% load i18n %}
 <section class="mt-6" aria-labelledby="titulo-administracao">
-  <h2 id="titulo-administracao" class="titulo-2">Administração</h2>
+  <h2 id="titulo-administracao" class="titulo-2">{% translate "Administração" %}</h2>
   <ul class="mt-2 list-disc pl-6 [&_a]:underline">
-    <li><a href="{% url 'contas:professores_pendentes' %}">{{ professores_pendentes }} professor{{ professores_pendentes|pluralize:"es" }} aguardando aprovação</a></li>
-    <li><a href="{% url 'contas:alunos' %}">Alunos e troca de turma</a></li>
-    <li><a href="{% url 'admin:index' %}">Administração do Django (campi, auditoria e MFA)</a></li>
+    <li><a href="{% url 'contas:professores_pendentes' %}">{% blocktranslate count n=professores_pendentes %}{{ n }} professor aguardando aprovação{% plural %}{{ n }} professores aguardando aprovação{% endblocktranslate %}</a></li>
+    <li><a href="{% url 'contas:alunos' %}">{% translate "Alunos e troca de turma" %}</a></li>
+    <li><a href="{% url 'admin:index' %}">{% translate "Administração do Django (campi, auditoria e MFA)" %}</a></li>
   </ul>
 </section>

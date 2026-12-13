@@ -96,3 +96,13 @@ export function somarNotas(valores) {
   if (valores.length !== 5 || valores.some((valor) => valor === "" || valor == null)) return null;
   return valores.reduce((soma, valor) => soma + Number(valor), 0);
 }
+
+/**
+ * Preenche um texto vindo do servidor (já traduzido, ADR 0025) trocando cada {nome}
+ * pelo valor. Nomes sem valor ficam como estão.
+ */
+export function preencher(modelo, valores) {
+  return modelo.replace(/\{(\w+)\}/g, (inteiro, nome) =>
+    Object.hasOwn(valores, nome) ? String(valores[nome]) : inteiro,
+  );
+}

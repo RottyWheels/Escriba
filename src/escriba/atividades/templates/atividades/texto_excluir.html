@@ -1,13 +1,14 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}Excluir texto motivador{% endblock %}
+{% block titulo %}{% translate "Excluir texto motivador" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">Excluir {{ texto.titulo }}?</h1>
-  <p class="mt-2 max-w-prose">A exclusão não pode ser desfeita. A imagem, se houver, também é apagada.</p>
+  <h1 class="titulo-1">{% blocktranslate with titulo=texto.titulo %}Excluir {{ titulo }}?{% endblocktranslate %}</h1>
+  <p class="mt-2 max-w-prose">{% translate "A exclusão não pode ser desfeita. A imagem, se houver, também é apagada." %}</p>
   <form method="post" class="mt-4">
     {% csrf_token %}
-    {% include "componentes/botao.html" with variante="perigo" texto="Sim, excluir" %}
-    <a href="{% url 'atividades:texto_detalhe' texto.pk %}" class="ml-4 underline">Cancelar</a>
+    {% include "componentes/botao.html" with variante="perigo" texto=_("Sim, excluir") %}
+    <a href="{% url 'atividades:texto_detalhe' texto.pk %}" class="ml-4 underline">{% translate "Cancelar" %}</a>
   </form>
 {% endblock %}

@@ -93,5 +93,5 @@ async function iniciar() {
 
 iniciar().catch(() => {
   const aviso = conteiner?.querySelector("[data-pdf-aviso]");
-  if (aviso) aviso.textContent = "Não foi possível mostrar o PDF aqui. Baixe o arquivo para ver.";
+  if (aviso?.dataset.erro) aviso.textContent = aviso.dataset.erro;
 });

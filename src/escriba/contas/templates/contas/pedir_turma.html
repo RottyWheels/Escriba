@@ -1,12 +1,12 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}Entrar numa turma{% endblock %}
+{% block titulo %}{% translate "Entrar numa turma" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">Entrar numa turma</h1>
+  <h1 class="titulo-1">{% translate "Entrar numa turma" %}</h1>
   <p class="mt-2 max-w-prose">
-    Digite o código que o professor passou. Você entra na turma depois que o professor
-    aprovar o pedido.
+    {% translate "Digite o código que o professor passou. Você entra na turma depois que o professor aprovar o pedido." %}
   </p>
-  {% include "contas/_formulario.html" with botao="Pedir entrada" %}
+  {% include "contas/_formulario.html" with botao=_("Pedir entrada") %}
 {% endblock %}

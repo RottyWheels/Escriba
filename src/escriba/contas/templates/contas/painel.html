@@ -1,12 +1,13 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}Painel{% endblock %}
+{% block titulo %}{% translate "Painel" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">Olá, {{ user.nome }}</h1>
+  <h1 class="titulo-1">{% blocktranslate with nome=user.nome %}Olá, {{ nome }}{% endblocktranslate %}</h1>
 
   {% if user.perfil == "professor" and user.professor_pendente %}
-    <p class="mt-4">Seu cadastro de professor está aguardando a aprovação do administrador.</p>
+    <p class="mt-4">{% translate "Seu cadastro de professor está aguardando a aprovação do administrador." %}</p>
     {% include "contas/_painel_conta.html" %}
   {% elif user.perfil == "professor" %}
     {% include "contas/_painel_professor.html" %}

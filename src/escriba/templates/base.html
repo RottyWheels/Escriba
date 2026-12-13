@@ -1,49 +1,49 @@
-{% load static %}<!doctype html>
+{% load i18n static %}<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titulo %}Escriba{% endblock %} · Escriba</title>
+  <title>{% block titulo %}{% translate "Escriba" %}{% endblock %} {% translate "· Escriba" %}</title>
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block head %}{% endblock %}
 </head>
 <body class="min-h-screen bg-papiro font-ui text-tinta antialiased">
   {# Primeiro elemento focável: pula direto para o conteúdo (WCAG 2.4.1). #}
-  <a href="#conteudo" class="pular-para-conteudo">Pular para o conteúdo</a>
+  <a href="#conteudo" class="pular-para-conteudo">{% translate "Pular para o conteúdo" %}</a>
 
   <header class="border-b border-linha bg-folha">
     <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
       <a href="{% url 'inicio' %}" class="flex items-center gap-2 font-texto text-xl font-semibold">
         <img src="{% static 'img/escriba-simbolo.svg' %}" alt="" width="36" height="36">
-        Escriba
+        {% translate "Escriba" %}
       </a>
-      <nav aria-label="Navegação principal">
+      <nav aria-label="{% translate "Navegação principal" %}">
         {% block navegacao %}
           <ul class="flex flex-wrap items-center gap-4 [&_a]:underline">
             {% if user.is_authenticated %}
-              <li><a href="{% url 'contas:painel' %}">Painel</a></li>
+              <li><a href="{% url 'contas:painel' %}">{% translate "Painel" %}</a></li>
               {% if user.perfil == "professor" and user.professor_aprovado_em %}
-                <li><a href="{% url 'atividades:atividade_lista' %}">Atividades</a></li>
-                <li><a href="{% url 'atividades:atividade_criar' %}">Criar atividade</a></li>
-                <li><a href="{% url 'redacoes:lista' %}">Redações</a></li>
+                <li><a href="{% url 'atividades:atividade_lista' %}">{% translate "Atividades" %}</a></li>
+                <li><a href="{% url 'atividades:atividade_criar' %}">{% translate "Criar atividade" %}</a></li>
+                <li><a href="{% url 'redacoes:lista' %}">{% translate "Redações" %}</a></li>
               {% elif user.perfil == "aluno" %}
-                <li><a href="{% url 'redacoes:minhas_atividades' %}">Atividades</a></li>
-                <li><a href="{% url 'redacoes:minhas_redacoes' %}">Redações</a></li>
+                <li><a href="{% url 'redacoes:minhas_atividades' %}">{% translate "Atividades" %}</a></li>
+                <li><a href="{% url 'redacoes:minhas_redacoes' %}">{% translate "Redações" %}</a></li>
               {% endif %}
-              <li><a href="{% url 'account_change_password' %}">Senha</a></li>
+              <li><a href="{% url 'account_change_password' %}">{% translate "Senha" %}</a></li>
               {% if user.perfil != "aluno" %}
-                <li><a href="{% url 'mfa_index' %}">Verificação em duas etapas</a></li>
+                <li><a href="{% url 'mfa_index' %}">{% translate "Verificação em duas etapas" %}</a></li>
               {% endif %}
               <li>
                 <form method="post" action="{% url 'account_logout' %}">
                   {% csrf_token %}
-                  <button type="submit" class="underline">Sair</button>
+                  <button type="submit" class="underline">{% translate "Sair" %}</button>
                 </form>
               </li>
             {% else %}
-              <li><a href="{% url 'account_login' %}">Entrar</a></li>
-              <li><a href="{% url 'account_signup' %}">Criar conta</a></li>
+              <li><a href="{% url 'account_login' %}">{% translate "Entrar" %}</a></li>
+              <li><a href="{% url 'account_signup' %}">{% translate "Criar conta" %}</a></li>
             {% endif %}
           </ul>
         {% endblock %}
@@ -69,8 +69,8 @@
   <footer class="border-t border-linha">
     <div class="mx-auto max-w-5xl px-4 py-4 text-sm text-tinta-suave">
       {% block rodape %}
-        Escriba · software livre sob a licença MIT ·
-        <a href="{% url 'contas:termos' %}" class="underline">Termos e privacidade</a>
+        {% translate "Escriba · software livre sob a licença MIT ·" %}
+        <a href="{% url 'contas:termos' %}" class="underline">{% translate "Termos e privacidade" %}</a>
       {% endblock %}
     </div>
   </footer>

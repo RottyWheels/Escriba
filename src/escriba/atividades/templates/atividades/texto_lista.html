@@ -1,19 +1,20 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block titulo %}Textos motivadores{% endblock %}
+{% block titulo %}{% translate "Textos motivadores" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">Seus textos motivadores</h1>
-  <p class="mt-2 max-w-prose">Seu banco pessoal: os textos ficam aqui para usar em várias atividades.</p>
-  <p class="mt-2"><a href="{% url 'atividades:texto_criar' %}" class="underline">Novo texto motivador</a></p>
+  <h1 class="titulo-1">{% translate "Seus textos motivadores" %}</h1>
+  <p class="mt-2 max-w-prose">{% translate "Seu banco pessoal: os textos ficam aqui para usar em várias atividades." %}</p>
+  <p class="mt-2"><a href="{% url 'atividades:texto_criar' %}" class="underline">{% translate "Novo texto motivador" %}</a></p>
   <ul class="mt-4 space-y-2 [&_a]:underline">
     {% for texto in textos %}
       <li>
         <a href="{% url 'atividades:texto_detalhe' texto.pk %}">{{ texto.titulo }}</a>
-        <span class="text-sm text-tinta-suave">({% if texto.texto %}texto{% endif %}{% if texto.texto and texto.tem_imagem %} e {% endif %}{% if texto.tem_imagem %}imagem{% endif %})</span>
+        <span class="text-sm text-tinta-suave">({% if texto.texto %}{% translate "texto" %}{% endif %}{% if texto.texto and texto.tem_imagem %} {% translate "e" %} {% endif %}{% if texto.tem_imagem %}{% translate "imagem" %}{% endif %})</span>
       </li>
     {% empty %}
-      <li>Nenhum texto ainda.</li>
+      <li>{% translate "Nenhum texto ainda." %}</li>
     {% endfor %}
   </ul>
 {% endblock %}

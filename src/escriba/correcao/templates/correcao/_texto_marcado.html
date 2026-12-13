@@ -1,6 +1,7 @@
+{% load i18n %}
 {% comment %}
   Texto da redação com os marcadores (RS05: cada pedaço é escapado; nada de HTML do banco).
   O selo ao lado de cada marcação traz o número e a sigla do tipo, e o texto escondido diz
   o tipo por extenso: o tipo nunca depende só da cor (RNF12). Os elementos com
   data-fora-do-texto não contam nas posições da seleção (static/js/correcao/posicoes.js).
-{% endcomment %}<div id="folha" class="folha mt-2 whitespace-pre-wrap" data-folha>{% for pedaco in pedacos %}{% if pedaco.principal %}<mark class="marca marca--{{ pedaco.principal.tipo.codigo }}"{% if pedaco.marcadores|length > 1 %} data-sobreposto{% endif %}>{{ pedaco.texto }}{% for marcador in pedaco.fecham %}<span class="selo-c" aria-hidden="true" data-fora-do-texto>{{ marcador.numero }} {{ marcador.tipo.sigla }}</span><a class="sr-only" href="#marcador-{{ marcador.numero }}" data-fora-do-texto>(marcador {{ marcador.numero }}: {{ marcador.tipo.nome }})</a>{% endfor %}</mark>{% else %}{{ pedaco.texto }}{% endif %}{% endfor %}</div>
+{% endcomment %}<div id="folha" class="folha mt-2 whitespace-pre-wrap" data-folha>{% for pedaco in pedacos %}{% if pedaco.principal %}<mark class="marca marca--{{ pedaco.principal.tipo.codigo }}"{% if pedaco.marcadores|length > 1 %} data-sobreposto{% endif %}>{{ pedaco.texto }}{% for marcador in pedaco.fecham %}<span class="selo-c" aria-hidden="true" data-fora-do-texto>{{ marcador.numero }} {{ marcador.tipo.sigla }}</span><a class="sr-only" href="#marcador-{{ marcador.numero }}" data-fora-do-texto>{% blocktranslate with numero=marcador.numero nome=marcador.tipo.nome %}(marcador {{ numero }}: {{ nome }}){% endblocktranslate %}</a>{% endfor %}</mark>{% else %}{{ pedaco.texto }}{% endif %}{% endfor %}</div>
