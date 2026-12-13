@@ -68,3 +68,4 @@ O backend do RedaWrite será feito em Django.
 ## Revisões
 
 - 2026-12-12: a estratégia de versão deixou de ser provisória. O TCC já foi entregue e o projeto não tem prazo, então a meta é a 6.2 LTS, começando na 6.1.
+- 2026-12-13: a aprovação de professores e a administração de alunos (busca e troca de turma) usam telas próprias em `/administracao/`, que gravam a auditoria, em vez do `/admin/` do Django. O `/admin/` fica só para consulta de usuários e turmas e para o cadastro de campus (decisão do Edwu, ADR 0022).

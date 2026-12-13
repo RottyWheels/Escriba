@@ -9,6 +9,16 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 12/12/2026 — decisões de implementação nos ADRs
+
+#### Documentação
+- ADR 0022: decisões de implementação de contas, turmas e atividades aprovadas pelo Edwu
+  (limites, regras de acesso, eventos de auditoria, infraestrutura, design system), com os
+  riscos aceitos e o que fica para depois.
+- Revisões nos ADRs 0007 (eventos de auditoria), 0012 (telas próprias de administração),
+  0013 (design system), 0017 (autenticação), 0018 (aprovação das decisões de atividades,
+  contas e turmas) e 0021 (detalhes da troca de nome).
+
 ### 12/12/2026 — PR #6: módulo de atividades
 
 #### Adicionado

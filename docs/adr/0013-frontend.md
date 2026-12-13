@@ -65,3 +65,4 @@ Alternativas consideradas, com versões de 12/12/2026:
   - Alpine.js no build `@alpinejs/csp` (3.17.6). A lógica dos componentes fica em `Alpine.data()`; os atributos não usam expressões com atribuição, arrow functions nem template literals.
   - HTMX com `htmx.config.allowEval = false` e `includeIndicatorStyles = false`, sem `hx-on` e sem `js:` em `hx-vals`.
   - PDF.js com `isEvalSupported: false`, e a CSP libera `worker-src 'self' blob:`.
+- 2026-12-13: o design system Escriba fica como está (decisão do Edwu, ADR 0022): direção visual "papiro e tinta", com tokens de cor e contrastes WCAG em `static_src/css/app.css`; fontes Literata e Atkinson Hyperlegible Next servidas pelo próprio servidor (SIL OFL 1.1); componentes de template em `templates/componentes/` (aviso, botão, campo, etiqueta, ícone e cartão de redação); logo, favicon e catálogo `/design/` só com `DEBUG`. O Tailwind 4.3.5 é baixado e conferido por SHA-256.
