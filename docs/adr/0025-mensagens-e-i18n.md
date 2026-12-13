@@ -44,3 +44,20 @@ O texto para o usuário nasce no backend e passa pelo i18n do Django (decisão d
 - O `.po` precisa ser regenerado quando um texto muda. Um texto novo sem gettext escapa do catálogo, se não houver verificação.
 - Os templates ficam mais longos com as tags de tradução.
 - O build ganha uma etapa, a compilação do catálogo, que exige o gettext.
+
+## Revisões
+
+- 2026-12-13: detalhes de implementação aprovados pelo Edwu como estão no código:
+  - **Catálogo:** o `.po` pt_BR tem o `msgstr` vazio, e o Django mostra o original. É gerado por `scripts/mensagens.sh` sem número de linha, sem quebra e sem textos obsoletos, para só mudar quando um texto muda.
+  - **Compilação:** o `.mo` fica fora do Git e é compilado no estágio `assets` do Dockerfile e no CI. O gettext só existe nas imagens `dev` e `assets`; a de produção recebe o `.mo` pronto.
+  - **CI:** roda o `makemessages` e falha se o `.po` do commit estiver desatualizado, ignorando o `POT-Creation-Date`.
+  - **JavaScript:** recebe as frases em atributos `data-*`, sem `JavaScriptCatalog`. Os valores `{trecho}` e `{n}` são preenchidos por `preencher()` (`static/js/correcao/posicoes.js`). O anúncio das ocorrências só leva o plural, porque aparece com 2 ou mais.
+  - **Códigos:** `snake_case` em português, descrevendo a regra; a mesma regra usa o mesmo código em vários lugares (ex.: `sem_permissao`). `ErroDeRegra(mensagem, *, codigo)` tem `.mensagem` e `.codigo`. No formulário, o erro de regra vira `ValidationError(mensagem, code=codigo)`. O código de saída do sanitizador de PDF vira `pdf_invalido`, `pdf_com_paginas_demais`, `pdf_com_senha` ou `pdf_ilegivel`.
+  - **Sem tradução, por ser interno:** `politica_autorizacao`, o `__str__` dos modelos, os logs, o comando `criar_administrador`, os erros das settings e o catálogo `/design/`, que só existe com `DEBUG`.
+  - **Testes:** os testes de serviço conferem o código com `erro_de_regra()` (`tests/regras.py`) e mantêm o texto onde ele importa.
+  - **Varreduras** (`tests/test_i18n.py` e `tests/varredura_templates.py`) falham com:
+    - erro sem código;
+    - texto para o usuário sem gettext, nos pontos conhecidos do Django;
+    - texto fixo nos templates fora do `{% translate %}`;
+    - string de 3 ou mais palavras no JavaScript.
+  - **Templates:** frase com link vira um único `blocktranslate` com o HTML dentro; textos que dependiam de uma palavra interna (como a ação "arquivar") viram textos fixos por caso; `lang="pt-BR"` continua fixo.
