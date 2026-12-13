@@ -40,8 +40,12 @@ __all__ = [
     "Status",
     "abrir_pdf",
     "apagar_redacoes_do_aluno",
+    "concluir_correcao",
+    "desenhar_areas",
     "enviar",
+    "iniciar_correcao",
     "pode_corrigir",
+    "reabrir_correcao",
     "redacoes_visiveis_para",
     "registrar_acesso",
     "registrar_acesso_ao_pdf",
@@ -175,10 +179,51 @@ def _travar(aluno, atividade_id: int) -> Redacao | None:
     )
 
 
+# ------------------------------------------------------- status da correção
+# Chamados pelo módulo correcao. A redação é travada, e a transição só acontece a
+# partir do status esperado (ADR 0018); o gatilho garante que o conteúdo não muda
+# fora de "aguardando".
+def _mudar_status(redacao: Redacao, de: str, para: str) -> Redacao:
+    atual = Redacao.objects.select_for_update().get(pk=redacao.pk)
+    if atual.status != de:
+        raise ErroDeRegra("A redação não está no estado esperado para esta ação.")
+    atual.status = para
+    atual.save(update_fields=["status"])
+    return atual
+
+
+@transaction.atomic
+def iniciar_correcao(redacao: Redacao) -> Redacao:
+    """Aguardando → em correção: a primeira marcação ou nota congela o texto (RS02).
+    Nos outros status, só devolve a redação travada e atualizada."""
+    atual = Redacao.objects.select_for_update().get(pk=redacao.pk)
+    if atual.status != Status.AGUARDANDO:
+        return atual
+    return _mudar_status(atual, Status.AGUARDANDO, Status.EM_CORRECAO)
+
+
+@transaction.atomic
+def concluir_correcao(redacao: Redacao) -> Redacao:
+    """Em correção → concluída: o aluno passa a ver o resultado (RN14 e RF29)."""
+    return _mudar_status(redacao, Status.EM_CORRECAO, Status.CONCLUIDA)
+
+
+@transaction.atomic
+def reabrir_correcao(redacao: Redacao) -> Redacao:
+    """Concluída → em correção: o professor volta para ajustar (RF26)."""
+    return _mudar_status(redacao, Status.CONCLUIDA, Status.EM_CORRECAO)
+
+
 # ---------------------------------------------------------------- acesso
 def abrir_pdf(redacao: Redacao):
     """Arquivo do PDF, para a view autenticada servir (ADR 0017)."""
     return default_storage.open(redacao.pdf_nome, "rb")
+
+
+def desenhar_areas(redacao: Redacao, areas: list[dict]) -> bytes:
+    """PDF da redação com as áreas desenhadas por cima (RF33), no processo isolado."""
+    with abrir_pdf(redacao) as arquivo:
+        return pdf.desenhar(arquivo.read(), areas)
 
 
 def registrar_acesso(user, redacao: Redacao) -> None:

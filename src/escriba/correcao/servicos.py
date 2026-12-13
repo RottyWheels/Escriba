@@ -2,4 +2,222 @@
 
 Outros módulos só importam daqui (contrato do import-linter no pyproject.toml).
 Os modelos deste módulo são detalhe interno.
+
+Só o professor da turma grava (RS04), e cada operação confere de novo a
+permissão com a linha travada. A primeira marcação ou nota tira a redação de
+"aguardando" e congela o texto (RS02 e ADR 0023); concluir mostra o resultado
+ao aluno (RN14); reabrir devolve a correção ao rascunho para ajustes (RF26).
+Mudança de nota vai para a auditoria sem os valores (ADR 0007 e 0018).
 """
+
+import uuid
+
+from django.db import transaction
+from django.utils import timezone
+
+from escriba.contas.servicos import ErroDeRegra
+from escriba.nucleo.servicos import TipoEvento, registrar_evento
+from escriba.redacoes import servicos as redacoes
+
+from . import marcacao, politicas
+from .models import (
+    COMPETENCIAS,
+    NOTAS_VALIDAS,
+    TAMANHO_MAXIMO_COMENTARIO,
+    TAMANHO_MAXIMO_COMENTARIO_MARCADOR,
+    Correcao,
+    Marcador,
+    MarcadorTipo,
+)
+
+__all__ = [
+    "COMPETENCIAS",
+    "NOTAS_VALIDAS",
+    "ErroDeRegra",
+    "concluir",
+    "excluir_marcador",
+    "marcar_area",
+    "marcar_trecho",
+    "pdf_marcado",
+    "reabrir",
+    "salvar_notas",
+]
+
+TIPO_REPETICAO = "repeticao"
+
+
+# ------------------------------------------------------------------ correção
+def _correcao_para_editar(professor, redacao) -> Correcao:
+    """Trava (ou cria) a correção da redação e passa a redação para "em correção"."""
+    if not politicas.pode_corrigir(professor, redacao):
+        raise ErroDeRegra("Só o professor da turma corrige esta redação.")
+    redacao = redacoes.iniciar_correcao(redacao)
+    if not politicas.pode_editar(professor, redacao):
+        raise ErroDeRegra("A correção está concluída. Reabra para ajustar.")
+    correcao, _ = Correcao.objects.select_for_update().get_or_create(
+        redacao=redacao, defaults={"professor": professor}
+    )
+    return correcao
+
+
+def _comentario(texto: str, limite: int) -> str:
+    texto = texto.replace("\r\n", "\n").strip()
+    if len(texto) > limite:
+        raise ErroDeRegra(f"O comentário passa de {limite} caracteres.")
+    return texto
+
+
+# ---------------------------------------------------------------- marcadores
+@transaction.atomic
+def marcar_trecho(
+    professor, redacao, *, tipo: MarcadorTipo, inicio: int, fim: int, comentario: str = ""
+) -> list[Marcador]:
+    """Marca um trecho do texto (RF21, RF22 e RF24). Na repetição (RF23), marca todas as
+    ocorrências do trecho, ligadas pelo mesmo grupo."""
+    if redacao.formato != "texto":
+        raise ErroDeRegra("Esta redação foi enviada em PDF: marque uma área da página.")
+    texto = redacao.texto
+    if not 0 <= inicio < fim <= len(texto):
+        raise ErroDeRegra("Selecione um trecho do texto da redação.")
+    if not texto[inicio:fim].strip():
+        raise ErroDeRegra("Selecione um trecho com alguma palavra.")
+    comentario = _comentario(comentario, TAMANHO_MAXIMO_COMENTARIO_MARCADOR)
+    correcao = _correcao_para_editar(professor, redacao)
+    if tipo.codigo != TIPO_REPETICAO:
+        return [
+            Marcador.objects.create(
+                correcao=correcao, tipo=tipo, inicio=inicio, fim=fim, comentario=comentario
+            )
+        ]
+    posicoes = marcacao.ocorrencias(texto, texto[inicio:fim]) or [(inicio, fim)]
+    if (inicio, fim) not in posicoes:
+        # O trecho selecionado não é palavra inteira: marca só ele.
+        posicoes = [(inicio, fim)]
+    grupo = uuid.uuid4()
+    return Marcador.objects.bulk_create(
+        Marcador(
+            correcao=correcao,
+            tipo=tipo,
+            inicio=comeco,
+            fim=final,
+            comentario=comentario,
+            grupo=grupo,
+        )
+        for comeco, final in posicoes
+    )
+
+
+@transaction.atomic
+def marcar_area(
+    professor,
+    redacao,
+    *,
+    tipo: MarcadorTipo,
+    pagina: int,
+    x: float,
+    y: float,
+    largura: float,
+    altura: float,
+    comentario: str = "",
+) -> Marcador:
+    """Marca uma área de uma página do PDF (RF32), em coordenadas entre 0 e 1."""
+    if redacao.formato != "pdf":
+        raise ErroDeRegra("Esta redação foi enviada em texto: marque um trecho.")
+    if not 1 <= pagina <= redacao.pdf_paginas:
+        raise ErroDeRegra("Essa página não existe no PDF.")
+    dentro = x >= 0 and y >= 0 and largura > 0 and altura > 0
+    if not (dentro and x + largura <= 1 and y + altura <= 1):
+        raise ErroDeRegra("Marque uma área dentro da página.")
+    comentario = _comentario(comentario, TAMANHO_MAXIMO_COMENTARIO_MARCADOR)
+    correcao = _correcao_para_editar(professor, redacao)
+    return Marcador.objects.create(
+        correcao=correcao,
+        tipo=tipo,
+        pagina=pagina,
+        x=x,
+        y=y,
+        largura=largura,
+        altura=altura,
+        comentario=comentario,
+    )
+
+
+@transaction.atomic
+def excluir_marcador(professor, marcador: Marcador) -> int:
+    """Apaga o marcador; na repetição, apaga todas as ocorrências do grupo."""
+    correcao = _correcao_para_editar(professor, marcador.correcao.redacao)
+    marcadores = correcao.marcadores.all()
+    if marcador.grupo is not None:
+        marcadores = marcadores.filter(grupo=marcador.grupo)
+    else:
+        marcadores = marcadores.filter(pk=marcador.pk)
+    apagados, _ = marcadores.delete()
+    return apagados
+
+
+# --------------------------------------------------------------------- notas
+@transaction.atomic
+def salvar_notas(professor, redacao, *, notas: dict, comentario: str = "") -> Correcao:
+    """Notas das cinco competências (vazias valem como "ainda não dei") e comentário
+    geral (RF25). Mudança de nota é auditada, sem os valores."""
+    for campo in COMPETENCIAS:
+        valor = notas.get(campo)
+        if valor is not None and valor not in NOTAS_VALIDAS:
+            raise ErroDeRegra("Cada competência vale 0, 40, 80, 120, 160 ou 200.")
+    comentario = _comentario(comentario, TAMANHO_MAXIMO_COMENTARIO)
+    correcao = _correcao_para_editar(professor, redacao)
+    antes = correcao.notas()
+    for campo in COMPETENCIAS:
+        setattr(correcao, campo, notas.get(campo))
+    correcao.comentario = comentario
+    correcao.save()
+    if correcao.notas() != antes:
+        registrar_evento(TipoEvento.NOTA_ALTERADA, ator=professor, alvo=correcao)
+    correcao.refresh_from_db(fields=["nota_final"])
+    return correcao
+
+
+# ---------------------------------------------------------- concluir e reabrir
+@transaction.atomic
+def concluir(professor, redacao) -> Correcao:
+    """RF26: com as cinco notas, a correção fica pronta e o aluno vê o resultado."""
+    correcao = _correcao_para_editar(professor, redacao)
+    if None in correcao.notas():
+        raise ErroDeRegra("Dê a nota das cinco competências antes de concluir.")
+    correcao.concluida_em = timezone.now()
+    correcao.save(update_fields=["concluida_em", "atualizado_em"])
+    redacoes.concluir_correcao(redacao)
+    return correcao
+
+
+@transaction.atomic
+def reabrir(professor, redacao) -> Correcao:
+    """RF26: volta ao rascunho para ajustar; o aluno deixa de ver até concluir de novo."""
+    if not politicas.pode_corrigir(professor, redacao):
+        raise ErroDeRegra("Só o professor da turma corrige esta redação.")
+    correcao = Correcao.objects.select_for_update().get(redacao=redacao)
+    redacoes.reabrir_correcao(redacao)
+    correcao.concluida_em = None
+    correcao.save(update_fields=["concluida_em", "atualizado_em"])
+    return correcao
+
+
+# ---------------------------------------------------------------- resultado
+def pdf_marcado(redacao, correcao: Correcao) -> bytes:
+    """RF33: o PDF da redação com as áreas marcadas desenhadas sobre as páginas, cada
+    uma com o número e a sigla do tipo. O desenho roda no processo isolado."""
+    marcadores = list(correcao.marcadores.select_related("tipo").filter(pagina__isnull=False))
+    numeros = marcacao.numerar(marcadores)
+    areas = [
+        {
+            "pagina": m.pagina,
+            "x": m.x,
+            "y": m.y,
+            "largura": m.largura,
+            "altura": m.altura,
+            "cor": m.tipo.cor,
+            "rotulo": f"{numeros[m.pk]} {m.tipo.sigla}",
+        }
+        for m in marcadores
+    ]
+    return redacoes.desenhar_areas(redacao, areas)

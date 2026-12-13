@@ -11,6 +11,7 @@ O PDF vem do navegador e não é confiável. Antes de chegar a outro usuário:
 Só a versão sanitizada é guardada. O PDF não é rasterizado (decisão do Edwu).
 """
 
+import json
 import os
 import subprocess
 import sys
@@ -28,6 +29,7 @@ LIMITE_DE_ARQUIVOS_ABERTOS = 64
 ASSINATURA = b"%PDF-"
 
 _SCRIPT = Path(__file__).with_name("_sanitizador.py")
+_DESENHADOR = Path(__file__).with_name("_desenhador.py")
 _ERROS = {
     2: "O arquivo não é um PDF válido.",
     3: f"O PDF passa de {MAXIMO_DE_PAGINAS} páginas.",
@@ -65,24 +67,30 @@ def ler_arquivo(arquivo) -> bytes:
     return dados
 
 
-def sanitizar(dados: bytes) -> PdfSanitizado:
-    """Roda o sanitizador no processo filho e devolve o PDF limpo e o número de páginas."""
-    comando = [sys.executable, "-I", "-B", str(_SCRIPT), str(MAXIMO_DE_PAGINAS)]
+def _rodar(script: Path, argumentos: list[str], entrada: bytes) -> subprocess.CompletedProcess:
+    """Roda um script de PDF no processo filho isolado (ver o início deste arquivo)."""
+    comando = [sys.executable, "-I", "-B", str(script), *argumentos]
     try:
         resultado = subprocess.run(  # noqa: S603 (comando fixo, sem shell)
             comando,
-            input=dados,
+            input=entrada,
             capture_output=True,
             timeout=TEMPO_LIMITE,
             env={},
-            cwd=_SCRIPT.parent,
+            cwd=script.parent,
             preexec_fn=_limitar_recursos if os.name == "posix" else None,
             check=False,
         )
+        return resultado
     except subprocess.TimeoutExpired:
         raise ErroDeRegra(
             "O PDF demorou demais para ser processado. Tente outro arquivo."
         ) from None
+
+
+def sanitizar(dados: bytes) -> PdfSanitizado:
+    """Roda o sanitizador no processo filho e devolve o PDF limpo e o número de páginas."""
+    resultado = _rodar(_SCRIPT, [str(MAXIMO_DE_PAGINAS)], dados)
     if resultado.returncode != 0:
         raise ErroDeRegra(_ERROS.get(resultado.returncode, "Não foi possível ler o PDF."))
     saida = resultado.stdout
@@ -90,3 +98,16 @@ def sanitizar(dados: bytes) -> PdfSanitizado:
     if not conteudo.startswith(ASSINATURA) or paginas < 1:
         raise ErroDeRegra("Não foi possível ler o PDF.")
     return PdfSanitizado(conteudo=conteudo, paginas=paginas)
+
+
+def desenhar(dados: bytes, areas: list[dict]) -> bytes:
+    """PDF já sanitizado com as áreas desenhadas por cima (RF33), no processo filho.
+
+    `areas`: página (a partir de 1), x, y, largura e altura entre 0 e 1 a partir do
+    canto superior esquerdo da página como é exibida, cor `#rrggbb` e um rótulo curto.
+    """
+    entrada = json.dumps(areas).encode()
+    resultado = _rodar(_DESENHADOR, [], len(entrada).to_bytes(4, "big") + entrada + dados)
+    if resultado.returncode != 0 or not resultado.stdout.startswith(ASSINATURA):
+        raise ErroDeRegra("Não foi possível gerar o PDF com as marcações.")
+    return resultado.stdout
