@@ -62,3 +62,4 @@ A avaliação completa, que não é parecer jurídico, está no documento "ECA D
 
 - 2026-12-12: o aluno entra na turma pelo código de 8 caracteres que o professor repassa, e não escolhendo numa lista; o professor continua aprovando cada entrada. Assim o aluno não vê a lista de turmas nem os nomes dos professores, e quem não tem o código não chega à turma (decisão do Edwu).
 - 2026-12-13: canal de denúncia, páginas públicas (`/termos/`, `/privacidade/` e `/seguranca-e-riscos/`) e o rascunho da avaliação de riscos (`docs/avaliacao-de-riscos.md`) implementados; os textos legais são rascunhos até a revisão final (decisão do Edwu, ADR 0026).
+- 2026-12-13: o canal de denúncia responde em até 15 dias, e as denúncias ficam guardadas por 5 anos depois de respondidas; as páginas públicas e a avaliação de riscos passam a dizer isso, ainda como rascunho (decisão do Edwu, ADR 0026).

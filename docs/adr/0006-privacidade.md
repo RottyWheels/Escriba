@@ -40,3 +40,4 @@ O sistema coleta o mínimo de dados pessoais e os concentra em poucos lugares do
 ## Revisões
 
 - 2026-12-12: o ECA Digital (Lei 15.211/2025) entra no contexto, ao lado da LGPD. Os dados de alunos adolescentes são tratados pelas hipóteses dos arts. 7 e 11 da LGPD, com prevalência do melhor interesse (Enunciado CD/ANPD nº 1/2023), sem consentimento dos pais; menores de 12 não têm conta. Toda conta de aluno nasce com os padrões mais protetivos, e uma avaliação de riscos com resumo público passa a ser mantida no repositório. Detalhes no ADR 0020; requisitos RNF13 e RNF15.
+- 2026-12-13: o controlador dos dados é o responsável pelo projeto enquanto o Escriba for projeto pessoal; se uma escola adotar o sistema, ela passa a ser a controladora e ele, o operador. Pedidos sobre dados são respondidos em até 15 dias (LGPD, art. 19) (decisão do Edwu, ADR 0026).
