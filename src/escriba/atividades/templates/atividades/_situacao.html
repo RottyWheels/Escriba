@@ -1,0 +1,2 @@
+{# Situação da atividade em palavras (a cor só reforça). #}
+{% with situacao=atividade.situacao %}{% if situacao == "agendada" %}{% include "componentes/etiqueta.html" with status="pendente" texto="Agendada" %}{% elif situacao == "aberta" %}{% include "componentes/etiqueta.html" with status="enviada" texto="Aberta" %}{% else %}{% include "componentes/etiqueta.html" with status="corrigida" texto="Encerrada" %}{% endif %}{% endwith %}

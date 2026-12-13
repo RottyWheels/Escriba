@@ -277,3 +277,22 @@ def test_excluir_professor_anonimiza_e_arquiva_as_turmas():
 def test_administrador_nao_exclui_a_propria_conta():
     with pytest.raises(ErroDeRegra):
         servicos.excluir_conta(criar_administrador())
+
+
+# ------------------------------------------- interface para os outros módulos
+def test_turma_aprovada_id():
+    turma = criar_turma()
+    assert servicos.turma_aprovada_id(criar_aluno(turma)) == turma.pk
+    assert servicos.turma_aprovada_id(criar_aluno(turma, aprovado=False)) is None
+    assert servicos.turma_aprovada_id(criar_aluno()) is None
+    assert servicos.turma_aprovada_id(turma.professor) is None
+
+
+def test_turmas_ativas_do_professor():
+    professor = criar_professor()
+    ativa = criar_turma(professor)
+    criar_turma(professor, arquivada=True)
+    criar_turma()
+    assert list(servicos.turmas_ativas_do_professor(professor)) == [ativa]
+    assert not servicos.turmas_ativas_do_professor(criar_professor(aprovado=False)).exists()
+    assert not servicos.turmas_ativas_do_professor(criar_administrador()).exists()

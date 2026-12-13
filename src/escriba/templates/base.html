@@ -23,6 +23,12 @@
           <ul class="flex flex-wrap items-center gap-4 [&_a]:underline">
             {% if user.is_authenticated %}
               <li><a href="{% url 'contas:painel' %}">Painel</a></li>
+              {% if user.perfil == "professor" and user.professor_aprovado_em %}
+                <li><a href="{% url 'atividades:atividade_lista' %}">Atividades</a></li>
+                <li><a href="{% url 'atividades:atividade_criar' %}">Criar atividade</a></li>
+              {% elif user.perfil == "aluno" %}
+                <li><a href="{% url 'atividades:minhas_atividades' %}">Atividades</a></li>
+              {% endif %}
               <li><a href="{% url 'account_change_password' %}">Senha</a></li>
               {% if user.perfil != "aluno" %}
                 <li><a href="{% url 'mfa_index' %}">Verificação em duas etapas</a></li>

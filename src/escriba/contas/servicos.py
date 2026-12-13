@@ -17,7 +17,7 @@ from django.utils import timezone
 
 from escriba.nucleo.servicos import TipoEvento, executar_ganchos_exclusao, registrar_evento
 
-from . import politicas
+from . import mixins, politicas
 from .models import Perfil, Turma, normalizar_codigo
 
 Usuario = get_user_model()
@@ -27,6 +27,30 @@ VERSAO_TERMOS = "2026-12"
 
 class ErroDeRegra(Exception):
     """A operação não é permitida no estado atual (mostrada ao usuário como mensagem)."""
+
+
+# ------------------------------------------- interface para os outros módulos
+# Perguntas sobre o perfil, sem que o módulo de cima conheça o modelo de usuário.
+e_aluno = politicas.e_aluno
+e_professor_aprovado = politicas.e_professor_aprovado
+e_administrador = politicas.e_administrador
+# Base das views dos outros módulos: mesma ordem de checagens (403, depois 404/403).
+PoliticaMixin = mixins.PoliticaMixin
+
+
+def turma_aprovada_id(user) -> int | None:
+    """Id da turma em que o aluno está aprovado; nulo para entrada pendente ou recusada,
+    e para quem não é aluno (ADR 0020)."""
+    if politicas.e_aluno(user) and user.turma_aprovada_em is not None:
+        return user.turma_id
+    return None
+
+
+def turmas_ativas_do_professor(user):
+    """Turmas não arquivadas do professor aprovado; vazio para os demais."""
+    if not politicas.e_professor_aprovado(user):
+        return Turma.objects.none()
+    return Turma.objects.visiveis_para(user).ativas()
 
 
 # -------------------------------------------------------------- sessões
