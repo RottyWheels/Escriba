@@ -18,6 +18,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_PYTHON_DOWNLOADS=never \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     TAILWIND_CACHE=/opt/tailwind \
+    PDFJS_CACHE=/opt/pdfjs \
     PATH="/opt/venv/bin:$PATH"
 
 # uv vem do PyPI, na versão fixada.
@@ -25,7 +26,7 @@ RUN pip install --no-cache-dir --root-user-action=ignore uv==0.11.32
 
 RUN groupadd --gid 1000 escriba \
     && useradd --uid 1000 --gid escriba --create-home --shell /usr/sbin/nologin escriba \
-    && install -d -o escriba -g escriba /app /opt/venv /opt/tailwind
+    && install -d -o escriba -g escriba /app /opt/venv /opt/tailwind /opt/pdfjs
 
 WORKDIR /app
 
@@ -40,6 +41,9 @@ RUN uv sync --locked --no-install-project
 
 COPY --chown=escriba:escriba scripts/tailwind.py scripts/tailwind.py
 RUN python scripts/tailwind.py baixar
+
+COPY --chown=escriba:escriba scripts/pdfjs.py scripts/pdfjs.py
+RUN python scripts/pdfjs.py
 
 COPY --chown=escriba:escriba . .
 RUN uv sync --locked
@@ -62,6 +66,7 @@ RUN uv sync --locked --no-dev --no-install-project
 COPY --chown=escriba:escriba manage.py ./
 COPY --chown=escriba:escriba src ./src
 COPY --chown=escriba:escriba --from=assets /app/src/escriba/static/css/app.css ./src/escriba/static/css/app.css
+COPY --chown=escriba:escriba --from=assets /opt/pdfjs /opt/pdfjs
 RUN uv sync --locked --no-dev
 
 # collectstatic não usa segredos nem banco: os valores abaixo valem só para este comando.

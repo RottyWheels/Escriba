@@ -4,6 +4,7 @@ Valores que mudam por ambiente ou que são segredos vêm de variáveis de ambien
 (django-environ). Nenhum segredo fica no repositório (ADR 0019).
 """
 
+import os
 from pathlib import Path
 
 import environ
@@ -166,6 +167,11 @@ CACHES = {
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [PACKAGE_DIR / "static"]
+# PDF.js baixado e conferido por scripts/pdfjs.py, fora do Git (ADR 0017): servido em
+# static/vendor/pdfjs/. No Docker, a pasta vem de PDFJS_CACHE, fora da pasta montada.
+PDFJS_STATIC = Path(os.environ.get("PDFJS_CACHE", BASE_DIR / ".cache" / "pdfjs")) / "static"
+if PDFJS_STATIC.is_dir():
+    STATICFILES_DIRS.append(PDFJS_STATIC)
 
 # PDFs e outros envios ficam fora da pasta pública e são servidos por
 # uma view autenticada (ADR 0017 e 0019). Não existe MEDIA_URL.
