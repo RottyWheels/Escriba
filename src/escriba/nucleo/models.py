@@ -32,14 +32,17 @@ class TipoEvento(models.TextChoices):
     NOTA_ALTERADA = "nota_alterada", _("Nota da redação alterada")
     DENUNCIA_REGISTRADA = "denuncia_registrada", _("Denúncia registrada")
     DENUNCIA_RESPONDIDA = "denuncia_respondida", _("Denúncia respondida")
+    DENUNCIAS_EXCLUIDAS = "denuncias_excluidas", _("Denúncias vencidas excluídas")
+    AUDITORIA_EXPURGADA = "auditoria_expurgada", _("Eventos antigos da auditoria expurgados")
 
 
 class EventoAuditoria(models.Model):
     """Trilha única de auditoria (ADR 0018).
 
-    Imutável por gatilho (migração 0002). A referência ao ator e ao alvo é
-    polimórfica e sem FK, para sobreviver à exclusão da conta. Guarda só ids:
-    nada de nomes, emails, IP ou valores de nota.
+    Imutável por gatilho (migração 0002). O único DELETE aceito é o do expurgo dos
+    eventos com mais de 6 meses, pela função `expurgar_auditoria` (migração 0008).
+    A referência ao ator e ao alvo é polimórfica e sem FK, para sobreviver à exclusão
+    da conta. Guarda só ids: nada de nomes, emails, IP ou valores de nota.
     """
 
     tipo = models.CharField(_("tipo"), max_length=40, choices=TipoEvento.choices)
