@@ -307,7 +307,9 @@ def test_pdf_com_as_marcacoes_quando_o_desenho_falha(entrar, monkeypatch):
     servicos.concluir(dono, redacao)
 
     def falhar(*_args, **_kwargs):
-        raise servicos.ErroDeRegra("Não foi possível gerar o PDF com as marcações.")
+        raise servicos.ErroDeRegra(
+            "Não foi possível gerar o PDF com as marcações.", codigo="pdf_marcado_falhou"
+        )
 
     monkeypatch.setattr(servicos, "pdf_marcado", falhar)
     resposta = entrar(redacao.aluno).get(_url("resultado_pdf", redacao), follow=True)

@@ -206,7 +206,7 @@ def test_admin_nao_altera_para_a_mesma_turma(entrar, monkeypatch):
     from escriba.contas.servicos import ErroDeRegra
 
     def falha(*args):
-        raise ErroDeRegra("O aluno já está nesta turma.")
+        raise ErroDeRegra("O aluno já está nesta turma.", codigo="aluno_ja_na_turma")
 
     monkeypatch.setattr(servicos, "alterar_turma_do_aluno", falha)
     aluno = criar_aluno(criar_turma())

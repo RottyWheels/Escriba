@@ -22,6 +22,7 @@ from .fabricas import (
     criar_redacao_vencida,
     criar_turma,
 )
+from .regras import erro_de_regra
 
 pytestmark = pytest.mark.django_db
 
@@ -121,13 +122,13 @@ def test_edicao_depois_do_prazo_e_recusada(cenario):
 def test_envio_antes_do_inicio_e_recusado(cenario):
     """A atividade agendada nem aparece para o aluno."""
     agendada = _atividade(cenario["turma"], inicio=timedelta(days=1), prazo=timedelta(days=2))
-    with pytest.raises(ErroDeRegra, match="não é da sua turma"):
+    with erro_de_regra("atividade_de_outra_turma"):
         servicos.enviar(cenario["aluno"], agendada, texto="Cedo demais")
 
 
 def test_atividade_de_outra_turma_e_recusada(cenario):
     de_outra = criar_atividade()
-    with pytest.raises(ErroDeRegra, match="não é da sua turma"):
+    with erro_de_regra("atividade_de_outra_turma"):
         servicos.enviar(cenario["aluno"], de_outra, texto="Intrometida")
 
 
@@ -138,7 +139,7 @@ def test_so_aluno_aprovado_envia(cenario, perfil):
         "sem_turma": criar_aluno,
         "professor": lambda: cenario["turma"].professor,
     }[perfil]()
-    with pytest.raises(ErroDeRegra, match="Só aluno aprovado"):
+    with erro_de_regra("sem_permissao"):
         servicos.enviar(usuario, cenario["atividade"], texto="Texto")
 
 
@@ -160,7 +161,7 @@ def test_turma_gravada_nao_muda_quando_o_aluno_troca_de_turma(cenario):
 def test_reenvio_depois_da_correcao_e_recusado(status):
     """RS02: reenviar nunca apaga correção."""
     redacao = criar_redacao(status=status)
-    with pytest.raises(ErroDeRegra, match="correção desta redação já começou"):
+    with erro_de_regra("correcao_iniciada"):
         servicos.enviar(redacao.aluno, redacao.atividade, texto="Por cima da correção")
     redacao.refresh_from_db()
     assert redacao.texto == "Texto da redação."
@@ -233,7 +234,7 @@ def test_trocar_pdf_por_texto_apaga_o_pdf(
 
 
 def test_pdf_recusado_nao_deixa_arquivo(cenario, pasta_de_arquivos):
-    with pytest.raises(ErroDeRegra, match="não é um PDF válido"):
+    with erro_de_regra("pdf_invalido"):
         servicos.enviar(cenario["aluno"], cenario["atividade"], arquivo=pdfs.arquivo(b"MZ"))
     assert _arquivos(pasta_de_arquivos) == []
 
@@ -342,5 +343,5 @@ def test_turma_com_redacoes_nao_e_excluida():
     aluno.turma = None
     aluno.turma_aprovada_em = None
     aluno.save()
-    with pytest.raises(ErroDeRegra, match="redações enviadas"):
+    with erro_de_regra("turma_com_redacoes"):
         excluir_turma(redacao.turma)

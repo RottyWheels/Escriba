@@ -15,6 +15,7 @@ from django.contrib.sessions.models import Session
 from django.db import transaction
 from django.db.models import ProtectedError
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from escriba.nucleo.servicos import TipoEvento, executar_ganchos_exclusao, registrar_evento
 
@@ -27,7 +28,16 @@ VERSAO_TERMOS = "2026-12"
 
 
 class ErroDeRegra(Exception):
-    """A operação não é permitida no estado atual (mostrada ao usuário como mensagem)."""
+    """A operação não é permitida no estado atual (ADR 0025).
+
+    `mensagem` já vem traduzida (gettext) e é mostrada ao usuário; `codigo` é estável
+    e não muda com o idioma, para testes e logs.
+    """
+
+    def __init__(self, mensagem, *, codigo: str):
+        super().__init__(mensagem)
+        self.mensagem = str(mensagem)
+        self.codigo = codigo
 
 
 # ------------------------------------------- interface para os outros módulos
@@ -80,7 +90,9 @@ def _travar(usuario):
 def aprovar_professor(admin, professor) -> None:
     professor = _travar(professor)
     if not politicas.pode_decidir_professor(admin, professor):
-        raise ErroDeRegra("Este professor não está aguardando aprovação.")
+        raise ErroDeRegra(
+            _("Este professor não está aguardando aprovação."), codigo="professor_nao_pendente"
+        )
     professor.professor_aprovado_em = timezone.now()
     professor.save(update_fields=["professor_aprovado_em", "atualizado_em"])
     registrar_evento(TipoEvento.PROFESSOR_APROVADO, ator=admin, alvo=professor)
@@ -91,7 +103,9 @@ def recusar_professor(admin, professor) -> None:
     """A recusa desativa a conta e encerra as sessões dela (ADR 0017)."""
     professor = _travar(professor)
     if not politicas.pode_decidir_professor(admin, professor):
-        raise ErroDeRegra("Este professor não está aguardando aprovação.")
+        raise ErroDeRegra(
+            _("Este professor não está aguardando aprovação."), codigo="professor_nao_pendente"
+        )
     professor.is_active = False
     professor.save(update_fields=["is_active", "atualizado_em"])
     registrar_evento(TipoEvento.PROFESSOR_RECUSADO, ator=admin, alvo=professor)
@@ -106,7 +120,7 @@ def arquivar_turma(ator, turma) -> None:
     outra turma (ADR 0018, regra 7)."""
     turma = Turma.objects.select_for_update().get(pk=turma.pk)
     if turma.arquivada:
-        raise ErroDeRegra("A turma já está arquivada.")
+        raise ErroDeRegra(_("A turma já está arquivada."), codigo="turma_arquivada")
     turma.arquivada_em = timezone.now()
     turma.save(update_fields=["arquivada_em", "atualizado_em"])
     pendentes = Usuario.objects.select_for_update().filter(
@@ -125,13 +139,16 @@ def excluir_turma(turma) -> None:
     são arquivadas."""
     turma = Turma.objects.select_for_update().get(pk=turma.pk)
     if Usuario.objects.filter(turma=turma).exists():
-        raise ErroDeRegra("A turma tem alunos. Arquive a turma em vez de excluir.")
+        raise ErroDeRegra(
+            _("A turma tem alunos. Arquive a turma em vez de excluir."), codigo="turma_com_alunos"
+        )
     try:
         turma.delete()
     except ProtectedError:
         # Redações de alunos que já saíram guardam a turma do envio (ADR 0018).
         raise ErroDeRegra(
-            "A turma tem redações enviadas. Arquive a turma em vez de excluir."
+            _("A turma tem redações enviadas. Arquive a turma em vez de excluir."),
+            codigo="turma_com_redacoes",
         ) from None
 
 
@@ -152,10 +169,14 @@ def pedir_entrada(aluno, codigo: str) -> Turma:
     aluno = _travar(aluno)
     turma_atual = aluno.turma
     if not politicas.pode_pedir_turma(aluno, turma_atual):
-        raise ErroDeRegra("Você já tem uma turma. Só o administrador pode trocar.")
+        raise ErroDeRegra(
+            _("Você já tem uma turma. Só o administrador pode trocar."), codigo="aluno_ja_tem_turma"
+        )
     turma = Turma.objects.ativas().filter(codigo=normalizar_codigo(codigo)).first()
     if turma is None or not politicas.pode_entrar_na_turma(turma):
-        raise ErroDeRegra("Nenhuma turma ativa com esse código.")
+        raise ErroDeRegra(
+            _("Nenhuma turma ativa com esse código."), codigo="codigo_de_turma_invalido"
+        )
     if turma_atual is not None:
         registrar_evento(
             TipoEvento.ALUNO_TURMA_ALTERADA,
@@ -175,7 +196,9 @@ def pedir_entrada(aluno, codigo: str) -> Turma:
 def _aluno_da_turma(professor, turma, aluno):
     aluno = _travar(aluno)
     if not politicas.pode_decidir_entrada(professor, turma, aluno):
-        raise ErroDeRegra("Este aluno não pediu entrada nesta turma.")
+        raise ErroDeRegra(
+            _("Este aluno não pediu entrada nesta turma."), codigo="entrada_inexistente"
+        )
     return aluno
 
 
@@ -183,9 +206,9 @@ def _aluno_da_turma(professor, turma, aluno):
 def aprovar_entrada(professor, turma, aluno) -> None:
     aluno = _aluno_da_turma(professor, turma, aluno)
     if not aluno.entrada_pendente:
-        raise ErroDeRegra("A entrada deste aluno já foi aprovada.")
+        raise ErroDeRegra(_("A entrada deste aluno já foi aprovada."), codigo="entrada_ja_aprovada")
     if turma.arquivada:
-        raise ErroDeRegra("A turma está arquivada.")
+        raise ErroDeRegra(_("A turma está arquivada."), codigo="turma_arquivada")
     aluno.turma_aprovada_em = timezone.now()
     aluno.save(update_fields=["turma_aprovada_em", "atualizado_em"])
     registrar_evento(
@@ -198,7 +221,9 @@ def recusar_entrada(professor, turma, aluno) -> None:
     """A recusa volta `turma_id` para nulo (ADR 0018); o aluno pode pedir outra turma."""
     aluno = _aluno_da_turma(professor, turma, aluno)
     if not aluno.entrada_pendente:
-        raise ErroDeRegra("A entrada deste aluno já foi aprovada. Use remover.")
+        raise ErroDeRegra(
+            _("A entrada deste aluno já foi aprovada. Use remover."), codigo="entrada_ja_aprovada"
+        )
     _desvincular(aluno)
     registrar_evento(
         TipoEvento.ALUNO_TURMA_RECUSADA, ator=professor, alvo=aluno, dados={"turma_id": turma.pk}
@@ -210,7 +235,9 @@ def remover_aluno(professor, turma, aluno) -> None:
     """O professor remove um aluno já aprovado da turma (ADR 0017)."""
     aluno = _aluno_da_turma(professor, turma, aluno)
     if aluno.entrada_pendente:
-        raise ErroDeRegra("A entrada deste aluno ainda está pendente. Use recusar.")
+        raise ErroDeRegra(
+            _("A entrada deste aluno ainda está pendente. Use recusar."), codigo="entrada_pendente"
+        )
     _desvincular(aluno)
     registrar_evento(
         TipoEvento.ALUNO_TURMA_REMOVIDA, ator=professor, alvo=aluno, dados={"turma_id": turma.pk}
@@ -223,11 +250,11 @@ def alterar_turma_do_aluno(admin, aluno, turma_nova) -> None:
     A turma nova também precisa da aprovação do professor dela."""
     aluno = _travar(aluno)
     if not politicas.pode_alterar_turma_de_aluno(admin, aluno):
-        raise ErroDeRegra("Só o administrador muda a turma de um aluno.")
+        raise ErroDeRegra(_("Só o administrador muda a turma de um aluno."), codigo="sem_permissao")
     if turma_nova.arquivada:
-        raise ErroDeRegra("A turma escolhida está arquivada.")
+        raise ErroDeRegra(_("A turma escolhida está arquivada."), codigo="turma_arquivada")
     if aluno.turma_id == turma_nova.pk:
-        raise ErroDeRegra("O aluno já está nesta turma.")
+        raise ErroDeRegra(_("O aluno já está nesta turma."), codigo="aluno_ja_na_turma")
     registrar_evento(
         TipoEvento.ALUNO_TURMA_ALTERADA,
         ator=admin,
@@ -250,7 +277,9 @@ def excluir_conta(usuario) -> None:
     """
     usuario = _travar(usuario)
     if not politicas.pode_excluir_a_propria_conta(usuario):
-        raise ErroDeRegra("Esta conta não pode ser excluída por aqui.")
+        raise ErroDeRegra(
+            _("Esta conta não pode ser excluída por aqui."), codigo="exclusao_nao_permitida"
+        )
     registrar_evento(TipoEvento.CONTA_EXCLUIDA, ator=usuario, alvo=usuario)
     encerrar_sessoes(usuario)
     if usuario.perfil == Perfil.ALUNO:

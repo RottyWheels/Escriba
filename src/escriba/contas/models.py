@@ -83,7 +83,7 @@ TAMANHO_CODIGO = 8
 
 def gerar_codigo_turma() -> str:
     """Código de entrada que o professor passa aos alunos da turma."""
-    return "".join(secrets.choice(ALFABETO_CODIGO) for _ in range(TAMANHO_CODIGO))
+    return "".join(secrets.choice(ALFABETO_CODIGO) for _posicao in range(TAMANHO_CODIGO))
 
 
 def normalizar_codigo(codigo: str) -> str:

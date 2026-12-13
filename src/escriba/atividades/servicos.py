@@ -22,6 +22,7 @@ from django.core.files import File
 from django.core.files.storage import default_storage
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from escriba.contas import servicos as contas
 from escriba.contas.servicos import ErroDeRegra
@@ -70,12 +71,16 @@ def tipo_da_imagem(cabecalho: bytes) -> str | None:
 
 def _validar_imagem(arquivo) -> str:
     if arquivo.size > TAMANHO_MAXIMO_IMAGEM:
-        raise ErroDeRegra("A imagem passa de 5 MB. Envie um arquivo menor.")
+        raise ErroDeRegra(
+            _("A imagem passa de 5 MB. Envie um arquivo menor."), codigo="imagem_grande"
+        )
     arquivo.seek(0)
     tipo = tipo_da_imagem(arquivo.read(12))
     arquivo.seek(0)
     if tipo is None:
-        raise ErroDeRegra("A imagem precisa ser PNG, JPEG ou WebP.")
+        raise ErroDeRegra(
+            _("A imagem precisa ser PNG, JPEG ou WebP."), codigo="imagem_formato_invalido"
+        )
     return tipo
 
 
@@ -105,17 +110,22 @@ def _limpar(titulo: str, texto: str, descricao: str) -> tuple[str, str, str]:
     titulo, descricao = titulo.strip(), descricao.strip()
     texto = texto.replace("\r\n", "\n").strip()
     if not titulo:
-        raise ErroDeRegra("Dê um título ao texto motivador.")
+        raise ErroDeRegra(_("Dê um título ao texto motivador."), codigo="texto_sem_titulo")
     if len(texto) > TAMANHO_MAXIMO_TEXTO:
-        raise ErroDeRegra(f"O texto passa de {TAMANHO_MAXIMO_TEXTO} caracteres.")
+        raise ErroDeRegra(
+            _("O texto passa de %(limite)s caracteres.") % {"limite": TAMANHO_MAXIMO_TEXTO},
+            codigo="texto_longo",
+        )
     return titulo, texto, descricao
 
 
 def _checar_conteudo(texto: str, tem_imagem: bool, descricao: str) -> None:
     if not texto and not tem_imagem:
-        raise ErroDeRegra("Escreva um texto, envie uma imagem ou os dois.")
+        raise ErroDeRegra(_("Escreva um texto, envie uma imagem ou os dois."), codigo="texto_vazio")
     if tem_imagem and not descricao:
-        raise ErroDeRegra("Descreva a imagem para quem usa leitor de tela.")
+        raise ErroDeRegra(
+            _("Descreva a imagem para quem usa leitor de tela."), codigo="imagem_sem_descricao"
+        )
 
 
 def criar_texto(
@@ -123,7 +133,9 @@ def criar_texto(
 ) -> TextoMotivador:
     """Cria um texto motivador no banco pessoal do professor (RF08 e RF34)."""
     if not politicas.pode_gerenciar_atividades(autor):
-        raise ErroDeRegra("Só professor aprovado cria textos motivadores.")
+        raise ErroDeRegra(
+            _("Só professor aprovado cria textos motivadores."), codigo="sem_permissao"
+        )
     titulo, texto, imagem_descricao = _limpar(titulo, texto, imagem_descricao)
     _checar_conteudo(texto, imagem is not None, imagem_descricao)
     tipo = _validar_imagem(imagem) if imagem is not None else None
@@ -167,7 +179,8 @@ def editar_texto(
                 autor, atual, em_uso_iniciado=atual.em_uso_iniciado()
             ):
                 raise ErroDeRegra(
-                    "Este texto já está numa atividade iniciada. Duplique-o para fazer outro."
+                    _("Este texto já está numa atividade iniciada. Duplique-o para fazer outro."),
+                    codigo="texto_em_atividade_iniciada",
                 )
             nome_antigo = atual.imagem_nome
             if nome_novo is not None:
@@ -193,7 +206,9 @@ def duplicar_texto(autor, original: TextoMotivador) -> TextoMotivador:
     """Cópia no banco pessoal de quem duplica, com arquivo próprio para a imagem: a
     cópia é editável mesmo que o original esteja em uso (regra decidida 2)."""
     if not politicas.pode_gerenciar_atividades(autor):
-        raise ErroDeRegra("Só professor aprovado duplica textos motivadores.")
+        raise ErroDeRegra(
+            _("Só professor aprovado duplica textos motivadores."), codigo="sem_permissao"
+        )
     nome = None
     if original.imagem_nome is not None:
         with abrir_imagem(original) as arquivo:
@@ -220,7 +235,10 @@ def excluir_texto(autor, texto_motivador: TextoMotivador) -> None:
     """Apaga o texto que nenhuma atividade usa; a imagem sai do disco no commit."""
     atual = TextoMotivador.objects.select_for_update().get(pk=texto_motivador.pk)
     if not politicas.pode_excluir_texto(autor, atual, em_uso=atual.atividades.exists()):
-        raise ErroDeRegra("Este texto está em uso numa atividade e não pode ser excluído.")
+        raise ErroDeRegra(
+            _("Este texto está em uso numa atividade e não pode ser excluído."),
+            codigo="texto_em_uso",
+        )
     _apagar_depois_do_commit(atual.imagem_nome)
     atual.delete()
 
@@ -228,29 +246,33 @@ def excluir_texto(autor, texto_motivador: TextoMotivador) -> None:
 # --------------------------------------------------------------- atividades
 def _checar_datas(inicio_em, prazo_em, agora) -> None:
     if prazo_em <= agora:
-        raise ErroDeRegra("O prazo precisa ser depois de agora.")
+        raise ErroDeRegra(_("O prazo precisa ser depois de agora."), codigo="prazo_no_passado")
     if inicio_em >= prazo_em:
-        raise ErroDeRegra("O início precisa ser antes do prazo.")
+        raise ErroDeRegra(
+            _("O início precisa ser antes do prazo."), codigo="inicio_depois_do_prazo"
+        )
 
 
 def _checar_turmas(autor, turmas) -> list[int]:
     ids = list(dict.fromkeys(turma.pk for turma in turmas))
     if not ids:
-        raise ErroDeRegra("Escolha ao menos uma turma.")
+        raise ErroDeRegra(_("Escolha ao menos uma turma."), codigo="sem_turma")
     validas = set(
         contas.turmas_ativas_do_professor(autor).filter(pk__in=ids).values_list("pk", flat=True)
     )
     if validas != set(ids):
-        raise ErroDeRegra("Escolha só turmas suas que não estejam arquivadas.")
+        raise ErroDeRegra(
+            _("Escolha só turmas suas que não estejam arquivadas."), codigo="turma_invalida"
+        )
     return ids
 
 
 def _checar_textos(autor, textos) -> list[int]:
     ids = list(dict.fromkeys(texto.pk for texto in textos))
     if not ids:
-        raise ErroDeRegra("Escolha ao menos um texto motivador.")
+        raise ErroDeRegra(_("Escolha ao menos um texto motivador."), codigo="sem_texto_motivador")
     if TextoMotivador.objects.filter(autor=autor, pk__in=ids).count() != len(ids):
-        raise ErroDeRegra("Escolha só textos do seu banco.")
+        raise ErroDeRegra(_("Escolha só textos do seu banco."), codigo="texto_motivador_invalido")
     return ids
 
 
@@ -283,10 +305,10 @@ def criar_atividade(
     """RF07 e RN03: tema, início, prazo, ao menos uma turma própria e ativa e ao menos
     um texto do banco do professor, na ordem escolhida."""
     if not politicas.pode_gerenciar_atividades(autor):
-        raise ErroDeRegra("Só professor aprovado cria atividades.")
+        raise ErroDeRegra(_("Só professor aprovado cria atividades."), codigo="sem_permissao")
     tema = tema.strip()
     if not tema:
-        raise ErroDeRegra("Escreva o tema da atividade.")
+        raise ErroDeRegra(_("Escreva o tema da atividade."), codigo="tema_vazio")
     _checar_datas(inicio_em, prazo_em, timezone.now())
     turma_ids = _checar_turmas(autor, turmas)
     texto_ids = _checar_textos(autor, textos)
@@ -316,13 +338,13 @@ def editar_atividade(
     (regra decidida 3 do ADR 0018)."""
     atual = Atividade.objects.select_for_update().get(pk=atividade.pk)
     if not politicas.pode_editar_atividade(autor, atual):
-        raise ErroDeRegra("Só quem criou a atividade pode editá-la.")
+        raise ErroDeRegra(_("Só quem criou a atividade pode editá-la."), codigo="sem_permissao")
     agora = timezone.now()
     tema = tema.strip()
     turmas = list(turmas)
     if politicas.pode_mudar_turmas_e_inicio(atual, agora):
         if not tema:
-            raise ErroDeRegra("Escreva o tema da atividade.")
+            raise ErroDeRegra(_("Escreva o tema da atividade."), codigo="tema_vazio")
         _checar_datas(inicio_em, prazo_em, agora)
         turma_ids = _checar_turmas(autor, turmas)
         atual.tema, atual.inicio_em = tema, inicio_em
@@ -341,7 +363,8 @@ def editar_atividade(
         )
         if mudou:
             raise ErroDeRegra(
-                "A atividade já começou: só o prazo e os textos motivadores podem mudar."
+                _("A atividade já começou: só o prazo e os textos motivadores podem mudar."),
+                codigo="atividade_iniciada",
             )
         _checar_datas(atual.inicio_em, prazo_em, agora)
     _gravar_textos(atual, _checar_textos(autor, textos))

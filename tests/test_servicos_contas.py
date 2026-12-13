@@ -17,6 +17,7 @@ from .fabricas import (
     criar_professor,
     criar_turma,
 )
+from .regras import erro_de_regra
 
 pytestmark = pytest.mark.django_db
 Usuario = get_user_model()
@@ -89,7 +90,7 @@ def test_pedir_entrada_com_codigo_invalido_ou_turma_arquivada():
     aluno = criar_aluno()
     arquivada = criar_turma(arquivada=True)
     for codigo in ("NAOEXISTE", arquivada.codigo):
-        with pytest.raises(ErroDeRegra, match="código"):
+        with erro_de_regra("codigo_de_turma_invalido"):
             servicos.pedir_entrada(aluno, codigo)
     assert not EventoAuditoria.objects.exists()
 
@@ -129,7 +130,7 @@ def test_professor_aprova_entrada():
     assert _eventos() == [
         ("aluno_turma_aprovada", turma.professor.pk, aluno.pk, {"turma_id": turma.pk})
     ]
-    with pytest.raises(ErroDeRegra, match="já foi aprovada"):
+    with erro_de_regra("entrada_ja_aprovada"):
         servicos.aprovar_entrada(turma.professor, turma, aluno)
 
 
@@ -148,7 +149,7 @@ def test_recusa_zera_a_turma():
 def test_recusar_aluno_aprovado_exige_remover():
     turma = criar_turma()
     aluno = criar_aluno(turma)
-    with pytest.raises(ErroDeRegra, match="remover"):
+    with erro_de_regra("entrada_ja_aprovada"):
         servicos.recusar_entrada(turma.professor, turma, aluno)
     servicos.remover_aluno(turma.professor, turma, aluno)
     aluno.refresh_from_db()
@@ -159,7 +160,7 @@ def test_recusar_aluno_aprovado_exige_remover():
 def test_remover_aluno_pendente_exige_recusar():
     turma = criar_turma()
     aluno = criar_aluno(turma, aprovado=False)
-    with pytest.raises(ErroDeRegra, match="recusar"):
+    with erro_de_regra("entrada_pendente"):
         servicos.remover_aluno(turma.professor, turma, aluno)
 
 
@@ -194,7 +195,7 @@ def test_arquivar_recusa_pedidos_pendentes_e_mantem_aprovados():
     assert _eventos() == [
         ("aluno_turma_recusada", turma.professor.pk, pendente.pk, {"turma_id": turma.pk})
     ]
-    with pytest.raises(ErroDeRegra, match="já está arquivada"):
+    with erro_de_regra("turma_arquivada"):
         servicos.arquivar_turma(turma.professor, turma)
 
 

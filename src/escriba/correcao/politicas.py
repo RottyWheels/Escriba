@@ -6,6 +6,7 @@ este módulo não conhece atividades (contrato do import-linter).
 """
 
 from django.utils import formats, timezone
+from django.utils.translation import gettext as _
 
 from escriba.contas import servicos as contas
 from escriba.redacoes import servicos as redacoes
@@ -37,4 +38,6 @@ def aguarda_o_prazo(user, redacao) -> bool:
 
 def mensagem_do_prazo(redacao) -> str:
     prazo = formats.date_format(timezone.localtime(redacao.atividade.prazo_em), "d/m/Y H:i")
-    return f"A correção fica disponível depois do prazo da atividade ({prazo})."
+    return _("A correção fica disponível depois do prazo da atividade (%(prazo)s).") % {
+        "prazo": prazo
+    }

@@ -23,6 +23,7 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from escriba.atividades import servicos as atividades
 from escriba.contas import servicos as contas
@@ -75,9 +76,12 @@ def _normalizar_texto(texto: str) -> str:
     qual os marcadores contam os caracteres (ADR 0018)."""
     texto = unicodedata.normalize("NFC", texto.replace("\r\n", "\n").replace("\r", "\n")).strip()
     if not texto:
-        raise ErroDeRegra("Escreva a redação antes de enviar.")
+        raise ErroDeRegra(_("Escreva a redação antes de enviar."), codigo="redacao_vazia")
     if len(texto) > TAMANHO_MAXIMO_TEXTO:
-        raise ErroDeRegra(f"A redação passa de {TAMANHO_MAXIMO_TEXTO} caracteres.")
+        raise ErroDeRegra(
+            _("A redação passa de %(limite)s caracteres.") % {"limite": TAMANHO_MAXIMO_TEXTO},
+            codigo="redacao_longa",
+        )
     return texto
 
 
@@ -99,7 +103,9 @@ def _conteudo(texto: str | None, arquivo) -> dict:
     """Confere o envio (texto OU PDF) e devolve as colunas do conteúdo. O PDF é
     sanitizado aqui, fora da transação, e só a versão limpa é guardada."""
     if (texto is None) == (arquivo is None):
-        raise ErroDeRegra("Envie a redação como texto ou como PDF, um dos dois.")
+        raise ErroDeRegra(
+            _("Envie a redação como texto ou como PDF, um dos dois."), codigo="formato_ambiguo"
+        )
     if texto is not None:
         texto = _normalizar_texto(texto)
         return {
@@ -125,7 +131,9 @@ def _atividade_do_aluno(aluno, atividade_id: int):
     """A atividade, se ela for da turma em que o aluno está aprovado e já começou."""
     atividade = atividades.atividades_visiveis_para(aluno).filter(pk=atividade_id).first()
     if atividade is None:
-        raise ErroDeRegra("Esta atividade não é da sua turma.")
+        raise ErroDeRegra(
+            _("Esta atividade não é da sua turma."), codigo="atividade_de_outra_turma"
+        )
     return atividade
 
 
@@ -136,7 +144,7 @@ def enviar(aluno, atividade, *, texto: str | None = None, arquivo=None) -> Redac
     depois do commit. A turma é gravada no primeiro envio e não muda depois.
     """
     if not politicas.pode_enviar_redacoes(aluno):
-        raise ErroDeRegra("Só aluno aprovado numa turma envia redações.")
+        raise ErroDeRegra(_("Só aluno aprovado numa turma envia redações."), codigo="sem_permissao")
     conteudo = _conteudo(texto, arquivo)
     try:
         with transaction.atomic():
@@ -151,7 +159,9 @@ def _gravar(aluno, atividade_id: int, conteudo: dict) -> Redacao:
     atividade = _atividade_do_aluno(aluno, atividade_id)
     agora = timezone.now()
     if not politicas.atividade_aberta(atividade, agora):
-        raise ErroDeRegra("O prazo desta atividade terminou. O envio não foi aceito.")
+        raise ErroDeRegra(
+            _("O prazo desta atividade terminou. O envio não foi aceito."), codigo="prazo_encerrado"
+        )
     redacao = _travar(aluno, atividade_id)
     if redacao is None:
         try:
@@ -168,7 +178,10 @@ def _gravar(aluno, atividade_id: int, conteudo: dict) -> Redacao:
             # Outro envio do mesmo aluno criou a linha primeiro: vira edição.
             redacao = _travar(aluno, atividade_id)
     if not redacao.aguardando:
-        raise ErroDeRegra("A correção desta redação já começou. Ela não pode mais ser alterada.")
+        raise ErroDeRegra(
+            _("A correção desta redação já começou. Ela não pode mais ser alterada."),
+            codigo="correcao_iniciada",
+        )
     pdf_antigo = redacao.pdf_nome
     for campo, valor in conteudo.items():
         setattr(redacao, campo, valor)
@@ -192,7 +205,9 @@ def _travar(aluno, atividade_id: int) -> Redacao | None:
 def _mudar_status(redacao: Redacao, de: str, para: str) -> Redacao:
     atual = Redacao.objects.select_for_update().get(pk=redacao.pk)
     if atual.status != de:
-        raise ErroDeRegra("A redação não está no estado esperado para esta ação.")
+        raise ErroDeRegra(
+            _("A redação não está no estado esperado para esta ação."), codigo="status_inesperado"
+        )
     atual.status = para
     atual.save(update_fields=["status"])
     return atual

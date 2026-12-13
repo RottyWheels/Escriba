@@ -69,7 +69,7 @@ class FormularioDeMarcador(forms.Form):
         if not trecho.strip():
             raise forms.ValidationError("Selecione ou digite o trecho a marcar.")
         inicio = -1
-        for _ in range(dados.get("ocorrencia") or 1):
+        for _vez in range(dados.get("ocorrencia") or 1):
             inicio = texto.find(trecho, inicio + 1)
             if inicio < 0:
                 raise forms.ValidationError("Esse trecho não aparece na redação.")

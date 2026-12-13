@@ -19,6 +19,7 @@ from escriba.redacoes.models import Redacao, Status
 from . import pdfs
 from .fabricas import criar_aluno, criar_professor, tipo
 from .fabricas import criar_redacao_vencida as criar_redacao
+from .regras import erro_de_regra
 
 pytestmark = pytest.mark.django_db
 TEXTO = "O carro andou. Depois o carro parou, e o Carro voltou; o carrossel girou."
@@ -145,12 +146,12 @@ def test_area_invalida(mudanca, mensagem):
 
 
 def test_formato_errado(redacao, professor):
-    with pytest.raises(ErroDeRegra, match="enviada em texto"):
+    with erro_de_regra("formato_errado"):
         servicos.marcar_area(
             professor, redacao, tipo=tipo(), pagina=1, x=0, y=0, largura=0.1, altura=0.1
         )
     em_pdf = _redacao_em_pdf()
-    with pytest.raises(ErroDeRegra, match="enviada em PDF"):
+    with erro_de_regra("formato_errado"):
         servicos.marcar_trecho(em_pdf.turma.professor, em_pdf, tipo=tipo(), inicio=0, fim=1)
 
 
@@ -174,9 +175,9 @@ def test_so_o_professor_da_turma_grava(redacao, quem):
         "outro_professor": criar_professor(),
         "professor_pendente": criar_professor(aprovado=False),
     }[quem]
-    with pytest.raises(ErroDeRegra, match="Só o professor da turma"):
+    with erro_de_regra("sem_permissao"):
         servicos.marcar_trecho(usuario, redacao, tipo=tipo(), inicio=0, fim=1)
-    with pytest.raises(ErroDeRegra, match="Só o professor da turma"):
+    with erro_de_regra("sem_permissao"):
         servicos.salvar_notas(usuario, redacao, notas=NOTAS)
     assert not Correcao.objects.exists()
 
@@ -204,7 +205,7 @@ def test_salvar_notas_calcula_a_nota_final(redacao, professor):
 
 @pytest.mark.parametrize("valor", [100, 240, -40])
 def test_nota_fora_da_escala_e_recusada(redacao, professor, valor):
-    with pytest.raises(ErroDeRegra, match="0, 40, 80"):
+    with erro_de_regra("nota_invalida"):
         servicos.salvar_notas(professor, redacao, notas={"nota_c2": valor})
 
 
@@ -229,7 +230,7 @@ def test_comentario_geral_longo_demais(redacao, professor):
 # ---------------------------------------------------------- concluir e reabrir
 def test_concluir_exige_as_cinco_notas(redacao, professor):
     servicos.salvar_notas(professor, redacao, notas={"nota_c1": 200})
-    with pytest.raises(ErroDeRegra, match="cinco competências"):
+    with erro_de_regra("notas_incompletas"):
         servicos.concluir(professor, redacao)
 
 
@@ -241,9 +242,9 @@ def test_concluir_mostra_ao_aluno_e_trava_a_edicao(redacao, professor):
     assert redacao.status == Status.CONCLUIDA
     assert correcao.concluida_em is not None
     assert list(Correcao.objects.visiveis_para(redacao.aluno)) == [correcao]
-    with pytest.raises(ErroDeRegra, match="Reabra"):
+    with erro_de_regra("correcao_concluida"):
         servicos.marcar_trecho(professor, redacao, tipo=tipo(), inicio=0, fim=1)
-    with pytest.raises(ErroDeRegra, match="Reabra"):
+    with erro_de_regra("correcao_concluida"):
         servicos.salvar_notas(professor, redacao, notas=NOTAS)
 
 
@@ -262,9 +263,9 @@ def test_reabrir_volta_ao_rascunho(redacao, professor):
 
 def test_reabrir_o_que_nao_foi_concluido_e_recusado(redacao, professor):
     servicos.salvar_notas(professor, redacao, notas=NOTAS)
-    with pytest.raises(ErroDeRegra, match="estado esperado"):
+    with erro_de_regra("status_inesperado"):
         servicos.reabrir(professor, redacao)
-    with pytest.raises(ErroDeRegra, match="Só o professor"):
+    with erro_de_regra("sem_permissao"):
         servicos.reabrir(redacao.aluno, redacao)
 
 
@@ -295,7 +296,7 @@ def test_pdf_marcado_com_falha_no_processo(monkeypatch):
         stdout = b""
 
     monkeypatch.setattr(pdf.subprocess, "run", lambda *a, **k: Resultado())
-    with pytest.raises(ErroDeRegra, match="marcações"):
+    with erro_de_regra("pdf_marcado_falhou"):
         pdf.desenhar(pdfs.simples(), [])
 
 
