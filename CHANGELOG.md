@@ -9,6 +9,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 15/12/2026 — CSP bloqueando
+
+#### Alterado
+- A Content-Security-Policy, que só relatava, passa a bloquear. Os testes E2E falham se
+  alguma tela violar a política.
+
 ### 15/12/2026 — pedidos de acesso e exclusão de dados
 
 #### Adicionado

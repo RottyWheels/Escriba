@@ -312,6 +312,13 @@ pessoal, sem prazo.
   entrou na auditoria (migração `nucleo.0009`). Antes de excluir, o contato é copiado para as
   denúncias ainda sem resposta, para a resposta chegar. 1044 testes no pytest e 5 no E2E.
 
+- **03h20.** Branch `feat/csp-bloqueio`: a CSP deixou de só avisar e passou a bloquear, com a
+  mesma política do ADR 0017. Como não há endpoint de relatórios, as violações são colhidas
+  nos E2E: a vigia falha o teste se o navegador barrar qualquer coisa, e um teste novo passa
+  pelo `/admin/` e pelas telas de conta. Nenhuma violação nas telas. O axe passou a ser
+  injetado pelo protocolo do navegador, porque a CSP barra o `<script>` inline. 1044 testes
+  no pytest e 7 no E2E.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
