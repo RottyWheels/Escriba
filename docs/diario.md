@@ -335,6 +335,8 @@ pessoal, sem prazo.
   atendimento (novo evento `dados_corrigidos`, que guarda só os campos). Os testes que
   mandavam bytes falsos de PNG passaram a usar imagens de verdade (`tests/imagens.py`).
   1065 testes no pytest.
+- **03h11.** ADR 0031 (branch `doc/adr-0031`): registra as escolhas do atendimento a pedidos
+  de dados, do cadastro por perfil, do email ao professor e da CSP, aprovadas pelo Edwu.
 
 ## Pendências em aberto
 

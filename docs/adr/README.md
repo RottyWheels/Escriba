@@ -57,5 +57,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0028](0028-decisoes-da-retencao-de-denuncias-e-auditoria.md) | Decisões dos prazos de guarda e de resposta aprovadas pelo Edwu: expurgo da auditoria pelo gatilho com piso de 183 dias, 1 ano para registros de acesso e 5 anos para o resto, exclusão das denúncias vencidas e prazo de 15 dias destacado na fila |
 | [0029](0029-decisoes-da-identidade-visual.md) | Decisões de implementação da identidade visual aprovadas pelo Edwu: cabeçalho e friso, página atual na navegação, padrões de tela, ações como botões e telas do allauth |
 | [0030](0030-decisoes-dos-riscos-aceitos.md) | Revisão de três riscos aceitos (sessão de 12 horas sem "Lembrar de Mim", imagens regravadas sem metadados, limite de tentativas do código da turma) e correção de nome e matrícula pelo administrador |
+| [0031](0031-decisoes-do-atendimento-cadastro-e-csp.md) | Decisões do atendimento a pedidos de dados, do cadastro por perfil, do destino do login, do email ao professor e da CSP em bloqueio |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".

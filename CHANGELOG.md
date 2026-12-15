@@ -9,6 +9,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 15/12/2026 — ADR 0031
+
+#### Documentação
+- ADR 0031: atendimento a pedidos de dados, cadastro por perfil, email ao professor e CSP em
+  bloqueio, aprovados pelo Edwu.
+
 ### 15/12/2026 — riscos aceitos revistos e correção de dados (ADR 0030)
 
 #### Alterado
