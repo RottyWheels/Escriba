@@ -9,6 +9,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 14/12/2026 — ajustes no cadastro
+
+#### Corrigido
+- Na tela de cadastro, os rádios de aluno e professor, as caixas de seleção e as regras de
+  senha ficam alinhados com o design system.
+
 ### 13/12/2026 — identidade visual em todas as telas
 
 #### Alterado

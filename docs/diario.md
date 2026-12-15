@@ -271,6 +271,15 @@ pessoal, sem prazo.
   ADR 0029 (o 0028 é o da retenção), com uma revisão
   no ADR 0013.
 
+## 14/12/2026 — Ajustes da identidade visual
+
+- **23h58.** Branch `fix/cadastro-radios`. Na tela de cadastro do allauth, os rádios de
+  aluno e professor, as caixas de seleção e as regras de senha estavam desalinhados: o
+  navegador fecha o `<p>` do `form.as_p` antes de `<div>` e `<ul>`, e o CSS anterior não
+  previa isso. Agora os rádios ficam como opções de 44px, as caixas de seleção ficam ao lado
+  do rótulo com a dica embaixo, e as regras de senha viram uma lista pequena. O axe segue
+  sem violações.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
