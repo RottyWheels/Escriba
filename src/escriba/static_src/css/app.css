@@ -360,7 +360,15 @@
   .allauth form p > span { font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
   .allauth .errorlist { font: 600 14px/20px var(--font-ui); color: var(--color-erro); }
   /* Caixa de seleção ao lado do rótulo (o as_p põe o rótulo antes). */
-  .allauth form p:has(> input[type="checkbox"]) { display: flex; flex-direction: row-reverse; justify-content: start; align-items: center; gap: 8px; min-height: 44px; }
+  .allauth form p:has(> input[type="checkbox"]) { grid-template-columns: 20px 1fr; column-gap: 12px; row-gap: 4px; align-items: center; }
+  .allauth form p > input[type="checkbox"] { grid-column: 1; grid-row: 1; }
+  .allauth form p:has(> input[type="checkbox"]) > :not(input) { grid-column: 2; }
+  .allauth form p:has(> input[type="checkbox"]) > label { grid-row: 1; min-height: 44px; display: flex; align-items: center; }
+  /* Grupo de rádios (Você é: aluno ou professor), como .opcao. */
+  /* O parser do HTML fecha o <p> antes de <div> e <ul>: rádios e regras de senha ficam soltos no form. */
+  .allauth form ul:not(.errorlist) { margin-top: -8px; padding-left: 20px; list-style: disc; font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
+  .allauth form div[id] { margin-top: -8px; }
+  .allauth form div[id] > div > label { display: flex; align-items: center; gap: 8px; min-height: 44px; font: 400 16px/24px var(--font-ui); }
   .allauth form .botao { justify-self: start; }
   /* Painéis do allauth (verificação em duas etapas): seção, título, texto e ação. */
   .allauth section + section { margin-top: 32px; }
