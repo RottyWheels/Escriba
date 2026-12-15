@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 09:11-0300\n"
+"POT-Creation-Date: 2026-12-15 03:00-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -124,6 +124,9 @@ msgid "A imagem passa de 5 MB. Envie um arquivo menor."
 msgstr ""
 
 msgid "A imagem precisa ser PNG, JPEG ou WebP."
+msgstr ""
+
+msgid "Não foi possível ler a imagem. Envie outro arquivo."
 msgstr ""
 
 msgid "Dê um título ao texto motivador."
@@ -346,6 +349,12 @@ msgstr ""
 msgid "Os termos e a política de privacidade estão nos links do rodapé da página."
 msgstr ""
 
+msgid "Matrícula"
+msgstr ""
+
+msgid "SIAPE"
+msgstr ""
+
 msgid "Informe a matrícula ou o SIAPE."
 msgstr ""
 
@@ -433,6 +442,26 @@ msgstr ""
 msgid "Este professor não está aguardando aprovação."
 msgstr ""
 
+msgid "[Escriba] Seu cadastro de professor foi aprovado"
+msgstr ""
+
+#, python-format
+msgid ""
+"Olá, %(nome)s.\n"
+"\n"
+"Seu cadastro de professor no Escriba foi aprovado. Entre na sua conta para criar turmas e atividades."
+msgstr ""
+
+msgid "[Escriba] Seu cadastro de professor não foi aprovado"
+msgstr ""
+
+#, python-format
+msgid ""
+"Olá, %(nome)s.\n"
+"\n"
+"Seu cadastro de professor no Escriba não foi aprovado, e a conta foi desativada. Se achar que houve um engano, use a página de denúncia e contato do Escriba."
+msgstr ""
+
 msgid "A turma já está arquivada."
 msgstr ""
 
@@ -475,6 +504,12 @@ msgstr ""
 msgid "Esta conta não pode ser excluída por aqui."
 msgstr ""
 
+msgid "Esta conta não pode ser corrigida por aqui."
+msgstr ""
+
+msgid "Informe o nome."
+msgstr ""
+
 msgid "Administração"
 msgstr ""
 
@@ -485,6 +520,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Denúncias e pedidos"
+msgstr ""
+
+msgid "Dados de uma conta (acesso e exclusão)"
 msgstr ""
 
 msgid "Alunos e troca de turma"
@@ -624,6 +662,24 @@ msgstr ""
 msgid "Próxima"
 msgstr ""
 
+msgid "Criar conta"
+msgstr ""
+
+msgid "Primeiro, diga como você vai usar o Escriba."
+msgstr ""
+
+msgid "Sou aluno"
+msgstr ""
+
+msgid "Sou professor"
+msgstr ""
+
+msgid "O cadastro de professor é analisado pelo administrador antes de liberar as turmas."
+msgstr ""
+
+msgid "Já tenho conta"
+msgstr ""
+
 msgid "Excluir sua conta"
 msgstr ""
 
@@ -679,7 +735,25 @@ msgstr ""
 msgid "Um registro de ações importantes, como entrar na conta, aprovar um aluno ou abrir uma redação. Esse registro guarda só números de identificação, sem nomes, emails nem endereço IP."
 msgstr ""
 
+msgid "O servidor também anota, em registros técnicos separados, o endereço IP e a página pedida. Eles servem para descobrir falhas e barrar abusos."
+msgstr ""
+
 msgid "Não pedimos data de nascimento. Para ter conta de aluno, você declara ter 12 anos ou mais."
+msgstr ""
+
+msgid "Para que usamos e com que base"
+msgstr ""
+
+msgid "Conta, turma, redações e correções: para o Escriba funcionar como você pediu ao criar a conta."
+msgstr ""
+
+msgid "Registro de ações e registros técnicos: para proteger as contas e cumprir a lei."
+msgstr ""
+
+msgid "Denúncias: para cumprir o ECA Digital e responder a você."
+msgstr ""
+
+msgid "Quando o dado é de um adolescente, vale sempre o que for melhor para ele."
 msgstr ""
 
 msgid "Quem vê o quê"
@@ -691,7 +765,7 @@ msgstr ""
 msgid "Os colegas da turma não veem sua redação, sua nota nem seu nome."
 msgstr ""
 
-msgid "O administrador aprova professores e trata as denúncias. Ele não vê as redações."
+msgid "O administrador aprova professores e trata as denúncias. Ele não abre redações nas telas do sistema; só recebe uma cópia delas quando atende a um pedido de acesso aos dados feito pelo aluno ou pelo responsável."
 msgstr ""
 
 msgid "Nada é público: não há perfis, rankings nem mensagens entre alunos."
@@ -715,10 +789,16 @@ msgstr ""
 msgid "Excluir a conta a qualquer momento, pelo painel. A conta de aluno é apagada com as redações e as correções. A conta de professor fica anônima, para as correções que ele fez continuarem com os alunos."
 msgstr ""
 
-msgid "Pedir acesso aos seus dados ou a correção de algum dado, pelo canal de denúncia e contato."
+msgid "Pedir, pelo canal de denúncia e contato, uma cópia dos seus dados, a correção de algum dado ou a exclusão da conta."
 msgstr ""
 
-msgid "Receber resposta a esses pedidos em até 15 dias."
+msgid "Perguntar com quem os seus dados são compartilhados e pedir para levá-los a outro serviço."
+msgstr ""
+
+msgid "Reclamar à Agência Nacional de Proteção de Dados (ANPD), se achar que não foi atendido."
+msgstr ""
+
+msgid "Receber resposta a esses pedidos em até 15 dias. Antes de entregar ou apagar dados, confirmamos que o pedido é mesmo seu ou do seu responsável."
 msgstr ""
 
 msgid "Se você é responsável por um aluno, pode pedir pelo mesmo canal, mesmo sem conta, acesso aos dados dele ou a exclusão da conta."
@@ -743,9 +823,6 @@ msgid "Confirme pelo SIAPE ou por outro canal que a pessoa é professora antes d
 msgstr ""
 
 msgid "Professores pendentes"
-msgstr ""
-
-msgid "SIAPE"
 msgstr ""
 
 msgid "Cadastro"
@@ -804,6 +881,12 @@ msgstr ""
 msgid "Arquivo malicioso: o PDF da redação é limpo no envio, num processo separado, sem scripts nem anexos."
 msgstr ""
 
+msgid "Código indevido nas páginas: o navegador só roda o que vem do próprio Escriba."
+msgstr ""
+
+msgid "Alguém pedir os seus dados no seu lugar: o administrador confirma quem pediu antes de entregar ou apagar."
+msgstr ""
+
 msgid "Uso exagerado: não há rankings, sequências de dias, notificações para chamar você de volta nem rolagem infinita."
 msgstr ""
 
@@ -844,13 +927,19 @@ msgstr ""
 msgid "Se algo desrespeitar você ou outra pessoa, use o canal de denúncia e contato."
 msgstr ""
 
+msgid "Suas redações"
+msgstr ""
+
+msgid "O que você escreve continua seu. O Escriba guarda e mostra o texto só para a correção, como está na página de privacidade. A nota daqui é uma referência de estudo e não é a nota do ENEM."
+msgstr ""
+
 msgid "Quem é responsável"
 msgstr ""
 
 msgid "O responsável pelo projeto Escriba cuida do sistema e dos dados. Dúvidas, pedidos e denúncias vão pelo canal de denúncia e contato, que responde em até 15 dias."
 msgstr ""
 
-msgid "Você pode excluir sua conta a qualquer momento, pelo painel. O que acontece com os seus dados está na página de privacidade."
+msgid "Você pode excluir sua conta a qualquer momento, pelo painel ou pelo canal de denúncia e contato. O que acontece com os seus dados está na página de privacidade. O cadastro de professor pode ser recusado pelo administrador, e nesse caso a conta é desativada."
 msgstr ""
 
 msgid "Mudanças nestes termos"
@@ -943,6 +1032,10 @@ msgstr ""
 msgid "Nenhuma turma ainda."
 msgstr ""
 
+#, python-format
+msgid "Already have an account? Then please %(link)ssign in%(end_link)s."
+msgstr "Já tem uma conta? Então, por favor, %(link)sentre%(end_link)s."
+
 msgid "Turma criada. Passe o código de entrada aos alunos."
 msgstr ""
 
@@ -962,6 +1055,9 @@ msgid "Entrada recusada."
 msgstr ""
 
 msgid "Aluno removido da turma."
+msgstr ""
+
+msgid "Muitas tentativas seguidas. Tente de novo mais tarde."
 msgstr ""
 
 msgid "Pedido enviado. Aguarde a aprovação do professor."
@@ -1371,6 +1467,18 @@ msgstr ""
 msgid "Denúncias"
 msgstr ""
 
+msgid "Nenhuma conta de aluno ou professor com esses dados."
+msgstr ""
+
+msgid "Conta excluída. Responda ao pedido na fila de denúncias."
+msgstr ""
+
+msgid "Dados corrigidos."
+msgstr ""
+
+msgid "Nada mudou: os dados já eram esses."
+msgstr ""
+
 msgid "Assunto"
 msgstr ""
 
@@ -1399,6 +1507,21 @@ msgid "Vai por email para quem enviou e aparece para quem tem conta."
 msgstr ""
 
 msgid "Todas"
+msgstr ""
+
+msgid "Email, matrícula ou SIAPE da conta"
+msgstr ""
+
+msgid "Matrícula ou SIAPE"
+msgstr ""
+
+msgid "Digite o email da conta para confirmar"
+msgstr ""
+
+msgid "Confirmei quem fez o pedido e sei que a exclusão não pode ser desfeita"
+msgstr ""
+
+msgid "O email não confere com o da conta."
 msgstr ""
 
 msgid "Violação de direitos ou conteúdo abusivo"
@@ -1494,6 +1617,9 @@ msgid ""
 "Se precisar, responda por um novo envio no canal, citando o protocolo."
 msgstr ""
 
+msgid "Só o administrador atende pedidos de dados."
+msgstr ""
+
 #, python-format
 msgid "Vencido há %(dias)s dia"
 msgid_plural "Vencido há %(dias)s dias"
@@ -1505,6 +1631,64 @@ msgid "Vence em %(dias)s dia"
 msgid_plural "Vence em %(dias)s dias"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Dados de uma conta"
+msgstr ""
+
+msgid "Para atender um pedido de acesso aos dados ou de exclusão. Antes, confirme que o pedido veio da própria pessoa ou de um responsável."
+msgstr ""
+
+msgid "Procurar"
+msgstr ""
+
+msgid "Perfil"
+msgstr ""
+
+msgid "Criada em"
+msgstr ""
+
+msgid "Acesso aos dados"
+msgstr ""
+
+msgid "Um arquivo ZIP com os dados em JSON, os PDFs enviados e as imagens. Entregue só a quem pediu."
+msgstr ""
+
+msgid "Baixar os dados"
+msgstr ""
+
+msgid "Correção de dados"
+msgstr ""
+
+msgid "Corrige o nome ou a matrícula (SIAPE) a pedido da pessoa. O email ela troca sozinha, na conta dela."
+msgstr ""
+
+msgid "Corrigir nome ou matrícula"
+msgstr ""
+
+msgid "Exclusão da conta"
+msgstr ""
+
+msgid "A conta, as redações, os PDFs e as correções são apagados."
+msgstr ""
+
+msgid "A conta é anonimizada e as turmas são arquivadas. Atividades e correções ficam, sem o nome."
+msgstr ""
+
+msgid "Excluir a conta"
+msgstr ""
+
+msgid "Corrigir dados de uma conta"
+msgstr ""
+
+#, python-format
+msgid "Conta %(email)s. Confirme quem fez o pedido antes de corrigir."
+msgstr ""
+
+msgid "Salvar a correção"
+msgstr ""
+
+msgid "Voltar"
+msgstr ""
 
 #, python-format
 msgid "Denúncia %(protocolo)s"
@@ -1531,6 +1715,12 @@ msgid "Conta excluída depois do envio"
 msgstr ""
 
 msgid "Conteúdo"
+msgstr ""
+
+msgid "Atender o pedido: dados da conta de quem enviou"
+msgstr ""
+
+msgid "Atender o pedido: procurar a conta"
 msgstr ""
 
 msgid "Relato"
@@ -1692,6 +1882,12 @@ msgstr ""
 msgid "Eventos antigos da auditoria expurgados"
 msgstr ""
 
+msgid "Dados de uma conta exportados a pedido"
+msgstr ""
+
+msgid "Nome ou matrícula de uma conta corrigidos a pedido"
+msgstr ""
+
 msgid "id do ator"
 msgstr ""
 
@@ -1717,9 +1913,6 @@ msgid "Plataforma de apoio à correção de redações. Em construção."
 msgstr ""
 
 msgid "Entrar"
-msgstr ""
-
-msgid "Criar conta"
 msgstr ""
 
 msgid "Redações"
@@ -1893,9 +2086,6 @@ msgstr ""
 msgid "Nenhuma atividade encerrada."
 msgstr ""
 
-msgid "Suas redações"
-msgstr ""
-
 msgid "Redações enviadas, com o status de cada uma"
 msgstr ""
 
@@ -1966,6 +2156,15 @@ msgid "Esta página não existe ou não está disponível para você."
 msgstr ""
 
 msgid "Voltar ao início"
+msgstr ""
+
+msgid "Conta de professor."
+msgstr ""
+
+msgid "Conta de aluno."
+msgstr ""
+
+msgid "Trocar o perfil"
 msgstr ""
 
 msgid "· Escriba"

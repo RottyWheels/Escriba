@@ -9,6 +9,67 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 15/12/2026 — ADR 0031
+
+#### Documentação
+- ADR 0031: atendimento a pedidos de dados, cadastro por perfil, email ao professor e CSP em
+  bloqueio, aprovados pelo Edwu.
+
+### 15/12/2026 — riscos aceitos revistos e correção de dados (ADR 0030)
+
+#### Alterado
+- A sessão acaba ao fechar o navegador e, no máximo, em 12 horas; a caixa "Lembrar de Mim"
+  saiu do login.
+- A imagem de texto motivador é regravada no envio, sem metadados (EXIF, XMP), com a
+  orientação aplicada. Imagem que não abre é recusada.
+- O código da turma aceita 10 tentativas por hora por aluno.
+
+#### Adicionado
+- O administrador corrige o nome e a matrícula de uma conta a pedido da pessoa, na tela do
+  atendimento a pedidos de dados (LGPD, art. 18, III). Novo evento de auditoria
+  `dados_corrigidos`, sem os valores.
+- Pillow como dependência direta. ADR 0030.
+
+### 15/12/2026 — rascunhos legais e revisão dos riscos aceitos
+
+#### Alterado
+- Termos, privacidade, segurança e riscos e a avaliação de riscos, ainda como rascunho.
+
+#### Documentação
+- `docs/revisao-dos-riscos-aceitos.md`: os riscos aceitos nos ADRs 0022 a 0024, com
+  recomendações à espera de decisão.
+
+### 15/12/2026 — CSP bloqueando
+
+#### Alterado
+- A Content-Security-Policy, que só relatava, passa a bloquear. Os testes E2E falham se
+  alguma tela violar a política.
+
+### 15/12/2026 — pedidos de acesso e exclusão de dados
+
+#### Adicionado
+- Telas do administrador para atender os pedidos do canal de contato (RF36, LGPD): baixar os
+  dados de uma conta de aluno ou professor e excluir a conta a pedido.
+- Evento de auditoria `dados_exportados`. Há uma migração nova: rode o `migrate`.
+
+### 15/12/2026 — email da decisão sobre o cadastro do professor
+
+#### Adicionado
+- O professor recebe um email quando o cadastro é aprovado ou recusado.
+
+### 15/12/2026 — cadastro por perfil e destino do login
+
+#### Alterado
+- O cadastro pede o perfil (aluno ou professor) antes de mostrar o formulário (RF01).
+- Depois do login, o professor aprovado e o aluno com turma aprovada vão para as atividades
+  (RF04). Os demais continuam indo para o painel.
+
+### 15/12/2026 — "sign in" na tela de cadastro
+
+#### Corrigido
+- A tela de cadastro mostrava "sign in" em inglês. A frase do allauth foi retraduzida no
+  catálogo do projeto, e o compose de desenvolvimento passa a compilar o catálogo na subida.
+
 ### 15/12/2026 — dados de exemplo no ambiente de desenvolvimento
 
 #### Adicionado

@@ -278,3 +278,25 @@ def conteudo_para_denuncia(user, redacao_id: int) -> tuple[int, str] | None:
         if marcador.comentario:
             linhas.append(f"{numero} {marcador.tipo.sigla}: {marcador.comentario}")
     return correcao.pk, "\n".join(linhas)
+
+
+# ------------------------------------------------- acesso aos dados (LGPD)
+def correcoes_do_aluno(aluno_id: int) -> dict[int, dict]:
+    """As correções concluídas das redações do aluno, por id da redação. Rascunho fica
+    de fora, como na tela do aluno (RN14)."""
+    consulta = Correcao.objects.filter(
+        redacao__aluno_id=aluno_id, concluida_em__isnull=False
+    ).prefetch_related("marcadores__tipo")
+    return {
+        correcao.redacao_id: {
+            "concluida_em": correcao.concluida_em.isoformat(),
+            "notas": {f"competencia_{n}": getattr(correcao, f"nota_c{n}") for n in range(1, 6)},
+            "nota_final": correcao.nota_final,
+            "comentario_geral": correcao.comentario,
+            "marcadores": [
+                {"tipo": str(marcador.tipo.nome), "comentario": marcador.comentario}
+                for marcador in correcao.marcadores.all()
+            ],
+        }
+        for correcao in consulta
+    }

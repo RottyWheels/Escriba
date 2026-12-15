@@ -144,6 +144,9 @@ docker compose exec web python manage.py migrate
 ou reinicie o serviço com `docker compose restart web`. O `showmigrations` mostra o que
 falta (`[ ]`).
 
+Se o pull trouxe mudanças no catálogo de mensagens (`.po`), reinicie o `web` também: o
+`.mo` é compilado quando o contêiner sobe.
+
 ### Comandos do Django
 
 ```bash

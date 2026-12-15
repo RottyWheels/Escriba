@@ -8,21 +8,25 @@ As views checam a política antes (403) e o escopo (404); os serviços checam de
 novo, com a linha travada por `select_for_update()`, e levantam `ErroDeRegra`
 quando a operação não cabe mais.
 
-Imagens dos textos motivadores (ADR 0017 e 0019): o tipo é conferido pelos
-primeiros bytes (não pela extensão nem pelo Content-Type do navegador), o
-arquivo vai para fora da pasta pública com nome UUID e só sai pela view
+Imagens dos textos motivadores (ADR 0017, 0019 e 0030): o tipo é conferido pelos
+primeiros bytes (não pela extensão nem pelo Content-Type do navegador), a imagem
+é regravada sem metadados (EXIF, XMP, comentários), com a orientação já aplicada,
+o arquivo vai para fora da pasta pública com nome UUID e só sai pela view
 autenticada. Arquivo trocado ou apagado sai do disco só depois do commit; se a
 gravação no banco falha, o arquivo novo é apagado na hora.
 """
 
+import io
 import uuid
 from collections.abc import Iterable
 
 from django.core.files import File
+from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from escriba.contas import servicos as contas
 from escriba.contas.servicos import ErroDeRegra
@@ -45,6 +49,7 @@ __all__ = [
     "atividades_visiveis_para",
     "criar_atividade",
     "criar_texto",
+    "dados_do_usuario",
     "duplicar_texto",
     "editar_atividade",
     "editar_texto",
@@ -84,6 +89,31 @@ def _validar_imagem(arquivo) -> str:
     return tipo
 
 
+_FORMATOS = {"image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WEBP"}
+_QUALIDADE = {"image/jpeg": 90, "image/webp": 90}
+
+
+def _sem_metadados(arquivo, tipo: str) -> ContentFile:
+    """Regrava a imagem sem os blocos de metadados (ADR 0030), como o EXIF com o local
+    da foto. A orientação do EXIF é aplicada nos pixels antes, para a imagem não girar.
+    Fica o primeiro quadro (WebP animado vira imagem parada). Imagem que não abre ou
+    que é grande demais para decodificar é recusada."""
+    arquivo.seek(0)
+    try:
+        with Image.open(arquivo) as original:
+            original.load()
+            imagem = ImageOps.exif_transpose(original)
+            imagem.info.pop("exif", None)
+            saida = io.BytesIO()
+            opcoes = {"quality": _QUALIDADE[tipo]} if tipo in _QUALIDADE else {}
+            imagem.save(saida, format=_FORMATOS[tipo], **opcoes)
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError) as erro:
+        raise ErroDeRegra(
+            _("Não foi possível ler a imagem. Envie outro arquivo."), codigo="imagem_ilegivel"
+        ) from erro
+    return ContentFile(saida.getvalue(), name=arquivo.name)
+
+
 def _guardar(arquivo, tipo: str) -> str:
     nome = f"{PASTA_DAS_IMAGENS}/{uuid.uuid4().hex}.{_EXTENSOES[tipo]}"
     return default_storage.save(nome, arquivo)
@@ -103,6 +133,35 @@ def atividades_visiveis_para(user):
     """Escopo das atividades (ADR 0017), para os módulos de cima: professor, as dele e
     as das turmas dele; aluno aprovado, as já iniciadas da turma; os demais, nada."""
     return Atividade.objects.visiveis_para(user)
+
+
+def dados_do_usuario(usuario_id: int) -> tuple[dict, dict[str, str]]:
+    """O que a pessoa criou (atividades e textos), para o pedido de acesso aos dados.
+
+    Devolve os dados e os arquivos: nome dentro do pacote -> nome no armazenamento."""
+    arquivos = {}
+    textos = []
+    for texto in TextoMotivador.objects.filter(autor_id=usuario_id).order_by("criado_em", "id"):
+        item = {
+            "titulo": texto.titulo,
+            "texto": texto.texto,
+            "descricao_da_imagem": texto.imagem_descricao,
+            "criado_em": texto.criado_em.isoformat(),
+        }
+        if texto.imagem_nome:
+            extensao = texto.imagem_tipo.rsplit("/", 1)[-1]
+            item["imagem"] = f"imagens/texto-{texto.pk}.{extensao}"
+            arquivos[item["imagem"]] = texto.imagem_nome
+        textos.append(item)
+    criadas = [
+        {
+            "tema": atividade.tema,
+            "inicio_em": atividade.inicio_em.isoformat(),
+            "prazo_em": atividade.prazo_em.isoformat(),
+        }
+        for atividade in Atividade.objects.filter(autor_id=usuario_id).order_by("criado_em", "id")
+    ]
+    return {"atividades_criadas": criadas, "textos_motivadores": textos}, arquivos
 
 
 # ------------------------------------------------------ textos motivadores
@@ -139,6 +198,8 @@ def criar_texto(
     titulo, texto, imagem_descricao = _limpar(titulo, texto, imagem_descricao)
     _checar_conteudo(texto, imagem is not None, imagem_descricao)
     tipo = _validar_imagem(imagem) if imagem is not None else None
+    if imagem is not None:
+        imagem = _sem_metadados(imagem, tipo)
     nome = _guardar(imagem, tipo) if imagem is not None else None
     try:
         with transaction.atomic():
@@ -171,6 +232,8 @@ def editar_texto(
     do ADR 0018). Imagem nova substitui a antiga; a antiga sai do disco no commit."""
     titulo, texto, imagem_descricao = _limpar(titulo, texto, imagem_descricao)
     tipo = _validar_imagem(imagem) if imagem is not None else None
+    if imagem is not None:
+        imagem = _sem_metadados(imagem, tipo)
     nome_novo = _guardar(imagem, tipo) if imagem is not None else None
     try:
         with transaction.atomic():

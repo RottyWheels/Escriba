@@ -50,3 +50,41 @@ class FiltroDaFila(forms.Form):
         choices=[("", _("Todas")), *Status.choices],
         required=False,
     )
+
+
+class FormularioDeBuscaDeConta(forms.Form):
+    termo = forms.CharField(
+        label=_("Email, matrícula ou SIAPE da conta"),
+        max_length=254,
+        widget=forms.TextInput(attrs={"autocomplete": "off"}),
+    )
+
+
+class FormularioDeCorrecaoDeDados(forms.Form):
+    """Nome e matrícula (SIAPE) de uma conta, corrigidos a pedido (LGPD, ADR 0030)."""
+
+    nome = forms.CharField(label=_("Nome completo"), max_length=150)
+    matricula = forms.CharField(label=_("Matrícula ou SIAPE"), max_length=20)
+
+
+class FormularioDeExclusaoAPedido(forms.Form):
+    email = forms.CharField(
+        label=_("Digite o email da conta para confirmar"),
+        max_length=254,
+        widget=forms.TextInput(attrs={"autocomplete": "off"}),
+    )
+    confirmo = forms.BooleanField(
+        label=_("Confirmei quem fez o pedido e sei que a exclusão não pode ser desfeita")
+    )
+
+    def __init__(self, *args, conta, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.conta = conta
+
+    def clean_email(self) -> str:
+        email = self.cleaned_data["email"].strip().lower()
+        if email != self.conta.email:
+            raise forms.ValidationError(
+                _("O email não confere com o da conta."), code="email_diferente"
+            )
+        return email

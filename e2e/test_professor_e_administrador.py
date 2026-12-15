@@ -22,11 +22,12 @@ def test_professor_se_cadastra_e_o_administrador_aprova(site, mailoutbox):
 
     # Cadastro do professor
     site("/contas/signup/")
+    verificar_acessibilidade(page, "escolha do perfil")
+    page.get_by_role("link", name="Sou professor").click()
     verificar_acessibilidade(page, "cadastro")
     page.get_by_label("Nome completo").fill("Paula Professora")
     page.get_by_label("Email").fill("paula@exemplo.edu.br")
-    page.get_by_role("radio", name="Professor").check()
-    page.get_by_label("Matrícula (aluno) ou SIAPE (professor)").fill("1234567")
+    page.get_by_label("SIAPE").fill("1234567")
     page.get_by_label("Senha:", exact=True).fill(SENHA)
     page.get_by_label("Senha (novamente)").fill(SENHA)
     page.get_by_label("Li e aceito").check()
@@ -62,5 +63,7 @@ def test_professor_se_cadastra_e_o_administrador_aprova(site, mailoutbox):
     sair(site)
 
     entrar(site, "paula@exemplo.edu.br", SENHA, segredo)
+    expect(page).to_have_url(f"{site.url}/atividades/")  # RF04
+    site("/painel/")
     expect(page.get_by_role("region", name="Suas turmas")).to_be_visible()
     verificar_acessibilidade(page, "painel do professor aprovado")

@@ -44,7 +44,8 @@ services:
 
   web:
     <<: *app
-    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    # O .mo não vai para o Git: é compilado na subida, como o migrate (ADR 0025).
+    command: sh -c "(cd src/escriba && django-admin compilemessages) && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
     environment:
       DJANGO_SETTINGS_MODULE: escriba.config.settings.dev
       # O pytest troca para as settings de teste, mas usa este mesmo servidor.
@@ -72,7 +73,7 @@ services:
       target: e2e
     image: escriba-e2e
     profiles: ["e2e"]
-    command: sh -c "python scripts/tailwind.py build && pytest e2e"
+    command: sh -c "python scripts/tailwind.py build && (cd src/escriba && django-admin compilemessages) && pytest e2e"
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-escriba}:${POSTGRES_PASSWORD:-escriba}@db:5432/${POSTGRES_DB:-escriba}
     # O Chromium usa a memória compartilhada; o padrão de 64 MB do Docker é pouco.

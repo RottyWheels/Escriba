@@ -287,11 +287,62 @@ pessoal, sem prazo.
   Ele usa os serviços dos módulos, recusa rodar sem `DEBUG` e não duplica nada se rodar de
   novo. 998 testes no pytest.
 
+- **01h33.** O Edwu pediu para aplicar tudo o que faltava, menos o deploy. Branch
+  `fix/allauth-em-ingles`: a única frase do allauth que aparecia em inglês era o "sign in" da
+  tela de cadastro. A tradução certa entrou no catálogo do projeto, que vale sobre o do
+  allauth. Como o `.mo` não vai para o Git, o compose passou a compilar o catálogo quando o
+  `web` sobe.
+
+- **01h46.** Branch `feat/cadastro-por-perfil`: fecha os dois desvios dos requisitos. O
+  cadastro começa pela escolha do perfil (RF01), e o formulário já vem como de aluno ou de
+  professor, com o rótulo certo (matrícula ou SIAPE) e a declaração de idade só para o aluno.
+  O login leva à página de atividades do perfil (RF04); administrador, professor pendente e
+  aluno sem turma aprovada continuam indo para o painel. No documento de requisitos, o RF02
+  e o RF03 passaram a descrever o cadastro com código da turma e o login por email. 1008
+  testes no pytest e 5 no E2E.
+
+- **01h50.** Branch `feat/email-decisao-do-professor`: o professor passa a receber um email
+  quando o administrador aprova ou recusa o cadastro (pendência do ADR 0022). O envio
+  acontece depois de a decisão ser gravada; se falhar, fica no log, só com o id. 1011 testes.
+
+- **02h02.** Branch `feat/pedidos-de-dados`: o administrador passa a conseguir atender os
+  pedidos de acesso e de exclusão de dados do RF36, que até aqui só podiam ser recebidos.
+  Depois de reautenticar, ele procura a conta pelo email ou pela matrícula, baixa um ZIP com
+  os dados (JSON, PDFs e imagens) ou exclui a conta digitando o email dela. A exportação
+  entrou na auditoria (migração `nucleo.0009`). Antes de excluir, o contato é copiado para as
+  denúncias ainda sem resposta, para a resposta chegar. 1044 testes no pytest e 5 no E2E.
+
+- **02h17.** Branch `feat/csp-bloqueio`: a CSP deixou de só avisar e passou a bloquear, com a
+  mesma política do ADR 0017. Como não há endpoint de relatórios, as violações são colhidas
+  nos E2E: a vigia falha o teste se o navegador barrar qualquer coisa, e um teste novo passa
+  pelo `/admin/` e pelas telas de conta. Nenhuma violação nas telas. O axe passou a ser
+  injetado pelo protocolo do navegador, porque a CSP barra o `<script>` inline. 1044 testes
+  no pytest e 7 no E2E.
+
+- **02h29.** Branch `doc/textos-legais-e-riscos`: rascunhos de termos, privacidade, página de
+  riscos e avaliação de riscos atualizados. Entraram as bases legais, os direitos da LGPD, os
+  logs com endereço IP, o atendimento a pedidos de dados e os riscos R10 a R12. A privacidade
+  dizia que o administrador não vê redações, o que deixou de valer na cópia de um pedido de
+  acesso. A revisão dos riscos aceitos está em `docs/revisao-dos-riscos-aceitos.md`; na
+  revisão apareceu que a sessão só dura 2 semanas com "Lembrar de Mim" marcado. Nada disso
+  está aprovado ainda.
+
+- **03h05.** O Edwu aprovou as recomendações da revisão dos riscos e a correção de dados
+  (branch `fix/riscos-aceitos`, ADR 0030). A sessão passou a durar no máximo 12 horas e a
+  acabar ao fechar o navegador, sem "Lembrar de Mim". A imagem do texto motivador é regravada
+  no envio com o Pillow, sem EXIF e com a orientação aplicada. O código da turma aceita 10
+  tentativas por hora por aluno. O administrador corrige nome e matrícula na tela do
+  atendimento (novo evento `dados_corrigidos`, que guarda só os campos). Os testes que
+  mandavam bytes falsos de PNG passaram a usar imagens de verdade (`tests/imagens.py`).
+  1065 testes no pytest.
+- **03h11.** ADR 0031 (branch `doc/adr-0031`): registra as escolhas do atendimento a pedidos
+  de dados, do cadastro por perfil, do email ao professor e da CSP, aprovadas pelo Edwu.
+
 ## Pendências em aberto
 
-- Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
-  aprovação ao professor, revisão dos textos de termos, privacidade e riscos; agendamento diário de `excluir_denuncias_vencidas` e
-  `expurgar_auditoria` no deploy.
+- Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
+  foram revistos no ADR 0030); passkey, revisão dos textos de termos, privacidade e riscos;
+  agendamento diário de `excluir_denuncias_vencidas` e `expurgar_auditoria` no deploy.
 - Verificação manual com o NVDA antes de deploys que mudem as telas de marcação (ADR 0016).
 - Frases do allauth que aparecem em inglês, como "sign in" no cadastro (ADR 0027).
 - Próximos passos: o deploy no Lightsail.

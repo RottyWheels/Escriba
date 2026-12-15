@@ -88,3 +88,13 @@ def pode_excluir_a_propria_conta(user) -> bool:
     """Aluno e professor pedem a exclusão (LGPD). O administrador não: o sistema
     ficaria sem quem aprova professores."""
     return esta_ativo(user) and user.perfil in (Perfil.ALUNO, Perfil.PROFESSOR)
+
+
+def pode_atender_pedido(user, conta) -> bool:
+    """Exportar ou excluir a conta de outra pessoa, a pedido dela (RF36, LGPD): o
+    administrador, sobre aluno ou professor que ainda não foi anonimizado."""
+    return (
+        e_administrador(user)
+        and conta.perfil in (Perfil.ALUNO, Perfil.PROFESSOR)
+        and not conta.email.endswith("@anonimo.invalid")
+    )
