@@ -305,6 +305,13 @@ pessoal, sem prazo.
   quando o administrador aprova ou recusa o cadastro (pendência do ADR 0022). O envio
   acontece depois de a decisão ser gravada; se falhar, fica no log, só com o id. 1011 testes.
 
+- **03h00.** Branch `feat/pedidos-de-dados`: o administrador passa a conseguir atender os
+  pedidos de acesso e de exclusão de dados do RF36, que até aqui só podiam ser recebidos.
+  Depois de reautenticar, ele procura a conta pelo email ou pela matrícula, baixa um ZIP com
+  os dados (JSON, PDFs e imagens) ou exclui a conta digitando o email dela. A exportação
+  entrou na auditoria (migração `nucleo.0009`). Antes de excluir, o contato é copiado para as
+  denúncias ainda sem resposta, para a resposta chegar. 1044 testes no pytest e 5 no E2E.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de

@@ -9,6 +9,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 15/12/2026 — pedidos de acesso e exclusão de dados
+
+#### Adicionado
+- Telas do administrador para atender os pedidos do canal de contato (RF36, LGPD): baixar os
+  dados de uma conta de aluno ou professor e excluir a conta a pedido.
+- Evento de auditoria `dados_exportados`. Há uma migração nova: rode o `migrate`.
+
 ### 15/12/2026 — email da decisão sobre o cadastro do professor
 
 #### Adicionado
