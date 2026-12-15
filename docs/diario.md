@@ -287,13 +287,13 @@ pessoal, sem prazo.
   Ele usa os serviços dos módulos, recusa rodar sem `DEBUG` e não duplica nada se rodar de
   novo. 998 testes no pytest.
 
-- **01h35.** O Edwu pediu para aplicar tudo o que faltava, menos o deploy. Branch
+- **01h33.** O Edwu pediu para aplicar tudo o que faltava, menos o deploy. Branch
   `fix/allauth-em-ingles`: a única frase do allauth que aparecia em inglês era o "sign in" da
   tela de cadastro. A tradução certa entrou no catálogo do projeto, que vale sobre o do
   allauth. Como o `.mo` não vai para o Git, o compose passou a compilar o catálogo quando o
   `web` sobe.
 
-- **02h05.** Branch `feat/cadastro-por-perfil`: fecha os dois desvios dos requisitos. O
+- **01h46.** Branch `feat/cadastro-por-perfil`: fecha os dois desvios dos requisitos. O
   cadastro começa pela escolha do perfil (RF01), e o formulário já vem como de aluno ou de
   professor, com o rótulo certo (matrícula ou SIAPE) e a declaração de idade só para o aluno.
   O login leva à página de atividades do perfil (RF04); administrador, professor pendente e
@@ -301,25 +301,25 @@ pessoal, sem prazo.
   e o RF03 passaram a descrever o cadastro com código da turma e o login por email. 1008
   testes no pytest e 5 no E2E.
 
-- **02h20.** Branch `feat/email-decisao-do-professor`: o professor passa a receber um email
+- **01h50.** Branch `feat/email-decisao-do-professor`: o professor passa a receber um email
   quando o administrador aprova ou recusa o cadastro (pendência do ADR 0022). O envio
   acontece depois de a decisão ser gravada; se falhar, fica no log, só com o id. 1011 testes.
 
-- **03h00.** Branch `feat/pedidos-de-dados`: o administrador passa a conseguir atender os
+- **02h02.** Branch `feat/pedidos-de-dados`: o administrador passa a conseguir atender os
   pedidos de acesso e de exclusão de dados do RF36, que até aqui só podiam ser recebidos.
   Depois de reautenticar, ele procura a conta pelo email ou pela matrícula, baixa um ZIP com
   os dados (JSON, PDFs e imagens) ou exclui a conta digitando o email dela. A exportação
   entrou na auditoria (migração `nucleo.0009`). Antes de excluir, o contato é copiado para as
   denúncias ainda sem resposta, para a resposta chegar. 1044 testes no pytest e 5 no E2E.
 
-- **03h20.** Branch `feat/csp-bloqueio`: a CSP deixou de só avisar e passou a bloquear, com a
+- **02h17.** Branch `feat/csp-bloqueio`: a CSP deixou de só avisar e passou a bloquear, com a
   mesma política do ADR 0017. Como não há endpoint de relatórios, as violações são colhidas
   nos E2E: a vigia falha o teste se o navegador barrar qualquer coisa, e um teste novo passa
   pelo `/admin/` e pelas telas de conta. Nenhuma violação nas telas. O axe passou a ser
   injetado pelo protocolo do navegador, porque a CSP barra o `<script>` inline. 1044 testes
   no pytest e 7 no E2E.
 
-- **03h45.** Branch `doc/textos-legais-e-riscos`: rascunhos de termos, privacidade, página de
+- **02h29.** Branch `doc/textos-legais-e-riscos`: rascunhos de termos, privacidade, página de
   riscos e avaliação de riscos atualizados. Entraram as bases legais, os direitos da LGPD, os
   logs com endereço IP, o atendimento a pedidos de dados e os riscos R10 a R12. A privacidade
   dizia que o administrador não vê redações, o que deixou de valer na cópia de um pedido de
