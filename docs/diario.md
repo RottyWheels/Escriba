@@ -287,6 +287,12 @@ pessoal, sem prazo.
   Ele usa os serviços dos módulos, recusa rodar sem `DEBUG` e não duplica nada se rodar de
   novo. 998 testes no pytest.
 
+- **01h35.** O Edwu pediu para aplicar tudo o que faltava, menos o deploy. Branch
+  `fix/allauth-em-ingles`: a única frase do allauth que aparecia em inglês era o "sign in" da
+  tela de cadastro. A tradução certa entrou no catálogo do projeto, que vale sobre o do
+  allauth. Como o `.mo` não vai para o Git, o compose passou a compilar o catálogo quando o
+  `web` sobe.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de

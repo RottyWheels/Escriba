@@ -9,6 +9,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 15/12/2026 — "sign in" na tela de cadastro
+
+#### Corrigido
+- A tela de cadastro mostrava "sign in" em inglês. A frase do allauth foi retraduzida no
+  catálogo do projeto, e o compose de desenvolvimento passa a compilar o catálogo na subida.
+
 ### 15/12/2026 — dados de exemplo no ambiente de desenvolvimento
 
 #### Adicionado
