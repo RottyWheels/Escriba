@@ -271,6 +271,17 @@ pessoal, sem prazo.
   ADR 0029 (o 0028 é o da retenção), com uma revisão
   no ADR 0013.
 
+## 15/12/2026 — Tela de denúncias com erro no Docker local
+
+- **00h07.** O Edwu relatou que a tela de denúncias do administrador não funcionava. O log
+  do `web` mostrava erro 500 com `relation "nucleo_denuncia" does not exist`. A causa não
+  era o código: o contêiner tinha subido em 12/12, antes do pull dos merges das denúncias e
+  da retenção, e o compose só roda o `migrate` na subida. O `runserver` recarregou o código
+  novo, mas as migrações `denuncias.0001`, `nucleo.0007` e `nucleo.0008` ficaram pendentes.
+  Aplicadas com `docker compose exec web python manage.py migrate` (só esquema, sem apagar
+  dados), a tela voltou a responder 200. Branch `fix/migracoes-pendentes-dev`: o README
+  ganhou a seção "Depois de um `git pull`".
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
