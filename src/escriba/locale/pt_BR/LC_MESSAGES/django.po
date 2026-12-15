@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 09:11-0300\n"
+"POT-Creation-Date: 2026-12-15 01:29-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -942,6 +942,10 @@ msgstr ""
 
 msgid "Nenhuma turma ainda."
 msgstr ""
+
+#, python-format
+msgid "Already have an account? Then please %(link)ssign in%(end_link)s."
+msgstr "Já tem uma conta? Então, por favor, %(link)sentre%(end_link)s."
 
 msgid "Turma criada. Passe o código de entrada aos alunos."
 msgstr ""

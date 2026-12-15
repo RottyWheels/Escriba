@@ -268,3 +268,11 @@ def test_limite_de_tentativas_fica_no_cache_do_banco(client):
     with connection.cursor() as cursor:
         cursor.execute("SELECT count(*) FROM nucleo_cache")
         assert cursor.fetchone()[0] > 0
+
+
+def test_tela_de_cadastro_nao_mistura_ingles(client):
+    """A frase do allauth com "sign in" é corrigida pelo catálogo do projeto (ADR 0025).
+
+    Precisa do .mo compilado (`django-admin compilemessages`), como no CI e no compose."""
+    pagina = client.get(reverse("account_signup")).content.decode()
+    assert "sign in" not in pagina

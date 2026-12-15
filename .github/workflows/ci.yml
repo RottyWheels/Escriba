@@ -156,6 +156,11 @@ jobs:
           uv run python scripts/pdfjs.py
           uv run python scripts/axe.py
 
+      - name: Compilar o catálogo de mensagens (ADR 0025)
+        run: |
+          command -v msgfmt >/dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends gettext; }
+          cd src/escriba && uv run django-admin compilemessages
+
       - name: Chromium do Playwright
         run: uv run playwright install --with-deps --only-shell chromium
 
