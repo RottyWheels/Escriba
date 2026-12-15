@@ -39,6 +39,8 @@ class FormularioDeCadastro(SignupForm):
         required=True,
     )
 
+    ROTULOS_DA_MATRICULA = {Perfil.ALUNO: _("Matrícula"), Perfil.PROFESSOR: _("SIAPE")}
+
     field_order = [
         "nome",
         "email",
@@ -49,6 +51,18 @@ class FormularioDeCadastro(SignupForm):
         "declara_idade",
         "aceita_termos",
     ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # O perfil é escolhido antes do formulário (RF01). Sem um perfil válido, o campo
+        # continua visível, com a escolha.
+        perfil = self.data.get("perfil") or self.initial.get("perfil")
+        if perfil not in self.ROTULOS_DA_MATRICULA:
+            return
+        self.fields["perfil"].widget = forms.HiddenInput()
+        self.fields["matricula"].label = self.ROTULOS_DA_MATRICULA[perfil]
+        if perfil == Perfil.PROFESSOR:
+            del self.fields["declara_idade"]
 
     def clean_matricula(self) -> str:
         matricula = normalizar_matricula(self.cleaned_data["matricula"])

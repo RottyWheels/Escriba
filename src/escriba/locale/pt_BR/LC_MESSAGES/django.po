@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 01:29-0300\n"
+"POT-Creation-Date: 2026-12-15 01:35-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -346,6 +346,12 @@ msgstr ""
 msgid "Os termos e a política de privacidade estão nos links do rodapé da página."
 msgstr ""
 
+msgid "Matrícula"
+msgstr ""
+
+msgid "SIAPE"
+msgstr ""
+
 msgid "Informe a matrícula ou o SIAPE."
 msgstr ""
 
@@ -624,6 +630,24 @@ msgstr ""
 msgid "Próxima"
 msgstr ""
 
+msgid "Criar conta"
+msgstr ""
+
+msgid "Primeiro, diga como você vai usar o Escriba."
+msgstr ""
+
+msgid "Sou aluno"
+msgstr ""
+
+msgid "Sou professor"
+msgstr ""
+
+msgid "O cadastro de professor é analisado pelo administrador antes de liberar as turmas."
+msgstr ""
+
+msgid "Já tenho conta"
+msgstr ""
+
 msgid "Excluir sua conta"
 msgstr ""
 
@@ -743,9 +767,6 @@ msgid "Confirme pelo SIAPE ou por outro canal que a pessoa é professora antes d
 msgstr ""
 
 msgid "Professores pendentes"
-msgstr ""
-
-msgid "SIAPE"
 msgstr ""
 
 msgid "Cadastro"
@@ -1723,9 +1744,6 @@ msgstr ""
 msgid "Entrar"
 msgstr ""
 
-msgid "Criar conta"
-msgstr ""
-
 msgid "Redações"
 msgstr ""
 
@@ -1970,6 +1988,15 @@ msgid "Esta página não existe ou não está disponível para você."
 msgstr ""
 
 msgid "Voltar ao início"
+msgstr ""
+
+msgid "Conta de professor."
+msgstr ""
+
+msgid "Conta de aluno."
+msgstr ""
+
+msgid "Trocar o perfil"
 msgstr ""
 
 msgid "· Escriba"

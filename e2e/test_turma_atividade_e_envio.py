@@ -27,6 +27,8 @@ def test_professor_monta_a_turma_e_o_aluno_envia_a_redacao(site, mailoutbox, tmp
 
     # Professor cria a turma
     entrar(site, professor.email, SENHA, segredo)
+    expect(page).to_have_url(f"{site.url}/atividades/")  # RF04
+    site("/painel/")
     page.get_by_role("link", name="Criar turma").click()
     verificar_acessibilidade(page, "nova turma")
     page.get_by_label("Nome").fill("3º A")
@@ -65,10 +67,10 @@ def test_professor_monta_a_turma_e_o_aluno_envia_a_redacao(site, mailoutbox, tmp
 
     # Aluno se cadastra e pede para entrar na turma
     site("/contas/signup/")
+    page.get_by_role("link", name="Sou aluno").click()
     page.get_by_label("Nome completo").fill("Ana Aluna")
     page.get_by_label("Email").fill("ana@exemplo.edu.br")
-    page.get_by_role("radio", name="Aluno").check()
-    page.get_by_label("Matrícula (aluno) ou SIAPE (professor)").fill("20261234")
+    page.get_by_label("Matrícula").fill("20261234")
     page.get_by_label("Senha:", exact=True).fill(SENHA)
     page.get_by_label("Senha (novamente)").fill(SENHA)
     page.get_by_label("Tenho 12 anos ou mais").check()
