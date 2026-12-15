@@ -9,6 +9,15 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 15/12/2026 — rascunhos legais e revisão dos riscos aceitos
+
+#### Alterado
+- Termos, privacidade, segurança e riscos e a avaliação de riscos, ainda como rascunho.
+
+#### Documentação
+- `docs/revisao-dos-riscos-aceitos.md`: os riscos aceitos nos ADRs 0022 a 0024, com
+  recomendações à espera de decisão.
+
 ### 15/12/2026 — CSP bloqueando
 
 #### Alterado

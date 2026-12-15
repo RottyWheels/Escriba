@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 01:53-0300\n"
+"POT-Creation-Date: 2026-12-15 02:18-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -726,7 +726,25 @@ msgstr ""
 msgid "Um registro de ações importantes, como entrar na conta, aprovar um aluno ou abrir uma redação. Esse registro guarda só números de identificação, sem nomes, emails nem endereço IP."
 msgstr ""
 
+msgid "O servidor também anota, em registros técnicos separados, o endereço IP e a página pedida. Eles servem para descobrir falhas e barrar abusos."
+msgstr ""
+
 msgid "Não pedimos data de nascimento. Para ter conta de aluno, você declara ter 12 anos ou mais."
+msgstr ""
+
+msgid "Para que usamos e com que base"
+msgstr ""
+
+msgid "Conta, turma, redações e correções: para o Escriba funcionar como você pediu ao criar a conta."
+msgstr ""
+
+msgid "Registro de ações e registros técnicos: para proteger as contas e cumprir a lei."
+msgstr ""
+
+msgid "Denúncias: para cumprir o ECA Digital e responder a você."
+msgstr ""
+
+msgid "Quando o dado é de um adolescente, vale sempre o que for melhor para ele."
 msgstr ""
 
 msgid "Quem vê o quê"
@@ -738,7 +756,7 @@ msgstr ""
 msgid "Os colegas da turma não veem sua redação, sua nota nem seu nome."
 msgstr ""
 
-msgid "O administrador aprova professores e trata as denúncias. Ele não vê as redações."
+msgid "O administrador aprova professores e trata as denúncias. Ele não abre redações nas telas do sistema; só recebe uma cópia delas quando atende a um pedido de acesso aos dados feito pelo aluno ou pelo responsável."
 msgstr ""
 
 msgid "Nada é público: não há perfis, rankings nem mensagens entre alunos."
@@ -762,10 +780,16 @@ msgstr ""
 msgid "Excluir a conta a qualquer momento, pelo painel. A conta de aluno é apagada com as redações e as correções. A conta de professor fica anônima, para as correções que ele fez continuarem com os alunos."
 msgstr ""
 
-msgid "Pedir acesso aos seus dados ou a correção de algum dado, pelo canal de denúncia e contato."
+msgid "Pedir, pelo canal de denúncia e contato, uma cópia dos seus dados, a correção de algum dado ou a exclusão da conta."
 msgstr ""
 
-msgid "Receber resposta a esses pedidos em até 15 dias."
+msgid "Perguntar com quem os seus dados são compartilhados e pedir para levá-los a outro serviço."
+msgstr ""
+
+msgid "Reclamar à Agência Nacional de Proteção de Dados (ANPD), se achar que não foi atendido."
+msgstr ""
+
+msgid "Receber resposta a esses pedidos em até 15 dias. Antes de entregar ou apagar dados, confirmamos que o pedido é mesmo seu ou do seu responsável."
 msgstr ""
 
 msgid "Se você é responsável por um aluno, pode pedir pelo mesmo canal, mesmo sem conta, acesso aos dados dele ou a exclusão da conta."
@@ -848,6 +872,12 @@ msgstr ""
 msgid "Arquivo malicioso: o PDF da redação é limpo no envio, num processo separado, sem scripts nem anexos."
 msgstr ""
 
+msgid "Código indevido nas páginas: o navegador só roda o que vem do próprio Escriba."
+msgstr ""
+
+msgid "Alguém pedir os seus dados no seu lugar: o administrador confirma quem pediu antes de entregar ou apagar."
+msgstr ""
+
 msgid "Uso exagerado: não há rankings, sequências de dias, notificações para chamar você de volta nem rolagem infinita."
 msgstr ""
 
@@ -888,13 +918,19 @@ msgstr ""
 msgid "Se algo desrespeitar você ou outra pessoa, use o canal de denúncia e contato."
 msgstr ""
 
+msgid "Suas redações"
+msgstr ""
+
+msgid "O que você escreve continua seu. O Escriba guarda e mostra o texto só para a correção, como está na página de privacidade. A nota daqui é uma referência de estudo e não é a nota do ENEM."
+msgstr ""
+
 msgid "Quem é responsável"
 msgstr ""
 
 msgid "O responsável pelo projeto Escriba cuida do sistema e dos dados. Dúvidas, pedidos e denúncias vão pelo canal de denúncia e contato, que responde em até 15 dias."
 msgstr ""
 
-msgid "Você pode excluir sua conta a qualquer momento, pelo painel. O que acontece com os seus dados está na página de privacidade."
+msgid "Você pode excluir sua conta a qualquer momento, pelo painel ou pelo canal de denúncia e contato. O que acontece com os seus dados está na página de privacidade. O cadastro de professor pode ser recusado pelo administrador, e nesse caso a conta é desativada."
 msgstr ""
 
 msgid "Mudanças nestes termos"
@@ -2005,9 +2041,6 @@ msgid "Encerradas"
 msgstr ""
 
 msgid "Nenhuma atividade encerrada."
-msgstr ""
-
-msgid "Suas redações"
 msgstr ""
 
 msgid "Redações enviadas, com o status de cada uma"

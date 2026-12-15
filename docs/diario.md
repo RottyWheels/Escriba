@@ -319,6 +319,14 @@ pessoal, sem prazo.
   injetado pelo protocolo do navegador, porque a CSP barra o `<script>` inline. 1044 testes
   no pytest e 7 no E2E.
 
+- **03h45.** Branch `doc/textos-legais-e-riscos`: rascunhos de termos, privacidade, página de
+  riscos e avaliação de riscos atualizados. Entraram as bases legais, os direitos da LGPD, os
+  logs com endereço IP, o atendimento a pedidos de dados e os riscos R10 a R12. A privacidade
+  dizia que o administrador não vê redações, o que deixou de valer na cópia de um pedido de
+  acesso. A revisão dos riscos aceitos está em `docs/revisao-dos-riscos-aceitos.md`; na
+  revisão apareceu que a sessão só dura 2 semanas com "Lembrar de Mim" marcado. Nada disso
+  está aprovado ainda.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
