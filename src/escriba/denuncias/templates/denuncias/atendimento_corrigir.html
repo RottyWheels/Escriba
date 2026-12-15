@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Corrigir dados de uma conta" %}{% endblock %}
+
+{% block conteudo %}
+  {% url 'denuncias:dados_conta' conta.pk as voltar %}
+  <h1 class="titulo-1">{% translate "Corrigir dados de uma conta" %}</h1>
+  <p class="mt-2 max-w-prose">{% blocktranslate with email=conta.email %}Conta {{ email }}. Confirme quem fez o pedido antes de corrigir.{% endblocktranslate %}</p>
+  <form method="post" novalidate class="mt-6 max-w-prose space-y-6">
+    {% csrf_token %}
+    {% for erro in form.non_field_errors %}
+      {% include "componentes/aviso.html" with tipo="erro" texto=erro %}
+    {% endfor %}
+    {% include "componentes/campo.html" with campo=form.nome %}
+    {% include "componentes/campo.html" with campo=form.matricula %}
+    {% include "componentes/botao.html" with variante="principal" texto=_("Salvar a correção") %}
+    {% include "componentes/botao.html" with variante="secundario" href=voltar texto=_("Voltar") %}
+  </form>
+{% endblock %}

@@ -19,7 +19,11 @@ from escriba.contas import servicos as contas
 from escriba.contas.servicos import ErroDeRegra, PoliticaMixin
 
 from . import politicas, servicos
-from .formularios import FormularioDeBuscaDeConta, FormularioDeExclusaoAPedido
+from .formularios import (
+    FormularioDeBuscaDeConta,
+    FormularioDeCorrecaoDeDados,
+    FormularioDeExclusaoAPedido,
+)
 
 # A reautenticação vai em `get` e `post`, para a política (403) ser checada antes.
 REAUTENTICADO = [
@@ -91,6 +95,37 @@ class ContaAtendidaView(_ContaMixin, FormView):
             self.request, _("Conta excluída. Responda ao pedido na fila de denúncias.")
         )
         return super().form_valid(form)
+
+
+@_reautenticado
+class CorrigirDadosView(_ContaMixin, FormView):
+    """Corrige o nome e a matrícula da conta, a pedido da pessoa (LGPD, ADR 0030)."""
+
+    template_name = "denuncias/atendimento_corrigir.html"
+    form_class = FormularioDeCorrecaoDeDados
+
+    def get_initial(self):
+        return {"nome": self.conta.nome, "matricula": self.conta.matricula}
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), "conta": self.conta}
+
+    def form_valid(self, form):
+        try:
+            mudou = contas.corrigir_dados_da_conta(
+                self.request.user,
+                self.conta,
+                nome=form.cleaned_data["nome"],
+                matricula=form.cleaned_data["matricula"],
+            )
+        except ErroDeRegra as erro:
+            form.add_error(None, erro.mensagem)
+            return self.form_invalid(form)
+        messages.success(
+            self.request,
+            _("Dados corrigidos.") if mudou else _("Nada mudou: os dados já eram esses."),
+        )
+        return redirect("denuncias:dados_conta", self.conta.pk)
 
 
 @method_decorator(reauthentication_required, name="post")

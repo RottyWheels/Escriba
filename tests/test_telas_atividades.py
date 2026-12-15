@@ -18,9 +18,10 @@ from .fabricas import (
     criar_texto,
     criar_turma,
 )
+from .imagens import png
 
 pytestmark = pytest.mark.django_db
-PNG = b"\x89PNG\r\n\x1a\n" + bytes(32)
+PNG = png()
 
 
 @pytest.fixture(autouse=True)
@@ -57,7 +58,7 @@ def test_professor_cria_texto_com_imagem_e_ve_a_imagem(entrar):
 
     imagem = cliente.get(reverse("atividades:texto_imagem", args=[texto.pk]))
     assert imagem.status_code == 200
-    assert b"".join(imagem.streaming_content) == PNG
+    assert b"".join(imagem.streaming_content).startswith(b"\x89PNG")
     assert imagem["Content-Type"] == "image/png"
     assert imagem["X-Content-Type-Options"] == "nosniff"
     assert imagem["Cache-Control"] == "private, no-store"

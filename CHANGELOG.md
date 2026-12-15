@@ -9,6 +9,21 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 15/12/2026 — riscos aceitos revistos e correção de dados (ADR 0030)
+
+#### Alterado
+- A sessão acaba ao fechar o navegador e, no máximo, em 12 horas; a caixa "Lembrar de Mim"
+  saiu do login.
+- A imagem de texto motivador é regravada no envio, sem metadados (EXIF, XMP), com a
+  orientação aplicada. Imagem que não abre é recusada.
+- O código da turma aceita 10 tentativas por hora por aluno.
+
+#### Adicionado
+- O administrador corrige o nome e a matrícula de uma conta a pedido da pessoa, na tela do
+  atendimento a pedidos de dados (LGPD, art. 18, III). Novo evento de auditoria
+  `dados_corrigidos`, sem os valores.
+- Pillow como dependência direta. ADR 0030.
+
 ### 15/12/2026 — rascunhos legais e revisão dos riscos aceitos
 
 #### Alterado

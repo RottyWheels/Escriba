@@ -327,11 +327,20 @@ pessoal, sem prazo.
   revisão apareceu que a sessão só dura 2 semanas com "Lembrar de Mim" marcado. Nada disso
   está aprovado ainda.
 
+- **03h05.** O Edwu aprovou as recomendações da revisão dos riscos e a correção de dados
+  (branch `fix/riscos-aceitos`, ADR 0030). A sessão passou a durar no máximo 12 horas e a
+  acabar ao fechar o navegador, sem "Lembrar de Mim". A imagem do texto motivador é regravada
+  no envio com o Pillow, sem EXIF e com a orientação aplicada. O código da turma aceita 10
+  tentativas por hora por aluno. O administrador corrige nome e matrícula na tela do
+  atendimento (novo evento `dados_corrigidos`, que guarda só os campos). Os testes que
+  mandavam bytes falsos de PNG passaram a usar imagens de verdade (`tests/imagens.py`).
+  1065 testes no pytest.
+
 ## Pendências em aberto
 
-- Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
-  aprovação ao professor, revisão dos textos de termos, privacidade e riscos; agendamento diário de `excluir_denuncias_vencidas` e
-  `expurgar_auditoria` no deploy.
+- Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
+  foram revistos no ADR 0030); passkey, revisão dos textos de termos, privacidade e riscos;
+  agendamento diário de `excluir_denuncias_vencidas` e `expurgar_auditoria` no deploy.
 - Verificação manual com o NVDA antes de deploys que mudem as telas de marcação (ADR 0016).
 - Frases do allauth que aparecem em inglês, como "sign in" no cadastro (ADR 0027).
 - Próximos passos: o deploy no Lightsail.

@@ -121,6 +121,18 @@ def test_login_por_email_e_auditado(client):
     assert (evento.tipo, evento.ator_id, evento.alvo_id) == ("login", aluno.pk, aluno.pk)
 
 
+def test_sessao_dura_12_horas_e_nao_tem_lembrar_de_mim(client):
+    aluno = criar_aluno()
+    tela = client.get(reverse("account_login")).content.decode()
+    assert "remember" not in tela
+    # Mesmo mandando o campo, a sessão não vira a de duas semanas (ADR 0030).
+    client.post(
+        reverse("account_login"), {"login": aluno.email, "password": SENHA, "remember": "on"}
+    )
+    assert client.session.get_expiry_age() == 12 * 60 * 60
+    assert client.session.get_expire_at_browser_close()
+
+
 def test_falha_de_login_e_auditada_sem_o_email(client):
     aluno = criar_aluno()
     client.post(reverse("account_login"), {"login": aluno.email, "password": "errada"})

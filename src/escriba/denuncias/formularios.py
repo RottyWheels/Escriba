@@ -60,6 +60,13 @@ class FormularioDeBuscaDeConta(forms.Form):
     )
 
 
+class FormularioDeCorrecaoDeDados(forms.Form):
+    """Nome e matrícula (SIAPE) de uma conta, corrigidos a pedido (LGPD, ADR 0030)."""
+
+    nome = forms.CharField(label=_("Nome completo"), max_length=150)
+    matricula = forms.CharField(label=_("Matrícula ou SIAPE"), max_length=20)
+
+
 class FormularioDeExclusaoAPedido(forms.Form):
     email = forms.CharField(
         label=_("Digite o email da conta para confirmar"),

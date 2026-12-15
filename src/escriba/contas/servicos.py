@@ -403,6 +403,38 @@ def excluir_conta_a_pedido(admin, usuario) -> None:
     _apagar_conta(usuario, ator=admin)
 
 
+@transaction.atomic
+def corrigir_dados_da_conta(admin, usuario, *, nome: str, matricula: str) -> bool:
+    """Corrige o nome e a matrícula (SIAPE) de uma conta, a pedido da pessoa (LGPD,
+    art. 18, III; ADR 0030). O email muda pela própria pessoa, com verificação.
+    Devolve se algo mudou; a auditoria guarda só quais campos, sem os valores."""
+    usuario = _travar(usuario)
+    if not politicas.pode_atender_pedido(admin, usuario):
+        raise ErroDeRegra(
+            _("Esta conta não pode ser corrigida por aqui."), codigo="correcao_nao_permitida"
+        )
+    nome = " ".join(nome.split())
+    matricula = normalizar_matricula(matricula)
+    if not nome:
+        raise ErroDeRegra(_("Informe o nome."), codigo="sem_nome")
+    if not matricula:
+        raise ErroDeRegra(_("Informe a matrícula ou o SIAPE."), codigo="sem_matricula")
+    if Usuario.objects.filter(matricula=matricula).exclude(pk=usuario.pk).exists():
+        raise ErroDeRegra(_("Já existe uma conta com esta matrícula."), codigo="matricula_em_uso")
+    mudou_nome, mudou_matricula = nome != usuario.nome, matricula != usuario.matricula
+    if not (mudou_nome or mudou_matricula):
+        return False
+    usuario.nome, usuario.matricula = nome, matricula
+    usuario.save(update_fields=["nome", "matricula", "atualizado_em"])
+    registrar_evento(
+        TipoEvento.DADOS_CORRIGIDOS,
+        ator=admin,
+        alvo=usuario,
+        dados={"nome": int(mudou_nome), "matricula": int(mudou_matricula)},
+    )
+    return True
+
+
 # ------------------------------------------------------- administradores
 @transaction.atomic
 def criar_administrador(email: str, nome: str, senha: str):

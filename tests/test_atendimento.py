@@ -131,6 +131,47 @@ def test_professor_e_anonimizado(admin):
     assert admin.get(url).status_code == 404
 
 
+def test_correcao_de_nome_e_matricula_fica_na_auditoria_sem_os_valores(admin):
+    aluno = criar_aluno(nome="Ana Silvaa", matricula="2026INF01")
+    url = _conta("denuncias:dados_corrigir", aluno.pk)
+    assert "Ana Silvaa" in admin.get(url).content.decode()
+    resposta = admin.post(url, {"nome": "  Ana   Silva ", "matricula": "2026 inf 02"})
+    assert resposta["Location"] == _conta("denuncias:dados_conta", aluno.pk)
+    aluno.refresh_from_db()
+    assert (aluno.nome, aluno.matricula) == ("Ana Silva", "2026INF02")
+    evento = EventoAuditoria.objects.get(tipo="dados_corrigidos")
+    assert (evento.alvo_id, evento.dados) == (aluno.pk, {"nome": 1, "matricula": 1})
+    assert "Ana" not in str(evento.dados)
+
+
+def test_correcao_sem_mudanca_nao_gera_evento(admin):
+    aluno = criar_aluno(nome="Ana", matricula="2026INF01")
+    admin.post(
+        _conta("denuncias:dados_corrigir", aluno.pk), {"nome": "Ana", "matricula": "2026inf01"}
+    )
+    assert not EventoAuditoria.objects.filter(tipo="dados_corrigidos").exists()
+
+
+def test_correcao_recusa_matricula_de_outra_conta_e_campo_vazio(admin):
+    outro = criar_aluno(matricula="2026INF09")
+    aluno = criar_aluno(nome="Ana", matricula="2026INF01")
+    url = _conta("denuncias:dados_corrigir", aluno.pk)
+    em_uso = admin.post(url, {"nome": "Ana", "matricula": outro.matricula})
+    assert "Já existe uma conta com esta matrícula." in em_uso.content.decode()
+    vazio = admin.post(url, {"nome": "   ", "matricula": "2026INF01"})
+    assert vazio.status_code == 200
+    aluno.refresh_from_db()
+    assert (aluno.nome, aluno.matricula) == ("Ana", "2026INF01")
+
+
+def test_correcao_nao_alcanca_administrador(admin):
+    outro = criar_administrador()
+    resposta = admin.post(
+        _conta("denuncias:dados_corrigir", outro.pk), {"nome": "X", "matricula": "1"}
+    )
+    assert resposta.status_code == 404
+
+
 def test_atendimento_exige_reautenticacao(entrar):
     cliente = entrar(criar_administrador())
     resposta = cliente.get(reverse("denuncias:dados_busca"))

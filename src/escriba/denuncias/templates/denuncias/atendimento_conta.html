@@ -21,6 +21,12 @@
     </form>
   </section>
 
+  <section class="mt-8 max-w-prose" aria-labelledby="titulo-correcao">
+    <h2 id="titulo-correcao" class="titulo-2">{% translate "Correção de dados" %}</h2>
+    <p class="mt-2">{% translate "Corrige o nome ou a matrícula (SIAPE) a pedido da pessoa. O email ela troca sozinha, na conta dela." %}</p>
+    <p class="mt-4">{% url 'denuncias:dados_corrigir' conta.pk as corrigir %}{% include "componentes/botao.html" with variante="secundario" href=corrigir texto=_("Corrigir nome ou matrícula") %}</p>
+  </section>
+
   <section class="mt-8 max-w-prose" aria-labelledby="titulo-exclusao">
     <h2 id="titulo-exclusao" class="titulo-2">{% translate "Exclusão da conta" %}</h2>
     <p class="mt-2">

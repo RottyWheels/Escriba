@@ -22,6 +22,11 @@ urlpatterns = [
         name="dados_conta",
     ),
     path(
+        "administracao/dados/<int:pk>/corrigir/",
+        atendimento.CorrigirDadosView.as_view(),
+        name="dados_corrigir",
+    ),
+    path(
         "administracao/dados/<int:pk>/baixar/",
         atendimento.ExportarDadosView.as_view(),
         name="dados_baixar",

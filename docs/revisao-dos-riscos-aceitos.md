@@ -1,7 +1,8 @@
 # Revisão dos riscos aceitos (ADRs 0022 a 0024)
 
-> **Para o Edwu decidir.** Escrita em 15/12/2026. Nada aqui mudou no sistema: cada linha
-> com mudança proposta só é feita depois da sua aprovação, e então vira um ADR novo.
+> **Decidido em 15/12/2026.** O Edwu aprovou a opção A dos três riscos abaixo, e o
+> [ADR 0030](adr/0030-decisoes-dos-riscos-aceitos.md) registra e implementa as três. A
+> tabela dos demais riscos segue como recomendação.
 
 ## Os três que pedem decisão
 

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 02:18-0300\n"
+"POT-Creation-Date: 2026-12-15 03:00-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -124,6 +124,9 @@ msgid "A imagem passa de 5 MB. Envie um arquivo menor."
 msgstr ""
 
 msgid "A imagem precisa ser PNG, JPEG ou WebP."
+msgstr ""
+
+msgid "Não foi possível ler a imagem. Envie outro arquivo."
 msgstr ""
 
 msgid "Dê um título ao texto motivador."
@@ -499,6 +502,12 @@ msgid "O aluno já está nesta turma."
 msgstr ""
 
 msgid "Esta conta não pode ser excluída por aqui."
+msgstr ""
+
+msgid "Esta conta não pode ser corrigida por aqui."
+msgstr ""
+
+msgid "Informe o nome."
 msgstr ""
 
 msgid "Administração"
@@ -1048,6 +1057,9 @@ msgstr ""
 msgid "Aluno removido da turma."
 msgstr ""
 
+msgid "Muitas tentativas seguidas. Tente de novo mais tarde."
+msgstr ""
+
 msgid "Pedido enviado. Aguarde a aprovação do professor."
 msgstr ""
 
@@ -1461,6 +1473,12 @@ msgstr ""
 msgid "Conta excluída. Responda ao pedido na fila de denúncias."
 msgstr ""
 
+msgid "Dados corrigidos."
+msgstr ""
+
+msgid "Nada mudou: os dados já eram esses."
+msgstr ""
+
 msgid "Assunto"
 msgstr ""
 
@@ -1492,6 +1510,9 @@ msgid "Todas"
 msgstr ""
 
 msgid "Email, matrícula ou SIAPE da conta"
+msgstr ""
+
+msgid "Matrícula ou SIAPE"
 msgstr ""
 
 msgid "Digite o email da conta para confirmar"
@@ -1623,9 +1644,6 @@ msgstr ""
 msgid "Perfil"
 msgstr ""
 
-msgid "Matrícula ou SIAPE"
-msgstr ""
-
 msgid "Criada em"
 msgstr ""
 
@@ -1638,6 +1656,15 @@ msgstr ""
 msgid "Baixar os dados"
 msgstr ""
 
+msgid "Correção de dados"
+msgstr ""
+
+msgid "Corrige o nome ou a matrícula (SIAPE) a pedido da pessoa. O email ela troca sozinha, na conta dela."
+msgstr ""
+
+msgid "Corrigir nome ou matrícula"
+msgstr ""
+
 msgid "Exclusão da conta"
 msgstr ""
 
@@ -1648,6 +1675,19 @@ msgid "A conta é anonimizada e as turmas são arquivadas. Atividades e correç�
 msgstr ""
 
 msgid "Excluir a conta"
+msgstr ""
+
+msgid "Corrigir dados de uma conta"
+msgstr ""
+
+#, python-format
+msgid "Conta %(email)s. Confirme quem fez o pedido antes de corrigir."
+msgstr ""
+
+msgid "Salvar a correção"
+msgstr ""
+
+msgid "Voltar"
 msgstr ""
 
 #, python-format
@@ -1843,6 +1883,9 @@ msgid "Eventos antigos da auditoria expurgados"
 msgstr ""
 
 msgid "Dados de uma conta exportados a pedido"
+msgstr ""
+
+msgid "Nome ou matrícula de uma conta corrigidos a pedido"
 msgstr ""
 
 msgid "id do ator"

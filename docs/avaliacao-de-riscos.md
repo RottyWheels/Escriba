@@ -53,8 +53,8 @@ Escala: B (baixa), M (média), A (alta).
 | R8 | Denunciante exposto a quem foi denunciado | B | A | A denúncia vai só para o administrador; o professor não vê denúncias nem quem as fez | B |
 | R9 | Dados guardados além do necessário | M | M | Exclusão da conta pelo painel: aluno apagado com redações e correções; professor anonimizado; auditoria só com ids; prazos de retenção definidos (denúncias por 5 anos depois de respondidas, auditoria por no mínimo 6 meses) | B (comandos de exclusão prontos; falta agendá-los no deploy) |
 | R10 | Alguém se passa pelo aluno ou responsável para receber os dados ou apagar a conta | M | A | Só o administrador atende, depois de reautenticar; a exclusão pede o email da conta; exportação e exclusão ficam na auditoria; a confirmação de identidade é feita fora do sistema e ainda não tem procedimento escrito | M |
-| R11 | Imagem de texto motivador leva metadados, como a localização de onde foi tirada | M | M | Só professores enviam imagens; o arquivo não é recodificado (risco aceito no ADR 0022) | M |
-| R12 | Conta aberta em computador compartilhado da escola | M | M | Sem marcar "Lembrar de mim", a sessão acaba ao fechar o navegador; marcando, dura 2 semanas; botão "Sair" em todas as telas | M |
+| R11 | Imagem de texto motivador leva metadados, como a localização de onde foi tirada | M | M | Só professores enviam imagens; o envio regrava a imagem sem metadados (ADR 0030) | B |
+| R12 | Conta aberta em computador compartilhado da escola | M | M | A sessão acaba ao fechar o navegador e, no máximo, em 12 horas, sem "Lembrar de Mim" (ADR 0030); botão "Sair" em todas as telas | B |
 
 ## 4. Riscos aceitos e pendências
 
@@ -72,3 +72,4 @@ Escala: B (baixa), M (média), A (alta).
 - 13/12/2026: prazos de resposta (15 dias) e de retenção (denúncias por 5 anos; auditoria por no mínimo 6 meses) e o controlador definidos pelo Edwu (ADR 0026). Continua rascunho.
 - 13/12/2026: comandos de exclusão das denúncias vencidas e de expurgo da auditoria, e o prazo de 15 dias destacado na fila. Continua rascunho.
 - 15/12/2026: atendimento a pedidos de dados, CSP em modo de bloqueio, logs com IP e os riscos R10 a R12. Continua rascunho.
+- 15/12/2026: R11 e R12 reduzidos pelo ADR 0030 (imagem sem metadados, sessão de 12 horas). Continua rascunho.

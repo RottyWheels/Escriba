@@ -4,6 +4,7 @@
 - **Data:** 2026-12-13
 - **Tipo:** Implementação
 - **Decisões relacionadas:** ADR 0005, 0007, 0011, 0012, 0013, 0014, 0016, 0017, 0018, 0019, 0020, 0021
+- **Revisada em parte por:** ADR 0030 (sessão, EXIF e código da turma)
 
 ## Contexto
 
