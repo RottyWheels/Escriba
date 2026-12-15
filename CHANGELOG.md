@@ -9,6 +9,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 15/12/2026 — migrações pendentes no ambiente de desenvolvimento
+
+#### Documentação
+- O README explica que, depois de um `git pull` com migrações novas, é preciso rodar o
+  `migrate` (ou reiniciar o `web`): sem isso, a tela que usa a tabela nova dá erro 500, como
+  aconteceu com a fila de denúncias do administrador.
+
 ### 13/12/2026 — identidade visual em todas as telas
 
 #### Alterado
