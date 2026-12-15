@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 01:35-0300\n"
+"POT-Creation-Date: 2026-12-15 01:49-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -437,6 +437,26 @@ msgid "usuários"
 msgstr ""
 
 msgid "Este professor não está aguardando aprovação."
+msgstr ""
+
+msgid "[Escriba] Seu cadastro de professor foi aprovado"
+msgstr ""
+
+#, python-format
+msgid ""
+"Olá, %(nome)s.\n"
+"\n"
+"Seu cadastro de professor no Escriba foi aprovado. Entre na sua conta para criar turmas e atividades."
+msgstr ""
+
+msgid "[Escriba] Seu cadastro de professor não foi aprovado"
+msgstr ""
+
+#, python-format
+msgid ""
+"Olá, %(nome)s.\n"
+"\n"
+"Seu cadastro de professor no Escriba não foi aprovado, e a conta foi desativada. Se achar que houve um engano, use a página de denúncia e contato do Escriba."
 msgstr ""
 
 msgid "A turma já está arquivada."

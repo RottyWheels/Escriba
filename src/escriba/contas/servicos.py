@@ -9,9 +9,12 @@ checam de novo o estado da linha, travada com `select_for_update()`, e levantam
 `ErroDeRegra` quando a operação não cabe mais.
 """
 
+import logging
+
 from allauth.account.models import EmailAddress
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
+from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import ProtectedError
 from django.utils import timezone
@@ -23,6 +26,7 @@ from . import mixins, politicas
 from .models import Perfil, Turma, normalizar_codigo
 
 Usuario = get_user_model()
+logger = logging.getLogger(__name__)
 
 VERSAO_TERMOS = "2026-12"
 
@@ -96,6 +100,7 @@ def aprovar_professor(admin, professor) -> None:
     professor.professor_aprovado_em = timezone.now()
     professor.save(update_fields=["professor_aprovado_em", "atualizado_em"])
     registrar_evento(TipoEvento.PROFESSOR_APROVADO, ator=admin, alvo=professor)
+    transaction.on_commit(lambda: _avisar_professor(professor, aprovado=True))
 
 
 @transaction.atomic
@@ -110,6 +115,31 @@ def recusar_professor(admin, professor) -> None:
     professor.save(update_fields=["is_active", "atualizado_em"])
     registrar_evento(TipoEvento.PROFESSOR_RECUSADO, ator=admin, alvo=professor)
     encerrar_sessoes(professor)
+    transaction.on_commit(lambda: _avisar_professor(professor, aprovado=False))
+
+
+def _avisar_professor(professor, *, aprovado: bool) -> None:
+    """Email com a decisão sobre o cadastro. A decisão já está gravada: se o envio
+    falhar, fica no log (só com o id) e a tela do administrador segue normal."""
+    if aprovado:
+        assunto = _("[Escriba] Seu cadastro de professor foi aprovado")
+        corpo = _(
+            "Olá, %(nome)s.\n\n"
+            "Seu cadastro de professor no Escriba foi aprovado. Entre na sua conta para "
+            "criar turmas e atividades."
+        )
+    else:
+        assunto = _("[Escriba] Seu cadastro de professor não foi aprovado")
+        corpo = _(
+            "Olá, %(nome)s.\n\n"
+            "Seu cadastro de professor no Escriba não foi aprovado, e a conta foi "
+            "desativada. Se achar que houve um engano, use a página de denúncia e contato "
+            "do Escriba."
+        )
+    try:
+        send_mail(assunto, corpo % {"nome": professor.nome}, None, [professor.email])
+    except Exception:
+        logger.exception("Falha no email da decisão sobre o professor %s", professor.pk)
 
 
 # ----------------------------------------------------------------- turmas
