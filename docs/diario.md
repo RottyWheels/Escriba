@@ -293,6 +293,14 @@ pessoal, sem prazo.
   allauth. Como o `.mo` não vai para o Git, o compose passou a compilar o catálogo quando o
   `web` sobe.
 
+- **02h05.** Branch `feat/cadastro-por-perfil`: fecha os dois desvios dos requisitos. O
+  cadastro começa pela escolha do perfil (RF01), e o formulário já vem como de aluno ou de
+  professor, com o rótulo certo (matrícula ou SIAPE) e a declaração de idade só para o aluno.
+  O login leva à página de atividades do perfil (RF04); administrador, professor pendente e
+  aluno sem turma aprovada continuam indo para o painel. No documento de requisitos, o RF02
+  e o RF03 passaram a descrever o cadastro com código da turma e o login por email. 1008
+  testes no pytest e 5 no E2E.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de

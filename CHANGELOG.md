@@ -9,6 +9,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 15/12/2026 — cadastro por perfil e destino do login
+
+#### Alterado
+- O cadastro pede o perfil (aluno ou professor) antes de mostrar o formulário (RF01).
+- Depois do login, o professor aprovado e o aluno com turma aprovada vão para as atividades
+  (RF04). Os demais continuam indo para o painel.
+
 ### 15/12/2026 — "sign in" na tela de cadastro
 
 #### Corrigido
