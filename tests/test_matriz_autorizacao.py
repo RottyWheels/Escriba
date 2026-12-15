@@ -34,6 +34,7 @@ from .fabricas import (
     encerrar_prazo,
     tipo,
 )
+from .imagens import png
 
 pytestmark = pytest.mark.django_db
 
@@ -161,6 +162,11 @@ MATRIZ = [
         _matriz(404, aluno=200, administrador=200),
     ),
     ("denuncias:fila", lambda c: [], "get", SO_ADMIN),
+    # Atendimento a pedidos de dados: o administrador é mandado reautenticar (302).
+    ("denuncias:dados_busca", lambda c: [], "get", ACAO_DO_ADMIN),
+    ("denuncias:dados_conta", lambda c: [c["denuncia"].autor_id], "get", ACAO_DO_ADMIN),
+    ("denuncias:dados_corrigir", lambda c: [c["denuncia"].autor_id], "get", ACAO_DO_ADMIN),
+    ("denuncias:dados_baixar", lambda c: [c["denuncia"].autor_id], "post", ACAO_DO_ADMIN),
     ("denuncias:tratar", lambda c: [c["denuncia"].pk], "post", ACAO_DO_ADMIN),
 ]
 
@@ -204,7 +210,7 @@ def cenario(settings, tmp_path):
     texto = atividades.criar_texto(
         professor,
         titulo="Charge",
-        imagem=SimpleUploadedFile("c.png", b"\x89PNG\r\n\x1a\n" + bytes(32)),
+        imagem=SimpleUploadedFile("c.png", png()),
         imagem_descricao="Charge sobre o tema",
     )
     aluno = criar_aluno(turma)

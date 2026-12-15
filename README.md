@@ -131,6 +131,22 @@ aplicativo autenticador. Depois, cadastre os campi em `/admin/` e aprove os prof
 pelo painel. Em desenvolvimento, os emails (verificação, recuperação de senha) aparecem
 no log do serviço `web`: `docker compose logs -f web`.
 
+### Depois de um `git pull`
+
+O serviço `web` aplica as migrações só quando o contêiner sobe; o `runserver` recarrega o
+código novo, mas não migra o banco. Se o pull trouxe migrações, a tela que usa a tabela
+nova responde com erro 500 (`relation "..." does not exist` no log). Aplique com:
+
+```bash
+docker compose exec web python manage.py migrate
+```
+
+ou reinicie o serviço com `docker compose restart web`. O `showmigrations` mostra o que
+falta (`[ ]`).
+
+Se o pull trouxe mudanças no catálogo de mensagens (`.po`), reinicie o `web` também: o
+`.mo` é compilado quando o contêiner sobe.
+
 ### Comandos do Django
 
 ```bash

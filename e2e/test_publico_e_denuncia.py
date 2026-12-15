@@ -6,7 +6,7 @@ from datetime import timedelta
 import pytest
 from django.utils import timezone
 from playwright.sync_api import expect
-from tests.fabricas import SENHA, criar_administrador
+from tests.fabricas import SENHA, criar_administrador, criar_aluno
 
 from escriba.denuncias import servicos as denuncias
 from escriba.denuncias.models import Denuncia
@@ -79,3 +79,17 @@ def test_paginas_publicas_e_denuncia_sem_conta(site, mailoutbox):
     verificar_acessibilidade(page, "denúncia respondida")
     assert mailoutbox[-1].to == ["maria@exemplo.com"]
     assert denuncia.protocolo in mailoutbox[-1].subject
+
+    # Atender um pedido de dados: reautenticar, procurar a conta e ver as opções (RF36)
+    aluno = criar_aluno(email="pedro@exemplo.edu.br")
+    site("/administracao/dados/")
+    page.get_by_label("Senha:").fill(SENHA)
+    page.get_by_role("button", name="Confirmar").click()
+    verificar_acessibilidade(page, "procurar conta")
+    page.get_by_label("Email, matrícula ou SIAPE da conta").fill(aluno.email)
+    page.get_by_role("button", name="Procurar").click()
+    expect(page.get_by_role("button", name="Baixar os dados")).to_be_visible()
+    verificar_acessibilidade(page, "dados da conta")
+    with page.expect_download() as baixado:
+        page.get_by_role("button", name="Baixar os dados").click()
+    assert baixado.value.suggested_filename == f"dados-da-conta-{aluno.pk}.zip"

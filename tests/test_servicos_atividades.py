@@ -1,11 +1,13 @@
 """Serviços e políticas do módulo atividades (RF07 a RF09, RF34 e ADR 0018)."""
 
+import io
 from datetime import timedelta
 
 import pytest
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
+from PIL import Image
 
 from escriba.atividades import politicas, servicos
 from escriba.atividades.models import Atividade, TextoMotivador
@@ -19,13 +21,14 @@ from .fabricas import (
     criar_texto,
     criar_turma,
 )
+from .imagens import exif_com, jpeg, png, webp
 from .regras import erro_de_regra
 
 pytestmark = pytest.mark.django_db
 
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
-JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 32
-WEBP = b"RIFF\x00\x00\x00\x00WEBPVP8 " + b"\x00" * 32
+PNG = png()
+JPEG = jpeg()
+WEBP = webp()
 
 
 @pytest.fixture(autouse=True)
@@ -47,6 +50,7 @@ def _arquivos(midia):
 @pytest.mark.parametrize(
     ("conteudo", "tipo"),
     [(PNG, "image/png"), (JPEG, "image/jpeg"), (WEBP, "image/webp"), (b"GIF89a", None)],
+    ids=["png", "jpeg", "webp", "gif"],
 )
 def test_tipo_da_imagem_vem_dos_bytes(conteudo, tipo):
     assert servicos.tipo_da_imagem(conteudo) == tipo
@@ -62,12 +66,67 @@ def test_cria_texto_com_imagem_fora_da_pasta_publica(midia):
     )
     assert texto.titulo == "Charge"
     assert texto.imagem_tipo == "image/jpeg"
-    assert texto.imagem_tamanho == len(JPEG)
+    with servicos.abrir_imagem(texto) as arquivo:
+        guardada = arquivo.read()
+    assert texto.imagem_tamanho == len(guardada)
     assert texto.imagem_nome.startswith("textos_motivadores/")
     assert texto.imagem_nome.endswith(".jpg")
     assert "charge" not in texto.imagem_nome
+    assert guardada.startswith(b"\xff\xd8\xff")
+
+
+@pytest.mark.parametrize(
+    ("conteudo", "tipo", "formato"),
+    [
+        (jpeg(exif=exif_com()), "image/jpeg", "JPEG"),
+        (webp(), "image/webp", "WEBP"),
+        (png(), "image/png", "PNG"),
+    ],
+)
+def test_imagem_guardada_nao_leva_metadados(conteudo, tipo, formato):
+    professor = criar_professor()
+    if tipo == "image/webp":
+        conteudo = _com_exif_no_webp()
+    texto = servicos.criar_texto(
+        professor, titulo="T", imagem=_imagem(conteudo), imagem_descricao="d"
+    )
     with servicos.abrir_imagem(texto) as arquivo:
-        assert arquivo.read() == JPEG
+        guardada = arquivo.read()
+    assert b"Rua Tal" not in guardada
+    with Image.open(io.BytesIO(guardada)) as imagem:
+        assert imagem.format == formato
+        assert not imagem.getexif()
+        assert imagem.size == (4, 2)
+
+
+def _com_exif_no_webp():
+    saida = io.BytesIO()
+    Image.new("RGB", (4, 2)).save(saida, format="WEBP", exif=exif_com())
+    return saida.getvalue()
+
+
+def test_orientacao_do_exif_vai_para_os_pixels():
+    professor = criar_professor()
+    girada = jpeg(tamanho=(4, 2), exif=exif_com(orientacao=6))  # 90 graus: vira 2x4
+    texto = servicos.criar_texto(
+        professor, titulo="T", imagem=_imagem(girada), imagem_descricao="d"
+    )
+    with servicos.abrir_imagem(texto) as arquivo, Image.open(arquivo) as imagem:
+        assert imagem.size == (2, 4)
+        assert not imagem.getexif()
+
+
+def test_recusa_imagem_que_nao_abre(midia):
+    professor = criar_professor()
+    with erro_de_regra("imagem_ilegivel"):
+        servicos.criar_texto(
+            professor,
+            titulo="T",
+            imagem=_imagem(b"\x89PNG\r\n\x1a\n" + bytes(32)),
+            imagem_descricao="d",
+        )
+    assert _arquivos(midia) == []
+    assert not TextoMotivador.objects.exists()
 
 
 def test_recusa_imagem_de_tipo_falso_ou_grande_demais(midia, monkeypatch):
@@ -187,8 +246,8 @@ def test_duplica_texto_com_copia_propria_da_imagem(midia):
     assert copia.autor == outro
     assert copia.titulo == "Original (cópia)"
     assert copia.imagem_nome != original.imagem_nome
-    with servicos.abrir_imagem(copia) as arquivo:
-        assert arquivo.read() == PNG
+    with servicos.abrir_imagem(copia) as arquivo, servicos.abrir_imagem(original) as de_origem:
+        assert arquivo.read() == de_origem.read()
     servicos.editar_texto(outro, copia, titulo="Minha", texto="t", imagem_descricao="d")
     sem_imagem = servicos.duplicar_texto(outro, criar_texto(outro))
     assert sem_imagem.imagem_nome is None

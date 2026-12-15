@@ -297,3 +297,38 @@ def test_turmas_ativas_do_professor():
     assert list(servicos.turmas_ativas_do_professor(professor)) == [ativa]
     assert not servicos.turmas_ativas_do_professor(criar_professor(aprovado=False)).exists()
     assert not servicos.turmas_ativas_do_professor(criar_administrador()).exists()
+
+
+# ------------------------------------------------- email da decisão (professor)
+@pytest.mark.parametrize(
+    ("servico", "trecho"),
+    [
+        (servicos.aprovar_professor, "foi aprovado"),
+        (servicos.recusar_professor, "não foi aprovado"),
+    ],
+)
+def test_professor_recebe_a_decisao_por_email(
+    servico, trecho, mailoutbox, django_capture_on_commit_callbacks
+):
+    professor = criar_professor(aprovado=False, nome="Paula")
+    with django_capture_on_commit_callbacks(execute=True):
+        servico(criar_administrador(), professor)
+    [email] = mailoutbox
+    assert email.to == [professor.email]
+    assert trecho in email.subject
+    assert "Paula" in email.body
+
+
+def test_falha_no_email_nao_desfaz_a_aprovacao(
+    monkeypatch, caplog, django_capture_on_commit_callbacks
+):
+    def falhar(*args, **kwargs):
+        raise OSError("sem servidor de email")
+
+    monkeypatch.setattr(servicos, "send_mail", falhar)
+    professor = criar_professor(aprovado=False)
+    with django_capture_on_commit_callbacks(execute=True):
+        servicos.aprovar_professor(criar_administrador(), professor)
+    professor.refresh_from_db()
+    assert professor.professor_aprovado_em is not None
+    assert professor.email not in caplog.text

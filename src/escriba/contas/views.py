@@ -6,6 +6,7 @@ sem permissão recebe 403 (mixin); objeto fora do escopo `visiveis_para` recebe
 """
 
 from allauth.account.decorators import reauthentication_required
+from allauth.core import ratelimit
 from django import forms
 from django.contrib import messages
 from django.contrib.auth import logout
@@ -234,6 +235,14 @@ class PedirTurmaView(AlunoMixin, FormView):
     def tem_permissao(self) -> bool:
         user = self.request.user
         return politicas.e_aluno(user) and politicas.pode_pedir_turma(user, user.turma)
+
+    def post(self, request, *args, **kwargs):
+        # Limite por aluno (ACCOUNT_RATE_LIMITS["turma_codigo"], ADR 0030): o código tem
+        # poucos caracteres e valeria tentar um por um.
+        if not ratelimit.consume(request, action="turma_codigo", user=request.user):
+            messages.error(request, _("Muitas tentativas seguidas. Tente de novo mais tarde."))
+            return redirect("contas:pedir_turma")
+        return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
         try:
