@@ -9,6 +9,11 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 15/12/2026 — email da decisão sobre o cadastro do professor
+
+#### Adicionado
+- O professor recebe um email quando o cadastro é aprovado ou recusado.
+
 ### 15/12/2026 — cadastro por perfil e destino do login
 
 #### Alterado

@@ -301,6 +301,10 @@ pessoal, sem prazo.
   e o RF03 passaram a descrever o cadastro com código da turma e o login por email. 1008
   testes no pytest e 5 no E2E.
 
+- **02h20.** Branch `feat/email-decisao-do-professor`: o professor passa a receber um email
+  quando o administrador aprova ou recusa o cadastro (pendência do ADR 0022). O envio
+  acontece depois de a decisão ser gravada; se falhar, fica no log, só com o id. 1011 testes.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
