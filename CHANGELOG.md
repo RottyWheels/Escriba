@@ -9,6 +9,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 15/12/2026 — dados de exemplo no ambiente de desenvolvimento
+
+#### Adicionado
+- Comando `popular_dev`: cria alunos aprovados numa turma, textos motivadores, uma atividade
+  em andamento e uma redação de cada aluno, pelos serviços dos módulos. Só roda com `DEBUG`
+  ligado e pode rodar de novo sem duplicar.
+
 ### 15/12/2026 — migrações pendentes no ambiente de desenvolvimento
 
 #### Documentação

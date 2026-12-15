@@ -281,6 +281,11 @@ pessoal, sem prazo.
   Aplicadas com `docker compose exec web python manage.py migrate` (só esquema, sem apagar
   dados), a tela voltou a responder 200. Branch `fix/migracoes-pendentes-dev`: o README
   ganhou a seção "Depois de um `git pull`".
+- **00h30.** A pedido do Edwu, para testar à mão sem cadastrar tudo, saiu o comando
+  `popular_dev` (branch `feature/popular-dev`): 6 alunos fictícios aprovados na turma, 3
+  textos motivadores, uma atividade com prazo de 7 dias e 6 redações com erros propositais.
+  Ele usa os serviços dos módulos, recusa rodar sem `DEBUG` e não duplica nada se rodar de
+  novo. 998 testes no pytest.
 
 ## Pendências em aberto
 
