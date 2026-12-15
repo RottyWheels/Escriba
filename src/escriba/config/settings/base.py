@@ -138,8 +138,9 @@ X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 
-# CSP em modo report-only desde o primeiro commit (ADR 0017 e revisão do ADR 0013).
-SECURE_CSP_REPORT_ONLY = {
+# CSP bloqueando (ADR 0017 e revisão do ADR 0013). Os testes E2E falham se alguma tela
+# violar a política.
+SECURE_CSP = {
     "default-src": [CSP.SELF],
     "script-src": [CSP.SELF],
     "object-src": [CSP.NONE],
