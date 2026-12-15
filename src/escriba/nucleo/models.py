@@ -34,6 +34,7 @@ class TipoEvento(models.TextChoices):
     DENUNCIA_RESPONDIDA = "denuncia_respondida", _("Denúncia respondida")
     DENUNCIAS_EXCLUIDAS = "denuncias_excluidas", _("Denúncias vencidas excluídas")
     AUDITORIA_EXPURGADA = "auditoria_expurgada", _("Eventos antigos da auditoria expurgados")
+    DADOS_EXPORTADOS = "dados_exportados", _("Dados de uma conta exportados a pedido")
 
 
 class EventoAuditoria(models.Model):

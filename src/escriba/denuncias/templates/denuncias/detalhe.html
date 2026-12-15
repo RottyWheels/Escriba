@@ -17,6 +17,16 @@
     {% endif %}
   </dl>
 
+  {% if pode_tratar %}{% if denuncia.tipo == "acesso_aos_dados" or denuncia.tipo == "exclusao_da_conta" %}
+    <p class="mt-4">
+      {% if denuncia.autor %}
+        <a href="{% url 'denuncias:dados_conta' denuncia.autor.pk %}">{% translate "Atender o pedido: dados da conta de quem enviou" %}</a>
+      {% else %}
+        <a href="{% url 'denuncias:dados_busca' %}">{% translate "Atender o pedido: procurar a conta" %}</a>
+      {% endif %}
+    </p>
+  {% endif %}{% endif %}
+
   <section class="mt-8 max-w-prose" aria-labelledby="titulo-relato">
     <h2 id="titulo-relato" class="titulo-2">{% translate "Relato" %}</h2>
     <p class="cartao mt-3 whitespace-pre-wrap">{{ denuncia.texto }}</p>

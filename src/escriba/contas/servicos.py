@@ -16,14 +16,14 @@ from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
 from django.core.mail import send_mail
 from django.db import transaction
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from escriba.nucleo.servicos import TipoEvento, executar_ganchos_exclusao, registrar_evento
 
 from . import mixins, politicas
-from .models import Perfil, Turma, normalizar_codigo
+from .models import Perfil, Turma, normalizar_codigo, normalizar_matricula
 
 Usuario = get_user_model()
 logger = logging.getLogger(__name__)
@@ -310,14 +310,18 @@ def excluir_conta(usuario) -> None:
         raise ErroDeRegra(
             _("Esta conta não pode ser excluída por aqui."), codigo="exclusao_nao_permitida"
         )
-    registrar_evento(TipoEvento.CONTA_EXCLUIDA, ator=usuario, alvo=usuario)
+    _apagar_conta(usuario, ator=usuario)
+
+
+def _apagar_conta(usuario, *, ator) -> None:
+    registrar_evento(TipoEvento.CONTA_EXCLUIDA, ator=ator, alvo=usuario)
     encerrar_sessoes(usuario)
     if usuario.perfil == Perfil.ALUNO:
         executar_ganchos_exclusao(usuario.pk)
         usuario.delete()
         return
     for turma in Turma.objects.ativas().filter(professor=usuario):
-        arquivar_turma(usuario, turma)
+        arquivar_turma(ator, turma)
     _anonimizar(usuario)
 
 
@@ -333,6 +337,70 @@ def _anonimizar(usuario) -> None:
     usuario.is_active = False
     usuario.set_unusable_password()
     usuario.save()
+
+
+# ------------------------------------- pedidos de acesso e exclusão (RF36)
+def conta_para_atendimento(admin, pk: int):
+    """A conta de aluno ou professor que o administrador pode atender; None se não há."""
+    conta = Usuario.objects.visiveis_para(admin).filter(pk=pk).first()
+    if conta is None or not politicas.pode_atender_pedido(admin, conta):
+        return None
+    return conta
+
+
+def buscar_conta(admin, termo: str):
+    """Pelo email ou pela matrícula (SIAPE) exatos: quem atende já sabe qual é a conta."""
+    filtro = Q(email__iexact=termo.strip())
+    if matricula := normalizar_matricula(termo):
+        filtro |= Q(matricula=matricula)
+    conta = Usuario.objects.visiveis_para(admin).filter(filtro).first()
+    if conta is None or not politicas.pode_atender_pedido(admin, conta):
+        return None
+    return conta
+
+
+def dados_da_conta(usuario) -> dict:
+    """Os dados de cadastro e de turma de uma pessoa, para o pedido de acesso."""
+
+    def quando(valor):
+        return valor.isoformat() if valor else None
+
+    dados = {
+        "cadastro": {
+            "nome": usuario.nome,
+            "email": usuario.email,
+            "perfil": usuario.perfil,
+            "matricula_ou_siape": usuario.matricula,
+            "conta_ativa": usuario.is_active,
+            "criado_em": quando(usuario.criado_em),
+            "aceitou_os_termos_em": quando(usuario.aceitou_termos_em),
+            "versao_dos_termos": usuario.versao_termos,
+        }
+    }
+    if usuario.perfil == Perfil.ALUNO:
+        dados["turma"] = usuario.turma and {
+            "nome": usuario.turma.nome,
+            "entrada_aprovada_em": quando(usuario.turma_aprovada_em),
+        }
+    else:
+        dados["professor_aprovado_em"] = quando(usuario.professor_aprovado_em)
+        dados["turmas"] = [
+            {"nome": turma.nome, "arquivada_em": quando(turma.arquivada_em)}
+            for turma in Turma.objects.filter(professor=usuario).order_by("criado_em")
+        ]
+    return dados
+
+
+@transaction.atomic
+def excluir_conta_a_pedido(admin, usuario) -> None:
+    """A mesma exclusão de `excluir_conta`, feita pelo administrador a pedido da pessoa
+    ou do responsável. Vale também para a conta desativada."""
+    usuario = _travar(usuario)
+    if not politicas.pode_atender_pedido(admin, usuario):
+        raise ErroDeRegra(
+            _("Esta conta não pode ser excluída por aqui."), codigo="exclusao_nao_permitida"
+        )
+    _apagar_conta(usuario, ator=admin)
 
 
 # ------------------------------------------------------- administradores

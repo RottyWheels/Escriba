@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Dados de uma conta" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{{ conta.nome }}</h1>
+  <dl class="ficha mt-6">
+    <dt>{% translate "Email" %}</dt><dd>{{ conta.email }}</dd>
+    <dt>{% translate "Perfil" %}</dt><dd>{{ conta.get_perfil_display }}</dd>
+    <dt>{% translate "Matrícula ou SIAPE" %}</dt><dd>{{ conta.matricula|default:"" }}</dd>
+    <dt>{% translate "Criada em" %}</dt><dd>{{ conta.criado_em|date:"d/m/Y H:i" }}</dd>
+  </dl>
+
+  <section class="mt-8 max-w-prose" aria-labelledby="titulo-acesso">
+    <h2 id="titulo-acesso" class="titulo-2">{% translate "Acesso aos dados" %}</h2>
+    <p class="mt-2">{% translate "Um arquivo ZIP com os dados em JSON, os PDFs enviados e as imagens. Entregue só a quem pediu." %}</p>
+    <form method="post" action="{% url 'denuncias:dados_baixar' conta.pk %}" class="mt-4">
+      {% csrf_token %}
+      {% include "componentes/botao.html" with variante="secundario" texto=_("Baixar os dados") %}
+    </form>
+  </section>
+
+  <section class="mt-8 max-w-prose" aria-labelledby="titulo-exclusao">
+    <h2 id="titulo-exclusao" class="titulo-2">{% translate "Exclusão da conta" %}</h2>
+    <p class="mt-2">
+      {% if conta.perfil == "aluno" %}
+        {% translate "A conta, as redações, os PDFs e as correções são apagados." %}
+      {% else %}
+        {% translate "A conta é anonimizada e as turmas são arquivadas. Atividades e correções ficam, sem o nome." %}
+      {% endif %}
+    </p>
+    <form method="post" novalidate class="mt-4 space-y-6">
+      {% csrf_token %}
+      {% include "componentes/campo.html" with campo=form.email %}
+      {% include "componentes/campo.html" with campo=form.confirmo %}
+      {% include "componentes/botao.html" with variante="perigo" texto=_("Excluir a conta") %}
+    </form>
+  </section>
+{% endblock %}

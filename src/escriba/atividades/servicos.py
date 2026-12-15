@@ -45,6 +45,7 @@ __all__ = [
     "atividades_visiveis_para",
     "criar_atividade",
     "criar_texto",
+    "dados_do_usuario",
     "duplicar_texto",
     "editar_atividade",
     "editar_texto",
@@ -103,6 +104,35 @@ def atividades_visiveis_para(user):
     """Escopo das atividades (ADR 0017), para os módulos de cima: professor, as dele e
     as das turmas dele; aluno aprovado, as já iniciadas da turma; os demais, nada."""
     return Atividade.objects.visiveis_para(user)
+
+
+def dados_do_usuario(usuario_id: int) -> tuple[dict, dict[str, str]]:
+    """O que a pessoa criou (atividades e textos), para o pedido de acesso aos dados.
+
+    Devolve os dados e os arquivos: nome dentro do pacote -> nome no armazenamento."""
+    arquivos = {}
+    textos = []
+    for texto in TextoMotivador.objects.filter(autor_id=usuario_id).order_by("criado_em", "id"):
+        item = {
+            "titulo": texto.titulo,
+            "texto": texto.texto,
+            "descricao_da_imagem": texto.imagem_descricao,
+            "criado_em": texto.criado_em.isoformat(),
+        }
+        if texto.imagem_nome:
+            extensao = texto.imagem_tipo.rsplit("/", 1)[-1]
+            item["imagem"] = f"imagens/texto-{texto.pk}.{extensao}"
+            arquivos[item["imagem"]] = texto.imagem_nome
+        textos.append(item)
+    criadas = [
+        {
+            "tema": atividade.tema,
+            "inicio_em": atividade.inicio_em.isoformat(),
+            "prazo_em": atividade.prazo_em.isoformat(),
+        }
+        for atividade in Atividade.objects.filter(autor_id=usuario_id).order_by("criado_em", "id")
+    ]
+    return {"atividades_criadas": criadas, "textos_motivadores": textos}, arquivos
 
 
 # ------------------------------------------------------ textos motivadores

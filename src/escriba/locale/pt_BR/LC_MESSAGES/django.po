@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 01:49-0300\n"
+"POT-Creation-Date: 2026-12-15 01:53-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -511,6 +511,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Denúncias e pedidos"
+msgstr ""
+
+msgid "Dados de uma conta (acesso e exclusão)"
 msgstr ""
 
 msgid "Alunos e troca de turma"
@@ -1416,6 +1419,12 @@ msgstr ""
 msgid "Denúncias"
 msgstr ""
 
+msgid "Nenhuma conta de aluno ou professor com esses dados."
+msgstr ""
+
+msgid "Conta excluída. Responda ao pedido na fila de denúncias."
+msgstr ""
+
 msgid "Assunto"
 msgstr ""
 
@@ -1444,6 +1453,18 @@ msgid "Vai por email para quem enviou e aparece para quem tem conta."
 msgstr ""
 
 msgid "Todas"
+msgstr ""
+
+msgid "Email, matrícula ou SIAPE da conta"
+msgstr ""
+
+msgid "Digite o email da conta para confirmar"
+msgstr ""
+
+msgid "Confirmei quem fez o pedido e sei que a exclusão não pode ser desfeita"
+msgstr ""
+
+msgid "O email não confere com o da conta."
 msgstr ""
 
 msgid "Violação de direitos ou conteúdo abusivo"
@@ -1539,6 +1560,9 @@ msgid ""
 "Se precisar, responda por um novo envio no canal, citando o protocolo."
 msgstr ""
 
+msgid "Só o administrador atende pedidos de dados."
+msgstr ""
+
 #, python-format
 msgid "Vencido há %(dias)s dia"
 msgid_plural "Vencido há %(dias)s dias"
@@ -1550,6 +1574,45 @@ msgid "Vence em %(dias)s dia"
 msgid_plural "Vence em %(dias)s dias"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Dados de uma conta"
+msgstr ""
+
+msgid "Para atender um pedido de acesso aos dados ou de exclusão. Antes, confirme que o pedido veio da própria pessoa ou de um responsável."
+msgstr ""
+
+msgid "Procurar"
+msgstr ""
+
+msgid "Perfil"
+msgstr ""
+
+msgid "Matrícula ou SIAPE"
+msgstr ""
+
+msgid "Criada em"
+msgstr ""
+
+msgid "Acesso aos dados"
+msgstr ""
+
+msgid "Um arquivo ZIP com os dados em JSON, os PDFs enviados e as imagens. Entregue só a quem pediu."
+msgstr ""
+
+msgid "Baixar os dados"
+msgstr ""
+
+msgid "Exclusão da conta"
+msgstr ""
+
+msgid "A conta, as redações, os PDFs e as correções são apagados."
+msgstr ""
+
+msgid "A conta é anonimizada e as turmas são arquivadas. Atividades e correções ficam, sem o nome."
+msgstr ""
+
+msgid "Excluir a conta"
+msgstr ""
 
 #, python-format
 msgid "Denúncia %(protocolo)s"
@@ -1576,6 +1639,12 @@ msgid "Conta excluída depois do envio"
 msgstr ""
 
 msgid "Conteúdo"
+msgstr ""
+
+msgid "Atender o pedido: dados da conta de quem enviou"
+msgstr ""
+
+msgid "Atender o pedido: procurar a conta"
 msgstr ""
 
 msgid "Relato"
@@ -1735,6 +1804,9 @@ msgid "Denúncias vencidas excluídas"
 msgstr ""
 
 msgid "Eventos antigos da auditoria expurgados"
+msgstr ""
+
+msgid "Dados de uma conta exportados a pedido"
 msgstr ""
 
 msgid "id do ator"

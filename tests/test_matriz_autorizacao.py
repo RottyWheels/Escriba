@@ -161,6 +161,10 @@ MATRIZ = [
         _matriz(404, aluno=200, administrador=200),
     ),
     ("denuncias:fila", lambda c: [], "get", SO_ADMIN),
+    # Atendimento a pedidos de dados: o administrador é mandado reautenticar (302).
+    ("denuncias:dados_busca", lambda c: [], "get", ACAO_DO_ADMIN),
+    ("denuncias:dados_conta", lambda c: [c["denuncia"].autor_id], "get", ACAO_DO_ADMIN),
+    ("denuncias:dados_baixar", lambda c: [c["denuncia"].autor_id], "post", ACAO_DO_ADMIN),
     ("denuncias:tratar", lambda c: [c["denuncia"].pk], "post", ACAO_DO_ADMIN),
 ]
 

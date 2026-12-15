@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Dados de uma conta" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Dados de uma conta" %}</h1>
+  <p class="introducao">{% translate "Para atender um pedido de acesso aos dados ou de exclusão. Antes, confirme que o pedido veio da própria pessoa ou de um responsável." %}</p>
+  <form method="post" novalidate class="mt-6 max-w-prose space-y-6">
+    {% csrf_token %}
+    {% include "componentes/campo.html" with campo=form.termo %}
+    {% include "componentes/botao.html" with variante="principal" texto=_("Procurar") %}
+  </form>
+{% endblock %}
