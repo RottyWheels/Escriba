@@ -3,13 +3,17 @@
     docker compose exec web python manage.py popular_dev \
         --professor prof@teste.local --turma 1814
 
-Cria alunos aprovados na turma, três textos motivadores, uma atividade em andamento e
-uma redação de cada aluno. Passa pelos serviços dos módulos, então as regras e a
-auditoria valem como na tela. Pode rodar de novo: o que já existe é mantido. Só roda
-com DEBUG ligado. Fica em `redacoes`, o módulo mais alto de que precisa (ADR 0011).
+Cria alunos aprovados na turma e duas atividades, cada uma com uma redação por aluno:
+uma em andamento e uma com o prazo já encerrado, em que há correções publicadas, uma em
+rascunho e redações por corrigir. Passa pelos serviços dos módulos, então as regras e a
+auditoria valem como na tela; a atividade encerrada é criada com o relógio recuado
+(ADR 0038). Pode rodar de novo: o que já existe é mantido. Só roda com DEBUG ligado.
+Fica em `denuncias`, a camada acima de `correcao`, porque usa atividades e correção e
+`correcao` não importa `atividades` (ADR 0011, 0018 e 0038).
 """
 
 from datetime import timedelta
+from unittest import mock
 
 from allauth.account.models import EmailAddress
 from django.conf import settings
@@ -20,8 +24,8 @@ from django.utils import timezone
 
 from escriba.atividades import servicos as atividades
 from escriba.contas import servicos as contas
+from escriba.correcao import servicos as correcao
 from escriba.redacoes import servicos as redacoes
-from escriba.redacoes.models import Redacao
 
 # Senha de mentira, só para as contas de exemplo do banco de desenvolvimento.
 SENHA_DE_TESTE = "redacao-de-teste-2026"
@@ -137,9 +141,115 @@ ALUNOS = [
     ),
 ]
 
+# Atividade com o prazo já encerrado, para haver o que corrigir e o que ver corrigido.
+TEMA_ENCERRADO = "O papel das bibliotecas públicas na formação de leitores no Brasil"
+ABERTA_HA_DIAS = 21
+
+TEXTOS_MOTIVADORES_ENCERRADA = [
+    (
+        "Texto I: o livro perto de casa",
+        "Para muitos brasileiros, a biblioteca pública ou escolar é o único lugar onde é "
+        "possível ler sem pagar. Quando ela fecha, abre em horário de trabalho ou fica "
+        "longe do bairro, o direito de ler passa a depender da renda.",
+    ),
+    (
+        "Texto II: mais que estantes",
+        "Uma biblioteca viva tem acervo renovado, mediadores de leitura, clubes, oficinas "
+        "e espaço para estudar. O prédio com livros trancados conserva o acervo, mas não "
+        "forma leitores.",
+    ),
+]
+
+# Na ordem de ALUNOS.
+REDACOES_ENCERRADA = [
+    "A biblioteca pública é uma das poucas portas de entrada gratuitas para a leitura. "
+    "No entanto, o abandono desses espaços afasta os jovens dos livros.\n\n"
+    "Em primeiro lugar, o acervo desatualizado desestimula o leitor, que não encontra "
+    "autores do seu tempo. Além disso, a falta de mediadores faz com que o estudante "
+    "entre, olhe as estantes e saia sem saber por onde começar.\n\n"
+    "Portanto, cabe às prefeituras renovar os acervos e contratar mediadores de leitura, "
+    "por meio de editais anuais, a fim de formar leitores autônomos.",
+    "A leitura é importante e a leitura abre portas, mais muita gente não tem onde "
+    "ler.\n\n"
+    "Na minha cidade a bibilioteca fecha as cinco horas e quem trabalha não consegue ir. "
+    "Os livro que tem lá são antigos.\n\n"
+    "Por isso alguma coisa precisa ser feita para resolver esse problema.",
+    "Em cidades onde o livro custa o equivalente a um dia de trabalho, a biblioteca "
+    "pública deixa de ser serviço cultural e se torna política de igualdade.\n\n"
+    "Sob essa ótica, o horário comercial de funcionamento exclui o trabalhador e o "
+    "estudante do noturno. Ademais, a concentração das unidades no centro impõe ao morador "
+    "da periferia o custo do transporte.\n\n"
+    "Logo, as secretarias de cultura devem ampliar o horário e criar pontos de leitura "
+    "nos bairros, em parceria com as escolas, para que o acesso ao livro não dependa do "
+    "endereço.",
+    "As bibliotecas públicas tem um papel central na formação de leitores, porém são "
+    "pouco lembradas no orçamento.\n\n"
+    "Isso se vê nos prédios sem manutenção e nos acervos formados só por doações. Sem "
+    "verba fixa, cada gestão recomeça do zero.\n\n"
+    "Assim, é necessário que os municípios reservem uma parcela do orçamento da cultura "
+    "para as bibliotecas e publiquem como ela foi gasta.",
+    "Antonio Candido defendia a literatura como um direito humano. Se ler é um direito, "
+    "a biblioteca pública é uma das formas de o Estado garanti-lo.\n\n"
+    "Contudo, esse direito esbarra na ausência de bibliotecas em funcionamento em muitos "
+    "municípios e na imagem da leitura como obrigação escolar.\n\n"
+    "Desse modo, o Ministério da Cultura deve financiar clubes de leitura nas bibliotecas "
+    "municipais, para aproximar os jovens do livro pelo prazer e pela conversa.",
+    "Hoje os jovens preferem o celular do que o livro, e a biblioteca ficou "
+    "esquecida.\n\n"
+    "Acredito que se a biblioteca tivesse wifi, computadores e eventos, mais pessoas iam "
+    "frequentar ela.\n\n"
+    "Para resolver, o governo deve modernizar esses espaços e divulgar o que eles "
+    "oferecem.",
+]
+
+# Por índice do aluno. Quem não aparece aqui fica sem correção, para o professor testar.
+# Marcadores: (tipo, trecho do texto, comentário).
+CORRECOES = {
+    0: {
+        "notas": [200, 160, 160, 200, 160],
+        "comentario": "Texto bem organizado e com proposta clara. Para subir, traga um "
+        "repertório de fora dos textos motivadores.",
+        "marcadores": [
+            ("argumentacao", "o abandono desses espaços", "Que dado ou exemplo mostra isso?"),
+            ("estrutura", "Além disso", "Este argumento merece um parágrafo só dele."),
+        ],
+        "publicar": True,
+    },
+    1: {
+        "notas": [80, 120, 80, 80, 40],
+        "comentario": "Você parte de uma experiência real, e isso é bom. Revise a "
+        "concordância e detalhe a proposta: quem faz, o que faz, como e para quê.",
+        "marcadores": [
+            ("repeticao", "leitura", "Procure um sinônimo ou reescreva a frase."),
+            ("gramatica", "mais muita", "Aqui o sentido é de oposição: “mas”."),
+            ("ortografia", "bibilioteca", "Biblioteca."),
+            ("gramatica", "Os livro", "Concordância: “os livros”."),
+            ("argumentacao", "alguma coisa precisa ser feita", "Proposta vaga. O quê, e por quem?"),
+        ],
+        "publicar": True,
+    },
+    2: {
+        "notas": [200, 200, 160, 200, 200],
+        "comentario": "Ótima redação. A tese aparece cedo e a conclusão responde aos dois "
+        "argumentos.",
+        "marcadores": [
+            ("argumentacao", "política de igualdade", "Boa tese."),
+        ],
+        "publicar": True,
+    },
+    3: {
+        "notas": [160, 120, None, None, None],
+        "comentario": "",
+        "marcadores": [
+            ("gramatica", "tem um papel", "Plural: “têm”."),
+        ],
+        "publicar": False,
+    },
+}
+
 
 class Command(BaseCommand):
-    help = "Popula o banco de desenvolvimento: alunos, textos, atividade e redações."
+    help = "Popula o banco de desenvolvimento: alunos, atividades, redações e correções."
 
     def add_arguments(self, parser):
         parser.add_argument("--professor", required=True, help="email do professor")
@@ -179,18 +289,62 @@ class Command(BaseCommand):
             (self._aluno(professor, turma, nome, n), texto)
             for n, (nome, texto) in enumerate(ALUNOS, 1)
         ]
-        atividade = self._atividade(professor, turma)
-        enviadas = 0
-        for aluno, texto in alunos:
-            if aluno is None or Redacao.objects.filter(aluno=aluno, atividade=atividade).exists():
-                continue
-            redacoes.enviar(aluno, atividade, texto=texto)
-            enviadas += 1
+        agora = timezone.now()
+        atividade = self._atividade(professor, turma, TEMA, TEXTOS_MOTIVADORES, agora)
+        enviadas = sum(self._enviar(aluno, atividade, texto) is not None for aluno, texto in alunos)
+
+        # Os serviços só aceitam envio antes do prazo e correção depois dele. Para ter as
+        # duas coisas, a atividade e os envios acontecem com o relógio no passado.
+        passado = agora - timedelta(days=ABERTA_HA_DIAS)
+        with mock.patch("django.utils.timezone.now", return_value=passado):
+            encerrada = self._atividade(
+                professor, turma, TEMA_ENCERRADO, TEXTOS_MOTIVADORES_ENCERRADA, passado
+            )
+            novas = [
+                self._enviar(aluno, encerrada, texto)
+                for (aluno, _texto), texto in zip(alunos, REDACOES_ENCERRADA, strict=True)
+            ]
+        tipos = correcao.tipos_de_marcador()
+        corrigidas = 0
+        for indice, redacao in enumerate(novas):
+            if redacao is not None and indice in CORRECOES:
+                self._corrigir(professor, redacao, tipos, **CORRECOES[indice])
+                corrigidas += CORRECOES[indice]["publicar"]
+        enviadas += sum(redacao is not None for redacao in novas)
         self.stdout.write(f"Redações enviadas agora: {enviadas}.")
+        self.stdout.write(f"Correções publicadas agora: {corrigidas}.")
         for aluno, _texto in alunos:
             if aluno is not None:
                 self.stdout.write(f"  {aluno.email}  ({aluno.nome})")
         self.stdout.write(self.style.SUCCESS(f"Senha das contas novas: {SENHA_DE_TESTE}"))
+
+    def _enviar(self, aluno, atividade, texto):
+        """A redação enviada agora; None se o aluno saiu da turma ou já tinha enviado."""
+        if aluno is None:
+            return None
+        if redacoes.redacoes_visiveis_para(aluno).filter(atividade=atividade).exists():
+            return None
+        return redacoes.enviar(aluno, atividade, texto=texto)
+
+    def _corrigir(self, professor, redacao, tipos, *, notas, comentario, marcadores, publicar):
+        for codigo, trecho, nota_do_trecho in marcadores:
+            inicio = redacao.texto.index(trecho)
+            correcao.marcar_trecho(
+                professor,
+                redacao,
+                tipo=tipos[codigo],
+                inicio=inicio,
+                fim=inicio + len(trecho),
+                comentario=nota_do_trecho,
+            )
+        correcao.salvar_notas(
+            professor,
+            redacao,
+            notas=dict(zip(correcao.COMPETENCIAS, notas, strict=True)),
+            comentario=comentario,
+        )
+        if publicar:
+            correcao.concluir(professor, redacao)
 
     def _aluno(self, professor, turma, nome, numero):
         """Conta de aluno aprovado na turma; None se a conta já existe fora dela."""
@@ -215,22 +369,21 @@ class Command(BaseCommand):
             return None
         return aluno
 
-    def _atividade(self, professor, turma):
+    def _atividade(self, professor, turma, tema, textos_motivadores, inicio):
         existente = (
-            atividades.atividades_visiveis_para(professor).filter(tema=TEMA, turmas=turma).first()
+            atividades.atividades_visiveis_para(professor).filter(tema=tema, turmas=turma).first()
         )
         if existente is not None:
             return existente
         textos = [
             atividades.criar_texto(professor, titulo=titulo, texto=texto)
-            for titulo, texto in TEXTOS_MOTIVADORES
+            for titulo, texto in textos_motivadores
         ]
-        agora = timezone.now()
         return atividades.criar_atividade(
             professor,
-            tema=TEMA,
-            inicio_em=agora,
-            prazo_em=agora + timedelta(days=DIAS_DE_PRAZO),
+            tema=tema,
+            inicio_em=inicio,
+            prazo_em=inicio + timedelta(days=DIAS_DE_PRAZO),
             turmas=[turma],
             textos=textos,
         )

@@ -9,6 +9,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 16/12/2026 — redações corrigidas nos dados de exemplo
+
+#### Adicionado
+- O `popular_dev` cria também uma atividade encerrada com seis redações: três com correção
+  publicada (notas, marcadores e comentários), uma com correção em rascunho e duas por
+  corrigir (ADR 0038).
+
 ### 16/12/2026 — textos legais
 
 #### Alterado
