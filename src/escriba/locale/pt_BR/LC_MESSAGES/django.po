@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 15:12-0300\n"
+"POT-Creation-Date: 2026-12-16 19:30-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1095,6 +1095,24 @@ msgstr ""
 msgid "Sem nota"
 msgstr ""
 
+msgid "Ausente"
+msgstr ""
+
+msgid "Precário"
+msgstr ""
+
+msgid "Insuficiente"
+msgstr ""
+
+msgid "Mediano"
+msgstr ""
+
+msgid "Bom"
+msgstr ""
+
+msgid "Excelente"
+msgstr ""
+
 msgid "Competência 1: norma escrita"
 msgstr ""
 
@@ -1429,16 +1447,26 @@ msgstr ""
 msgid "Notas"
 msgstr ""
 
+msgid "Concluir exige as cinco notas. O aluno só vê a correção depois de concluída."
+msgstr ""
+
+msgid "Nota final e envio"
+msgstr ""
+
 msgid "Nota final:"
+msgstr ""
+
+msgid "Falta 1 nota"
+msgstr ""
+
+#, python-brace-format
+msgid "Faltam {n} notas"
 msgstr ""
 
 msgid "Salvar rascunho"
 msgstr ""
 
 msgid "Concluir correção"
-msgstr ""
-
-msgid "Concluir exige as cinco notas. O aluno só vê a correção depois de concluída."
 msgstr ""
 
 #, python-format

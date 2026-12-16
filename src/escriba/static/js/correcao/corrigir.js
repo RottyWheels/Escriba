@@ -182,11 +182,18 @@ if (folha && formMarcador) {
 
 const formNotas = document.querySelector("[data-form-notas]");
 if (formNotas) {
-  const selects = [...formNotas.querySelectorAll("select[data-nota]")];
-  const saida = formNotas.querySelector("[data-soma]");
+  const grupos = [...formNotas.querySelectorAll("fieldset.notas")];
+  const saida = document.querySelector("[data-soma]");
+  const faltam = document.querySelector("[data-faltam]");
   const atualizar = () => {
-    const soma = somarNotas(selects.map((select) => select.value));
+    const valores = grupos.map((grupo) => grupo.querySelector("input:checked")?.value ?? "");
+    const soma = somarNotas(valores);
     saida.textContent = soma === null ? "—" : String(soma);
+    const n = valores.filter((valor) => valor === "").length;
+    if (n === 0) faltam.textContent = "";
+    else if (n === 1) faltam.textContent = faltam.dataset.uma;
+    else faltam.textContent = preencher(faltam.dataset.varias, { n });
   };
-  for (const select of selects) select.addEventListener("change", atualizar);
+  formNotas.addEventListener("change", atualizar);
+  atualizar();
 }

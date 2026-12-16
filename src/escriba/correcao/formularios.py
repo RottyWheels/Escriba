@@ -12,6 +12,14 @@ from .models import (
 )
 
 ESCALA = [("", _("Sem nota")), *[(nota, str(nota)) for nota in NOTAS_VALIDAS]]
+# O nome de cada nível, escrito embaixo da nota no botão (ADR 0035).
+NIVEIS = dict(
+    zip(
+        NOTAS_VALIDAS,
+        [_("Ausente"), _("Precário"), _("Insuficiente"), _("Mediano"), _("Bom"), _("Excelente")],
+        strict=True,
+    )
+)
 NOMES_DAS_COMPETENCIAS = [
     _("Competência 1: norma escrita"),
     _("Competência 2: compreensão da proposta"),
@@ -114,7 +122,7 @@ class FormularioDeNotas(forms.Form):
                 coerce=int,
                 empty_value=None,
                 required=False,
-                widget=forms.Select(attrs={"data-nota": ""}),
+                widget=forms.RadioSelect,
             )
         self.order_fields([*COMPETENCIAS, "comentario"])
 
@@ -122,4 +130,19 @@ class FormularioDeNotas(forms.Form):
         return {campo: self.cleaned_data.get(campo) for campo in COMPETENCIAS}
 
     def campos_de_nota(self):
-        return [self[campo] for campo in COMPETENCIAS]
+        """Cada competência com as opções da escala, para a tela desenhar os botões."""
+        grupos = []
+        for nome in COMPETENCIAS:
+            campo = self[nome]
+            atual = "" if campo.value() is None else str(campo.value())
+            opcoes = [
+                {
+                    "valor": str(valor),
+                    "rotulo": rotulo,
+                    "nivel": NIVEIS.get(valor, ""),
+                    "marcada": str(valor) == atual,
+                }
+                for valor, rotulo in ESCALA
+            ]
+            grupos.append({"campo": campo, "sem_nota": opcoes[0], "opcoes": opcoes[1:]})
+        return grupos
