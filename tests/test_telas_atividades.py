@@ -325,11 +325,13 @@ def test_aluno_pendente_ve_so_o_aviso(entrar):
     assert "Tema secreto" not in pagina
 
 
-def test_menu_do_professor_tem_o_atalho_criar_atividade(entrar):
-    """RF11."""
+def test_atalho_criar_atividade_fica_na_lista_de_atividades(entrar):
+    """RF11, com o botão dentro de Atividades e fora do menu (ADR 0034)."""
     cliente = entrar(criar_professor())
-    pagina = cliente.get(reverse("contas:painel")).content.decode()
+    pagina = cliente.get(reverse("atividades:atividade_lista")).content.decode()
     assert f'href="{reverse("atividades:atividade_criar")}"' in pagina
+    pagina = cliente.get(reverse("contas:painel")).content.decode()
+    assert reverse("atividades:atividade_criar") not in pagina
     pendente = entrar(criar_professor(aprovado=False))
     pagina = pendente.get(reverse("contas:painel")).content.decode()
     assert reverse("atividades:atividade_criar") not in pagina

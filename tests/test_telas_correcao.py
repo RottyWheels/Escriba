@@ -94,7 +94,7 @@ def test_o_menu_e_o_unico_formulario_de_marcador(professor, redacao):
     for nome in ("inicio", "fim", "trecho", "ocorrencia"):
         assert f'<input type="hidden" name="{nome}">' in menu
     assert f'<button type="submit" name="tipo" value="{tipo().pk}"' in menu
-    assert "<details" not in html
+    assert "<details" not in html[html.index('<main id="conteudo"') :]
     assert "Novo marcador" not in html
     # A redação recebe o foco para escolher o trecho pelo teclado.
     assert 'data-folha tabindex="0"' in html

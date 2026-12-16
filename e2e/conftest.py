@@ -147,6 +147,7 @@ def entrar(site, email: str, senha: str, segredo: str | None = None) -> None:
 
 def sair(site) -> None:
     page = site.page
+    page.locator("summary", has_text="Minha conta").click()
     page.get_by_role("button", name="Sair").or_(page.get_by_role("link", name="Sair")).first.click()
     if page.get_by_role("button", name="Sair").count():
         page.get_by_role("button", name="Sair").click()
