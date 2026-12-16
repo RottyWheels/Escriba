@@ -415,6 +415,15 @@ pessoal, sem prazo.
 - **19h30.** Vendo os prints do menu novo, o Edwu perguntou para que servia a faixa colorida no
   topo. Era só decoração (ADR 0029) e ele pediu para tirar (ADR 0035).
 
+## 16/12/2026 — Ajustes da crítica de design (tarde e noite)
+
+- **15h11.** Na branch `feat/ajustes-de-design`, as duas decisões novas foram mostradas ao Edwu
+  em imagem antes de implementar: as notas em botões e uma cor de perigo diferente do vermelho
+  da marca. Os demais ajustes entraram enquanto isso. O contraste do texto cinza foi medido nas
+  telas e já passava (5,89:1 no pior caso), então a cor não mudou.
+- **19h28.** O Edwu aprovou as duas. Entraram os rádios de 0 a 200 com o nome do nível, o total
+  preso embaixo da tela e o vinho `#8e1f4f` para perigo e erro (ADR 0036).
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
