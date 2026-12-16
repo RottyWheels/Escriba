@@ -438,8 +438,8 @@ pessoal, sem prazo.
   processo externo que ainda não estava escrito (risco R10). O procedimento foi escrito em
   `docs/procedimento-atendimento-titular.md`, a partir do ADR 0037: canal único com protocolo,
   confirmação pelo email da conta ou, para o responsável, pelo professor da turma, ficha do
-  atendimento, prazo de 15 dias e escalonamento. As decisões novas estão no ADR 0039, como
-  proposta, à espera da revisão do Edwu. As mudanças pedidas ao sistema só foram listadas.
+  atendimento, prazo de 15 dias e escalonamento. As decisões novas estão no ADR 0039, aprovado pelo Edwu
+  em seguida. As mudanças pedidas ao sistema só foram listadas.
 
 ## Pendências em aberto
 
@@ -450,5 +450,4 @@ pessoal, sem prazo.
   dias, como promete a política de privacidade (ADR 0037).
 - Verificação manual com o NVDA antes de deploys que mudem as telas de marcação (ADR 0016).
 - Frases do allauth que aparecem em inglês, como "sign in" no cadastro (ADR 0027).
-- Revisão do Edwu das decisões do ADR 0039 (atendimento ao titular).
 - Próximos passos: o deploy no Lightsail.

@@ -64,6 +64,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0035](0035-cabecalho-sem-friso.md) | Cabeçalho sem o friso de pigmentos, revendo esse ponto do ADR 0029 |
 | [0036](0036-ajustes-da-critica-de-design.md) | Ajustes da crítica de design: notas em botões de opção com o total preso embaixo, cor de perigo vinho, listas mais curtas no celular e ajustes na tela da turma |
 | [0037](0037-decisoes-dos-textos-legais.md) | Decisões dos textos legais: controlador e contato, prazos dos logs e dos backups, confirmação de identidade e fornecedores nomeados, com os textos ainda em rascunho |
-| [0039](0039-procedimento-de-atendimento-ao-titular.md) | Procedimento de atendimento ao titular: canal único com protocolo, confirmação pelo email da conta ou pelo professor, ficha do atendimento, prazo de 15 dias e escalonamento (proposta) |
+| [0039](0039-procedimento-de-atendimento-ao-titular.md) | Procedimento de atendimento ao titular: canal único com protocolo, confirmação pelo email da conta ou pelo professor, ficha do atendimento, prazo de 15 dias e escalonamento |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".

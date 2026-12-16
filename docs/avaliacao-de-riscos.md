@@ -59,7 +59,7 @@ Escala: B (baixa), M (média), A (alta).
 ## 4. Riscos aceitos e pendências
 
 - **Riscos aceitos nos ADRs 0022, 0023 e 0024**: revistos em `docs/revisao-dos-riscos-aceitos.md`, que aguarda a decisão do Edwu.
-- **Procedimento de confirmação de identidade** para pedidos de acesso e exclusão (R10): escrito em `docs/procedimento-atendimento-titular.md` (ADR 0039, proposta), à espera da revisão do Edwu.
+- **Procedimento de confirmação de identidade** para pedidos de acesso e exclusão (R10): escrito em `docs/procedimento-atendimento-titular.md` (ADR 0039).
 - **Prazo dos logs do servidor**, que guardam endereço IP: a definir no deploy.
 - **Prazo de retenção:** denúncias por 5 anos depois de respondidas (prazo geral de reparação civil); trilha de auditoria, que inclui as entradas na conta, por no mínimo 6 meses (Marco Civil da Internet, art. 15). Os comandos `excluir_denuncias_vencidas` e `expurgar_auditoria` aplicam esses prazos (a auditoria guarda os registros de acesso por 1 ano e os demais eventos por 5 anos); falta agendá-los no deploy, uma vez por dia.
 - **Prazo de resposta:** até 15 dias para denúncias e pedidos sobre dados (LGPD, art. 19). A fila do administrador ordena pelo prazo e destaca, em texto, as que vencem em até 5 dias e as vencidas.

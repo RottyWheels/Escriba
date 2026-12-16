@@ -1,13 +1,13 @@
 # ADR 0039: Procedimento de atendimento ao titular de dados
 
-- **Status:** Proposta (aguarda a revisão do Edwu)
+- **Status:** Aceita (aprovada pelo Edwu em 16/12/2026)
 - **Data:** 2026-12-16
 - **Tipo:** Privacidade e processo
 - **Decisões relacionadas:** ADR 0006, 0020, 0026, 0028, 0030, 0031, 0037
 
 ## Contexto
 
-O sistema já exporta e exclui dados a pedido (RF36, ADR 0031), e o ADR 0037 decidiu que o pedido do próprio usuário é confirmado pelo email da conta e o do responsável, com o professor da turma. Faltava o procedimento escrito: como receber, confirmar a identidade, guardar a evidência e a justificativa, tratar o responsável legal, e cumprir o prazo (risco R10 da avaliação de riscos). O procedimento completo está em `docs/procedimento-atendimento-titular.md`. As decisões abaixo são propostas; cada uma pode ser trocada na revisão do Edwu.
+O sistema já exporta e exclui dados a pedido (RF36, ADR 0031), e o ADR 0037 decidiu que o pedido do próprio usuário é confirmado pelo email da conta e o do responsável, com o professor da turma. Faltava o procedimento escrito: como receber, confirmar a identidade, guardar a evidência e a justificativa, tratar o responsável legal, e cumprir o prazo (risco R10 da avaliação de riscos). O procedimento completo está em `docs/procedimento-atendimento-titular.md`. O Edwu aprovou as decisões abaixo em 16/12/2026.
 
 ## Decisão
 
