@@ -432,6 +432,13 @@ pessoal, sem prazo.
   excluída saíam na hora, o que não vale para os backups, e isso foi corrigido. Os textos
   continuam rascunho até uma revisão jurídica.
 
+## 16/12/2026 — Criptografia dos PDFs (noite)
+
+- **20h36.** Para o checklist do deploy, o Edwu escolheu como proteger os PDFs em repouso: um
+  disco de bloco extra do Lightsail, que a AWS documenta como criptografado por padrão (o disco
+  do sistema não tem essa confirmação), e backup cifrado com age. A criptografia por arquivo na
+  aplicação ficou de fora por ora (ADR 0040, branch `doc/adr-0040`).
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
