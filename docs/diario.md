@@ -410,6 +410,11 @@ pessoal, sem prazo.
   rótulo "Senha:", com os dois-pontos que saíram mais cedo; foram ajustados. Suíte inteira e
   E2E passando.
 
+## 16/12/2026 — Cabeçalho sem o friso (noite)
+
+- **19h30.** Vendo os prints do menu novo, o Edwu perguntou para que servia a faixa colorida no
+  topo. Era só decoração (ADR 0029) e ele pediu para tirar (ADR 0035).
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

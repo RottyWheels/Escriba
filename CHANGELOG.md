@@ -9,6 +9,11 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 16/12/2026 — cabeçalho sem o friso
+
+#### Removido
+- A faixa decorativa de pigmentos no topo das telas (ADR 0035).
+
 ### 16/12/2026 — menu principal
 
 #### Alterado
