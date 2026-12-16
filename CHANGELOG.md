@@ -9,6 +9,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 16/12/2026 — menu de marcadores mais compacto
+
+#### Alterado
+- Os botões do menu flutuante mostram só a sigla do tipo, e a tela de correção ganha a
+  "Legenda dos marcadores" com o nome de cada sigla (ADR 0032, proposta).
+
 ### 15/12/2026 — menu flutuante de marcadores
 
 #### Adicionado

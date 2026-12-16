@@ -359,6 +359,14 @@ pessoal, sem prazo.
   o pytest e o E2E (o computador do Edwu não tem Postgres fora do Docker) e a verificação
   com o NVDA.
 
+## 16/12/2026 — Menu de marcadores só com as siglas (manhã)
+
+- **08h48.** Depois de testar o menu, o Edwu pediu que os botões mostrassem só a abreviação
+  e que a legenda ficasse em outra parte da tela. Os botões ficaram com a sigla e a correção
+  (texto e PDF) ganhou a "Legenda dos marcadores" acima de "Novo marcador". A primeira versão
+  tinha só o nome do tipo no `aria-label` e o axe reprovou (WCAG 2.5.3, o texto visível
+  precisa estar no nome acessível); o nome ficou "GRA: Gramática". ADR 0032 atualizado.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
