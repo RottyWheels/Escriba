@@ -1,0 +1,35 @@
+# ADR 0032: Menu flutuante de marcadores junto da seleção
+
+- **Status:** Proposta (aguarda revisão do Edwu)
+- **Data:** 2026-12-15
+- **Tipo:** Implementação
+- **Decisões relacionadas:** ADR 0005, 0013, 0016, 0017, 0024
+
+## Contexto
+
+No sistema antigo, selecionar um trecho abria um menu pequeno junto da seleção para aplicar o marcador. No Escriba o professor selecionava o texto e precisava ir ao formulário "Novo marcador", na lateral, escolher o tipo e enviar. O Edwu pediu o comportamento antigo por ser mais prático. As escolhas abaixo foram feitas na implementação e ainda não foram revistas por ele.
+
+## Decisão
+
+**Menu junto da seleção, sem trocar o formulário.** Quando a seleção termina (soltar o mouse ou o dedo, ou uma tecla de seta ou Shift), aparece um menu com um botão por tipo de marcador, a sigla e o nome do tipo, e um comentário opcional. Escolher o tipo envia o formulário "Novo marcador" com o trecho já guardado. O formulário da lateral continua existindo e funcionando sem JavaScript, e é o caminho de quem só usa o teclado sem seleção (ADR 0016).
+
+**Posição.** O menu usa `position: fixed`, centrado no trecho, acima dele quando couber e abaixo quando não. No toque ele prefere ficar abaixo, para não brigar com o menu do sistema. A posição é calculada por uma função pura testada (`posicionarMenu`) e aplicada por CSSOM, sem estilo inline (ADR 0017).
+
+**Teclado e leitor de tela (ADR 0005).** O menu abre no fim da seleção, sem roubar o foco, e uma região `aria-live` avisa que ele abriu. **Alt+M** leva o foco ao primeiro tipo; as setas esquerda e direita trocam de botão; **Esc** fecha o menu e devolve a seleção. Um clique fora também fecha. O menu é um grupo rotulado ("Marcar o trecho selecionado"), e os botões têm o nome do tipo por extenso, nunca só a cor (RNF12). Alt+M foi escolhido por não conflitar com os atalhos conhecidos do NVDA e do navegador; se conflitar na prática, troca-se por outra tecla.
+
+**Também no PDF.** Depois de arrastar a área sobre a página, o menu aparece junto do retângulo.
+
+**Sem alteração no servidor.** O menu só preenche e envia o formulário que já existe; as regras, a auditoria e os limites do ADR 0024 não mudam.
+
+## Consequências
+
+**Positivas**
+- Marcar passa de selecionar, ir à lateral, escolher e enviar para selecionar e clicar no tipo.
+- Quem não usa JavaScript, ou prefere a lateral, não perde nada.
+
+**Negativas**
+- Mais um componente de interface a testar com leitor de tela: falta a verificação manual com o NVDA (ADR 0016).
+- O menu depende de `selectionchange`, `pointerup` e `matchMedia`; em navegadores sem eles, vale o formulário da lateral.
+
+**A decidir**
+- A tecla do atalho (Alt+M) e se o menu deve abrir sozinho no toque ou só depois de um toque no trecho.
