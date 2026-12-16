@@ -10,6 +10,7 @@ import {
   preencher,
   somarNotas,
 } from "./posicoes.js";
+import { criarMenu } from "./menu.js";
 
 const folha = document.querySelector("[data-folha]");
 const formMarcador = document.querySelector('[data-form-marcador="texto"]');
@@ -91,15 +92,41 @@ if (folha && formMarcador) {
     campos.fim.value = "";
   });
 
-  document.addEventListener("selectionchange", () => {
+  // O menu aparece quando a seleção termina (soltar o mouse ou o dedo, ou uma tecla), e
+  // não a cada mudança: assim ele não pula enquanto o professor ainda arrasta.
+  let selecaoGuardada = null;
+  const menu = criarMenu(formMarcador, {
+    aoFechar: () => {
+      // Esc devolve a seleção, para o professor continuar de onde estava.
+      if (!selecaoGuardada) return;
+      const selecao = document.getSelection();
+      selecao.removeAllRanges();
+      selecao.addRange(selecaoGuardada);
+    },
+    aoPedir: () => abrirMenu(),
+  });
+
+  function abrirMenu() {
+    if (!menu || !lerSelecao()) return;
+    selecaoGuardada = document.getSelection().getRangeAt(0).cloneRange();
+    menu.mostrar(() => selecaoGuardada.getBoundingClientRect());
+  }
+  const abrirDepois = () => setTimeout(abrirMenu, 0);
+  folha.addEventListener("pointerup", abrirDepois);
+  folha.addEventListener("keyup", (evento) => {
+    if (evento.key.startsWith("Arrow") || evento.key === "Shift") abrirDepois();
+  });
+
+  /** Copia a seleção da folha para os campos do formulário; false se não há seleção válida. */
+  function lerSelecao() {
     const selecao = document.getSelection();
-    if (!selecao.rangeCount || selecao.isCollapsed) return;
+    if (!selecao.rangeCount || selecao.isCollapsed) return false;
     const range = selecao.getRangeAt(0);
-    if (!folha.contains(range.commonAncestorContainer)) return;
+    if (!folha.contains(range.commonAncestorContainer)) return false;
     const nos = nosDoTexto();
     const inicio = posicaoDoPonto(nos, range.startContainer, range.startOffset);
     const fim = posicaoDoPonto(nos, range.endContainer, range.endOffset);
-    if (fim <= inicio) return;
+    if (fim <= inicio) return false;
     const texto = nos.map((no) => no.data).join("");
     const trecho = [...texto].slice(inicio, fim).join("");
     campos.inicio.value = inicio;
@@ -107,7 +134,10 @@ if (folha && formMarcador) {
     campos.trecho.value = trecho;
     campos.ocorrencia.value = "1";
     destacarOcorrencias(nos, trecho);
-  });
+    return true;
+  }
+
+  document.addEventListener("selectionchange", lerSelecao);
 }
 
 const formNotas = document.querySelector("[data-form-notas]");

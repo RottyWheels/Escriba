@@ -2,6 +2,7 @@
 // sem scripts do PDF, sem eval e sem XFA. Posiciona as áreas marcadas e, na tela do
 // professor, deixa arrastar um retângulo sobre a página para preencher o formulário.
 import * as pdfjs from "../../vendor/pdfjs/pdf.min.mjs";
+import { criarMenu } from "./menu.js";
 import { emPorcentagem, normalizarRetangulo } from "./posicoes.js";
 
 const base = new URL("../../vendor/pdfjs/", import.meta.url);
@@ -31,7 +32,7 @@ async function desenhar(documento, figura) {
   await pagina.render({ canvas, viewport }).promise;
 }
 
-function permitirArrastar(figura, form) {
+function permitirArrastar(figura, form, menu) {
   const canvas = figura.querySelector("canvas");
   const rascunho = document.createElement("div");
   rascunho.className = "area-pdf area-pdf--rascunho";
@@ -66,7 +67,9 @@ function permitirArrastar(figura, form) {
     for (const [nome, valor] of Object.entries(porcentagem)) {
       form.querySelector(`[name="${nome}"]`).value = valor;
     }
-    form.querySelector('[name="tipo"]').focus();
+    // Com o menu, o tipo se escolhe junto da área; sem ele, vale o formulário da lateral.
+    if (menu) menu.mostrar(() => rascunho.getBoundingClientRect());
+    else form.querySelector('[name="tipo"]').focus();
   });
 }
 
@@ -85,9 +88,10 @@ async function iniciar() {
   }).promise;
   conteiner.querySelector("[data-pdf-aviso]")?.remove();
   const form = document.querySelector('[data-form-marcador="pdf"]');
+  const menu = form ? criarMenu(form) : null;
   for (const figura of figuras) {
     await desenhar(documento, figura);
-    if (form && conteiner.hasAttribute("data-editavel")) permitirArrastar(figura, form);
+    if (form && conteiner.hasAttribute("data-editavel")) permitirArrastar(figura, form, menu);
   }
 }
 

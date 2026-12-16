@@ -525,6 +525,23 @@
   a.area-pdf { display: block; }
   a.area-pdf:focus-visible { outline: 3px solid var(--color-foco); outline-offset: 2px; }
   .area-pdf--rascunho { --cor: var(--color-foco); --fundo: var(--color-info-fundo); pointer-events: none; }
+  /* Menu flutuante de marcadores junto da seleção (correção). Posição por CSSOM, sem estilo inline. */
+  .menu-selecao {
+    position: fixed;
+    z-index: 40;
+    display: grid;
+    gap: 8px;
+    width: max-content;
+    max-width: min(26rem, calc(100vw - 16px));
+    padding: 12px;
+    background: var(--color-folha);
+    border: 1px solid var(--color-borda);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-folha);
+  }
+  .menu-selecao[hidden] { display: none; }
+  .menu-selecao__tipos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .menu-selecao .selo-c { vertical-align: baseline; }
   [data-folha]::selection, [data-folha] *::selection { background: var(--color-info-fundo); }
   ::highlight(ocorrencias) { background-color: var(--color-alerta-fundo); text-decoration: underline 2px dashed var(--color-ocre); }
   [data-pdf] canvas { touch-action: none; cursor: crosshair; }

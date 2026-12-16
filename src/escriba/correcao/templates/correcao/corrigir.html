@@ -38,6 +38,21 @@
       {% endif %}
     </section>
 
+  {% if pode_editar %}
+    {# Menu flutuante: o script o mostra junto da seleção (ou da área no PDF) e o formulário "Novo marcador" segue valendo sem JavaScript. #}
+    <div class="menu-selecao" data-menu-selecao role="group" aria-label="{% translate "Marcar o trecho selecionado" %}" data-dica="{% translate "Menu de marcadores aberto junto da seleção. Pressione Alt+M para escolher o tipo, ou Esc para fechar." %}" hidden>
+      <div class="campo">
+        <label class="campo__rotulo" for="menu-comentario">{% translate "Comentário (opcional)" %}</label>
+        <input type="text" id="menu-comentario" maxlength="{{ form_marcador.comentario.field.max_length }}" autocomplete="off" data-menu-comentario>
+      </div>
+      <div class="menu-selecao__tipos">
+        {% for tipo in form_marcador.tipo.field.queryset %}<button type="button" class="botao botao--secundario" data-tipo="{{ tipo.pk }}"><span class="selo-c marca--{{ tipo.codigo }} ml-0" aria-hidden="true">{{ tipo.sigla }}</span>{{ tipo.nome }}</button>{% endfor %}
+      </div>
+      <p class="pequeno text-tinta-suave">{% translate "Alt+M entra no menu. Esc fecha." %}</p>
+    </div>
+    <p class="sr-only" aria-live="polite" data-anuncio-menu></p>
+  {% endif %}
+
     {% if pode_editar %}
       <section id="marcar" aria-labelledby="titulo-marcar" class="cartao cartao--compacto lg:sticky lg:top-4 lg:self-start">
         <h2 id="titulo-marcar" class="titulo-3">{% translate "Novo marcador" %}</h2>
