@@ -9,7 +9,8 @@
     {% include "contas/_rascunho_legal.html" %}
 
     <h2 class="titulo-2">{% translate "Quem cuida dos seus dados" %}</h2>
-    <p>{% translate "Hoje o Escriba é um projeto pessoal. O responsável pelo projeto decide como os dados são usados: na LGPD, ele é o controlador. Se uma escola adotar o Escriba, ela passa a ser a controladora, e o responsável pelo projeto passa a cuidar dos dados em nome dela (operador). Para falar com ele, use o canal de denúncia e contato." %}</p>
+    <p>{% translate "Hoje o Escriba é um projeto pessoal de Edwu Morais Braga, que decide como os dados são usados: na LGPD, essa pessoa é o controlador. Se uma escola adotar o Escriba, a escola passa a ser a controladora, e Edwu passa a cuidar dos dados em nome dela (operador)." %}</p>
+    <p>{% url 'denuncias:nova' as url_denuncia %}{% blocktranslate %}Para falar sobre os seus dados, use o <a href="{{ url_denuncia }}" class="underline">canal de denúncia e contato</a> ou escreva para <a href="mailto:edwu.morais@gmail.com" class="underline">edwu.morais@gmail.com</a>.{% endblocktranslate %}</p>
 
     <h2 class="titulo-2">{% translate "O que guardamos" %}</h2>
     <ul>
@@ -42,7 +43,7 @@
     <p>{% translate "Não mostramos anúncios, não vendemos dados, não montamos perfis de comportamento e não usamos cookies de propaganda nem de estatística. O site usa só os cookies necessários para manter você na conta e proteger os formulários." %}</p>
 
     <h2 class="titulo-2">{% translate "Onde os dados ficam" %}</h2>
-    <p>{% translate "Num servidor no Brasil, em São Paulo. Os emails do sistema, como a confirmação de cadastro e a resposta a uma denúncia, saem por um serviço de envio de emails." %}</p>
+    <p>{% translate "Num servidor da Amazon (Amazon Lightsail) no Brasil, em São Paulo. Os emails do sistema, como a confirmação de cadastro e a resposta a uma denúncia, saem pelo serviço de envio de emails da Amazon (Amazon SES), também em São Paulo." %}</p>
 
     <h2 class="titulo-2">{% translate "Seus direitos" %}</h2>
     <ul>
@@ -50,14 +51,16 @@
       <li>{% translate "Pedir, pelo canal de denúncia e contato, uma cópia dos seus dados, a correção de algum dado ou a exclusão da conta." %}</li>
       <li>{% translate "Perguntar com quem os seus dados são compartilhados e pedir para levá-los a outro serviço." %}</li>
       <li>{% translate "Reclamar à Agência Nacional de Proteção de Dados (ANPD), se achar que não foi atendido." %}</li>
-      <li>{% translate "Receber resposta a esses pedidos em até 15 dias. Antes de entregar ou apagar dados, confirmamos que o pedido é mesmo seu ou do seu responsável." %}</li>
+      <li>{% translate "Receber resposta a esses pedidos em até 15 dias. Antes de entregar ou apagar dados, confirmamos quem pediu: se foi você, pelo email da sua conta; se foi o seu responsável, com o professor da sua turma." %}</li>
       <li>{% translate "Se você é responsável por um aluno, pode pedir pelo mesmo canal, mesmo sem conta, acesso aos dados dele ou a exclusão da conta." %}</li>
     </ul>
     <h2 class="titulo-2">{% translate "Por quanto tempo guardamos" %}</h2>
     <ul>
-      <li>{% translate "Conta, redações e correções: enquanto a conta existir. Quando você exclui a conta, eles saem na hora, como explicado acima." %}</li>
-      <li>{% translate "Denúncias: por 5 anos depois de respondidas, mesmo se a conta de quem enviou for excluída; nesse caso, a denúncia só deixa de estar ligada à conta. Depois desse prazo, o administrador apaga a denúncia." %}</li>
-      <li>{% translate "Registro de ações, como as entradas na conta: por pelo menos 6 meses, como pede o Marco Civil da Internet." %}</li>
+      <li>{% translate "Conta, redações e correções: enquanto a conta existir. Não apagamos contas só por ficarem paradas. Quando você exclui a conta, eles saem do sistema na hora, como explicado acima." %}</li>
+      <li>{% translate "Cópias de segurança: o que foi apagado ainda pode ficar nas cópias de segurança por até 30 dias, até elas serem substituídas." %}</li>
+      <li>{% translate "Denúncias: por 5 anos depois de respondidas, mesmo se a conta de quem enviou for excluída; nesse caso, a denúncia só deixa de estar ligada à conta. Depois desse prazo, a denúncia é apagada." %}</li>
+      <li>{% translate "Registro de ações: as entradas na conta e as tentativas de entrar, por 1 ano; as demais ações, por 5 anos." %}</li>
+      <li>{% translate "Registros técnicos do servidor, com o endereço IP: por 6 meses." %}</li>
     </ul>
   </article>
 {% endblock %}
