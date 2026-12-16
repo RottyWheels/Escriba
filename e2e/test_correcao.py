@@ -59,7 +59,7 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     page.get_by_label("Tipo").focus()
     page.keyboard.press("ArrowDown")  # Gramática
     page.keyboard.press("Tab")
-    expect(page.get_by_label("Trecho")).to_be_focused()
+    expect(page.get_by_label("Trecho", exact=True)).to_be_focused()
     page.keyboard.type("Sem leitura")
     page.keyboard.press("Tab")
     expect(page.get_by_label("Ocorrência")).to_be_focused()
@@ -103,7 +103,8 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     expect(page.get_by_label("Página")).to_have_value("1")
     expect(page.get_by_label("Largura (%)")).not_to_have_value("")
     page.get_by_label("Tipo").select_option(label="Argumentação")
-    page.get_by_label("Comentário (opcional)").fill("Desenvolva o argumento.")
+    formulario = page.get_by_role("region", name="Novo marcador")
+    formulario.get_by_label("Comentário (opcional)").fill("Desenvolva o argumento.")
     page.get_by_role("button", name="Marcar").click()
     expect(page.get_by_role("region", name="Marcadores (1)")).to_contain_text("Argumentação")
     expect(page.locator("[data-pagina='1'] .area-pdf")).to_have_count(1)
