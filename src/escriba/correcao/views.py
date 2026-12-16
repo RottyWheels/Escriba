@@ -58,8 +58,10 @@ class CorrecaoMixin(RedacaoMixin):
         if not politicas.pode_corrigir(self.request.user, self.redacao):
             raise PermissionDenied
 
-    def voltar(self, ancora: str = ""):
+    def voltar(self, ancora: str = "", consulta: str = ""):
         url = reverse("correcao:corrigir", args=[self.redacao.pk])
+        if consulta:
+            url = f"{url}?{consulta}"
         return redirect(f"{url}#{ancora}" if ancora else url)
 
 
@@ -114,6 +116,7 @@ class CorrigirView(CorrecaoMixin, TemplateView):
             "concluida": redacao.status == redacoes.Status.CONCLUIDA,
             "tipos": MarcadorTipo.objects.all(),
             "form_marcador": FormularioDeMarcador(),
+            "marcar_aberto": self.request.GET.get("marcar") == "aberto",
             "form_notas": FormularioDeNotas(initial=inicial),
         }
 
@@ -138,7 +141,7 @@ class MarcarView(CorrecaoMixin, View):
                 )
         except (ErroDeRegra, forms.ValidationError) as erro:
             messages.error(request, _mensagem(erro))
-            return self.voltar("marcar")
+            return self.voltar("marcar", consulta="marcar=aberto")
         if len(criados) > 1:
             messages.success(
                 request,

@@ -39,7 +39,7 @@
     </section>
 
   {% if pode_editar %}
-    {# Menu flutuante: o script o mostra junto da seleção (ou da área no PDF) e o formulário "Novo marcador" segue valendo sem JavaScript. #}
+    {# Menu flutuante: o script o mostra junto da seleção (ou da área no PDF) e envia o formulário recolhido em #marcar, que segue valendo sem JavaScript. #}
     <div class="menu-selecao" data-menu-selecao role="group" aria-label="{% translate "Marcar o trecho selecionado" %}" data-dica="{% translate "Menu de marcadores aberto junto da seleção. Pressione Alt+M para escolher o tipo, ou Esc para fechar." %}" hidden>
       <div class="campo">
         <label class="campo__rotulo" for="menu-comentario">{% translate "Comentário (opcional)" %}</label>
@@ -53,12 +53,14 @@
     <p class="sr-only" aria-live="polite" data-anuncio-menu></p>
   {% endif %}
 
-    <div class="grid content-start gap-4 lg:sticky lg:top-4 lg:self-start">
+    <div class="grid min-w-0 content-start gap-4">
     {% include "correcao/_legenda_marcadores.html" %}
+    {% include "correcao/_lista_marcadores.html" with editavel=pode_editar na_coluna=True %}
     {% if pode_editar %}
-      <section id="marcar" aria-labelledby="titulo-marcar" class="cartao cartao--compacto">
-        <h2 id="titulo-marcar" class="titulo-3">{% translate "Novo marcador" %}</h2>
-        <form method="post" action="{% url 'correcao:marcar' redacao.pk %}" class="grid gap-3" data-form-marcador="{{ redacao.formato }}">
+      {# Recolhido: o caminho principal é o menu junto da seleção. Abre sozinho quando um marcador é recusado. #}
+      <details id="marcar" class="cartao cartao--compacto"{% if marcar_aberto %} open{% endif %}>
+        <summary class="marcar-digitando">{% if redacao.formato == "pdf" %}{% translate "Marcar digitando a área" %}{% else %}{% translate "Marcar digitando o trecho" %}{% endif %}</summary>
+        <form method="post" action="{% url 'correcao:marcar' redacao.pk %}" class="mt-3 grid gap-3" data-form-marcador="{{ redacao.formato }}">
           {% csrf_token %}
           {% include "componentes/campo.html" with campo=form_marcador.tipo %}
           {% if redacao.formato == "pdf" %}
@@ -82,12 +84,10 @@
           {% include "componentes/campo.html" with campo=form_marcador.comentario %}
           <p>{% include "componentes/botao.html" with variante="principal" texto=_("Marcar") %}</p>
         </form>
-      </section>
+      </details>
     {% endif %}
     </div>
   </div>
-
-  {% include "correcao/_lista_marcadores.html" with editavel=pode_editar %}
 
   <section class="mt-8" id="notas" aria-labelledby="titulo-notas">
     <h2 id="titulo-notas" class="titulo-2">{% translate "Notas" %}</h2>

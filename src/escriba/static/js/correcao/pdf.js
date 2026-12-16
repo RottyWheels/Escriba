@@ -69,7 +69,10 @@ function permitirArrastar(figura, form, menu) {
     }
     // Com o menu, o tipo se escolhe junto da área; sem ele, vale o formulário da lateral.
     if (menu) menu.mostrar(() => rascunho.getBoundingClientRect());
-    else form.querySelector('[name="tipo"]').focus();
+    else {
+      form.closest("details")?.setAttribute("open", "");
+      form.querySelector('[name="tipo"]').focus();
+    }
   });
 }
 
