@@ -17,6 +17,7 @@ __all__ = [
     "TIPOS_DE_ACESSO",
     "TipoEvento",
     "anos_antes",
+    "eventos_sobre",
     "executar_ganchos_exclusao",
     "expurgar_auditoria",
     "expurgar_auditoria_vencida",
@@ -53,6 +54,23 @@ def registrar_evento(
         alvo_id=_id(alvo),
         dados=dados,
     )
+
+
+def eventos_sobre(usuario_id: int, *, objetos: dict[str, list[int]] | None = None) -> list[dict]:
+    """A trilha que diz respeito a uma pessoa, para o pedido de acesso aos dados (LGPD):
+    o que ela fez, o que foi feito com a conta dela e com os objetos dela (`objetos`,
+    por rótulo do modelo). Não traz ids de outras pessoas."""
+    filtro = models.Q(ator_id=usuario_id) | models.Q(alvo_tipo="contas.usuario", alvo_id=usuario_id)
+    for rotulo, ids in (objetos or {}).items():
+        filtro |= models.Q(alvo_tipo=rotulo, alvo_id__in=ids)
+    return [
+        {
+            "tipo": evento.tipo,
+            "quando": evento.criado_em.isoformat(),
+            "feito_por_voce": evento.ator_id == usuario_id,
+        }
+        for evento in EventoAuditoria.objects.filter(filtro).order_by("criado_em", "id")
+    ]
 
 
 # ------------------------------------------------------- ganchos de exclusão

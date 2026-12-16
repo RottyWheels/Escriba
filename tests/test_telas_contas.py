@@ -125,6 +125,32 @@ def test_codigo_invalido_mostra_erro(entrar):
     assert "código" in str(resposta.context["form"].errors["codigo"])
 
 
+def test_limite_de_tentativas_do_codigo_da_turma_por_aluno(entrar):
+    aluno = criar_aluno()
+    cliente = entrar(aluno)
+    for _vez in range(10):
+        cliente.post(reverse("contas:pedir_turma"), {"codigo": "XXXXXXXX"})
+    resposta = cliente.post(reverse("contas:pedir_turma"), {"codigo": "XXXXXXXX"}, follow=True)
+    assert "Muitas tentativas seguidas" in resposta.content.decode()
+    # O código certo também espera: o limite conta as tentativas, não os erros.
+    turma = criar_turma()
+    cliente.post(reverse("contas:pedir_turma"), {"codigo": turma.codigo})
+    aluno.refresh_from_db()
+    assert aluno.turma is None
+
+
+def test_outro_aluno_nao_paga_pelo_limite_do_colega(entrar):
+    cliente = entrar(criar_aluno())
+    for _vez in range(11):
+        cliente.post(reverse("contas:pedir_turma"), {"codigo": "XXXXXXXX"})
+    turma = criar_turma()
+    outro = criar_aluno()
+    cliente = entrar(outro)
+    cliente.post(reverse("contas:pedir_turma"), {"codigo": turma.codigo})
+    outro.refresh_from_db()
+    assert outro.turma == turma
+
+
 def test_professor_recusa_e_remove(entrar):
     turma = criar_turma()
     pendente, aprovado = criar_aluno(turma, aprovado=False), criar_aluno(turma)

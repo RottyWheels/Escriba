@@ -4,6 +4,7 @@
   <ul class="lista-links">
     <li><a href="{% url 'contas:professores_pendentes' %}">{% blocktranslate count n=professores_pendentes %}{{ n }} professor aguardando aprovação{% plural %}{{ n }} professores aguardando aprovação{% endblocktranslate %}</a></li>
     <li><a href="{% url 'denuncias:fila' %}">{% translate "Denúncias e pedidos" %}</a></li>
+    <li><a href="{% url 'denuncias:dados_busca' %}">{% translate "Dados de uma conta (acesso e exclusão)" %}</a></li>
     <li><a href="{% url 'contas:alunos' %}">{% translate "Alunos e troca de turma" %}</a></li>
     <li><a href="{% url 'admin:index' %}">{% translate "Administração do Django (campi, auditoria e MFA)" %}</a></li>
   </ul>

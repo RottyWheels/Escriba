@@ -1,0 +1,6 @@
+{% load i18n %}{% comment %}O que é cada sigla dos marcadores: o menu junto da seleção mostra só a sigla (ADR 0032, RNF12).{% endcomment %}<section aria-labelledby="titulo-legenda" class="cartao cartao--compacto" data-legenda>
+  <h2 id="titulo-legenda" class="titulo-3">{% translate "Legenda dos marcadores" %}</h2>
+  <ul class="legenda-marcadores">
+    {% for tipo in tipos %}<li><span class="selo-c marca--{{ tipo.codigo }} ml-0">{{ tipo.sigla }}</span> {{ tipo.nome }}</li>{% endfor %}
+  </ul>
+</section>

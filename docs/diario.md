@@ -271,6 +271,15 @@ pessoal, sem prazo.
   ADR 0029 (o 0028 é o da retenção), com uma revisão
   no ADR 0013.
 
+## 14/12/2026 — Ajustes da identidade visual
+
+- **23h58.** Branch `fix/cadastro-radios`. Na tela de cadastro do allauth, os rádios de
+  aluno e professor, as caixas de seleção e as regras de senha estavam desalinhados: o
+  navegador fecha o `<p>` do `form.as_p` antes de `<div>` e `<ul>`, e o CSS anterior não
+  previa isso. Agora os rádios ficam como opções de 44px, as caixas de seleção ficam ao lado
+  do rótulo com a dica embaixo, e as regras de senha viram uma lista pequena. O axe segue
+  sem violações.
+  
 ## 15/12/2026 — Tela de denúncias com erro no Docker local
 
 - **00h07.** O Edwu relatou que a tela de denúncias do administrador não funcionava. O log
@@ -287,17 +296,99 @@ pessoal, sem prazo.
   Ele usa os serviços dos módulos, recusa rodar sem `DEBUG` e não duplica nada se rodar de
   novo. 998 testes no pytest.
 
-- **01h35.** O Edwu pediu para aplicar tudo o que faltava, menos o deploy. Branch
+- **01h33.** O Edwu pediu para aplicar tudo o que faltava, menos o deploy. Branch
   `fix/allauth-em-ingles`: a única frase do allauth que aparecia em inglês era o "sign in" da
   tela de cadastro. A tradução certa entrou no catálogo do projeto, que vale sobre o do
   allauth. Como o `.mo` não vai para o Git, o compose passou a compilar o catálogo quando o
   `web` sobe.
 
+- **01h46.** Branch `feat/cadastro-por-perfil`: fecha os dois desvios dos requisitos. O
+  cadastro começa pela escolha do perfil (RF01), e o formulário já vem como de aluno ou de
+  professor, com o rótulo certo (matrícula ou SIAPE) e a declaração de idade só para o aluno.
+  O login leva à página de atividades do perfil (RF04); administrador, professor pendente e
+  aluno sem turma aprovada continuam indo para o painel. No documento de requisitos, o RF02
+  e o RF03 passaram a descrever o cadastro com código da turma e o login por email. 1008
+  testes no pytest e 5 no E2E.
+
+- **01h50.** Branch `feat/email-decisao-do-professor`: o professor passa a receber um email
+  quando o administrador aprova ou recusa o cadastro (pendência do ADR 0022). O envio
+  acontece depois de a decisão ser gravada; se falhar, fica no log, só com o id. 1011 testes.
+
+- **02h02.** Branch `feat/pedidos-de-dados`: o administrador passa a conseguir atender os
+  pedidos de acesso e de exclusão de dados do RF36, que até aqui só podiam ser recebidos.
+  Depois de reautenticar, ele procura a conta pelo email ou pela matrícula, baixa um ZIP com
+  os dados (JSON, PDFs e imagens) ou exclui a conta digitando o email dela. A exportação
+  entrou na auditoria (migração `nucleo.0009`). Antes de excluir, o contato é copiado para as
+  denúncias ainda sem resposta, para a resposta chegar. 1044 testes no pytest e 5 no E2E.
+
+- **02h17.** Branch `feat/csp-bloqueio`: a CSP deixou de só avisar e passou a bloquear, com a
+  mesma política do ADR 0017. Como não há endpoint de relatórios, as violações são colhidas
+  nos E2E: a vigia falha o teste se o navegador barrar qualquer coisa, e um teste novo passa
+  pelo `/admin/` e pelas telas de conta. Nenhuma violação nas telas. O axe passou a ser
+  injetado pelo protocolo do navegador, porque a CSP barra o `<script>` inline. 1044 testes
+  no pytest e 7 no E2E.
+
+- **02h29.** Branch `doc/textos-legais-e-riscos`: rascunhos de termos, privacidade, página de
+  riscos e avaliação de riscos atualizados. Entraram as bases legais, os direitos da LGPD, os
+  logs com endereço IP, o atendimento a pedidos de dados e os riscos R10 a R12. A privacidade
+  dizia que o administrador não vê redações, o que deixou de valer na cópia de um pedido de
+  acesso. A revisão dos riscos aceitos está em `docs/revisao-dos-riscos-aceitos.md`; na
+  revisão apareceu que a sessão só dura 2 semanas com "Lembrar de Mim" marcado. Nada disso
+  está aprovado ainda.
+
+- **03h05.** O Edwu aprovou as recomendações da revisão dos riscos e a correção de dados
+  (branch `fix/riscos-aceitos`, ADR 0030). A sessão passou a durar no máximo 12 horas e a
+  acabar ao fechar o navegador, sem "Lembrar de Mim". A imagem do texto motivador é regravada
+  no envio com o Pillow, sem EXIF e com a orientação aplicada. O código da turma aceita 10
+  tentativas por hora por aluno. O administrador corrige nome e matrícula na tela do
+  atendimento (novo evento `dados_corrigidos`, que guarda só os campos). Os testes que
+  mandavam bytes falsos de PNG passaram a usar imagens de verdade (`tests/imagens.py`).
+  1065 testes no pytest.
+- **03h11.** ADR 0031 (branch `doc/adr-0031`): registra as escolhas do atendimento a pedidos
+  de dados, do cadastro por perfil, do email ao professor e da CSP, aprovadas pelo Edwu.
+
+## 15/12/2026 — Menu flutuante de marcadores (noite)
+
+- **23h30.** O Edwu pediu de volta o menu do sistema antigo, que aparecia junto do texto
+  selecionado. Partimos da `main`, porque as dez branches empilhadas já estavam mescladas
+  (até o PR #21), e criamos `feat/menu-na-selecao`. O menu mostra um botão por tipo e um
+  comentário opcional; escolher o tipo envia o formulário "Novo marcador", que continua
+  valendo sem JavaScript. Funciona também depois de arrastar a área no PDF. Teclado: Alt+M
+  entra no menu, setas trocam de botão e Esc fecha. As escolhas estão no ADR 0032, que fica
+  como proposta até o Edwu revisar. A função de posição tem testes no vitest; faltam rodar
+  o pytest e o E2E (o computador do Edwu não tem Postgres fora do Docker) e a verificação
+  com o NVDA.
+
+## 16/12/2026 — Menu de marcadores só com as siglas (manhã)
+
+- **08h48.** Depois de testar o menu, o Edwu pediu que os botões mostrassem só a abreviação
+  e que a legenda ficasse em outra parte da tela. Os botões ficaram com a sigla e a correção
+  (texto e PDF) ganhou a "Legenda dos marcadores" acima de "Novo marcador". A primeira versão
+  tinha só o nome do tipo no `aria-label` e o axe reprovou (WCAG 2.5.3, o texto visível
+  precisa estar no nome acessível); o nome ficou "GRA: Gramática". ADR 0032 atualizado.
+
+- **09h08.** O Edwu pediu também o comentário ao passar o mouse sobre a palavra marcada. A
+  dica vale na correção e no resultado do aluno, abre com mouse, foco ou toque e fecha com
+  Esc. O E2E confere também que a seleção dentro e depois de um trecho marcado continua
+  dando as posições certas.
+
+- **10h17.** Com o menu funcionando, o Edwu achou o cartão "Novo marcador" desnecessário. O
+  formulário foi para um `<details>` fechado, porque o menu o envia e ele é o caminho sem
+  JavaScript e sem seleção, e a lista de marcadores subiu para a coluna, abaixo da legenda.
+
+- **11h56.** O Edwu preferiu remover o formulário de marcador de vez. O menu virou o próprio
+  formulário e, para não tirar o caminho por teclado, a redação e as páginas do PDF passaram a
+  receber o foco: setas escolhem a palavra ou movem a área, Enter abre o menu. Marcar agora
+  exige JavaScript, o que revê essa parte do ADR 0016. Suíte inteira e E2E passando.
+
+- **11h58.** O Edwu revisou e aprovou o ADR 0032, inclusive o atalho Alt+M, o menu abrir ao
+  fim da seleção e a posição abaixo do trecho no toque.
+
 ## Pendências em aberto
 
-- Riscos aceitos nos ADRs 0022, 0023 e 0024, a rever antes do primeiro usuário real; passkey, email de
-  aprovação ao professor, revisão dos textos de termos, privacidade e riscos; agendamento diário de `excluir_denuncias_vencidas` e
-  `expurgar_auditoria` no deploy.
+- Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
+  foram revistos no ADR 0030); passkey, revisão dos textos de termos, privacidade e riscos;
+  agendamento diário de `excluir_denuncias_vencidas` e `expurgar_auditoria` no deploy.
 - Verificação manual com o NVDA antes de deploys que mudem as telas de marcação (ADR 0016).
 - Frases do allauth que aparecem em inglês, como "sign in" no cadastro (ADR 0027).
 - Próximos passos: o deploy no Lightsail.

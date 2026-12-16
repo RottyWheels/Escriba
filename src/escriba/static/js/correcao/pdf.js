@@ -1,8 +1,9 @@
 // Páginas do PDF com o PDF.js (RF32), servido pelo próprio sistema (ADR 0017):
 // sem scripts do PDF, sem eval e sem XFA. Posiciona as áreas marcadas e, na tela do
-// professor, deixa arrastar um retângulo sobre a página para preencher o formulário.
+// professor, deixa escolher uma área (arrastando ou pelo teclado) e marcá-la pelo menu.
 import * as pdfjs from "../../vendor/pdfjs/pdf.min.mjs";
-import { emPorcentagem, normalizarRetangulo } from "./posicoes.js";
+import { criarMenu } from "./menu.js";
+import { ajustarArea, emPorcentagem, normalizarRetangulo, preencher } from "./posicoes.js";
 
 const base = new URL("../../vendor/pdfjs/", import.meta.url);
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdf.worker.min.mjs", base).href;
@@ -31,13 +32,24 @@ async function desenhar(documento, figura) {
   await pagina.render({ canvas, viewport }).promise;
 }
 
-function permitirArrastar(figura, form) {
+function permitirMarcar(figura, menu, aoUsar) {
   const canvas = figura.querySelector("canvas");
+  const anuncio = document.querySelector("[data-anuncio-area]");
   const rascunho = document.createElement("div");
   rascunho.className = "area-pdf area-pdf--rascunho";
   rascunho.hidden = true;
   figura.append(rascunho);
   let inicio = null;
+  let guia = null;
+
+  function abrir(area) {
+    aoUsar(figura);
+    const valores = { pagina: figura.dataset.pagina, ...emPorcentagem(area) };
+    for (const [nome, valor] of Object.entries(valores)) {
+      menu.form.querySelector(`[name="${nome}"]`).value = valor;
+    }
+    menu.mostrar(() => rascunho.getBoundingClientRect());
+  }
 
   const ponto = (evento) => {
     const caixa = canvas.getBoundingClientRect();
@@ -60,13 +72,42 @@ function permitirArrastar(figura, form) {
     const [x, y, largura, altura] = ponto(evento);
     const area = normalizarRetangulo(inicio[0], inicio[1], x, y, largura, altura);
     inicio = null;
-    if (!area) return;
-    const porcentagem = emPorcentagem(area);
-    form.querySelector('[name="pagina"]').value = figura.dataset.pagina;
-    for (const [nome, valor] of Object.entries(porcentagem)) {
-      form.querySelector(`[name="${nome}"]`).value = valor;
+    if (area) abrir(area);
+  });
+
+  // Pelo teclado: a página recebe o foco, as setas movem a área, Shift com as setas muda o
+  // tamanho, Enter abre o menu e Esc desiste.
+  figura.tabIndex = 0;
+  figura.setAttribute("role", "group");
+  if (anuncio) {
+    figura.setAttribute(
+      "aria-label",
+      preencher(anuncio.dataset.paginaRotulo, { n: figura.dataset.pagina }),
+    );
+  }
+  figura.setAttribute("aria-describedby", "dica-teclado");
+  figura.addEventListener("keydown", (evento) => {
+    if (evento.target !== figura || evento.altKey || evento.ctrlKey || evento.metaKey) return;
+    if (evento.key === "Escape") {
+      guia = null;
+      rascunho.hidden = true;
+    } else if (evento.key === "Enter" && guia) {
+      evento.preventDefault();
+      abrir(guia);
+      menu.focar();
+    } else {
+      const inicial = { x: 0.1, y: 0.1, largura: 0.3, altura: 0.06 };
+      const proxima = ajustarArea(guia ?? inicial, evento.key, evento.shiftKey);
+      if (!proxima) return;
+      evento.preventDefault();
+      menu.esconder();
+      // A primeira seta só mostra a área; as seguintes a movem.
+      guia = guia ? proxima : inicial;
+      posicionar(rascunho, guia);
+      rascunho.hidden = false;
+      rascunho.scrollIntoView({ block: "nearest" });
+      if (anuncio) anuncio.textContent = preencher(anuncio.dataset.modelo, emPorcentagem(guia));
     }
-    form.querySelector('[name="tipo"]').focus();
   });
 }
 
@@ -84,10 +125,22 @@ async function iniciar() {
     wasmUrl: new URL("wasm/", base).href,
   }).promise;
   conteiner.querySelector("[data-pdf-aviso]")?.remove();
-  const form = document.querySelector('[data-form-marcador="pdf"]');
+  let emUso = null;
+  const menu = criarMenu({
+    // Esc no menu devolve o foco à página, se ele estava no menu.
+    aoFechar: () => {
+      if (!document.activeElement || document.activeElement === document.body) {
+        emUso?.focus({ preventScroll: true });
+      }
+    },
+  });
   for (const figura of figuras) {
     await desenhar(documento, figura);
-    if (form && conteiner.hasAttribute("data-editavel")) permitirArrastar(figura, form);
+    if (menu && conteiner.hasAttribute("data-editavel")) {
+      permitirMarcar(figura, menu, (usada) => {
+        emUso = usada;
+      });
+    }
   }
 }
 

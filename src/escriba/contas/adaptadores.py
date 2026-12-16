@@ -3,13 +3,26 @@
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.mfa.adapter import DefaultMFAAdapter
 from allauth.mfa.models import Authenticator
+from django.urls import reverse
 from django.utils import timezone
 
+from . import politicas
 from .models import Perfil
 from .servicos import VERSAO_TERMOS
 
 
 class AdaptadorDeConta(DefaultAccountAdapter):
+    def get_login_redirect_url(self, request):
+        """Depois do login, a página de atividades do perfil (RF04). Quem ainda não tem
+        atividades para ver (administrador, professor pendente, aluno sem turma
+        aprovada) vai para o painel."""
+        user = request.user
+        if politicas.e_professor_aprovado(user):
+            return reverse("atividades:atividade_lista")
+        if politicas.e_aluno(user) and user.turma_aprovada_em is not None:
+            return reverse("redacoes:minhas_atividades")
+        return super().get_login_redirect_url(request)
+
     def save_user(self, request, user, form, commit=True):
         """Grava os campos do cadastro. Professor nasce pendente: só entra depois que
         o administrador aprova (RN15). O aceite dos termos guarda a versão (ADR 0018)."""

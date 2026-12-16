@@ -43,12 +43,12 @@ def test_pagina_inicial_acessivel(client):
     assert '<main id="conteudo"' in html
 
 
-def test_csp_em_modo_report_only(client):
+def test_csp_bloqueia(client):
     resposta = client.get("/")
-    politica = resposta["Content-Security-Policy-Report-Only"]
+    politica = resposta["Content-Security-Policy"]
     assert "script-src 'self'" in politica
     assert "object-src 'none'" in politica
-    assert "Content-Security-Policy" not in resposta.headers
+    assert "Content-Security-Policy-Report-Only" not in resposta.headers
 
 
 def test_paginas_publicas_so_aceitam_get(client):

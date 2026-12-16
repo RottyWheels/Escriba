@@ -42,6 +42,7 @@ __all__ = [
     "abrir_pdf",
     "apagar_redacoes_do_aluno",
     "concluir_correcao",
+    "dados_do_usuario",
     "desenhar_areas",
     "e_professor_da_redacao",
     "enviar",
@@ -256,6 +257,29 @@ def registrar_acesso(user, redacao: Redacao) -> None:
 def registrar_acesso_ao_pdf(user, redacao: Redacao) -> None:
     """ADR 0017: todo download do PDF fica na trilha, de quem quer que seja."""
     registrar_evento(TipoEvento.REDACAO_PDF_ACESSADO, ator=user, alvo=redacao)
+
+
+# ------------------------------------------------- acesso aos dados (LGPD)
+def dados_do_usuario(usuario_id: int) -> tuple[dict[int, dict], dict[str, str]]:
+    """As redações que a pessoa enviou, por id (para juntar as correções), e os PDFs:
+    nome dentro do pacote -> nome no armazenamento."""
+    redacoes, arquivos = {}, {}
+    consulta = Redacao.objects.filter(aluno_id=usuario_id).select_related("atividade")
+    for redacao in consulta.order_by("primeiro_envio_em", "id"):
+        item = {
+            "tema": redacao.atividade.tema,
+            "formato": redacao.formato,
+            "status": redacao.status,
+            "primeiro_envio_em": redacao.primeiro_envio_em.isoformat(),
+            "enviado_em": redacao.enviado_em.isoformat(),
+        }
+        if redacao.pdf_nome:
+            item["pdf"] = f"redacoes/redacao-{redacao.pk}.pdf"
+            arquivos[item["pdf"]] = redacao.pdf_nome
+        else:
+            item["texto"] = redacao.texto
+        redacoes[redacao.pk] = item
+    return redacoes, arquivos
 
 
 # --------------------------------------------------- exclusão de conta (LGPD)

@@ -35,6 +35,7 @@ def site(live_server, page: Page):
     """Página do navegador já apontando para o servidor de teste."""
     page.set_default_timeout(10_000)
     expect.set_options(timeout=10_000)
+    violacoes = vigiar_csp(page)
 
     def ir(caminho: str) -> Page:
         page.goto(f"{live_server.url}{caminho}")
@@ -42,13 +43,30 @@ def site(live_server, page: Page):
 
     ir.url = live_server.url
     ir.page = page
-    return ir
+    ir.violacoes_de_csp = violacoes
+    yield ir
+    assert not violacoes, "Violações da CSP:\n" + "\n".join(violacoes)
+
+
+def vigiar_csp(page: Page) -> list[str]:
+    """Junta os avisos que o navegador dá quando a CSP barra alguma coisa (ADR 0017)."""
+    violacoes: list[str] = []
+    page.on(
+        "console",
+        lambda m: (
+            violacoes.append(f"{page.url}: {m.text}")
+            if "Content Security Policy" in m.text
+            else None
+        ),
+    )
+    return violacoes
 
 
 def verificar_acessibilidade(page: Page, tela: str) -> None:
     """Roda o axe-core na página e falha com a lista de violações (WCAG 2.1 AA)."""
     if not page.evaluate("typeof window.axe !== 'undefined'"):
-        page.add_script_tag(path=str(AXE / "axe.min.js"))
+        # Pelo protocolo do navegador, e não por <script>, que a CSP barra.
+        page.evaluate((AXE / "axe.min.js").read_text(encoding="utf-8"))
     resultado = page.evaluate(
         "tags => axe.run(document, {runOnly: {type: 'tag', values: tags}})", TAGS_WCAG
     )

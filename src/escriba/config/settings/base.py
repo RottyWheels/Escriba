@@ -105,8 +105,12 @@ ACCOUNT_CHANGE_EMAIL = True
 ACCOUNT_REAUTHENTICATION_REQUIRED = True
 ACCOUNT_LOGOUT_REDIRECT_URL = "inicio"
 ACCOUNT_EMAIL_SUBJECT_PREFIX = "[Escriba] "
-# Limite do formulário público de denúncia (ADR 0020), no mesmo cache do allauth.
-ACCOUNT_RATE_LIMITS = {"denuncia": "5/h/ip"}
+# Limites no mesmo cache do allauth: formulário público de denúncia (ADR 0020) e
+# tentativas de código de turma por aluno (ADR 0030).
+ACCOUNT_RATE_LIMITS = {"denuncia": "5/h/ip", "turma_codigo": "10/h/user"}
+# Sem "Lembrar de Mim" e com sessão de no máximo 12 horas (ADR 0030, que corrige o 0022).
+ACCOUNT_SESSION_REMEMBER = False
+SESSION_COOKIE_AGE = 12 * 60 * 60
 PASSWORD_RESET_TIMEOUT = 3600
 
 # MFA por TOTP com 10 códigos de recuperação. A passkey opcional do ADR 0017 fica
@@ -138,8 +142,9 @@ X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 
-# CSP em modo report-only desde o primeiro commit (ADR 0017 e revisão do ADR 0013).
-SECURE_CSP_REPORT_ONLY = {
+# CSP bloqueando (ADR 0017 e revisão do ADR 0013). Os testes E2E falham se alguma tela
+# violar a política.
+SECURE_CSP = {
     "default-src": [CSP.SELF],
     "script-src": [CSP.SELF],
     "object-src": [CSP.NONE],

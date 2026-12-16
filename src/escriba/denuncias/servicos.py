@@ -8,16 +8,23 @@ exemplo) informa nome e email (ECA Digital, art. 29, §2). Registro e resposta e
 na auditoria, só com ids (ADR 0007 e 0020). A resposta vai por email a quem enviou.
 """
 
+import io
+import json
+import zipfile
 from dataclasses import dataclass
 
+from django.core.files.storage import default_storage
 from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from escriba.atividades import servicos as atividades
+from escriba.contas import servicos as contas
 from escriba.contas.servicos import ErroDeRegra
 from escriba.correcao import servicos as correcao
-from escriba.nucleo.servicos import TipoEvento, anos_antes, registrar_evento
+from escriba.nucleo.servicos import TipoEvento, anos_antes, eventos_sobre, registrar_evento
+from escriba.redacoes import servicos as redacoes
 
 from . import politicas
 from .models import (
@@ -35,7 +42,9 @@ __all__ = [
     "Tipo",
     "alvo_da_correcao",
     "analisar",
+    "excluir_conta_a_pedido",
     "excluir_vencidas",
+    "exportar_dados",
     "registrar",
     "responder",
 ]
@@ -188,3 +197,56 @@ def excluir_vencidas(*, agora=None, simular: bool = False) -> int:
         if quantidade:
             registrar_evento(TipoEvento.DENUNCIAS_EXCLUIDAS, dados={"quantidade": quantidade})
     return quantidade
+
+
+# ------------------------------------- pedidos de acesso e exclusão (RF36)
+def _denuncias_enviadas(usuario_id: int) -> list[dict]:
+    return [
+        {
+            "protocolo": denuncia.protocolo,
+            "tipo": denuncia.tipo,
+            "status": denuncia.status,
+            "relato": denuncia.texto,
+            "resposta": denuncia.resposta,
+            "enviada_em": denuncia.criado_em.isoformat(),
+        }
+        for denuncia in Denuncia.objects.filter(autor_id=usuario_id).order_by("criado_em", "id")
+    ]
+
+
+@transaction.atomic
+def exportar_dados(admin, conta) -> bytes:
+    """Um ZIP com `dados.json` e os arquivos da pessoa (LGPD, art. 18, II). Fica na
+    auditoria, só com os ids."""
+    if contas.conta_para_atendimento(admin, conta.pk) is None:
+        raise ErroDeRegra(_("Só o administrador atende pedidos de dados."), codigo="sem_permissao")
+    dados = contas.dados_da_conta(conta)
+    das_atividades, arquivos = atividades.dados_do_usuario(conta.pk)
+    enviadas, pdfs = redacoes.dados_do_usuario(conta.pk)
+    for redacao_id, corrigida in correcao.correcoes_do_aluno(conta.pk).items():
+        enviadas[redacao_id]["correcao"] = corrigida
+    arquivos.update(pdfs)
+    dados.update(das_atividades)
+    dados["redacoes"] = list(enviadas.values())
+    dados["denuncias_e_pedidos"] = _denuncias_enviadas(conta.pk)
+    registrar_evento(TipoEvento.DADOS_EXPORTADOS, ator=admin, alvo=conta)
+    dados["registros_de_atividade"] = eventos_sobre(
+        conta.pk, objetos={"redacoes.redacao": list(enviadas)}
+    )
+    pacote = io.BytesIO()
+    with zipfile.ZipFile(pacote, "w", zipfile.ZIP_DEFLATED) as zipado:
+        zipado.writestr("dados.json", json.dumps(dados, ensure_ascii=False, indent=2))
+        for nome, guardado in arquivos.items():
+            with default_storage.open(guardado, "rb") as arquivo:
+                zipado.writestr(nome, arquivo.read())
+    return pacote.getvalue()
+
+
+@transaction.atomic
+def excluir_conta_a_pedido(admin, conta) -> None:
+    """Exclui a conta e, antes, guarda o contato nas denúncias ainda sem resposta, para
+    que a resposta ao pedido chegue depois de a conta sair (ECA Digital, art. 29)."""
+    Denuncia.objects.filter(autor_id=conta.pk).exclude(status=Status.RESPONDIDA).update(
+        autor=None, nome=conta.nome, email=conta.email
+    )
+    contas.excluir_conta_a_pedido(admin, conta)

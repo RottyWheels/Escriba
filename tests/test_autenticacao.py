@@ -9,6 +9,7 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import RequestFactory
 from django.urls import reverse
+from django.utils import timezone
 
 from escriba.contas.admin import AutenticadorAuditadoAdmin
 from escriba.nucleo.models import EventoAuditoria
@@ -19,6 +20,7 @@ from .fabricas import (
     criar_administrador,
     criar_aluno,
     criar_professor,
+    criar_turma,
 )
 
 pytestmark = pytest.mark.django_db
@@ -93,7 +95,7 @@ def test_cadastro_com_matricula_repetida(client):
 
 
 def test_tela_de_cadastro_mostra_termos(client):
-    resposta = client.get(reverse("account_signup"))
+    resposta = client.get(reverse("account_signup") + "?perfil=aluno")
     assert resposta.status_code == 200
     html = resposta.content.decode()
     assert reverse("contas:termos") in html
@@ -117,6 +119,18 @@ def test_login_por_email_e_auditado(client):
     assert resposta["Location"] == reverse("contas:painel")
     evento = EventoAuditoria.objects.get()
     assert (evento.tipo, evento.ator_id, evento.alvo_id) == ("login", aluno.pk, aluno.pk)
+
+
+def test_sessao_dura_12_horas_e_nao_tem_lembrar_de_mim(client):
+    aluno = criar_aluno()
+    tela = client.get(reverse("account_login")).content.decode()
+    assert "remember" not in tela
+    # Mesmo mandando o campo, a sessão não vira a de duas semanas (ADR 0030).
+    client.post(
+        reverse("account_login"), {"login": aluno.email, "password": SENHA, "remember": "on"}
+    )
+    assert client.session.get_expiry_age() == 12 * 60 * 60
+    assert client.session.get_expire_at_browser_close()
 
 
 def test_falha_de_login_e_auditada_sem_o_email(client):
@@ -274,5 +288,46 @@ def test_tela_de_cadastro_nao_mistura_ingles(client):
     """A frase do allauth com "sign in" é corrigida pelo catálogo do projeto (ADR 0025).
 
     Precisa do .mo compilado (`django-admin compilemessages`), como no CI e no compose."""
-    pagina = client.get(reverse("account_signup")).content.decode()
+    pagina = client.get(reverse("account_signup") + "?perfil=aluno").content.decode()
     assert "sign in" not in pagina
+
+
+# ------------------------------------------------- perfil antes do formulário
+def test_cadastro_comeca_pela_escolha_do_perfil(client):
+    pagina = client.get(reverse("account_signup")).content.decode()
+    assert "?perfil=aluno" in pagina
+    assert "?perfil=professor" in pagina
+    assert 'name="password1"' not in pagina
+
+
+@pytest.mark.parametrize(
+    ("perfil", "rotulo", "pede_idade"),
+    [("aluno", "Matrícula", True), ("professor", "SIAPE", False)],
+)
+def test_formulario_segue_o_perfil_escolhido(client, perfil, rotulo, pede_idade):
+    form = client.get(reverse("account_signup") + f"?perfil={perfil}").context["form"]
+    assert form["perfil"].is_hidden
+    assert form["perfil"].value() == perfil
+    assert form.fields["matricula"].label == rotulo
+    assert ("declara_idade" in form.fields) is pede_idade
+
+
+def test_perfil_invalido_na_url_volta_para_a_escolha(client):
+    resposta = client.get(reverse("account_signup") + "?perfil=administrador")
+    assert 'name="password1"' not in resposta.content.decode()
+
+
+# ------------------------------------------------------- destino do login
+@pytest.mark.parametrize(
+    ("fabrica", "com_turma", "destino"),
+    [
+        (criar_aluno, True, "redacoes:minhas_atividades"),
+        (criar_aluno, False, "contas:painel"),
+        (criar_professor, False, "atividades:atividade_lista"),
+    ],
+)
+def test_login_leva_as_atividades_do_perfil(client, fabrica, com_turma, destino):
+    campos = {"turma": criar_turma(), "turma_aprovada_em": timezone.now()} if com_turma else {}
+    usuario = fabrica(**campos)
+    resposta = client.post(reverse("account_login"), {"login": usuario.email, "password": SENHA})
+    assert resposta["Location"] == reverse(destino)

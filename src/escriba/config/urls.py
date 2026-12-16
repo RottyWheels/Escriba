@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_not_required
 from django.urls import include, path
 from django.views.generic import TemplateView
 
+from escriba.contas.cadastro import cadastro
 from escriba.nucleo import views as nucleo_views
 
 # O login do /admin/ passa pelo mesmo fluxo do site, com MFA (ADR 0017).
@@ -14,6 +15,8 @@ urlpatterns = [
     path("", nucleo_views.inicio, name="inicio"),
     path("healthz", nucleo_views.healthz, name="healthz"),
     path("admin/", admin.site.urls),
+    # Antes do allauth: o cadastro começa pela escolha do perfil (RF01).
+    path("contas/signup/", cadastro, name="account_signup"),
     path("contas/", include("allauth.urls")),
     path("", include("escriba.contas.urls")),
     path("", include("escriba.atividades.urls")),
