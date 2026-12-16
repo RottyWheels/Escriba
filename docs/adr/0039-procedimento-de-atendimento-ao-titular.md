@@ -1,4 +1,4 @@
-# ADR 0038: Procedimento de atendimento ao titular de dados
+# ADR 0039: Procedimento de atendimento ao titular de dados
 
 - **Status:** Proposta (aguarda a revisão do Edwu)
 - **Data:** 2026-12-16

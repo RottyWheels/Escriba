@@ -1,6 +1,6 @@
 # Procedimento de atendimento ao titular de dados
 
-**Status:** rascunho, à espera da revisão do Edwu (ADR 0038) e, depois, de revisão jurídica. Não é parecer jurídico.
+**Status:** rascunho, à espera da revisão do Edwu (ADR 0039) e, depois, de revisão jurídica. Não é parecer jurídico.
 
 Este procedimento diz como o Escriba atende um pedido de uma pessoa sobre os próprios dados: acesso, correção ou exclusão (LGPD, art. 18; ECA Digital, arts. 28 a 30). Ele vale para o aluno, o professor e o responsável por um aluno. Parte do que já existe no sistema (RF36, ADR 0031) e do que o ADR 0037 decidiu sobre identidade e prazo. Quem atende é o administrador (hoje, o Edwu), que no texto aparece como **atendente**.
 
