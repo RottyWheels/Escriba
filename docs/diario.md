@@ -432,6 +432,14 @@ pessoal, sem prazo.
   excluída saíam na hora, o que não vale para os backups, e isso foi corrigido. Os textos
   continuam rascunho até uma revisão jurídica.
 
+## 16/12/2026 — Redações corrigidas no popular_dev (noite)
+
+- **20h10.** O Edwu perguntou se o gerador de exemplos incluía redações corrigidas e pediu para
+  acrescentar. Como a correção só abre depois do prazo, o comando cria uma atividade encerrada
+  com o relógio recuado, e passou para o módulo `denuncias` por causa das camadas (ADR 0038).
+- **20h32.** O Edwu aprovou o ADR 0038 e pediu o PR. A branch foi refeita sobre a `main`, como
+  `feat/popular-dev-correcoes-main`.
+
 ## 16/12/2026 — Escopo do monitoramento (noite)
 
 - **20h36.** Foram comparados três níveis de monitoramento para o primeiro deploy (mínimo,
