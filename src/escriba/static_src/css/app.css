@@ -188,20 +188,7 @@
 
   /*
    * Moldura das telas: cabeçalho, navegação, mensagens e rodapé (templates/base.html).
-   * O friso é decorativo: faixas de pigmento como as das paredes pintadas do Egito.
    */
-  .friso {
-    height: 6px;
-    background: repeating-linear-gradient(
-      to right,
-      var(--color-rubrica) 0 24px,
-      var(--color-ocre) 24px 32px,
-      var(--color-azul-egipcio) 32px 56px,
-      var(--color-ocre) 56px 64px,
-      var(--color-malaquita) 64px 88px,
-      var(--color-ocre) 88px 96px
-    );
-  }
   .topo { background: var(--color-folha); border-bottom: 1px solid var(--color-linha); }
   .topo__marca { display: inline-flex; align-items: center; min-height: 44px; }
   .navegacao { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }

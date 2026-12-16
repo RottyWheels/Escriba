@@ -13,7 +13,6 @@
   <a href="#conteudo" class="pular-para-conteudo">{% translate "Pular para o conteúdo" %}</a>
 
   <header class="topo">
-    <div class="friso" aria-hidden="true"></div>
     <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
       <a href="{% if user.is_authenticated %}{% url 'contas:painel' %}{% else %}{% url 'inicio' %}{% endif %}" class="topo__marca">
         <img src="{% static 'img/escriba-assinatura.svg' %}" alt="{% translate "Escriba" %}" width="141" height="40">
