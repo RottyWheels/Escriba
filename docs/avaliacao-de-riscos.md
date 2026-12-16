@@ -35,7 +35,7 @@ O Escriba serve para treinar a redação do ENEM. O professor cria atividades pa
 | Denúncia (relato, cópia do conteúdo denunciado; nome e email de quem não tem conta) | Qualquer pessoa | Canal de denúncia e contato | Quem enviou e o administrador |
 | Trilha de auditoria (só ids) | Todos | Comprovar ações sensíveis | Administrador (`/admin/`) |
 
-O sistema não coleta data de nascimento, e a auditoria não guarda endereço IP. O prazo dos logs do servidor ainda não está definido. Os cookies são só os de sessão e de proteção contra CSRF.
+O sistema não coleta data de nascimento, e a auditoria não guarda endereço IP. Os logs do servidor ficam por 6 meses, e as cópias de segurança por até 30 dias (ADR 0037). Os cookies são só os de sessão e de proteção contra CSRF.
 
 ## 3. Riscos e mitigações
 
@@ -52,7 +52,7 @@ Escala: B (baixa), M (média), A (alta).
 | R7 | Responsável sem conta não consegue exercer direitos do aluno | M | M | Canal aberto sem conta para pedir acesso aos dados ou exclusão; resposta por email em até 15 dias (LGPD, art. 19) | B |
 | R8 | Denunciante exposto a quem foi denunciado | B | A | A denúncia vai só para o administrador; o professor não vê denúncias nem quem as fez | B |
 | R9 | Dados guardados além do necessário | M | M | Exclusão da conta pelo painel: aluno apagado com redações e correções; professor anonimizado; auditoria só com ids; prazos de retenção definidos (denúncias por 5 anos depois de respondidas, auditoria por no mínimo 6 meses) | B (comandos de exclusão prontos; falta agendá-los no deploy) |
-| R10 | Alguém se passa pelo aluno ou responsável para receber os dados ou apagar a conta | M | A | Só o administrador atende, depois de reautenticar; a exclusão pede o email da conta; exportação e exclusão ficam na auditoria; a confirmação de identidade é feita fora do sistema e ainda não tem procedimento escrito | M |
+| R10 | Alguém se passa pelo aluno ou responsável para receber os dados ou apagar a conta | M | A | Só o administrador atende, depois de reautenticar; a exclusão pede o email da conta; exportação e exclusão ficam na auditoria; a confirmação de identidade é feita fora do sistema: pelo email da conta ou, para o responsável, com o professor da turma (ADR 0037) | M |
 | R11 | Imagem de texto motivador leva metadados, como a localização de onde foi tirada | M | M | Só professores enviam imagens; o envio regrava a imagem sem metadados (ADR 0030) | B |
 | R12 | Conta aberta em computador compartilhado da escola | M | M | A sessão acaba ao fechar o navegador e, no máximo, em 12 horas, sem "Lembrar de Mim" (ADR 0030); botão "Sair" em todas as telas | B |
 

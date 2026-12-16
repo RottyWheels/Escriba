@@ -9,6 +9,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 16/12/2026 — textos legais
+
+#### Alterado
+- Termos e privacidade dizem quem é o responsável e o email de contato. A privacidade nomeia a
+  Amazon como fornecedora e informa os prazos dos logs, das cópias de segurança e do registro
+  de ações, e como um pedido de dados é confirmado (ADR 0037). Os textos continuam rascunho.
+
 ### 16/12/2026 — cabeçalho sem o friso
 
 #### Removido
