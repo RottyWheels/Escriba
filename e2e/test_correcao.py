@@ -55,26 +55,24 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     site(f"/redacoes/{em_texto.pk}/correcao/")
     verificar_acessibilidade(page, "corrigir texto")
 
-    # Marcador no texto só pelo teclado (ADR 0016): sem mouse e sem seleção, abrindo o
-    # formulário recolhido
-    resumo = page.locator("#marcar summary")
-    expect(page.get_by_label("Tipo")).to_be_hidden()
-    resumo.focus()
+    # Marcador no texto só pelo teclado (ADR 0016): as setas escolhem a palavra, Shift
+    # estende o trecho e Enter abre o menu
+    folha = page.locator("[data-folha]")
+    folha.focus()
+    for _ in range(6):
+        page.keyboard.press("ArrowRight")
+    assert page.evaluate("document.getSelection().toString()") == "Sem"
+    page.keyboard.press("Shift+ArrowRight")
+    assert page.evaluate("document.getSelection().toString()") == "Sem leitura"
     page.keyboard.press("Enter")
-    expect(page.get_by_label("Tipo")).to_be_visible()
-    verificar_acessibilidade(page, "corrigir texto com o formulário aberto")
-    page.keyboard.press("Tab")
-    expect(page.get_by_label("Tipo")).to_be_focused()
-    page.keyboard.press("ArrowDown")  # Gramática
-    page.keyboard.press("Tab")
-    expect(page.get_by_label("Trecho", exact=True)).to_be_focused()
-    page.keyboard.type("Sem leitura")
-    page.keyboard.press("Tab")
-    expect(page.get_by_label("Ocorrência")).to_be_focused()
-    page.keyboard.press("Tab")
+    menu = page.get_by_role("group", name="Marcar o trecho selecionado")
+    expect(menu.get_by_role("button").first).to_be_focused()
+    page.keyboard.press("Shift+Tab")
+    expect(menu.get_by_label("Comentário (opcional)")).to_be_focused()
     page.keyboard.type("Use vírgula depois do adjunto.")
     page.keyboard.press("Tab")
-    expect(page.get_by_role("button", name="Marcar")).to_be_focused()
+    page.keyboard.press("ArrowRight")
+    expect(menu.get_by_role("button", name="GRA: Gramática")).to_be_focused()
     page.keyboard.press("Enter")
     marcadores = page.get_by_role("region", name="Marcadores (1)")
     expect(marcadores).to_be_visible()
@@ -108,16 +106,31 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     page.mouse.down()
     page.mouse.move(caixa["x"] + caixa["width"] * 0.5, caixa["y"] + caixa["height"] * 0.2, steps=5)
     page.mouse.up()
-    # A área preenche o formulário recolhido, e o menu o envia sem precisar abri-lo
-    expect(page.locator("#marcar [name='pagina']")).to_have_value("1")
-    expect(page.locator("#marcar [name='largura']")).not_to_have_value("")
-    expect(page.locator("#marcar")).not_to_have_attribute("open", "")
+    # A área preenche os campos escondidos do menu, que é o formulário
     menu = page.get_by_role("group", name="Marcar o trecho selecionado")
+    expect(menu.locator("[name='pagina']")).to_have_value("1")
+    expect(menu.locator("[name='largura']")).not_to_have_value("")
     menu.get_by_label("Comentário (opcional)").fill("Desenvolva o argumento.")
     menu.get_by_role("button", name="Argumentação").click()
     expect(page.get_by_role("region", name="Marcadores (1)")).to_contain_text("Argumentação")
     expect(page.locator("[data-pagina='1'] .area-pdf")).to_have_count(1)
     verificar_acessibilidade(page, "corrigir PDF com marcador")
+
+    # PDF só pelo teclado: a primeira seta mostra a área, Shift muda o tamanho e Enter abre o menu
+    page.wait_for_function(PAGINAS_DESENHADAS)
+    segunda = page.locator("[data-pagina='2'][tabindex='0']")
+    segunda.focus()
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("Shift+ArrowRight")
+    page.keyboard.press("Enter")
+    expect(menu.get_by_role("button").first).to_be_focused()
+    expect(menu.locator("[name='pagina']")).to_have_value("2")
+    expect(menu.locator("[name='y']")).to_have_value("12")
+    expect(menu.locator("[name='largura']")).to_have_value("32")
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("region", name="Marcadores (2)")).to_contain_text("Ortografia")
+    expect(page.locator("[data-pagina='2'] a.area-pdf")).to_have_count(1)
     notas = page.get_by_role("region", name="Notas")
     for competencia in range(1, 6):
         notas.get_by_label(f"Competência {competencia}:").select_option("200")
@@ -283,8 +296,10 @@ def test_comentario_aparece_na_dica_do_trecho_marcado(site):
     for trecho in ("m leit", "bibliotecas"):
         assert page.evaluate(SELECIONAR_COM_MARCADORES, trecho)
         inicio = TEXTO.index(trecho)
-        expect(page.locator("#marcar [name='inicio']")).to_have_value(str(inicio))
-        expect(page.locator("#marcar [name='fim']")).to_have_value(str(inicio + len(trecho)))
+        expect(page.locator("[data-menu-selecao] [name='inicio']")).to_have_value(str(inicio))
+        expect(page.locator("[data-menu-selecao] [name='fim']")).to_have_value(
+            str(inicio + len(trecho))
+        )
         expect(menu).to_be_visible()
         page.keyboard.press("Escape")
         expect(menu).to_be_hidden()

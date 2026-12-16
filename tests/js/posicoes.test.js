@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ajustarArea,
+  palavras,
   codePointsParaUtf16,
   contarCodePoints,
   deslocamento,
@@ -176,5 +178,39 @@ describe("posição do menu flutuante junto da seleção", () => {
     expect(abaixo).toBe(false);
     expect(top).toBeGreaterThanOrEqual(8);
     expect(top).toBeLessThanOrEqual(150 - 100 - 8);
+  });
+});
+
+describe("palavras", () => {
+  it("dá as posições de cada palavra em code points, sem a pontuação", () => {
+    expect(palavras("😀 Sem leitura, não.")).toEqual([[2, 5], [6, 13], [15, 18]]);
+  });
+
+  it("mantém junta a palavra com hífen", () => {
+    expect(palavras("guarda-chuva novo")).toEqual([[0, 12], [13, 17]]);
+  });
+});
+
+describe("ajustarArea", () => {
+  const area = { x: 0.1, y: 0.1, largura: 0.3, altura: 0.06 };
+
+  it("move com as setas", () => {
+    expect(ajustarArea(area, "ArrowRight")).toEqual({ ...area, x: 0.12 });
+    expect(ajustarArea(area, "ArrowUp")).toEqual({ ...area, y: 0.08 });
+  });
+
+  it("muda o tamanho quando pedido", () => {
+    expect(ajustarArea(area, "ArrowDown", true)).toEqual({ ...area, altura: 0.08 });
+    expect(ajustarArea(area, "ArrowLeft", true)).toEqual({ ...area, largura: 0.28 });
+  });
+
+  it("não sai da página nem some", () => {
+    expect(ajustarArea({ ...area, x: 0 }, "ArrowLeft").x).toBe(0);
+    expect(ajustarArea({ ...area, x: 0.7 }, "ArrowRight").x).toBe(0.7);
+    expect(ajustarArea({ ...area, altura: 0.02 }, "ArrowUp", true).altura).toBe(0.02);
+  });
+
+  it("ignora as outras teclas", () => {
+    expect(ajustarArea(area, "Enter")).toBeNull();
   });
 });

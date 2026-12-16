@@ -85,14 +85,21 @@ def test_legenda_dos_marcadores_na_correcao_em_texto(professor, redacao):
         assert f'<span class="selo-c marca--{codigo} ml-0">{t.sigla}</span> {t.nome}</li>' in html
 
 
-def test_formulario_de_marcador_comeca_recolhido(professor, redacao):
+def test_o_menu_e_o_unico_formulario_de_marcador(professor, redacao):
     html = professor.get(_url("corrigir", redacao)).content.decode()
-    assert '<details id="marcar" class="cartao cartao--compacto">' in html
-    assert "Marcar digitando o trecho" in html
+    assert html.count("data-form-marcador") == 1
+    menu = html[html.index("data-menu-selecao") : html.index("data-anuncio-menu")]
+    assert f'action="{_url("marcar", redacao)}"' in menu
+    assert "csrfmiddlewaretoken" in menu
+    for nome in ("inicio", "fim", "trecho", "ocorrencia"):
+        assert f'<input type="hidden" name="{nome}">' in menu
+    assert f'<button type="submit" name="tipo" value="{tipo().pk}"' in menu
+    assert "<details" not in html
     assert "Novo marcador" not in html
-    # Na coluna: a legenda, a lista e, por último, o formulário recolhido.
-    ordem = [html.index(f'id="{i}"') for i in ("titulo-legenda", "marcadores", "marcar")]
-    assert ordem == sorted(ordem)
+    # A redação recebe o foco para escolher o trecho pelo teclado.
+    assert 'data-folha tabindex="0"' in html
+    # Na coluna: a legenda e depois a lista.
+    assert html.index('id="titulo-legenda"') < html.index('id="marcadores"')
 
 
 def test_menu_flutuante_tambem_na_correcao_em_pdf(entrar):
@@ -100,6 +107,8 @@ def test_menu_flutuante_tambem_na_correcao_em_pdf(entrar):
     html = entrar(redacao.turma.professor).get(_url("corrigir", redacao)).content.decode()
     assert "data-menu-selecao" in html
     assert "Legenda dos marcadores" in html
+    for nome in ("pagina", "x", "y", "largura", "altura"):
+        assert f'<input type="hidden" name="{nome}">' in html
 
 
 def test_menu_flutuante_some_com_a_correcao_concluida(professor, redacao):
@@ -170,9 +179,8 @@ def test_repeticao_pela_tela(professor, redacao):
 )
 def test_marcar_com_erro(professor, redacao, dados, mensagem):
     resposta = professor.post(_url("marcar", redacao), {"tipo": tipo().pk, **dados}, follow=True)
-    # O formulário fica recolhido; quando o marcador é recusado, ele volta aberto.
-    assert resposta.redirect_chain[-1][0].endswith("?marcar=aberto#marcar")
-    assert '<details id="marcar" class="cartao cartao--compacto" open>' in resposta.content.decode()
+    # Sem âncora: a página volta no topo, onde a mensagem de erro aparece.
+    assert resposta.redirect_chain[-1][0] == _url("corrigir", redacao)
     if mensagem:
         assert _mensagens(resposta) == [mensagem]
     assert not Marcador.objects.exists()
