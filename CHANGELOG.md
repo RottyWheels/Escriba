@@ -16,6 +16,8 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
   (ou ao focar o marcador pelo teclado), na correção e no resultado do aluno.
 
 #### Alterado
+- Na correção, o formulário "Novo marcador" fica recolhido em "Marcar digitando o trecho"
+  (ou "a área", no PDF), e a lista de marcadores passa para a coluna, abaixo da legenda.
 - Os botões do menu flutuante mostram só a sigla do tipo, e a tela de correção ganha a
   "Legenda dos marcadores" com o nome de cada sigla (ADR 0032, proposta).
 

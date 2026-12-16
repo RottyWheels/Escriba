@@ -372,6 +372,10 @@ pessoal, sem prazo.
   Esc. O E2E confere também que a seleção dentro e depois de um trecho marcado continua
   dando as posições certas.
 
+- **10h17.** Com o menu funcionando, o Edwu achou o cartão "Novo marcador" desnecessário. O
+  formulário foi para um `<details>` fechado, porque o menu o envia e ele é o caminho sem
+  JavaScript e sem seleção, e a lista de marcadores subiu para a coluna, abaixo da legenda.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
