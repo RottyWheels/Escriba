@@ -53,7 +53,16 @@ class FormularioDeCadastro(SignupForm):
     ]
 
     def __init__(self, *args, **kwargs):
+        # Rótulos sem os dois-pontos do Django e campos sem o placeholder do allauth, que
+        # só repetia o rótulo.
+        kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
+        for campo in self.fields.values():
+            campo.widget.attrs.pop("placeholder", None)
+        self.fields["password1"].help_text = _(
+            "Mínimo de 12 caracteres. Não use só números, uma senha comum ou algo parecido "
+            "com o seu nome ou email."
+        )
         # O perfil é escolhido antes do formulário (RF01). Sem um perfil válido, o campo
         # continua visível, com a escolha.
         perfil = self.data.get("perfil") or self.initial.get("perfil")
