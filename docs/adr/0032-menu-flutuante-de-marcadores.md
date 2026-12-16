@@ -19,6 +19,8 @@ No sistema antigo, selecionar um trecho abria um menu pequeno junto da seleção
 
 **Legenda na tela.** O Edwu pediu o menu só com as abreviações e a explicação em outra parte da tela. A tela de correção, em texto e em PDF, tem uma "Legenda dos marcadores" sempre visível, acima do cartão "Novo marcador", com a sigla na cor do tipo e o nome por extenso: o tipo nunca depende só da cor (RNF12).
 
+**Comentário ao passar o mouse.** O Edwu pediu que o comentário do marcador apareça ao passar o mouse sobre a palavra marcada. Na redação em texto, na correção e no resultado do aluno, o trecho com comentário abre uma dica com o tipo e o comentário: com o mouse, com o foco no link do marcador (teclado) ou com um toque no trecho. Segundo o WCAG 1.4.13, Esc dispensa a dica sem mover o ponteiro ou o foco, o ponteiro pode ir até ela e ela fica até sair ou ser dispensada. A dica fica fora da folha, para não entrar nas posições da seleção, e abaixo do menu de marcadores, que tem prioridade. Ela é `aria-hidden`: o comentário já está na lista "Marcadores", para onde o link do trecho leva, e anunciá-lo também na dica faria o leitor de tela ler duas vezes.
+
 **Também no PDF.** Depois de arrastar a área sobre a página, o menu aparece junto do retângulo.
 
 **Sem alteração no servidor.** O menu só preenche e envia o formulário que já existe; as regras, a auditoria e os limites do ADR 0024 não mudam.
@@ -30,6 +32,7 @@ No sistema antigo, selecionar um trecho abria um menu pequeno junto da seleção
 - Quem não usa JavaScript, ou prefere a lateral, não perde nada.
 
 **Negativas**
+- A dica do comentário vale só para a redação em texto; as áreas do PDF continuam com o comentário na lista. O toque foi implementado, mas ainda não foi testado num aparelho.
 - Mais um componente de interface a testar com leitor de tela: falta a verificação manual com o NVDA (ADR 0016).
 - O menu depende de `selectionchange`, `pointerup` e `matchMedia`; em navegadores sem eles, vale o formulário da lateral.
 
