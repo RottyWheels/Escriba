@@ -133,3 +133,43 @@ export function posicionarMenu(ancora, tamanho, janela, opcoes = {}) {
   const top = Math.min(maximoTopo, Math.max(margem, bruto));
   return { left, top, abaixo };
 }
+
+/** Posições [inicio, fim) em code points de cada palavra do texto, para escolher pelo teclado. */
+export function palavras(texto) {
+  const achadas = [];
+  for (const achado of texto.matchAll(new RegExp(`${LETRA}+(?:['’-]${LETRA}+)*`, "gu"))) {
+    const inicio = utf16ParaCodePoints(texto, achado.index);
+    achadas.push([inicio, inicio + contarCodePoints(achado[0])]);
+  }
+  return achadas;
+}
+
+const DIRECOES = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
+/**
+ * Área (entre 0 e 1) depois de uma seta: move o retângulo ou, com `redimensionar`,
+ * muda a largura e a altura. Fica dentro da página e nunca menor que o passo.
+ * Devolve null se a tecla não é uma seta.
+ */
+export function ajustarArea(area, tecla, redimensionar = false, passo = 0.02) {
+  if (!Object.hasOwn(DIRECOES, tecla)) return null;
+  const [dx, dy] = DIRECOES[tecla].map((sinal) => sinal * passo);
+  const entre = (valor, minimo, maximo) => arredondar(Math.min(maximo, Math.max(minimo, valor)));
+  if (redimensionar) {
+    return {
+      ...area,
+      largura: entre(area.largura + dx, passo, 1 - area.x),
+      altura: entre(area.altura + dy, passo, 1 - area.y),
+    };
+  }
+  return {
+    ...area,
+    x: entre(area.x + dx, 0, 1 - area.largura),
+    y: entre(area.y + dy, 0, 1 - area.altura),
+  };
+}

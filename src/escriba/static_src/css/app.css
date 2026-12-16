@@ -543,7 +543,6 @@
   .menu-selecao__tipos { display: flex; flex-wrap: wrap; gap: 6px; }
   .menu-selecao__tipos .botao { justify-content: center; min-width: 44px; padding: 8px; }
   .menu-selecao .selo-c { vertical-align: baseline; }
-  .marcar-digitando { min-height: 44px; display: list-item; align-content: center; font: 600 15px/20px var(--font-ui); cursor: pointer; }
   .legenda-marcadores { display: grid; gap: 6px; margin-top: 8px; font: 400 14px/20px var(--font-ui); }
   .legenda-marcadores li { display: flex; align-items: center; gap: 8px; }
   .legenda-marcadores .selo-c { min-width: 2.75rem; text-align: center; vertical-align: baseline; }
@@ -570,6 +569,7 @@
   .dica-marcador__tipo { display: flex; align-items: center; gap: 8px; font-weight: 600; }
   .dica-marcador__tipo .selo-c { vertical-align: baseline; }
   .dica-marcador__texto { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  [data-folha][tabindex]:focus-visible, [data-pagina][tabindex]:focus-visible { outline: 3px solid var(--color-foco); outline-offset: 2px; }
   [data-folha]::selection, [data-folha] *::selection { background: var(--color-info-fundo); }
   ::highlight(ocorrencias) { background-color: var(--color-alerta-fundo); text-decoration: underline 2px dashed var(--color-ocre); }
   [data-pdf] canvas { touch-action: none; cursor: crosshair; }

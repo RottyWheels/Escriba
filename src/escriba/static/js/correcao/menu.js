@@ -1,6 +1,6 @@
 // Menu flutuante de marcadores junto da seleção (texto) ou da área arrastada (PDF).
-// Melhora o formulário "Novo marcador", que continua funcionando sem JavaScript.
-// - Um botão por tipo: escolher o tipo envia o formulário com o trecho ou a área guardados.
+// O menu é o próprio formulário de marcador: quem o usa preenche os campos escondidos.
+// - Um botão de envio por tipo: escolher o tipo envia o trecho ou a área guardados.
 // - Teclado: Alt+M entra no menu; Esc fecha; setas esquerda e direita trocam de botão.
 // - Sem eval, sem HTML montado a partir de texto e posição por CSSOM (CSP e RS05).
 import { posicionarMenu } from "./posicoes.js";
@@ -10,13 +10,14 @@ const CAMPOS_DA_MARCACAO = [
 ];
 
 /**
- * Liga o menu ao formulário de marcador. Devolve null se a página não tem o menu.
+ * Liga o menu da página. Devolve null se a página não tem o menu; `form` é o formulário dele.
  * `aoFechar` roda quando o professor fecha o menu com Esc; `aoPedir`, quando ele
  * aperta Alt+M com o menu fechado (o chamador abre o menu se houver seleção).
  */
-export function criarMenu(form, { aoFechar, aoPedir } = {}) {
+export function criarMenu({ aoFechar, aoPedir } = {}) {
   const menu = document.querySelector("[data-menu-selecao]");
-  if (!menu || !form) return null;
+  const form = menu?.querySelector("form");
+  if (!form) return null;
   const botoes = [...menu.querySelectorAll("[data-tipo]")];
   const comentario = menu.querySelector("[data-menu-comentario]");
   const aviso = document.querySelector("[data-anuncio-menu]");
@@ -58,16 +59,8 @@ export function criarMenu(form, { aoFechar, aoPedir } = {}) {
     if (aviso) aviso.textContent = menu.dataset.dica;
   }
 
-  function aplicar(botao) {
-    if (!guardados) return;
-    for (const [nome, valor] of Object.entries(guardados)) {
-      const campo = form.querySelector(`[name="${nome}"]`);
-      if (campo) campo.value = valor;
-    }
-    form.querySelector('[name="tipo"]').value = botao.dataset.tipo;
-    form.querySelector('[name="comentario"]').value = comentario.value;
-    esconder();
-    form.requestSubmit();
+  function focar() {
+    botoes[0]?.focus();
   }
 
   function fechar() {
@@ -75,7 +68,17 @@ export function criarMenu(form, { aoFechar, aoPedir } = {}) {
     aoFechar?.();
   }
 
-  for (const botao of botoes) botao.addEventListener("click", () => aplicar(botao));
+  // O envio leva o que estava marcado quando o menu abriu, e o tipo vem do botão.
+  form.addEventListener("submit", (evento) => {
+    if (!guardados) {
+      evento.preventDefault();
+      return;
+    }
+    for (const [nome, valor] of Object.entries(guardados)) {
+      const campo = form.querySelector(`[name="${nome}"]`);
+      if (campo) campo.value = valor;
+    }
+  });
   // Apertar um botão não pode desfazer a seleção do texto (Firefox e Safari fazem isso).
   menu.addEventListener("mousedown", (evento) => {
     if (evento.target.closest("button")) evento.preventDefault();
@@ -111,5 +114,5 @@ export function criarMenu(form, { aoFechar, aoPedir } = {}) {
   window.addEventListener("resize", () => aberto() && posicionar());
   window.addEventListener("scroll", () => aberto() && posicionar(), { passive: true });
 
-  return { mostrar, esconder, aberto };
+  return { form, mostrar, esconder, aberto, focar };
 }
