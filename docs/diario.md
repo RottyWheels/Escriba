@@ -395,6 +395,26 @@ pessoal, sem prazo.
   listagens em cartões e "Marcar área" para marcar o PDF no toque (ADR 0033). Os gestos têm
   teste E2E com toque emulado; falta testar num aparelho.
 
+## 16/12/2026 — Textos do cadastro (tarde)
+
+- **13h40.** O Edwu aprovou a prioridade 1 da crítica de design e os ajustes de texto do
+  cadastro (branch `feat/menu-principal`, a partir de `fix/responsividade`). Entraram os
+  rótulos sem dois-pontos, a retirada dos placeholders e o resumo das regras de senha. O "sign
+  in" já estava traduzido desde a branch `fix/allauth-em-ingles`. O menu novo espera o Edwu
+  ver a proposta.
+
+## 16/12/2026 — Menu principal (tarde)
+
+- **14h25.** O Edwu aprovou a proposta do menu: destinos de trabalho na barra e o resto em
+  "Minha conta" (ADR 0034). O E2E mostrou que dois testes de cadastro procuravam o campo pelo
+  rótulo "Senha:", com os dois-pontos que saíram mais cedo; foram ajustados. Suíte inteira e
+  E2E passando.
+
+## 16/12/2026 — Cabeçalho sem o friso (noite)
+
+- **19h30.** Vendo os prints do menu novo, o Edwu perguntou para que servia a faixa colorida no
+  topo. Era só decoração (ADR 0029) e ele pediu para tirar (ADR 0035).
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

@@ -188,25 +188,13 @@
 
   /*
    * Moldura das telas: cabeçalho, navegação, mensagens e rodapé (templates/base.html).
-   * O friso é decorativo: faixas de pigmento como as das paredes pintadas do Egito.
    */
-  .friso {
-    height: 6px;
-    background: repeating-linear-gradient(
-      to right,
-      var(--color-rubrica) 0 24px,
-      var(--color-ocre) 24px 32px,
-      var(--color-azul-egipcio) 32px 56px,
-      var(--color-ocre) 56px 64px,
-      var(--color-malaquita) 64px 88px,
-      var(--color-ocre) 88px 96px
-    );
-  }
   .topo { background: var(--color-folha); border-bottom: 1px solid var(--color-linha); }
   .topo__marca { display: inline-flex; align-items: center; min-height: 44px; }
   .navegacao { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
   .navegacao a,
-  .navegacao button {
+  .navegacao button,
+  .navegacao summary {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -220,7 +208,8 @@
     cursor: pointer;
   }
   .navegacao a:hover,
-  .navegacao button:hover { background: var(--color-papiro-escuro); text-decoration: underline; }
+  .navegacao button:hover,
+  .navegacao summary:hover { background: var(--color-papiro-escuro); text-decoration: underline; }
   /* A página atual: sublinhado grosso na rubrica, não só a cor. */
   .navegacao a[aria-current="page"] {
     color: var(--color-rubrica-forte);
@@ -228,6 +217,37 @@
     text-decoration-thickness: 3px;
     text-underline-offset: 6px;
   }
+  /* "Minha conta" (ADR 0034): lista que abre sob o botão, sem JavaScript. */
+  .menu-conta { position: relative; }
+  .menu-conta summary {
+    gap: 6px;
+    list-style: none;
+    border: 1px solid var(--color-borda);
+    padding: 0 12px;
+  }
+  .menu-conta summary::-webkit-details-marker { display: none; }
+  .menu-conta summary::after { content: "\25BE" / ""; }
+  .menu-conta[open] summary::after { content: "\25B4" / ""; }
+  .menu-conta:has([aria-current="page"]) summary {
+    color: var(--color-rubrica-forte);
+    border-color: currentColor;
+  }
+  .menu-conta__itens {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    right: 0;
+    display: grid;
+    gap: 4px;
+    width: 16rem;
+    padding: 8px;
+    background: var(--color-folha);
+    border: 1px solid var(--color-borda);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-folha);
+  }
+  .menu-conta__itens :is(a, button) { width: 100%; }
+  .navegacao__conta-celular { display: none; }
   /* Menu principal: em linha a partir de 768px; abaixo disso, popover aberto pelo botão. */
   .botao.menu-principal__botao { display: none; }
   .menu-principal[popover] {
@@ -262,6 +282,16 @@
     .menu-principal[popover]:popover-open { display: block; }
     .menu-principal .navegacao { display: grid; gap: 4px; }
     .menu-principal .navegacao :is(a, button) { width: 100%; }
+    .navegacao__conta { display: none; }
+    .navegacao__conta-celular { display: block; }
+    .navegacao__conta-celular ul { display: grid; gap: 4px; }
+    .navegacao__grupo {
+      margin-top: 4px;
+      padding: 12px 8px 4px;
+      border-top: 1px solid var(--color-linha);
+      font: 600 13px/16px var(--font-ui);
+      color: var(--color-tinta-suave);
+    }
   }
   .mensagens { display: grid; gap: 8px; }
   .rodape { border-top: 1px solid var(--color-linha); background: var(--color-papiro-escuro); }

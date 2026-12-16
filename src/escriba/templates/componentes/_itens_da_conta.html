@@ -1,0 +1,16 @@
+{% load i18n %}{% if user.perfil != "administrador" %}
+  {% url 'contas:painel' as url_painel %}
+  <li><a href="{{ url_painel }}"{% if request.path == url_painel %} aria-current="page"{% endif %}>{% translate "Painel" %}</a></li>
+{% endif %}
+{% url 'account_change_password' as url_senha %}
+<li><a href="{{ url_senha }}"{% if request.path == url_senha %} aria-current="page"{% endif %}>{% translate "Senha" %}</a></li>
+{% if user.perfil != "aluno" %}
+  {% url 'mfa_index' as url_mfa %}
+  <li><a href="{{ url_mfa }}"{% if request.path == url_mfa %} aria-current="page"{% endif %}>{% translate "Verificação em duas etapas" %}</a></li>
+{% endif %}
+<li>
+  <form method="post" action="{% url 'account_logout' %}">
+    {% csrf_token %}
+    <button type="submit">{% translate "Sair" %}</button>
+  </form>
+</li>

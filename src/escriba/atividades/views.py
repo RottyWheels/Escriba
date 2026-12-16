@@ -239,7 +239,7 @@ class AtividadeFormMixin:
 
 
 class AtividadeCriarView(ProfessorMixin, AtividadeFormMixin, FormView):
-    """RF07 e RF11 (atalho “Criar atividade” no menu do professor)."""
+    """RF07 e RF11 (botão “Criar atividade” na lista de atividades)."""
 
     def form_valid(self, form):
         try:

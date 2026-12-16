@@ -292,6 +292,24 @@ def test_tela_de_cadastro_nao_mistura_ingles(client):
     assert "sign in" not in pagina
 
 
+@pytest.mark.parametrize("perfil", ["aluno", "professor"])
+def test_campos_do_cadastro_sem_dois_pontos_e_sem_placeholder(client, perfil):
+    resposta = client.get(reverse("account_signup") + f"?perfil={perfil}")
+    form = resposta.context["form"]
+    assert form.label_suffix == ""
+    assert not any("placeholder" in campo.widget.attrs for campo in form.fields.values())
+    pagina = resposta.content.decode()
+    assert "placeholder=" not in pagina
+    assert "Nome completo:" not in pagina
+
+
+def test_regras_de_senha_resumidas_e_ligadas_ao_campo(client):
+    pagina = client.get(reverse("account_signup") + "?perfil=aluno").content.decode()
+    assert "Mínimo de 12 caracteres." in pagina
+    assert 'aria-describedby="id_password1_helptext"' in pagina
+    assert 'id="id_password1_helptext"' in pagina
+
+
 # ------------------------------------------------- perfil antes do formulário
 def test_cadastro_comeca_pela_escolha_do_perfil(client):
     pagina = client.get(reverse("account_signup")).content.decode()

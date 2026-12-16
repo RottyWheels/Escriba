@@ -28,7 +28,7 @@ def test_professor_se_cadastra_e_o_administrador_aprova(site, mailoutbox):
     page.get_by_label("Nome completo").fill("Paula Professora")
     page.get_by_label("Email").fill("paula@exemplo.edu.br")
     page.get_by_label("SIAPE").fill("1234567")
-    page.get_by_label("Senha:", exact=True).fill(SENHA)
+    page.get_by_label("Senha", exact=True).fill(SENHA)
     page.get_by_label("Senha (novamente)").fill(SENHA)
     page.get_by_label("Li e aceito").check()
     page.get_by_role("button", name="Cadastrar-se").click()
