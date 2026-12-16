@@ -432,6 +432,14 @@ pessoal, sem prazo.
   excluída saíam na hora, o que não vale para os backups, e isso foi corrigido. Os textos
   continuam rascunho até uma revisão jurídica.
 
+## 16/12/2026 — Escopo do monitoramento (noite)
+
+- **20h36.** Foram comparados três níveis de monitoramento para o primeiro deploy (mínimo,
+  intermediário e completo), com custo e esforço estimados. O Edwu escolheu o mínimo viável:
+  alarmes do Lightsail, monitor externo, ping por rotina agendada, alerta de disco e aviso de
+  denúncia perto do prazo. O resto fica para a fase 2 (ADR 0040, branch
+  `doc/adr-0040-monitoramento`). Só a decisão foi registrada; nada foi implementado.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
