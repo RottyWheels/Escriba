@@ -424,11 +424,21 @@ pessoal, sem prazo.
 - **19h28.** O Edwu aprovou as duas. Entraram os rádios de 0 a 200 com o nome do nível, o total
   preso embaixo da tela e o vinho `#8e1f4f` para perigo e erro (ADR 0036).
 
+## 16/12/2026 — Textos legais (noite)
+
+- **19h58.** O Edwu aprovou as recomendações para o que só o Edwu podia decidir nos textos legais:
+  nome do controlador, contato, prazos dos logs e dos backups, confirmação de identidade e
+  fornecedores (ADR 0037, branch `doc/textos-legais`). A política dizia que os dados de uma conta
+  excluída saíam na hora, o que não vale para os backups, e isso foi corrigido. Os textos
+  continuam rascunho até uma revisão jurídica.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
   foram revistos no ADR 0030); passkey, revisão dos textos de termos, privacidade e riscos;
   agendamento diário de `excluir_denuncias_vencidas` e `expurgar_auditoria` no deploy.
+- No deploy: rotação dos logs do servidor em 6 meses e descarte de backups e snapshots em 30
+  dias, como promete a política de privacidade (ADR 0037).
 - Verificação manual com o NVDA antes de deploys que mudem as telas de marcação (ADR 0016).
 - Frases do allauth que aparecem em inglês, como "sign in" no cadastro (ADR 0027).
 - Próximos passos: o deploy no Lightsail.
