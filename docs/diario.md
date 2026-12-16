@@ -376,6 +376,11 @@ pessoal, sem prazo.
   formulário foi para um `<details>` fechado, porque o menu o envia e ele é o caminho sem
   JavaScript e sem seleção, e a lista de marcadores subiu para a coluna, abaixo da legenda.
 
+- **11h56.** O Edwu preferiu remover o formulário de marcador de vez. O menu virou o próprio
+  formulário e, para não tirar o caminho por teclado, a redação e as páginas do PDF passaram a
+  receber o foco: setas escolhem a palavra ou movem a área, Enter abre o menu. Marcar agora
+  exige JavaScript, o que revê essa parte do ADR 0016. Suíte inteira e E2E passando.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
