@@ -61,6 +61,30 @@ def test_tela_mostra_aluno_turma_e_texto(professor, redacao):
     assert EventoAuditoria.objects.filter(tipo=TipoEvento.REDACAO_ACESSADA).count() == 1
 
 
+def test_menu_flutuante_tem_um_botao_por_tipo(professor, redacao):
+    """O menu junto da seleção oferece todos os tipos; o formulário da lateral segue valendo."""
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    assert "data-menu-selecao" in html
+    assert 'aria-label="Marcar o trecho selecionado"' in html
+    for codigo in ("ortografia", "gramatica", "repeticao", "estrutura"):
+        assert f'data-tipo="{tipo(codigo).pk}"' in html
+    assert 'data-form-marcador="texto"' in html
+
+
+def test_menu_flutuante_tambem_na_correcao_em_pdf(entrar):
+    redacao = _redacao_em_pdf()
+    html = entrar(redacao.turma.professor).get(_url("corrigir", redacao)).content.decode()
+    assert "data-menu-selecao" in html
+
+
+def test_menu_flutuante_some_com_a_correcao_concluida(professor, redacao):
+    dono = redacao.turma.professor
+    servicos.salvar_notas(dono, redacao, notas={f"nota_c{i}": 160 for i in range(1, 6)})
+    servicos.concluir(dono, redacao)
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    assert "data-menu-selecao" not in html
+
+
 def test_tela_nao_repete_ids(professor, redacao):
     """Os dois comentários (marcador e geral) não dividem o id; cada rótulo aponta para o
     seu campo (WCAG 1.3.1 e 4.1.2, achado no E2E)."""

@@ -134,3 +134,57 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     expect(page.locator("[data-pagina='1'] .area-pdf")).to_have_count(1)
     page.wait_for_function(PAGINAS_DESENHADAS)
     verificar_acessibilidade(page, "resultado em PDF")
+
+
+SELECIONAR_TRECHO = """trecho => {
+  const folha = document.querySelector("[data-folha]");
+  const no = folha.firstChild;
+  const inicio = no.data.indexOf(trecho);
+  const range = document.createRange();
+  range.setStart(no, inicio);
+  range.setEnd(no, inicio + trecho.length);
+  const selecao = document.getSelection();
+  selecao.removeAllRanges();
+  selecao.addRange(range);
+  folha.dispatchEvent(new PointerEvent("pointerup", {bubbles: true}));
+}"""
+
+
+def test_menu_flutuante_marca_o_trecho_selecionado(site):
+    page = site.page
+    professor, segredo = criar_com_totp(criar_professor, nome="Paula Professora")
+    turma = criar_turma(professor)
+    aluno = criar_aluno(turma, nome="Ana Aluna")
+    redacao = criar_redacao(
+        aluno, criar_atividade(professor, turmas=[turma], tema="Leitura"), texto=TEXTO
+    )
+    encerrar_prazo(redacao.atividade)
+    entrar(site, professor.email, SENHA, segredo)
+    site(f"/redacoes/{redacao.pk}/correcao/")
+
+    menu = page.get_by_role("group", name="Marcar o trecho selecionado")
+    expect(menu).to_be_hidden()
+
+    # Mouse: selecionar mostra o menu; Esc fecha e devolve a seleção
+    page.evaluate(SELECIONAR_TRECHO, "Sem leitura")
+    expect(menu).to_be_visible()
+    verificar_acessibilidade(page, "menu de marcadores aberto")
+    page.keyboard.press("Escape")
+    expect(menu).to_be_hidden()
+    assert page.evaluate("document.getSelection().toString()") == "Sem leitura"
+
+    # Teclado: Alt+M entra no menu, o primeiro tipo recebe o foco, e a seta troca de botão
+    page.evaluate(SELECIONAR_TRECHO, "Sem leitura")
+    expect(menu).to_be_visible()
+    page.keyboard.press("Alt+m")
+    expect(menu.get_by_role("button").first).to_be_focused()
+    page.keyboard.press("ArrowRight")
+    expect(menu.get_by_role("button").nth(1)).to_be_focused()
+    menu.get_by_label("Comentário (opcional)").fill("Use vírgula depois do adjunto.")
+    menu.get_by_role("button", name="Gramática").click()
+
+    marcadores = page.get_by_role("region", name="Marcadores (1)")
+    expect(marcadores).to_contain_text("Gramática")
+    expect(marcadores).to_contain_text("Sem leitura")
+    expect(marcadores).to_contain_text("Use vírgula depois do adjunto.")
+    expect(menu).to_be_hidden()
