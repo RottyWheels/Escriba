@@ -12,8 +12,15 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 ### 16/12/2026 — criptografia dos PDFs em repouso
 
 #### Adicionado
-- ADR 0043: os PDFs e o banco ficam num disco de bloco extra do Lightsail, criptografado por
+- ADR 0041: os PDFs e o banco ficam num disco de bloco extra do Lightsail, criptografado por
   padrão, com backup cifrado com age. Sem criptografia por arquivo na aplicação.
+### 16/12/2026 — escopo do monitoramento
+
+#### Adicionado
+- ADR 0042: o primeiro deploy terá o monitoramento mínimo viável (alarmes, monitor externo, ping
+  por rotina, alerta de disco e aviso de denúncia perto do prazo), sem custo. O restante fica para a
+  fase 2.
+
 ### 16/12/2026 — procedimento de atendimento ao titular
 
 #### Adicionado

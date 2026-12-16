@@ -453,7 +453,15 @@ pessoal, sem prazo.
 - **20h36.** Para o checklist do deploy, o Edwu escolheu como proteger os PDFs em repouso: um
   disco de bloco extra do Lightsail, que a AWS documenta como criptografado por padrão (o disco
   do sistema não tem essa confirmação), e backup cifrado com age. A criptografia por arquivo na
-  aplicação ficou de fora por ora (ADR 0043, PR 32).
+  aplicação ficou de fora por ora (ADR 0041, PR 32).
+
+## 16/12/2026 — Escopo do monitoramento (noite)
+
+- **20h36.** Foram comparados três níveis de monitoramento para o primeiro deploy (mínimo,
+  intermediário e completo), com custo e esforço estimados. O Edwu escolheu o mínimo viável:
+  alarmes do Lightsail, monitor externo, ping por rotina agendada, alerta de disco e aviso de
+  denúncia perto do prazo. O resto fica para a fase 2 (ADR 0042, branch
+  `doc/adr-0040-monitoramento`). Só a decisão foi registrada; nada foi implementado.
 
 ## Pendências em aberto
 

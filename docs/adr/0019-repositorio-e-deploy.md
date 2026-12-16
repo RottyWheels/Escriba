@@ -87,3 +87,7 @@ O repositório novo ainda só tem documentação. O sistema antigo não tinha `.
 ## Revisões
 
 - 2026-12-12: pendências resolvidas (decisões do Edwu): Python 3.13 em vez de 3.14, e imagem pública no GHCR, sem token no servidor.
+
+## Revisões
+
+- O escopo do monitoramento foi detalhado no [ADR 0042](0042-escopo-do-monitoramento.md).
