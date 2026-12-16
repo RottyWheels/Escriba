@@ -67,5 +67,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0038](0038-redacoes-corrigidas-no-popular-dev.md) | Redações corrigidas no `popular_dev`: atividade encerrada criada com o relógio recuado e comando movido para `denuncias` |
 | [0039](0039-procedimento-de-atendimento-ao-titular.md) | Procedimento de atendimento ao titular: canal único com protocolo, confirmação pelo email da conta ou pelo professor, ficha do atendimento, prazo de 15 dias e escalonamento |
 | [0040](0040-isolamento-do-sanitizador-de-pdf.md) | Sanitizador e desenhador de PDF num container separado, sem rede, sem volumes e com privilégios mínimos, no deploy |
+| [0042](0042-escopo-do-monitoramento.md) | Escopo do monitoramento no primeiro deploy: nível mínimo viável (alarmes do Lightsail, monitor externo, ping por rotina, alerta de disco, aviso de denúncia perto do prazo), com o resto na fase 2 |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".
