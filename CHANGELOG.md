@@ -9,6 +9,20 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 16/12/2026 — responsividade no celular
+
+#### Alterado
+- Abaixo de 768 px, a navegação abre por um botão "Menu" e as listagens (redações,
+  atividades, turmas, professores pendentes, alunos e denúncias) viram cartões (ADR 0033).
+- Em telas de toque, o professor marca o PDF depois de ligar "Marcar área", e as instruções
+  de teclado não aparecem.
+
+#### Corrigido
+- Arrastar o dedo sobre a página do PDF volta a rolar a tela, na correção e no resultado.
+- Link longo em texto motivador, filtro de atividade e campo de arquivo não alargam mais a
+  página no celular; o código de entrada da turma não quebra em duas linhas.
+- Os links da lista de textos motivadores têm área de toque de 44 px.
+
 ### 16/12/2026 — menu de marcadores mais compacto
 
 #### Adicionado

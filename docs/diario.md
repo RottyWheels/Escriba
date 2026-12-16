@@ -384,6 +384,17 @@ pessoal, sem prazo.
 - **11h58.** O Edwu revisou e aprovou o ADR 0032, inclusive o atalho Alt+M, o menu abrir ao
   fim da seleção e a posição abaixo do trecho no toque.
 
+## 16/12/2026 — Responsividade (tarde)
+
+- **12h07.** Revisão das telas em 360, 768 e 1280 px (branch `fix/responsividade`). No desktop
+  nada quebrado. No celular: texto motivador com link longo vazava 239 px, o filtro das
+  redações recebidas 174 px e o campo de arquivo 22 px; as listagens quebravam letra por letra;
+  o menu ocupava até 223 px; e o dedo não rolava a tela por cima do PDF, por causa do
+  `touch-action: none` que servia para marcar.
+- **12h12.** O Edwu aprovou as correções e as três escolhas recomendadas: botão "Menu",
+  listagens em cartões e "Marcar área" para marcar o PDF no toque (ADR 0033). Os gestos têm
+  teste E2E com toque emulado; falta testar num aparelho.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

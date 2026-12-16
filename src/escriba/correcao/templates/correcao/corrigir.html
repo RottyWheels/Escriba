@@ -31,13 +31,16 @@
         {% url 'redacoes:pdf' redacao.pk as url_pdf %}
         <p class="mt-2">{% include "componentes/botao.html" with variante="secundario" texto=_("Baixar o PDF") href=url_pdf %}</p>
         {% if pode_editar %}
-          <p class="mt-2 pequeno text-tinta-suave" id="dica-teclado">{% translate "Arraste sobre a página para marcar. Pelo teclado: Tab até a página, as setas movem a área, Shift com as setas muda o tamanho e Enter abre os marcadores." %}</p>
+          <p class="mt-2 pequeno text-tinta-suave" id="dica-teclado"><span class="so-mouse">{% translate "Arraste sobre a página para marcar." %}</span><span class="so-toque">{% translate "Para marcar, ligue “Marcar área” e arraste sobre a página. Desligue para rolar por cima dela." %}</span> <span class="so-teclado">{% translate "Pelo teclado: Tab até a página, as setas movem a área, Shift com as setas muda o tamanho e Enter abre os marcadores." %}</span></p>
           <p class="sr-only" aria-live="polite" data-anuncio-area data-modelo="{% translate "Área a {x}% da esquerda e {y}% do topo, com {largura}% de largura e {altura}% de altura." %}" data-pagina-rotulo="{% translate "Página {n}: marcar uma área" %}"></p>
+        {% endif %}
+        {% if pode_editar %}
+          <div class="modo-marcar"><button type="button" class="botao botao--secundario" aria-pressed="false" data-marcar-area>{% translate "Marcar área" %}</button></div>
         {% endif %}
         {% include "correcao/_paginas_pdf.html" with editavel=pode_editar %}
       {% else %}
         {% if pode_editar %}
-          <p class="mt-2 pequeno text-tinta-suave" id="dica-teclado">{% translate "Selecione um trecho para marcar. Pelo teclado: Tab até a redação, ← e → escolhem a palavra, Shift com as setas estende o trecho e Enter abre os marcadores." %}</p>
+          <p class="mt-2 pequeno text-tinta-suave" id="dica-teclado">{% translate "Selecione um trecho para marcar." %} <span class="so-teclado">{% translate "Pelo teclado: Tab até a redação, ← e → escolhem a palavra, Shift com as setas estende o trecho e Enter abre os marcadores." %}</span></p>
         {% endif %}
         {% include "correcao/_texto_marcado.html" with selecionavel=pode_editar %}
         {# O texto do anúncio vem do servidor, já traduzido; o script troca {trecho} e {n}. #}
@@ -63,7 +66,7 @@
         <div class="menu-selecao__tipos">
           {% for tipo in form_marcador.tipo.field.queryset %}<button type="submit" name="tipo" value="{{ tipo.pk }}" class="botao botao--secundario" data-tipo="{{ tipo.pk }}" aria-label="{{ tipo.sigla }}: {{ tipo.nome }}" title="{{ tipo.nome }}"><span class="selo-c marca--{{ tipo.codigo }} ml-0" aria-hidden="true">{{ tipo.sigla }}</span></button>{% endfor %}
         </div>
-        <p class="pequeno text-tinta-suave">{% translate "Alt+M entra no menu. Esc fecha." %}</p>
+        <p class="pequeno text-tinta-suave so-teclado">{% translate "Alt+M entra no menu. Esc fecha." %}</p>
       </form>
     </div>
     <p class="sr-only" aria-live="polite" data-anuncio-menu></p>

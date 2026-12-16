@@ -11,24 +11,24 @@
       {% url 'atividades:atividade_criar' as url_criar %}{% include "componentes/botao.html" with variante="principal" texto=_("Criar atividade") href=url_criar %}
     </div>
   </div>
-  <table class="tabela mt-6">
+  <table class="tabela tabela--cartoes mt-6" role="table">
     <caption class="sr-only">{% translate "Atividades criadas por você e as das suas turmas" %}</caption>
-    <thead>
-      <tr><th scope="col">{% translate "Tema" %}</th><th scope="col">{% translate "Turmas" %}</th><th scope="col">{% translate "Prazo" %}</th><th scope="col">{% translate "Situação" %}</th></tr>
+    <thead role="rowgroup">
+      <tr role="row"><th scope="col" role="columnheader">{% translate "Tema" %}</th><th scope="col" role="columnheader">{% translate "Turmas" %}</th><th scope="col" role="columnheader">{% translate "Prazo" %}</th><th scope="col" role="columnheader">{% translate "Situação" %}</th></tr>
     </thead>
-    <tbody>
+    <tbody role="rowgroup">
       {% for atividade in atividades %}
-        <tr>
-          <td>
+        <tr role="row">
+          <td role="cell" data-rotulo="{% translate "Tema" %}">
             <a href="{% url 'atividades:atividade_detalhe' atividade.pk %}">{{ atividade.tema }}</a>
             {% if atividade.autor_id != user.pk %}<span class="pequeno text-tinta-suave">{% translate "(de outro professor)" %}</span>{% endif %}
           </td>
-          <td>{% for turma in atividade.turmas.all %}{{ turma.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
-          <td>{{ atividade.prazo_em|date:"d/m/Y H:i" }}</td>
-          <td>{% include "atividades/_situacao.html" %}</td>
+          <td role="cell" data-rotulo="{% translate "Turmas" %}">{% for turma in atividade.turmas.all %}{{ turma.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          <td role="cell" data-rotulo="{% translate "Prazo" %}">{{ atividade.prazo_em|date:"d/m/Y H:i" }}</td>
+          <td role="cell" data-rotulo="{% translate "Situação" %}">{% include "atividades/_situacao.html" %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="4">{% translate "Nenhuma atividade ainda." %}</td></tr>
+        <tr role="row"><td role="cell" colspan="4">{% translate "Nenhuma atividade ainda." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

@@ -19,6 +19,11 @@
         <img src="{% static 'img/escriba-assinatura.svg' %}" alt="{% translate "Escriba" %}" width="141" height="40">
       </a>
       <nav aria-label="{% translate "Navegação principal" %}">
+        {# No celular, a navegação de quem está logado fica atrás do botão "Menu" (ADR 0033). É um popover do navegador, sem JavaScript. #}
+        {% if user.is_authenticated %}
+          <button type="button" class="botao botao--secundario menu-principal__botao" popovertarget="menu-principal">{% translate "Menu" %}</button>
+        {% endif %}
+        <div{% if user.is_authenticated %} id="menu-principal" class="menu-principal" popover{% endif %}>
         {% block navegacao %}
           {# aria-current marca a página atual; o sublinhado grosso também, sem depender da cor. #}
           <ul class="navegacao">
@@ -54,6 +59,7 @@
             {% endif %}
           </ul>
         {% endblock %}
+        </div>
       </nav>
     </div>
   </header>

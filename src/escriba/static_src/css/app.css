@@ -228,6 +228,41 @@
     text-decoration-thickness: 3px;
     text-underline-offset: 6px;
   }
+  /* Menu principal: em linha a partir de 768px; abaixo disso, popover aberto pelo botão. */
+  .botao.menu-principal__botao { display: none; }
+  .menu-principal[popover] {
+    display: block;
+    position: static;
+    inset: auto;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: transparent;
+    color: inherit;
+  }
+  @media (max-width: 47.999rem) {
+    .botao.menu-principal__botao { display: inline-flex; }
+    .menu-principal[popover] {
+      display: none;
+      position: fixed;
+      top: 80px;
+      right: 16px;
+      width: min(18rem, calc(100vw - 32px));
+      max-height: calc(100dvh - 96px);
+      overflow-y: auto;
+      padding: 8px;
+      background: var(--color-folha);
+      border: 1px solid var(--color-borda);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-folha);
+    }
+    .menu-principal[popover]:popover-open { display: block; }
+    .menu-principal .navegacao { display: grid; gap: 4px; }
+    .menu-principal .navegacao :is(a, button) { width: 100%; }
+  }
   .mensagens { display: grid; gap: 8px; }
   .rodape { border-top: 1px solid var(--color-linha); background: var(--color-papiro-escuro); }
   .rodape a { color: var(--color-tinta); }
@@ -252,6 +287,10 @@
   }
   .ficha dt { font: 600 15px/20px var(--font-ui); color: var(--color-tinta-suave); }
   .ficha dd { overflow-wrap: anywhere; }
+  @media (max-width: 29.999rem) {
+    .ficha { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 16px; }
+    .ficha dd + dt { margin-top: 12px; }
+  }
 
   /* Tabela de listagem. */
   .tabela {
@@ -275,6 +314,44 @@
   .tabela tfoot th,
   .tabela tfoot td { border-top: 2px solid var(--color-linha); font-weight: 700; }
 
+  /*
+   * Listagens no celular: cada linha vira um cartão, com o nome da coluna (data-rotulo)
+   * antes do valor (ADR 0033). Os role="..." no HTML mantêm a tabela para o leitor de tela,
+   * porque alguns navegadores tiram a semântica quando o display muda.
+   */
+  @media (max-width: 47.999rem) {
+    .tabela--cartoes { display: block; background: transparent; border: 0; border-radius: 0; }
+    .tabela--cartoes thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .tabela--cartoes tbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .tabela--cartoes tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      padding: 16px;
+      background: var(--color-folha);
+      border: 1px solid var(--color-linha);
+      border-radius: var(--radius-lg);
+    }
+    .tabela--cartoes tbody td { display: block; padding: 0; }
+    .tabela--cartoes tbody tr + tr td { border-top: 0; }
+    .tabela--cartoes td[data-rotulo]::before {
+      content: attr(data-rotulo);
+      content: attr(data-rotulo) / "";
+      display: block;
+      margin-bottom: 2px;
+      font: 600 13px/18px var(--font-ui);
+      color: var(--color-tinta-suave);
+    }
+    .tabela--cartoes td > a:only-child:not(.botao) { display: inline-block; padding: 10px 0; }
+  }
+
   /* Lista de itens com ações (pedidos, alunos, textos). */
   .lista-itens {
     display: grid;
@@ -291,6 +368,7 @@
     padding: 12px 16px;
   }
   .lista-itens > li + li { border-top: 1px solid var(--color-linha); }
+  .lista-itens > li > a { display: inline-flex; align-items: center; min-height: 44px; }
   .lista-itens__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
 
   /* Lista de links do painel. */
@@ -311,6 +389,7 @@
 
   /* Busca e filtros acima de uma lista. */
   .filtros { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+  .filtros > .campo { flex: 1 1 12rem; }
 
   /* Paginação. */
   .paginacao { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
@@ -408,9 +487,12 @@
   }
 
   /* Campo: componentes/campo.html (estiliza o widget que o Django renderiza) */
-  .campo { display: grid; gap: 8px; max-width: 28rem; }
+  /* minmax(0, 1fr): uma opção longa no select não alarga o campo nem a página. */
+  .campo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 28rem; min-width: 0; }
   .campo__rotulo { font: 600 15px/20px var(--font-ui); color: var(--color-tinta); }
   .campo :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    min-width: 0;
+    max-width: 100%;
     min-height: 44px;
     padding: 12px;
     border: 1px solid var(--color-borda);
@@ -572,5 +654,18 @@
   [data-folha][tabindex]:focus-visible, [data-pagina][tabindex]:focus-visible { outline: 3px solid var(--color-foco); outline-offset: 2px; }
   [data-folha]::selection, [data-folha] *::selection { background: var(--color-info-fundo); }
   ::highlight(ocorrencias) { background-color: var(--color-alerta-fundo); text-decoration: underline 2px dashed var(--color-ocre); }
-  [data-pdf] canvas { touch-action: none; cursor: crosshair; }
+  /* O dedo rola e dá zoom na página do PDF; só marca com "Marcar área" ligado (ADR 0033). */
+  [data-pdf][data-editavel] canvas { cursor: crosshair; }
+  [data-pdf][data-marcando] canvas { touch-action: none; }
+  .modo-marcar { display: none; }
+  @media (any-pointer: coarse) {
+    .modo-marcar { display: block; position: sticky; top: 8px; z-index: 20; width: fit-content; margin-top: 8px; }
+  }
+  .modo-marcar .botao[aria-pressed="true"] { background: var(--color-rubrica); color: var(--color-sobre-rubrica); border-color: transparent; }
+  /* Instruções conforme o aparelho: teclado e mouse de um lado, toque do outro. */
+  .so-toque { display: none; }
+  @media (hover: none) and (pointer: coarse) {
+    .so-teclado, .so-mouse { display: none; }
+    .so-toque { display: inline; }
+  }
 }
