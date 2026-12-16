@@ -9,6 +9,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 16/12/2026 — textos do cadastro
+
+#### Alterado
+- No cadastro, os rótulos perdem os dois-pontos, os campos perdem o placeholder que repetia o
+  rótulo e as regras de senha viram uma frase, ligada ao campo por `aria-describedby`.
+
 ### 16/12/2026 — responsividade no celular
 
 #### Alterado

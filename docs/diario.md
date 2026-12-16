@@ -395,6 +395,14 @@ pessoal, sem prazo.
   listagens em cartões e "Marcar área" para marcar o PDF no toque (ADR 0033). Os gestos têm
   teste E2E com toque emulado; falta testar num aparelho.
 
+## 16/12/2026 — Textos do cadastro (tarde)
+
+- **13h40.** O Edwu aprovou a prioridade 1 da crítica de design e os ajustes de texto do
+  cadastro (branch `feat/menu-principal`, a partir de `fix/responsividade`). Entraram os
+  rótulos sem dois-pontos, a retirada dos placeholders e o resumo das regras de senha. O "sign
+  in" já estava traduzido desde a branch `fix/allauth-em-ingles`. O menu novo espera o Edwu
+  ver a proposta.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
