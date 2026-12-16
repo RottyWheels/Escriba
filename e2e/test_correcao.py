@@ -195,3 +195,91 @@ def test_menu_flutuante_marca_o_trecho_selecionado(site):
     expect(marcadores).to_contain_text("Sem leitura")
     expect(marcadores).to_contain_text("Use vírgula depois do adjunto.")
     expect(menu).to_be_hidden()
+
+
+# Seleciona o trecho procurando só nos nós do texto da redação (sem os selos dos marcadores).
+SELECIONAR_COM_MARCADORES = """trecho => {
+  const folha = document.querySelector("[data-folha]");
+  const andar = document.createTreeWalker(folha, NodeFilter.SHOW_TEXT);
+  while (andar.nextNode()) {
+    const no = andar.currentNode;
+    if (no.parentElement.closest("[data-fora-do-texto]")) continue;
+    const inicio = no.data.indexOf(trecho);
+    if (inicio < 0) continue;
+    const range = document.createRange();
+    range.setStart(no, inicio);
+    range.setEnd(no, inicio + trecho.length);
+    const selecao = document.getSelection();
+    selecao.removeAllRanges();
+    selecao.addRange(range);
+    folha.dispatchEvent(new PointerEvent("pointerup", {bubbles: true}));
+    return true;
+  }
+  return false;
+}"""
+
+
+def test_comentario_aparece_na_dica_do_trecho_marcado(site):
+    page = site.page
+    professor, segredo = criar_com_totp(criar_professor, nome="Paula Professora")
+    turma = criar_turma(professor)
+    aluno = criar_aluno(turma, nome="Ana Aluna")
+    redacao = criar_redacao(
+        aluno, criar_atividade(professor, turmas=[turma], tema="Leitura"), texto=TEXTO
+    )
+    encerrar_prazo(redacao.atividade)
+    entrar(site, professor.email, SENHA, segredo)
+    site(f"/redacoes/{redacao.pk}/correcao/")
+
+    menu = page.get_by_role("group", name="Marcar o trecho selecionado")
+    assert page.evaluate(SELECIONAR_COM_MARCADORES, "Sem leitura")
+    menu.get_by_label("Comentário (opcional)").fill("Use vírgula depois do adjunto.")
+    menu.get_by_role("button", name="Gramática").click()
+    expect(page.get_by_role("region", name="Marcadores (1)")).to_be_visible()
+
+    def conferir_a_dica(tela):
+        dica = page.locator("[data-dica-marcador]")
+        marca = page.locator("[data-folha] .marca[data-comentarios]")
+        expect(dica).to_be_hidden()
+        # Mouse: aparece ao passar e continua quando o ponteiro vai para cima dela
+        marca.hover(position={"x": 12, "y": 10})
+        expect(dica).to_be_visible()
+        expect(dica).to_contain_text("Use vírgula depois do adjunto.")
+        verificar_acessibilidade(page, f"dica do marcador aberta ({tela})")
+        dica.hover()
+        page.wait_for_timeout(600)
+        expect(dica).to_be_visible()
+        # Esc dispensa sem mover o ponteiro
+        page.keyboard.press("Escape")
+        expect(dica).to_be_hidden()
+        # Sair com o ponteiro também fecha
+        page.mouse.move(2, 2)
+        marca.hover(position={"x": 12, "y": 10})
+        expect(dica).to_be_visible()
+        page.mouse.move(2, 2)
+        expect(dica).to_be_hidden()
+        # Teclado: o foco no link do marcador mostra a dica, e Esc dispensa sem tirar o foco
+        link = page.locator("[data-folha] a[href='#marcador-1']")
+        link.focus()
+        expect(dica).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(dica).to_be_hidden()
+        expect(link).to_be_focused()
+        link.blur()
+
+    conferir_a_dica("correção")
+
+    # Os selos e a dica não entram nas posições: selecionar dentro do trecho marcado e
+    # depois dele dá os mesmos índices do texto original.
+    for trecho in ("m leit", "bibliotecas"):
+        assert page.evaluate(SELECIONAR_COM_MARCADORES, trecho)
+        inicio = TEXTO.index(trecho)
+        expect(page.locator("#marcar [name='inicio']")).to_have_value(str(inicio))
+        expect(page.locator("#marcar [name='fim']")).to_have_value(str(inicio + len(trecho)))
+        expect(menu).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(menu).to_be_hidden()
+        page.evaluate("document.getSelection().removeAllRanges()")
+
+    site(f"/redacoes/{redacao.pk}/resultado/")
+    conferir_a_dica("resultado")

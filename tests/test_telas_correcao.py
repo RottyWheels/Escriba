@@ -123,7 +123,10 @@ def test_marcar_pela_selecao(professor, redacao):
     # RS05: o comentário aparece escapado; o trecho fica no <mark> com selo e nome do tipo.
     assert "&lt;script&gt;x&lt;/script&gt;" in html
     assert "<script>x</script>" not in html
-    assert '<mark class="marca marca--ortografia">carro<span class="selo-c"' in html
+    assert (
+        '<mark class="marca marca--ortografia" data-comentarios="1">carro<span class="selo-c"'
+        in html
+    )
     assert "(marcador 1: Ortografia)" in html
 
 
@@ -310,10 +313,32 @@ def test_aluno_ve_o_resultado_depois_de_concluida(entrar, redacao):
 def test_resultado_mostra_marcadores_e_comentarios(entrar, redacao):
     _concluir(redacao)
     html = entrar(redacao.aluno).get(_url("resultado", redacao)).content.decode()
-    assert '<mark class="marca marca--gramatica">carro' in html
+    assert '<mark class="marca marca--gramatica" data-comentarios="1">carro' in html
     assert "Gramática" in html
     assert "Parabéns" in html
     assert "Remover" not in html
+    # A dica com o comentário também vale para o aluno.
+    assert '<p class="dica-marcador__texto">Ok</p>' in html
+    assert "js/correcao/dica.js" in html
+
+
+def test_dica_so_para_marcador_com_comentario(professor, redacao):
+    dono = redacao.turma.professor
+    servicos.marcar_trecho(dono, redacao, tipo=tipo(), inicio=2, fim=7)
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    assert "data-comentarios" not in html
+    assert "data-dica-de" not in html
+
+    servicos.marcar_trecho(
+        dono, redacao, tipo=tipo("gramatica"), inicio=8, fim=13, comentario='<b>"verbo"</b>'
+    )
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    assert html.count("data-comentarios") == 1
+    assert 'data-comentarios="2"' in html
+    assert html.count("data-dica-de") == 1
+    # RS05: o comentário vem do banco e sai escapado.
+    assert ('<p class="dica-marcador__texto">&lt;b&gt;&quot;verbo&quot;&lt;/b&gt;</p>') in html
+    assert "<b>" not in html
 
 
 def test_professor_ve_o_rascunho_como_o_aluno_vera(professor, redacao):
