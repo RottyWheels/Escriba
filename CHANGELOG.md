@@ -9,6 +9,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 16/12/2026 — procedimento de atendimento ao titular
+
+#### Adicionado
+- `docs/procedimento-atendimento-titular.md`: como receber, confirmar a identidade (email da conta
+  ou professor da turma, no caso do responsável), registrar a justificativa e cumprir o prazo de
+  15 dias nos pedidos de acesso, correção e exclusão de dados, com a lista das mudanças pedidas ao
+  sistema. Decisões no ADR 0039 (proposta).
+
 ### 16/12/2026 — textos legais
 
 #### Alterado

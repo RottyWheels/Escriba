@@ -432,6 +432,15 @@ pessoal, sem prazo.
   excluída saíam na hora, o que não vale para os backups, e isso foi corrigido. Os textos
   continuam rascunho até uma revisão jurídica.
 
+## 16/12/2026 — Procedimento de atendimento ao titular (noite)
+
+- **20h25.** Uma revisão do repositório apontou que o atendimento a pedidos de dados dependia de um
+  processo externo que ainda não estava escrito (risco R10). O procedimento foi escrito em
+  `docs/procedimento-atendimento-titular.md`, a partir do ADR 0037: canal único com protocolo,
+  confirmação pelo email da conta ou, para o responsável, pelo professor da turma, ficha do
+  atendimento, prazo de 15 dias e escalonamento. As decisões novas estão no ADR 0039, como
+  proposta, à espera da revisão do Edwu. As mudanças pedidas ao sistema só foram listadas.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
