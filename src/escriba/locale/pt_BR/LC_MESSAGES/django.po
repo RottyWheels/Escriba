@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 19:30-0300\n"
+"POT-Creation-Date: 2026-12-16 19:53-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -717,7 +717,11 @@ msgstr ""
 msgid "Quem cuida dos seus dados"
 msgstr ""
 
-msgid "Hoje o Escriba é um projeto pessoal. O responsável pelo projeto decide como os dados são usados: na LGPD, ele é o controlador. Se uma escola adotar o Escriba, ela passa a ser a controladora, e o responsável pelo projeto passa a cuidar dos dados em nome dela (operador). Para falar com ele, use o canal de denúncia e contato."
+msgid "Hoje o Escriba é um projeto pessoal de Edwu Morais Braga, que decide como os dados são usados: na LGPD, essa pessoa é o controlador. Se uma escola adotar o Escriba, a escola passa a ser a controladora, e Edwu passa a cuidar dos dados em nome dela (operador)."
+msgstr ""
+
+#, python-format
+msgid "Para falar sobre os seus dados, use o <a href=\"%(url_denuncia)s\" class=\"underline\">canal de denúncia e contato</a> ou escreva para <a href=\"mailto:edwu.morais@gmail.com\" class=\"underline\">edwu.morais@gmail.com</a>."
 msgstr ""
 
 msgid "O que guardamos"
@@ -783,7 +787,7 @@ msgstr ""
 msgid "Onde os dados ficam"
 msgstr ""
 
-msgid "Num servidor no Brasil, em São Paulo. Os emails do sistema, como a confirmação de cadastro e a resposta a uma denúncia, saem por um serviço de envio de emails."
+msgid "Num servidor da Amazon (Amazon Lightsail) no Brasil, em São Paulo. Os emails do sistema, como a confirmação de cadastro e a resposta a uma denúncia, saem pelo serviço de envio de emails da Amazon (Amazon SES), também em São Paulo."
 msgstr ""
 
 msgid "Seus direitos"
@@ -801,7 +805,7 @@ msgstr ""
 msgid "Reclamar à Agência Nacional de Proteção de Dados (ANPD), se achar que não foi atendido."
 msgstr ""
 
-msgid "Receber resposta a esses pedidos em até 15 dias. Antes de entregar ou apagar dados, confirmamos que o pedido é mesmo seu ou do seu responsável."
+msgid "Receber resposta a esses pedidos em até 15 dias. Antes de entregar ou apagar dados, confirmamos quem pediu: se foi você, pelo email da sua conta; se foi o seu responsável, com o professor da sua turma."
 msgstr ""
 
 msgid "Se você é responsável por um aluno, pode pedir pelo mesmo canal, mesmo sem conta, acesso aos dados dele ou a exclusão da conta."
@@ -810,13 +814,19 @@ msgstr ""
 msgid "Por quanto tempo guardamos"
 msgstr ""
 
-msgid "Conta, redações e correções: enquanto a conta existir. Quando você exclui a conta, eles saem na hora, como explicado acima."
+msgid "Conta, redações e correções: enquanto a conta existir. Não apagamos contas só por ficarem paradas. Quando você exclui a conta, eles saem do sistema na hora, como explicado acima."
 msgstr ""
 
-msgid "Denúncias: por 5 anos depois de respondidas, mesmo se a conta de quem enviou for excluída; nesse caso, a denúncia só deixa de estar ligada à conta. Depois desse prazo, o administrador apaga a denúncia."
+msgid "Cópias de segurança: o que foi apagado ainda pode ficar nas cópias de segurança por até 30 dias, até elas serem substituídas."
 msgstr ""
 
-msgid "Registro de ações, como as entradas na conta: por pelo menos 6 meses, como pede o Marco Civil da Internet."
+msgid "Denúncias: por 5 anos depois de respondidas, mesmo se a conta de quem enviou for excluída; nesse caso, a denúncia só deixa de estar ligada à conta. Depois desse prazo, a denúncia é apagada."
+msgstr ""
+
+msgid "Registro de ações: as entradas na conta e as tentativas de entrar, por 1 ano; as demais ações, por 5 anos."
+msgstr ""
+
+msgid "Registros técnicos do servidor, com o endereço IP: por 6 meses."
 msgstr ""
 
 msgid "Professores aguardando aprovação"
@@ -887,7 +897,7 @@ msgstr ""
 msgid "Código indevido nas páginas: o navegador só roda o que vem do próprio Escriba."
 msgstr ""
 
-msgid "Alguém pedir os seus dados no seu lugar: o administrador confirma quem pediu antes de entregar ou apagar."
+msgid "Alguém pedir os seus dados no seu lugar: antes de entregar ou apagar, o administrador confirma o pedido pelo email da conta ou, se quem pede é o responsável, com o professor da turma."
 msgstr ""
 
 msgid "Uso exagerado: não há rankings, sequências de dias, notificações para chamar você de volta nem rolagem infinita."
@@ -939,7 +949,8 @@ msgstr ""
 msgid "Quem é responsável"
 msgstr ""
 
-msgid "O responsável pelo projeto Escriba cuida do sistema e dos dados. Dúvidas, pedidos e denúncias vão pelo canal de denúncia e contato, que responde em até 15 dias."
+#, python-format
+msgid "Edwu Morais Braga é o responsável pelo projeto Escriba e cuida do sistema e dos dados. Dúvidas, pedidos e denúncias vão pelo <a href=\"%(url_denuncia)s\" class=\"underline\">canal de denúncia e contato</a>, que responde em até 15 dias, ou pelo email <a href=\"mailto:edwu.morais@gmail.com\" class=\"underline\">edwu.morais@gmail.com</a>."
 msgstr ""
 
 msgid "Você pode excluir sua conta a qualquer momento, pelo painel ou pelo canal de denúncia e contato. O que acontece com os seus dados está na página de privacidade. O cadastro de professor pode ser recusado pelo administrador, e nesse caso a conta é desativada."
