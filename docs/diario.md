@@ -347,6 +347,18 @@ pessoal, sem prazo.
 - **03h11.** ADR 0031 (branch `doc/adr-0031`): registra as escolhas do atendimento a pedidos
   de dados, do cadastro por perfil, do email ao professor e da CSP, aprovadas pelo Edwu.
 
+## 15/12/2026 — Menu flutuante de marcadores (noite)
+
+- **23h30.** O Edwu pediu de volta o menu do sistema antigo, que aparecia junto do texto
+  selecionado. Partimos da `main`, porque as dez branches empilhadas já estavam mescladas
+  (até o PR #21), e criamos `feat/menu-na-selecao`. O menu mostra um botão por tipo e um
+  comentário opcional; escolher o tipo envia o formulário "Novo marcador", que continua
+  valendo sem JavaScript. Funciona também depois de arrastar a área no PDF. Teclado: Alt+M
+  entra no menu, setas trocam de botão e Esc fecha. As escolhas estão no ADR 0032, que fica
+  como proposta até o Edwu revisar. A função de posição tem testes no vitest; faltam rodar
+  o pytest e o E2E (o computador do Edwu não tem Postgres fora do Docker) e a verificação
+  com o NVDA.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

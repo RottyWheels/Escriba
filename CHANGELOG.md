@@ -9,6 +9,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 15/12/2026 — menu flutuante de marcadores
+
+#### Adicionado
+- Ao selecionar um trecho (ou arrastar uma área no PDF), um menu junto da seleção deixa
+  aplicar o marcador com um clique, com comentário opcional. Alt+M entra no menu, as setas
+  trocam de botão e Esc fecha. O formulário "Novo marcador" continua funcionando (ADR 0032,
+  proposta).
+
 ### 14/12/2026 — ajustes no cadastro
 
 #### Corrigido
