@@ -11,7 +11,7 @@ No sistema antigo, selecionar um trecho abria um menu pequeno junto da seleção
 
 ## Decisão
 
-**Menu junto da seleção, sem trocar o formulário.** Quando a seleção termina (soltar o mouse ou o dedo, ou uma tecla de seta ou Shift), aparece um menu com um botão por tipo de marcador, só com a sigla do tipo, e um comentário opcional. Escolher o tipo envia o formulário "Novo marcador" com o trecho já guardado. O formulário da lateral continua existindo e funcionando sem JavaScript, e é o caminho de quem só usa o teclado sem seleção (ADR 0016).
+**Menu junto da seleção, sem trocar o formulário.** Quando a seleção termina (soltar o mouse ou o dedo, ou uma tecla de seta ou Shift), aparece um menu com um botão por tipo de marcador, só com a sigla do tipo, e um comentário opcional. Escolher o tipo envia o formulário de marcador com o trecho já guardado. O formulário continua existindo, recolhido num `<details>` na coluna ("Marcar digitando o trecho" ou "Marcar digitando a área"), aprovado pelo Edwu em 16/12 por ter ficado repetido com o menu. Ele segue funcionando sem JavaScript, é o caminho de quem só usa o teclado sem seleção e a entrada por números no PDF (ADR 0016, RNF12), e volta aberto quando um marcador é recusado. Na coluna ficam em destaque a legenda e a lista de marcadores.
 
 **Posição.** O menu usa `position: fixed`, centrado no trecho, acima dele quando couber e abaixo quando não. No toque ele prefere ficar abaixo, para não brigar com o menu do sistema. A posição é calculada por uma função pura testada (`posicionarMenu`) e aplicada por CSSOM, sem estilo inline (ADR 0017).
 
@@ -29,7 +29,7 @@ No sistema antigo, selecionar um trecho abria um menu pequeno junto da seleção
 
 **Positivas**
 - Marcar passa de selecionar, ir à lateral, escolher e enviar para selecionar e clicar no tipo.
-- Quem não usa JavaScript, ou prefere a lateral, não perde nada.
+- Quem não usa JavaScript, ou prefere digitar, não perde o caminho, mas precisa abrir o formulário recolhido.
 
 **Negativas**
 - A dica do comentário vale só para a redação em texto; as áreas do PDF continuam com o comentário na lista. O toque foi implementado, mas ainda não foi testado num aparelho.
