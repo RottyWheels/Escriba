@@ -11,11 +11,13 @@ No sistema antigo, selecionar um trecho abria um menu pequeno junto da seleção
 
 ## Decisão
 
-**Menu junto da seleção, sem trocar o formulário.** Quando a seleção termina (soltar o mouse ou o dedo, ou uma tecla de seta ou Shift), aparece um menu com um botão por tipo de marcador, a sigla e o nome do tipo, e um comentário opcional. Escolher o tipo envia o formulário "Novo marcador" com o trecho já guardado. O formulário da lateral continua existindo e funcionando sem JavaScript, e é o caminho de quem só usa o teclado sem seleção (ADR 0016).
+**Menu junto da seleção, sem trocar o formulário.** Quando a seleção termina (soltar o mouse ou o dedo, ou uma tecla de seta ou Shift), aparece um menu com um botão por tipo de marcador, só com a sigla do tipo, e um comentário opcional. Escolher o tipo envia o formulário "Novo marcador" com o trecho já guardado. O formulário da lateral continua existindo e funcionando sem JavaScript, e é o caminho de quem só usa o teclado sem seleção (ADR 0016).
 
 **Posição.** O menu usa `position: fixed`, centrado no trecho, acima dele quando couber e abaixo quando não. No toque ele prefere ficar abaixo, para não brigar com o menu do sistema. A posição é calculada por uma função pura testada (`posicionarMenu`) e aplicada por CSSOM, sem estilo inline (ADR 0017).
 
-**Teclado e leitor de tela (ADR 0005).** O menu abre no fim da seleção, sem roubar o foco, e uma região `aria-live` avisa que ele abriu. **Alt+M** leva o foco ao primeiro tipo; as setas esquerda e direita trocam de botão; **Esc** fecha o menu e devolve a seleção. Um clique fora também fecha. O menu é um grupo rotulado ("Marcar o trecho selecionado"), e os botões têm o nome do tipo por extenso, nunca só a cor (RNF12). Alt+M foi escolhido por não conflitar com os atalhos conhecidos do NVDA e do navegador; se conflitar na prática, troca-se por outra tecla.
+**Teclado e leitor de tela (ADR 0005).** O menu abre no fim da seleção, sem roubar o foco, e uma região `aria-live` avisa que ele abriu. **Alt+M** leva o foco ao primeiro tipo; as setas esquerda e direita trocam de botão; **Esc** fecha o menu e devolve a seleção. Um clique fora também fecha. O menu é um grupo rotulado ("Marcar o trecho selecionado"), e o nome acessível de cada botão traz a sigla e o nome do tipo por extenso ("GRA: Gramática"), porque o texto visível precisa fazer parte do nome (WCAG 2.5.3); o nome também aparece na dica do mouse (`title`). Alt+M foi escolhido por não conflitar com os atalhos conhecidos do NVDA e do navegador; se conflitar na prática, troca-se por outra tecla.
+
+**Legenda na tela.** O Edwu pediu o menu só com as abreviações e a explicação em outra parte da tela. A tela de correção, em texto e em PDF, tem uma "Legenda dos marcadores" sempre visível, acima do cartão "Novo marcador", com a sigla na cor do tipo e o nome por extenso: o tipo nunca depende só da cor (RNF12).
 
 **Também no PDF.** Depois de arrastar a área sobre a página, o menu aparece junto do retângulo.
 
