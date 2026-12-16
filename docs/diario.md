@@ -440,6 +440,15 @@ pessoal, sem prazo.
 - **20h32.** O Edwu aprovou o ADR 0038 e pediu o PR. A branch foi refeita sobre a `main`, como
   `feat/popular-dev-correcoes-main`.
 
+## 16/12/2026 — Procedimento de atendimento ao titular (noite)
+
+- **20h25.** Uma revisão do repositório apontou que o atendimento a pedidos de dados dependia de um
+  processo externo que ainda não estava escrito (risco R10). O procedimento foi escrito em
+  `docs/procedimento-atendimento-titular.md`, a partir do ADR 0037: canal único com protocolo,
+  confirmação pelo email da conta ou, para o responsável, pelo professor da turma, ficha do
+  atendimento, prazo de 15 dias e escalonamento. As decisões novas estão no ADR 0039, aprovado pelo Edwu
+  em seguida. As mudanças pedidas ao sistema só foram listadas.
+
 ## 16/12/2026 — Escopo do monitoramento (noite)
 
 - **20h36.** Foram comparados três níveis de monitoramento para o primeiro deploy (mínimo,

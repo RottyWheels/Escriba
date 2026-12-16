@@ -65,6 +65,7 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0036](0036-ajustes-da-critica-de-design.md) | Ajustes da crítica de design: notas em botões de opção com o total preso embaixo, cor de perigo vinho, listas mais curtas no celular e ajustes na tela da turma |
 | [0037](0037-decisoes-dos-textos-legais.md) | Decisões dos textos legais: controlador e contato, prazos dos logs e dos backups, confirmação de identidade e fornecedores nomeados, com os textos ainda em rascunho |
 | [0038](0038-redacoes-corrigidas-no-popular-dev.md) | Redações corrigidas no `popular_dev`: atividade encerrada criada com o relógio recuado e comando movido para `denuncias` |
+| [0039](0039-procedimento-de-atendimento-ao-titular.md) | Procedimento de atendimento ao titular: canal único com protocolo, confirmação pelo email da conta ou pelo professor, ficha do atendimento, prazo de 15 dias e escalonamento |
 | [0040](0040-escopo-do-monitoramento.md) | Escopo do monitoramento no primeiro deploy: nível mínimo viável (alarmes do Lightsail, monitor externo, ping por rotina, alerta de disco, aviso de denúncia perto do prazo), com o resto na fase 2 |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".
