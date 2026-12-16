@@ -9,20 +9,25 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
-### 16/12/2026 — procedimento de atendimento ao titular
-
-#### Adicionado
-- `docs/procedimento-atendimento-titular.md`: como receber, confirmar a identidade (email da conta
-  ou professor da turma, no caso do responsável), registrar a justificativa e cumprir o prazo de
-  15 dias nos pedidos de acesso, correção e exclusão de dados, com a lista das mudanças pedidas ao
-  sistema. Decisões no ADR 0039 (proposta).
-
 ### 16/12/2026 — textos legais
 
 #### Alterado
 - Termos e privacidade dizem quem é o responsável e o email de contato. A privacidade nomeia a
   Amazon como fornecedora e informa os prazos dos logs, das cópias de segurança e do registro
   de ações, e como um pedido de dados é confirmado (ADR 0037). Os textos continuam rascunho.
+
+### 16/12/2026 — ajustes da crítica de design
+
+#### Adicionado
+- Botão "Copiar" no código de entrada da turma.
+
+#### Alterado
+- As notas das competências são botões de opção de 0 a 200, com o nome do nível, e a nota
+  final fica presa embaixo da tela de correção com os botões de salvar e concluir (ADR 0036).
+- Perigo e erro passam a usar vinho, para não se confundirem com o vermelho da marca.
+- No celular, os títulos são menores e os cartões de lista mais curtos. Na correção, os dados
+  da redação ficam numa faixa. "Excluir turma" vai para o fim da página, a matrícula só aparece
+  se foi informada e as siglas dos marcadores ficam um pouco maiores.
 
 ### 16/12/2026 — cabeçalho sem o friso
 
@@ -76,6 +81,26 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 - Ao selecionar um trecho (ou arrastar uma área no PDF), um menu junto da seleção deixa
   aplicar o marcador com um clique, com comentário opcional. Alt+M entra no menu, as setas
   trocam de botão e Esc fecha. (ADR 0032).
+
+### 15/12/2026 — "sign in" na tela de cadastro
+
+#### Corrigido
+- A tela de cadastro mostrava "sign in" em inglês. A frase do allauth foi retraduzida no
+  catálogo do projeto, e o compose de desenvolvimento passa a compilar o catálogo na subida.
+
+### 15/12/2026 — dados de exemplo no ambiente de desenvolvimento
+
+#### Adicionado
+- Comando `popular_dev`: cria alunos aprovados numa turma, textos motivadores, uma atividade
+  em andamento e uma redação de cada aluno, pelos serviços dos módulos. Só roda com `DEBUG`
+  ligado e pode rodar de novo sem duplicar.
+
+### 15/12/2026 — migrações pendentes no ambiente de desenvolvimento
+
+#### Documentação
+- O README explica que, depois de um `git pull` com migrações novas, é preciso rodar o
+  `migrate` (ou reiniciar o `web`): sem isso, a tela que usa a tabela nova dá erro 500, como
+  aconteceu com a fila de denúncias do administrador.
 
 ### 14/12/2026 — ajustes no cadastro
 

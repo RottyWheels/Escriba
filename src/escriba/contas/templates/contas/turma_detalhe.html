@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block titulo %}{{ turma.nome }}{% endblock %}
 
@@ -10,7 +10,12 @@
     <dt>{% translate "Situação" %}</dt><dd>{% if turma.arquivada %}{% blocktranslate with arquivada_em=turma.arquivada_em|date:"d/m/Y" %}Arquivada em {{ arquivada_em }}{% endblocktranslate %}{% else %}{% translate "Ativa" %}{% endif %}</dd>
     {% if not turma.arquivada %}
       <dt>{% translate "Código de entrada" %}</dt>
-      <dd><code class="rounded-sm bg-papiro-escuro px-2 py-1 font-texto text-xl font-semibold tracking-wider whitespace-nowrap">{{ turma.codigo }}</code> <span class="pequeno text-tinta-suave">{% translate "(passe aos alunos)" %}</span></dd>
+      <dd><code class="rounded-sm bg-papiro-escuro px-2 py-1 font-texto text-xl font-semibold tracking-wider whitespace-nowrap">{{ turma.codigo }}</code> <span class="pequeno text-tinta-suave">{% translate "(passe aos alunos)" %}</span>
+        {# O botão só aparece com o script, que copia o código e anuncia o resultado. #}
+        <span class="copiar" data-copiar="{{ turma.codigo }}" data-copiado="{% translate "Código copiado." %}" data-falha="{% translate "Não foi possível copiar. Selecione o código e copie." %}" hidden>
+          <button type="button" class="botao botao--secundario">{% translate "Copiar" %}<span class="sr-only"> {% translate "o código de entrada" %}</span></button>
+          <span class="pequeno" role="status"></span>
+        </span></dd>
     {% endif %}
   </dl>
 
@@ -18,7 +23,6 @@
     <ul class="mt-4 flex flex-wrap gap-3">
       <li>{% url 'contas:turma_editar' turma.pk as url_editar %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar") href=url_editar %}</li>
       <li>{% url 'contas:turma_arquivar' turma.pk as url_arquivar %}{% include "componentes/botao.html" with variante="secundario" texto=_("Arquivar") href=url_arquivar %}</li>
-      <li>{% url 'contas:turma_excluir' turma.pk as url_excluir %}{% include "componentes/botao.html" with variante="perigo" texto=_("Excluir") href=url_excluir icone="lixeira" %}</li>
     </ul>
   {% endif %}
 
@@ -27,7 +31,7 @@
     <ul class="lista-itens mt-3">
       {% for aluno in pendentes %}
         <li>
-          <span>{{ aluno.nome }} <span class="pequeno text-tinta-suave">{% blocktranslate with matricula=aluno.matricula|default:_("não informada") %}(matrícula {{ matricula }}){% endblocktranslate %}</span></span>
+          <span>{{ aluno.nome }}{% if aluno.matricula %} <span class="pequeno text-tinta-suave">{% blocktranslate with matricula=aluno.matricula %}(matrícula {{ matricula }}){% endblocktranslate %}</span>{% endif %}</span>
           <div class="lista-itens__acoes">
           {% url 'contas:turma_aprovar_aluno' turma.pk aluno.pk as url_aprovar %}
           {% url 'contas:turma_recusar_aluno' turma.pk aluno.pk as url_recusar %}
@@ -48,7 +52,7 @@
     <ul class="lista-itens mt-3">
       {% for aluno in aprovados %}
         <li>
-          <span>{{ aluno.nome }} <span class="pequeno text-tinta-suave">{% blocktranslate with matricula=aluno.matricula|default:_("não informada") %}(matrícula {{ matricula }}){% endblocktranslate %}</span></span>
+          <span>{{ aluno.nome }}{% if aluno.matricula %} <span class="pequeno text-tinta-suave">{% blocktranslate with matricula=aluno.matricula %}(matrícula {{ matricula }}){% endblocktranslate %}</span>{% endif %}</span>
           <div class="lista-itens__acoes">
           {% url 'contas:turma_remover_aluno' turma.pk aluno.pk as url_remover %}
           {% blocktranslate asvar descricao with nome=aluno.nome %}Remover {{ nome }}{% endblocktranslate %}
@@ -60,4 +64,15 @@
       {% endfor %}
     </ul>
   </section>
+
+  {% if not turma.arquivada %}
+    {# Longe de Editar e Arquivar, para não ser clicado por engano. O link abre a confirmação. #}
+    <div class="zona-perigo mt-12">
+      {% url 'contas:turma_excluir' turma.pk as url_excluir %}{% include "componentes/botao.html" with variante="perigo" texto=_("Excluir turma") href=url_excluir icone="lixeira" %}
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  <script type="module" src="{% static 'js/contas/copiar.js' %}"></script>
 {% endblock %}

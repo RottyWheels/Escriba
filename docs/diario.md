@@ -415,6 +415,15 @@ pessoal, sem prazo.
 - **19h30.** Vendo os prints do menu novo, o Edwu perguntou para que servia a faixa colorida no
   topo. Era só decoração (ADR 0029) e ele pediu para tirar (ADR 0035).
 
+## 16/12/2026 — Ajustes da crítica de design (tarde e noite)
+
+- **15h11.** Na branch `feat/ajustes-de-design`, as duas decisões novas foram mostradas ao Edwu
+  em imagem antes de implementar: as notas em botões e uma cor de perigo diferente do vermelho
+  da marca. Os demais ajustes entraram enquanto isso. O contraste do texto cinza foi medido nas
+  telas e já passava (5,89:1 no pior caso), então a cor não mudou.
+- **19h28.** O Edwu aprovou as duas. Entraram os rádios de 0 a 200 com o nome do nível, o total
+  preso embaixo da tela e o vinho `#8e1f4f` para perigo e erro (ADR 0036).
+
 ## 16/12/2026 — Textos legais (noite)
 
 - **19h58.** O Edwu aprovou as recomendações para o que só o Edwu podia decidir nos textos legais:
@@ -422,15 +431,6 @@ pessoal, sem prazo.
   fornecedores (ADR 0037, branch `doc/textos-legais`). A política dizia que os dados de uma conta
   excluída saíam na hora, o que não vale para os backups, e isso foi corrigido. Os textos
   continuam rascunho até uma revisão jurídica.
-
-## 16/12/2026 — Procedimento de atendimento ao titular (noite)
-
-- **20h25.** Uma revisão do repositório apontou que o atendimento a pedidos de dados dependia de um
-  processo externo que ainda não estava escrito (risco R10). O procedimento foi escrito em
-  `docs/procedimento-atendimento-titular.md`, a partir do ADR 0037: canal único com protocolo,
-  confirmação pelo email da conta ou, para o responsável, pelo professor da turma, ficha do
-  atendimento, prazo de 15 dias e escalonamento. As decisões novas estão no ADR 0039, como
-  proposta, à espera da revisão do Edwu. As mudanças pedidas ao sistema só foram listadas.
 
 ## Pendências em aberto
 

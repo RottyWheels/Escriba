@@ -284,3 +284,15 @@ def test_professor_exclui_a_propria_conta_e_fica_anonimo(client, entrar):
     assert professor.nome == "Conta excluída"
     assert not professor.is_active
     assert turma.arquivada
+
+
+def test_detalhe_da_turma_omite_matricula_vazia_e_separa_o_excluir(entrar):
+    professor = criar_professor()
+    turma = criar_turma(professor)
+    criar_aluno(turma, nome="Sem Matricula", matricula="")
+    criar_aluno(turma, nome="Com Matricula", matricula="20261234")
+    html = entrar(professor).get(reverse("contas:turma_detalhe", args=[turma.pk])).content.decode()
+    assert "não informada" not in html
+    assert "(matrícula 20261234)" in html
+    assert html.index("Excluir turma") > html.index('id="titulo-alunos"')
+    assert f'data-copiar="{turma.codigo}"' in html

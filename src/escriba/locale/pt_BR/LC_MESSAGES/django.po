@@ -1001,13 +1001,22 @@ msgstr ""
 msgid "(passe aos alunos)"
 msgstr ""
 
+msgid "Código copiado."
+msgstr ""
+
+msgid "Não foi possível copiar. Selecione o código e copie."
+msgstr ""
+
+msgid "Copiar"
+msgstr ""
+
+msgid "o código de entrada"
+msgstr ""
+
 msgid "Arquivar"
 msgstr ""
 
 msgid "Pedidos de entrada"
-msgstr ""
-
-msgid "não informada"
 msgstr ""
 
 #, python-format
@@ -1095,6 +1104,24 @@ msgid "Correção"
 msgstr ""
 
 msgid "Sem nota"
+msgstr ""
+
+msgid "Ausente"
+msgstr ""
+
+msgid "Precário"
+msgstr ""
+
+msgid "Insuficiente"
+msgstr ""
+
+msgid "Mediano"
+msgstr ""
+
+msgid "Bom"
+msgstr ""
+
+msgid "Excelente"
 msgstr ""
 
 msgid "Competência 1: norma escrita"
@@ -1431,16 +1458,26 @@ msgstr ""
 msgid "Notas"
 msgstr ""
 
+msgid "Concluir exige as cinco notas. O aluno só vê a correção depois de concluída."
+msgstr ""
+
+msgid "Nota final e envio"
+msgstr ""
+
 msgid "Nota final:"
+msgstr ""
+
+msgid "Falta 1 nota"
+msgstr ""
+
+#, python-brace-format
+msgid "Faltam {n} notas"
 msgstr ""
 
 msgid "Salvar rascunho"
 msgstr ""
 
 msgid "Concluir correção"
-msgstr ""
-
-msgid "Concluir exige as cinco notas. O aluno só vê a correção depois de concluída."
 msgstr ""
 
 #, python-format
