@@ -71,7 +71,7 @@ def test_professor_monta_a_turma_e_o_aluno_envia_a_redacao(site, mailoutbox, tmp
     page.get_by_label("Nome completo").fill("Ana Aluna")
     page.get_by_label("Email").fill("ana@exemplo.edu.br")
     page.get_by_label("Matrícula").fill("20261234")
-    page.get_by_label("Senha:", exact=True).fill(SENHA)
+    page.get_by_label("Senha", exact=True).fill(SENHA)
     page.get_by_label("Senha (novamente)").fill(SENHA)
     page.get_by_label("Tenho 12 anos ou mais").check()
     page.get_by_label("Li e aceito").check()

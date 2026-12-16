@@ -1,0 +1,49 @@
+"""O que cada perfil vê na barra e em "Minha conta" (ADR 0034)."""
+
+import re
+
+import pytest
+from django.urls import reverse
+
+from .fabricas import ativar_mfa, criar_administrador, criar_aluno, criar_professor, criar_turma
+
+pytestmark = pytest.mark.django_db
+
+
+def _menu(client, usuario):
+    client.force_login(usuario)
+    pagina = client.get(reverse("contas:termos")).content.decode()
+    nav = re.search(r"<nav .*?</nav>", pagina, re.S).group(0)
+    barra = nav.split('<li class="navegacao__conta">')[0]
+    conta = re.search(r'<ul class="menu-conta__itens">(.*?)</ul>', nav, re.S).group(1)
+    rotulos = r"<(?:a|button)\b[^>]*>([^<]+)</(?:a|button)>"
+    return re.findall(rotulos, barra)[1:], re.findall(rotulos, conta), pagina
+
+
+@pytest.mark.parametrize(
+    ("fabrica", "barra", "conta"),
+    [
+        (
+            criar_professor,
+            ["Turmas", "Atividades", "Redações"],
+            ["Painel", "Senha", "Verificação em duas etapas", "Sair"],
+        ),
+        (
+            lambda: criar_aluno(criar_turma()),
+            ["Atividades", "Redações"],
+            ["Painel", "Senha", "Sair"],
+        ),
+        (criar_administrador, ["Painel"], ["Senha", "Verificação em duas etapas", "Sair"]),
+    ],
+    ids=["professor", "aluno", "administrador"],
+)
+def test_itens_do_menu_por_perfil(client, fabrica, barra, conta):
+    usuario = fabrica()
+    if usuario.perfil != "aluno":
+        ativar_mfa(usuario)
+    assert _menu(client, usuario)[:2] == (barra, conta)
+
+
+def test_logo_leva_ao_painel_de_quem_entrou(client):
+    pagina = _menu(client, criar_aluno(criar_turma()))[2]
+    assert f'<a href="{reverse("contas:painel")}" class="topo__marca">' in pagina

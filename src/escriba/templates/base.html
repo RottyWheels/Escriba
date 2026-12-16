@@ -15,7 +15,7 @@
   <header class="topo">
     <div class="friso" aria-hidden="true"></div>
     <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
-      <a href="{% url 'inicio' %}" class="topo__marca">
+      <a href="{% if user.is_authenticated %}{% url 'contas:painel' %}{% else %}{% url 'inicio' %}{% endif %}" class="topo__marca">
         <img src="{% static 'img/escriba-assinatura.svg' %}" alt="{% translate "Escriba" %}" width="141" height="40">
       </a>
       <nav aria-label="{% translate "Navegação principal" %}">
@@ -28,29 +28,30 @@
           {# aria-current marca a página atual; o sublinhado grosso também, sem depender da cor. #}
           <ul class="navegacao">
             {% if user.is_authenticated %}
-              {% url 'contas:painel' as url_painel %}
-              <li><a href="{{ url_painel }}"{% if request.path == url_painel %} aria-current="page"{% endif %}>{% translate "Painel" %}</a></li>
+              {# Na barra ficam só os destinos de trabalho; o resto está em "Minha conta" (ADR 0034). #}
               {% if user.perfil == "professor" and user.professor_aprovado_em %}
-                {% url 'atividades:atividade_lista' as url_atividades %}{% url 'atividades:atividade_criar' as url_criar_atividade %}{% url 'redacoes:lista' as url_redacoes %}
+                {% url 'contas:turma_lista' as url_turmas %}{% url 'atividades:atividade_lista' as url_atividades %}{% url 'redacoes:lista' as url_redacoes %}
+                <li><a href="{{ url_turmas }}"{% if request.path == url_turmas %} aria-current="page"{% endif %}>{% translate "Turmas" %}</a></li>
                 <li><a href="{{ url_atividades }}"{% if request.path == url_atividades %} aria-current="page"{% endif %}>{% translate "Atividades" %}</a></li>
-                <li><a href="{{ url_criar_atividade }}"{% if request.path == url_criar_atividade %} aria-current="page"{% endif %}>{% translate "Criar atividade" %}</a></li>
                 <li><a href="{{ url_redacoes }}"{% if request.path == url_redacoes %} aria-current="page"{% endif %}>{% translate "Redações" %}</a></li>
               {% elif user.perfil == "aluno" %}
                 {% url 'redacoes:minhas_atividades' as url_atividades %}{% url 'redacoes:minhas_redacoes' as url_redacoes %}
                 <li><a href="{{ url_atividades }}"{% if request.path == url_atividades %} aria-current="page"{% endif %}>{% translate "Atividades" %}</a></li>
                 <li><a href="{{ url_redacoes }}"{% if request.path == url_redacoes %} aria-current="page"{% endif %}>{% translate "Redações" %}</a></li>
+              {% elif user.perfil == "administrador" %}
+                {% url 'contas:painel' as url_painel %}
+                <li><a href="{{ url_painel }}"{% if request.path == url_painel %} aria-current="page"{% endif %}>{% translate "Painel" %}</a></li>
               {% endif %}
-              {% url 'account_change_password' as url_senha %}
-              <li><a href="{{ url_senha }}"{% if request.path == url_senha %} aria-current="page"{% endif %}>{% translate "Senha" %}</a></li>
-              {% if user.perfil != "aluno" %}
-                {% url 'mfa_index' as url_mfa %}
-                <li><a href="{{ url_mfa }}"{% if request.path == url_mfa %} aria-current="page"{% endif %}>{% translate "Verificação em duas etapas" %}</a></li>
-              {% endif %}
-              <li>
-                <form method="post" action="{% url 'account_logout' %}">
-                  {% csrf_token %}
-                  <button type="submit">{% translate "Sair" %}</button>
-                </form>
+              {# A partir de 768px, a conta abre num <details>; abaixo disso, os mesmos itens aparecem agrupados dentro do "Menu". O CSS mostra só um dos dois. #}
+              <li class="navegacao__conta">
+                <details class="menu-conta">
+                  <summary>{% translate "Minha conta" %}</summary>
+                  <ul class="menu-conta__itens">{% include "componentes/_itens_da_conta.html" %}</ul>
+                </details>
+              </li>
+              <li class="navegacao__conta-celular">
+                <p class="navegacao__grupo" id="grupo-minha-conta">{% translate "Minha conta" %}</p>
+                <ul aria-labelledby="grupo-minha-conta">{% include "componentes/_itens_da_conta.html" %}</ul>
               </li>
             {% else %}
               {% url 'account_login' as url_entrar %}{% url 'account_signup' as url_cadastro %}
