@@ -85,6 +85,16 @@ def test_legenda_dos_marcadores_na_correcao_em_texto(professor, redacao):
         assert f'<span class="selo-c marca--{codigo} ml-0">{t.sigla}</span> {t.nome}</li>' in html
 
 
+def test_formulario_de_marcador_comeca_recolhido(professor, redacao):
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    assert '<details id="marcar" class="cartao cartao--compacto">' in html
+    assert "Marcar digitando o trecho" in html
+    assert "Novo marcador" not in html
+    # Na coluna: a legenda, a lista e, por último, o formulário recolhido.
+    ordem = [html.index(f'id="{i}"') for i in ("titulo-legenda", "marcadores", "marcar")]
+    assert ordem == sorted(ordem)
+
+
 def test_menu_flutuante_tambem_na_correcao_em_pdf(entrar):
     redacao = _redacao_em_pdf()
     html = entrar(redacao.turma.professor).get(_url("corrigir", redacao)).content.decode()
@@ -160,7 +170,9 @@ def test_repeticao_pela_tela(professor, redacao):
 )
 def test_marcar_com_erro(professor, redacao, dados, mensagem):
     resposta = professor.post(_url("marcar", redacao), {"tipo": tipo().pk, **dados}, follow=True)
-    assert resposta.redirect_chain[-1][0].endswith("#marcar")
+    # O formulário fica recolhido; quando o marcador é recusado, ele volta aberto.
+    assert resposta.redirect_chain[-1][0].endswith("?marcar=aberto#marcar")
+    assert '<details id="marcar" class="cartao cartao--compacto" open>' in resposta.content.decode()
     if mensagem:
         assert _mensagens(resposta) == [mensagem]
     assert not Marcador.objects.exists()

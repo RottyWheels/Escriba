@@ -55,8 +55,16 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     site(f"/redacoes/{em_texto.pk}/correcao/")
     verificar_acessibilidade(page, "corrigir texto")
 
-    # Marcador no texto só pelo teclado (ADR 0016): sem mouse e sem seleção
-    page.get_by_label("Tipo").focus()
+    # Marcador no texto só pelo teclado (ADR 0016): sem mouse e sem seleção, abrindo o
+    # formulário recolhido
+    resumo = page.locator("#marcar summary")
+    expect(page.get_by_label("Tipo")).to_be_hidden()
+    resumo.focus()
+    page.keyboard.press("Enter")
+    expect(page.get_by_label("Tipo")).to_be_visible()
+    verificar_acessibilidade(page, "corrigir texto com o formulário aberto")
+    page.keyboard.press("Tab")
+    expect(page.get_by_label("Tipo")).to_be_focused()
     page.keyboard.press("ArrowDown")  # Gramática
     page.keyboard.press("Tab")
     expect(page.get_by_label("Trecho", exact=True)).to_be_focused()
@@ -100,12 +108,13 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     page.mouse.down()
     page.mouse.move(caixa["x"] + caixa["width"] * 0.5, caixa["y"] + caixa["height"] * 0.2, steps=5)
     page.mouse.up()
-    expect(page.get_by_label("Página")).to_have_value("1")
-    expect(page.get_by_label("Largura (%)")).not_to_have_value("")
-    page.get_by_label("Tipo").select_option(label="Argumentação")
-    formulario = page.get_by_role("region", name="Novo marcador")
-    formulario.get_by_label("Comentário (opcional)").fill("Desenvolva o argumento.")
-    page.get_by_role("button", name="Marcar").click()
+    # A área preenche o formulário recolhido, e o menu o envia sem precisar abri-lo
+    expect(page.locator("#marcar [name='pagina']")).to_have_value("1")
+    expect(page.locator("#marcar [name='largura']")).not_to_have_value("")
+    expect(page.locator("#marcar")).not_to_have_attribute("open", "")
+    menu = page.get_by_role("group", name="Marcar o trecho selecionado")
+    menu.get_by_label("Comentário (opcional)").fill("Desenvolva o argumento.")
+    menu.get_by_role("button", name="Argumentação").click()
     expect(page.get_by_role("region", name="Marcadores (1)")).to_contain_text("Argumentação")
     expect(page.locator("[data-pagina='1'] .area-pdf")).to_have_count(1)
     verificar_acessibilidade(page, "corrigir PDF com marcador")
