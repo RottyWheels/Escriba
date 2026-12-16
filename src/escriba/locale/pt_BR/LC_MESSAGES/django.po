@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 12:14-0300\n"
+"POT-Creation-Date: 2026-12-16 13:36-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -353,6 +353,9 @@ msgid "Matrícula"
 msgstr ""
 
 msgid "SIAPE"
+msgstr ""
+
+msgid "Mínimo de 12 caracteres. Não use só números, uma senha comum ou algo parecido com o seu nome ou email."
 msgstr ""
 
 msgid "Informe a matrícula ou o SIAPE."
