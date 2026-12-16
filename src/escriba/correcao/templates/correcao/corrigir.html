@@ -6,11 +6,11 @@
 {% block conteudo %}
   <p class="pequeno"><a href="{% url 'redacoes:lista' %}">{% translate "Redações recebidas" %}</a></p>
   <h1 class="titulo-1 mt-2">{% translate "Corrigir redação" %}</h1>
-  <dl class="ficha mt-6">
-    <dt>{% translate "Aluno" %}</dt><dd>{{ redacao.aluno.nome }}</dd>
-    <dt>{% translate "Turma" %}</dt><dd>{{ redacao.turma.nome }}</dd>
-    <dt>{% translate "Tema" %}</dt><dd>{{ redacao.atividade.tema }}</dd>
-    <dt>{% translate "Status" %}</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd>
+  <dl class="ficha ficha--compacta mt-4">
+    <div><dt>{% translate "Aluno" %}</dt><dd>{{ redacao.aluno.nome }}</dd></div>
+    <div><dt>{% translate "Turma" %}</dt><dd>{{ redacao.turma.nome }}</dd></div>
+    <div><dt>{% translate "Tema" %}</dt><dd>{{ redacao.atividade.tema }}</dd></div>
+    <div><dt>{% translate "Status" %}</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd></div>
   </dl>
 
   {% if concluida %}
@@ -81,23 +81,38 @@
   <section class="mt-8" id="notas" aria-labelledby="titulo-notas">
     <h2 id="titulo-notas" class="titulo-2">{% translate "Notas" %}</h2>
     {% if pode_editar %}
-      <form method="post" action="{% url 'correcao:notas' redacao.pk %}" class="mt-3 grid max-w-xl gap-3" data-form-notas>
+      <form method="post" action="{% url 'correcao:notas' redacao.pk %}" id="form-notas" class="mt-3 grid max-w-3xl gap-4" data-form-notas>
         {% csrf_token %}
-        {% for campo in form_notas.campos_de_nota %}
-          {% include "componentes/campo.html" with campo=campo %}
+        {% for grupo in form_notas.campos_de_nota %}
+          <fieldset class="notas">
+            <legend class="campo__rotulo">{{ grupo.campo.label }}</legend>
+            <div class="notas__opcoes">
+              {% for opcao in grupo.opcoes %}
+                <label class="notas__opcao"><input type="radio" name="{{ grupo.campo.html_name }}" value="{{ opcao.valor }}"{% if opcao.marcada %} checked{% endif %}><span class="notas__valor">{{ opcao.rotulo }}</span> <span class="notas__nivel">{{ opcao.nivel }}</span></label>
+              {% endfor %}
+            </div>
+            <label class="notas__sem"><input type="radio" name="{{ grupo.campo.html_name }}" value=""{% if grupo.sem_nota.marcada %} checked{% endif %}> {{ grupo.sem_nota.rotulo }}</label>
+          </fieldset>
         {% endfor %}
-        <p class="font-semibold">{% translate "Nota final:" %} <output data-soma aria-live="polite">{{ correcao.nota_final|default_if_none:"—" }}</output> / 1000</p>
         {% include "componentes/campo.html" with campo=form_notas.comentario %}
-        <p class="flex flex-wrap gap-2">
-          <button class="botao botao--secundario" type="submit" name="acao" value="salvar">{% translate "Salvar rascunho" %}</button>
-          <button class="botao botao--principal" type="submit" name="acao" value="concluir">{% translate "Concluir correção" %}</button>
-        </p>
         <p class="pequeno text-tinta-suave">{% translate "Concluir exige as cinco notas. O aluno só vê a correção depois de concluída." %}</p>
       </form>
     {% elif correcao %}
       {% include "correcao/_resumo_notas.html" %}
     {% endif %}
   </section>
+
+  {% if pode_editar %}
+    {# Fora da seção, para ficar preso embaixo da tela também enquanto o professor lê e marca. #}
+    <div class="rodape-notas mt-6" role="group" aria-label="{% translate "Nota final e envio" %}">
+      <p class="rodape-notas__total"><strong>{% translate "Nota final:" %} <output data-soma aria-live="polite">{{ correcao.nota_final|default_if_none:"—" }}</output> / 1000</strong>
+        <span class="pequeno" data-faltam data-uma="{% translate "Falta 1 nota" %}" data-varias="{% translate "Faltam {n} notas" %}"></span></p>
+      <div class="rodape-notas__acoes">
+        <button class="botao botao--secundario" type="submit" form="form-notas" name="acao" value="salvar">{% translate "Salvar rascunho" %}</button>
+        <button class="botao botao--principal" type="submit" form="form-notas" name="acao" value="concluir">{% translate "Concluir correção" %}</button>
+      </div>
+    </div>
+  {% endif %}
 {% endblock %}
 
 {% block scripts %}

@@ -410,3 +410,15 @@ def test_pdf_com_as_marcacoes_quando_o_desenho_falha(entrar, monkeypatch):
     monkeypatch.setattr(servicos, "pdf_marcado", falhar)
     resposta = entrar(redacao.aluno).get(_url("resultado_pdf", redacao), follow=True)
     assert _mensagens(resposta) == ["Não foi possível gerar o PDF com as marcações."]
+
+
+def test_notas_sao_botoes_de_opcao_com_o_nivel():
+    from escriba.correcao.formularios import FormularioDeNotas
+
+    grupos = FormularioDeNotas(initial={"nota_c1": 160, "nota_c2": 0}).campos_de_nota()
+    assert [o["valor"] for o in grupos[0]["opcoes"]] == ["0", "40", "80", "120", "160", "200"]
+    assert [str(o["nivel"]) for o in grupos[0]["opcoes"] if o["marcada"]] == ["Bom"]
+    # Zero é uma nota; sem nota é outra coisa.
+    assert [o["valor"] for o in grupos[1]["opcoes"] if o["marcada"]] == ["0"]
+    assert not grupos[1]["sem_nota"]["marcada"]
+    assert grupos[2]["sem_nota"]["marcada"]

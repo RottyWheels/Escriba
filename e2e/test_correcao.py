@@ -84,8 +84,10 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     # Notas das cinco competências, comentário geral e conclusão
     notas = page.get_by_role("region", name="Notas")
     for competencia, nota in zip(range(1, 6), ["160", "120", "160", "200", "120"], strict=True):
-        notas.get_by_label(f"Competência {competencia}:").select_option(nota)
-    expect(notas.get_by_role("status")).to_have_text("760")
+        notas.get_by_role("group", name=re.compile(f"^Competência {competencia}:")).get_by_role(
+            "radio", name=re.compile(f"^{nota} ")
+        ).check()
+    expect(page.locator("output[data-soma]")).to_have_text("760")
     page.get_by_role("textbox", name="Comentário geral", exact=True).fill(
         "Bom texto. Cuide da vírgula."
     )
@@ -133,7 +135,9 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     expect(page.locator("[data-pagina='2'] a.area-pdf")).to_have_count(1)
     notas = page.get_by_role("region", name="Notas")
     for competencia in range(1, 6):
-        notas.get_by_label(f"Competência {competencia}:").select_option("200")
+        notas.get_by_role("group", name=re.compile(f"^Competência {competencia}:")).get_by_role(
+            "radio", name="200 Excelente"
+        ).check()
     page.get_by_role("button", name="Concluir correção").click()
     expect(page.get_by_text("Correção concluída. O aluno já pode ver o resultado.")).to_be_visible()
     sair(site)

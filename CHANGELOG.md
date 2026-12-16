@@ -9,6 +9,19 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 16/12/2026 — ajustes da crítica de design
+
+#### Adicionado
+- Botão "Copiar" no código de entrada da turma.
+
+#### Alterado
+- As notas das competências são botões de opção de 0 a 200, com o nome do nível, e a nota
+  final fica presa embaixo da tela de correção com os botões de salvar e concluir (ADR 0036).
+- Perigo e erro passam a usar vinho, para não se confundirem com o vermelho da marca.
+- No celular, os títulos são menores e os cartões de lista mais curtos. Na correção, os dados
+  da redação ficam numa faixa. "Excluir turma" vai para o fim da página, a matrícula só aparece
+  se foi informada e as siglas dos marcadores ficam um pouco maiores.
+
 ### 16/12/2026 — cabeçalho sem o friso
 
 #### Removido
