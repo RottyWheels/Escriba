@@ -29,6 +29,26 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
   aplicar o marcador com um clique, com comentário opcional. Alt+M entra no menu, as setas
   trocam de botão e Esc fecha. (ADR 0032).
 
+### 15/12/2026 — "sign in" na tela de cadastro
+
+#### Corrigido
+- A tela de cadastro mostrava "sign in" em inglês. A frase do allauth foi retraduzida no
+  catálogo do projeto, e o compose de desenvolvimento passa a compilar o catálogo na subida.
+
+### 15/12/2026 — dados de exemplo no ambiente de desenvolvimento
+
+#### Adicionado
+- Comando `popular_dev`: cria alunos aprovados numa turma, textos motivadores, uma atividade
+  em andamento e uma redação de cada aluno, pelos serviços dos módulos. Só roda com `DEBUG`
+  ligado e pode rodar de novo sem duplicar.
+
+### 15/12/2026 — migrações pendentes no ambiente de desenvolvimento
+
+#### Documentação
+- O README explica que, depois de um `git pull` com migrações novas, é preciso rodar o
+  `migrate` (ou reiniciar o `web`): sem isso, a tela que usa a tabela nova dá erro 500, como
+  aconteceu com a fila de denúncias do administrador.
+
 ### 14/12/2026 — ajustes no cadastro
 
 #### Corrigido
