@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 14:13-0300\n"
+"POT-Creation-Date: 2026-12-16 15:12-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -990,13 +990,22 @@ msgstr ""
 msgid "(passe aos alunos)"
 msgstr ""
 
+msgid "Código copiado."
+msgstr ""
+
+msgid "Não foi possível copiar. Selecione o código e copie."
+msgstr ""
+
+msgid "Copiar"
+msgstr ""
+
+msgid "o código de entrada"
+msgstr ""
+
 msgid "Arquivar"
 msgstr ""
 
 msgid "Pedidos de entrada"
-msgstr ""
-
-msgid "não informada"
 msgstr ""
 
 #, python-format

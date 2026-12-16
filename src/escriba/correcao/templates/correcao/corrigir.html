@@ -6,11 +6,11 @@
 {% block conteudo %}
   <p class="pequeno"><a href="{% url 'redacoes:lista' %}">{% translate "Redações recebidas" %}</a></p>
   <h1 class="titulo-1 mt-2">{% translate "Corrigir redação" %}</h1>
-  <dl class="ficha mt-6">
-    <dt>{% translate "Aluno" %}</dt><dd>{{ redacao.aluno.nome }}</dd>
-    <dt>{% translate "Turma" %}</dt><dd>{{ redacao.turma.nome }}</dd>
-    <dt>{% translate "Tema" %}</dt><dd>{{ redacao.atividade.tema }}</dd>
-    <dt>{% translate "Status" %}</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd>
+  <dl class="ficha ficha--compacta mt-4">
+    <div><dt>{% translate "Aluno" %}</dt><dd>{{ redacao.aluno.nome }}</dd></div>
+    <div><dt>{% translate "Turma" %}</dt><dd>{{ redacao.turma.nome }}</dd></div>
+    <div><dt>{% translate "Tema" %}</dt><dd>{{ redacao.atividade.tema }}</dd></div>
+    <div><dt>{% translate "Status" %}</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd></div>
   </dl>
 
   {% if concluida %}

@@ -191,3 +191,18 @@ def test_pdf_rola_com_o_dedo_e_so_marca_com_o_modo_ligado(site, browser):
         assert _rolou_sobre_o_pdf(pagina, cdp)
     finally:
         contexto.close()
+
+
+def test_copiar_o_codigo_da_turma(site):
+    page = site.page
+    professor, segredo = criar_com_totp(criar_professor, nome="Paula Professora")
+    turma = criar_turma(professor)
+    entrar(site, professor.email, SENHA, segredo)
+    page.wait_for_load_state("networkidle")
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+
+    site(f"/turmas/{turma.pk}/")
+    page.get_by_role("button", name="Copiar o código de entrada").click()
+    expect(page.locator(".copiar [role=status]")).to_have_text("Código copiado.")
+    assert page.evaluate("navigator.clipboard.readText()") == turma.codigo
+    verificar_acessibilidade(page, "turma com o código copiado")
