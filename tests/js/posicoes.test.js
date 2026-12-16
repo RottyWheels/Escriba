@@ -7,6 +7,7 @@ import {
   emPorcentagem,
   normalizarRetangulo,
   ocorrencias,
+  posicionarMenu,
   preencher,
   somarNotas,
   utf16ParaCodePoints,
@@ -129,5 +130,51 @@ describe("preencher", () => {
 
   it("deixa como está o nome sem valor", () => {
     expect(preencher("{a} e {b}", { a: 1 })).toBe("1 e {b}");
+  });
+});
+
+describe("posição do menu flutuante junto da seleção", () => {
+  const janela = { largura: 1000, altura: 800 };
+  const menu = { largura: 300, altura: 100 };
+  const trecho = (esquerda, topo, largura = 100, altura = 24) => ({
+    left: esquerda,
+    top: topo,
+    width: largura,
+    bottom: topo + altura,
+  });
+
+  it("fica acima do trecho e centrado nele quando cabe", () => {
+    const { left, top, abaixo } = posicionarMenu(trecho(400, 300), menu, janela);
+    expect(abaixo).toBe(false);
+    expect(left).toBe(400 + 50 - 150);
+    expect(top).toBe(300 - 6 - 100);
+  });
+
+  it("vai para baixo quando não cabe acima", () => {
+    const { top, abaixo } = posicionarMenu(trecho(400, 50), menu, janela);
+    expect(abaixo).toBe(true);
+    expect(top).toBe(50 + 24 + 6);
+  });
+
+  it("prefere abaixo no toque quando cabe dos dois lados", () => {
+    const { abaixo } = posicionarMenu(trecho(400, 300), menu, janela, { preferirAbaixo: true });
+    expect(abaixo).toBe(true);
+  });
+
+  it("não sai da janela pelos lados", () => {
+    expect(posicionarMenu(trecho(0, 300, 20), menu, janela).left).toBe(8);
+    expect(posicionarMenu(trecho(980, 300, 20), menu, janela).left).toBe(1000 - 300 - 8);
+  });
+
+  it("numa janela estreita, encosta na margem esquerda", () => {
+    expect(posicionarMenu(trecho(50, 300), menu, { largura: 280, altura: 800 }).left).toBe(8);
+  });
+
+  it("sem espaço em nenhum lado, escolhe o maior e fica dentro da janela", () => {
+    const baixa = { largura: 1000, altura: 150 };
+    const { top, abaixo } = posicionarMenu(trecho(400, 100), menu, baixa);
+    expect(abaixo).toBe(false);
+    expect(top).toBeGreaterThanOrEqual(8);
+    expect(top).toBeLessThanOrEqual(150 - 100 - 8);
   });
 });

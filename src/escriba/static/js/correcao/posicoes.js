@@ -106,3 +106,30 @@ export function preencher(modelo, valores) {
     Object.hasOwn(valores, nome) ? String(valores[nome]) : inteiro,
   );
 }
+
+/**
+ * Onde pôr o menu flutuante (em pixels da janela, para `position: fixed`) junto da
+ * seleção: centrado no trecho, dentro da janela, acima dele quando couber e abaixo
+ * quando não. `preferirAbaixo` serve ao toque, onde o menu do sistema já ocupa o
+ * espaço acima da seleção.
+ */
+export function posicionarMenu(ancora, tamanho, janela, opcoes = {}) {
+  const { margem = 8, folga = 6, preferirAbaixo = false } = opcoes;
+  const maximoEsquerda = Math.max(margem, janela.largura - tamanho.largura - margem);
+  const centro = ancora.left + ancora.width / 2 - tamanho.largura / 2;
+  const left = Math.min(maximoEsquerda, Math.max(margem, centro));
+
+  const espacoAcima = ancora.top - margem;
+  const espacoAbaixo = janela.altura - ancora.bottom - margem;
+  const cabeAcima = espacoAcima >= tamanho.altura + folga;
+  const cabeAbaixo = espacoAbaixo >= tamanho.altura + folga;
+  let abaixo;
+  if (cabeAcima && cabeAbaixo) abaixo = preferirAbaixo;
+  else if (cabeAcima || cabeAbaixo) abaixo = cabeAbaixo;
+  else abaixo = espacoAbaixo >= espacoAcima;
+
+  const bruto = abaixo ? ancora.bottom + folga : ancora.top - folga - tamanho.altura;
+  const maximoTopo = Math.max(margem, janela.altura - tamanho.altura - margem);
+  const top = Math.min(maximoTopo, Math.max(margem, bruto));
+  return { left, top, abaixo };
+}
