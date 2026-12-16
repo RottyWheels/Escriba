@@ -403,6 +403,13 @@ pessoal, sem prazo.
   in" já estava traduzido desde a branch `fix/allauth-em-ingles`. O menu novo espera o Edwu
   ver a proposta.
 
+## 16/12/2026 — Menu principal (tarde)
+
+- **14h25.** O Edwu aprovou a proposta do menu: destinos de trabalho na barra e o resto em
+  "Minha conta" (ADR 0034). O E2E mostrou que dois testes de cadastro procuravam o campo pelo
+  rótulo "Senha:", com os dois-pontos que saíram mais cedo; foram ajustados. Suíte inteira e
+  E2E passando.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

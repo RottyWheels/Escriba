@@ -9,6 +9,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 16/12/2026 — menu principal
+
+#### Alterado
+- A navegação mostra Turmas, Atividades e Redações (professor) ou Atividades e Redações
+  (aluno). Painel, Senha, Verificação em duas etapas e Sair vão para "Minha conta", e o logo
+  leva ao Painel de quem entrou. "Criar atividade" fica só como botão na lista de atividades
+  (ADR 0034).
+
 ### 16/12/2026 — textos do cadastro
 
 #### Alterado
