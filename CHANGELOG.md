@@ -9,6 +9,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 16/12/2026 — escopo do monitoramento
+
+#### Adicionado
+- ADR 0042: o primeiro deploy terá o monitoramento mínimo viável (alarmes, monitor externo, ping
+  por rotina, alerta de disco e aviso de denúncia perto do prazo), sem custo. O restante fica para a
+  fase 2.
+
 ### 16/12/2026 — procedimento de atendimento ao titular
 
 #### Adicionado
