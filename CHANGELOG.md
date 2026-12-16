@@ -12,8 +12,22 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 ### 16/12/2026 — criptografia dos PDFs em repouso
 
 #### Adicionado
-- ADR 0040: os PDFs e o banco ficam num disco de bloco extra do Lightsail, criptografado por
+- ADR 0043: os PDFs e o banco ficam num disco de bloco extra do Lightsail, criptografado por
   padrão, com backup cifrado com age. Sem criptografia por arquivo na aplicação.
+### 16/12/2026 — procedimento de atendimento ao titular
+
+#### Adicionado
+- `docs/procedimento-atendimento-titular.md`: como receber, confirmar a identidade (email da conta
+  ou professor da turma, no caso do responsável), registrar a justificativa e cumprir o prazo de
+  15 dias nos pedidos de acesso, correção e exclusão de dados, com a lista das mudanças pedidas ao
+  sistema. Decisões no ADR 0039.
+
+### 16/12/2026 — redações corrigidas nos dados de exemplo
+
+#### Adicionado
+- O `popular_dev` cria também uma atividade encerrada com seis redações: três com correção
+  publicada (notas, marcadores e comentários), uma com correção em rascunho e duas por
+  corrigir (ADR 0038).
 
 ### 16/12/2026 — textos legais
 

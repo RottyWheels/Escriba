@@ -1,9 +1,9 @@
-# ADR 0040: Criptografia dos PDFs em repouso
+# ADR 0043: Criptografia dos PDFs em repouso
 
 - **Status:** Aceita (aprovada pelo Edwu em 16/12/2026)
 - **Data:** 2026-12-16
 - **Tipo:** Segurança e infraestrutura
-- **Decisões relacionadas:** ADR 0001, 0006, 0009, 0015, 0023, 0037
+- **Decisões relacionadas:** ADR 0001, 0006, 0009, 0015, 0023, 0037, 0040
 
 ## Contexto
 

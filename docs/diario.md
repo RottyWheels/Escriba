@@ -432,12 +432,28 @@ pessoal, sem prazo.
   excluída saíam na hora, o que não vale para os backups, e isso foi corrigido. Os textos
   continuam rascunho até uma revisão jurídica.
 
+## 16/12/2026 — Redações corrigidas no popular_dev (noite)
+
+- **20h10.** O Edwu perguntou se o gerador de exemplos incluía redações corrigidas e pediu para
+  acrescentar. Como a correção só abre depois do prazo, o comando cria uma atividade encerrada
+  com o relógio recuado, e passou para o módulo `denuncias` por causa das camadas (ADR 0038).
+- **20h32.** O Edwu aprovou o ADR 0038 e pediu o PR. A branch foi refeita sobre a `main`, como
+  `feat/popular-dev-correcoes-main`.
+
+## 16/12/2026 — Procedimento de atendimento ao titular (noite)
+
+- **20h25.** Uma revisão do repositório apontou que o atendimento a pedidos de dados dependia de um
+  processo externo que ainda não estava escrito (risco R10). O procedimento foi escrito em
+  `docs/procedimento-atendimento-titular.md`, a partir do ADR 0037: canal único com protocolo,
+  confirmação pelo email da conta ou, para o responsável, pelo professor da turma, ficha do
+  atendimento, prazo de 15 dias e escalonamento. As decisões novas estão no ADR 0039, aprovado pelo Edwu
+  em seguida. As mudanças pedidas ao sistema só foram listadas.
 ## 16/12/2026 — Criptografia dos PDFs (noite)
 
 - **20h36.** Para o checklist do deploy, o Edwu escolheu como proteger os PDFs em repouso: um
   disco de bloco extra do Lightsail, que a AWS documenta como criptografado por padrão (o disco
   do sistema não tem essa confirmação), e backup cifrado com age. A criptografia por arquivo na
-  aplicação ficou de fora por ora (ADR 0040, branch `doc/adr-0040`).
+  aplicação ficou de fora por ora (ADR 0043, PR 32).
 
 ## Pendências em aberto
 

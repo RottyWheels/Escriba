@@ -4,8 +4,10 @@ from io import StringIO
 
 import pytest
 from django.core.management import CommandError, call_command
+from django.utils import timezone
 
 from escriba.atividades.models import Atividade, TextoMotivador
+from escriba.correcao.models import Correcao, Marcador
 from escriba.redacoes.models import Redacao
 
 from .fabricas import criar_professor, criar_turma
@@ -25,9 +27,30 @@ def test_popula_a_turma_e_pode_rodar_de_novo(settings):
     _popular(turma.professor)
     _popular(turma.professor)
     assert turma.alunos.filter(turma_aprovada_em__isnull=False).count() == 6
-    assert Atividade.objects.get().situacao() == "aberta"
-    assert TextoMotivador.objects.count() == 3
-    assert Redacao.objects.filter(turma=turma).count() == 6
+    assert sorted(a.situacao() for a in Atividade.objects.all()) == ["aberta", "encerrada"]
+    assert TextoMotivador.objects.count() == 5
+    assert Redacao.objects.filter(turma=turma).count() == 12
+
+
+def test_cria_correcoes_publicadas_em_rascunho_e_redacoes_por_corrigir(settings):
+    settings.DEBUG = True
+    turma = criar_turma()
+    _popular(turma.professor)
+    _popular(turma.professor)
+
+    encerradas = Redacao.objects.filter(turma=turma, atividade__prazo_em__lt=timezone.now())
+    status = sorted(encerradas.values_list("status", flat=True))
+    assert status == sorted(["concluida"] * 3 + ["em_correcao"] + ["aguardando"] * 2)
+
+    publicadas = Correcao.objects.filter(concluida_em__isnull=False)
+    assert sorted(c.nota_final for c in publicadas) == [400, 880, 960]
+    assert all(c.comentario and c.marcadores.exists() for c in publicadas)
+    rascunho = Correcao.objects.get(concluida_em__isnull=True)
+    assert rascunho.notas() == [160, 120, None, None, None]
+    # A repetição marca todas as ocorrências da palavra, num grupo só.
+    repeticao = Marcador.objects.filter(tipo__codigo="repeticao")
+    assert repeticao.count() == 2
+    assert repeticao.values("grupo").distinct().count() == 1
 
 
 def test_so_roda_com_debug(settings):

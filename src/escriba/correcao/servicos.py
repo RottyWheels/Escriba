@@ -44,6 +44,7 @@ __all__ = [
     "pdf_marcado",
     "reabrir",
     "salvar_notas",
+    "tipos_de_marcador",
 ]
 
 TIPO_REPETICAO = "repeticao"
@@ -92,6 +93,11 @@ def _caber(inicio: float, tamanho: float) -> float:
 
 
 # ---------------------------------------------------------------- marcadores
+def tipos_de_marcador() -> dict[str, MarcadorTipo]:
+    """Os tipos de marcador por código, para quem marca de fora do módulo."""
+    return {tipo.codigo: tipo for tipo in MarcadorTipo.objects.all()}
+
+
 @transaction.atomic
 def marcar_trecho(
     professor, redacao, *, tipo: MarcadorTipo, inicio: int, fim: int, comentario: str = ""
