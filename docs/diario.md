@@ -367,6 +367,11 @@ pessoal, sem prazo.
   tinha só o nome do tipo no `aria-label` e o axe reprovou (WCAG 2.5.3, o texto visível
   precisa estar no nome acessível); o nome ficou "GRA: Gramática". ADR 0032 atualizado.
 
+- **09h08.** O Edwu pediu também o comentário ao passar o mouse sobre a palavra marcada. A
+  dica vale na correção e no resultado do aluno, abre com mouse, foco ou toque e fecha com
+  Esc. O E2E confere também que a seleção dentro e depois de um trecho marcado continua
+  dando as posições certas.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
