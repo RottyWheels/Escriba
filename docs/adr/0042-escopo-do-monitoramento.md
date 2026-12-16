@@ -1,4 +1,4 @@
-# ADR 0040: Escopo do monitoramento no primeiro deploy
+# ADR 0042: Escopo do monitoramento no primeiro deploy
 
 - **Status:** Aceita (aprovada pelo Edwu em 16/12/2026)
 - **Data:** 2026-12-16

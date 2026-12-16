@@ -90,4 +90,4 @@ O repositório novo ainda só tem documentação. O sistema antigo não tinha `.
 
 ## Revisões
 
-- O escopo do monitoramento foi detalhado no [ADR 0040](0040-escopo-do-monitoramento.md).
+- O escopo do monitoramento foi detalhado no [ADR 0042](0042-escopo-do-monitoramento.md).
