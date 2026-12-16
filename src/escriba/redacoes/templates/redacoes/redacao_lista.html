@@ -17,23 +17,23 @@
     </div>
     {% include "componentes/botao.html" with variante="secundario" texto=_("Filtrar") %}
   </form>
-  <table class="tabela mt-6">
+  <table class="tabela tabela--cartoes mt-6" role="table">
     <caption class="sr-only">{% translate "Redações das suas turmas" %}{% if atividade_escolhida %} {% blocktranslate with tema=atividade_escolhida.tema %}na atividade {{ tema }}{% endblocktranslate %}{% endif %}</caption>
-    <thead>
-      <tr><th scope="col">{% translate "Aluno" %}</th><th scope="col">{% translate "Atividade" %}</th><th scope="col">{% translate "Turma" %}</th><th scope="col">{% translate "Último envio" %}</th><th scope="col">{% translate "Primeiro envio" %}</th><th scope="col">{% translate "Status" %}</th></tr>
+    <thead role="rowgroup">
+      <tr role="row"><th scope="col" role="columnheader">{% translate "Aluno" %}</th><th scope="col" role="columnheader">{% translate "Atividade" %}</th><th scope="col" role="columnheader">{% translate "Turma" %}</th><th scope="col" role="columnheader">{% translate "Último envio" %}</th><th scope="col" role="columnheader">{% translate "Primeiro envio" %}</th><th scope="col" role="columnheader">{% translate "Status" %}</th></tr>
     </thead>
-    <tbody>
+    <tbody role="rowgroup">
       {% for redacao in redacoes %}
-        <tr>
-          <td><a href="{% url 'redacoes:detalhe' redacao.pk %}">{{ redacao.aluno.nome }}</a></td>
-          <td>{{ redacao.atividade.tema }}</td>
-          <td>{{ redacao.turma.nome }}</td>
-          <td>{{ redacao.enviado_em|date:"d/m/Y H:i" }}</td>
-          <td>{{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</td>
-          <td>{% include "redacoes/_status.html" with redacao=redacao %}</td>
+        <tr role="row">
+          <td role="cell" data-rotulo="{% translate "Aluno" %}"><a href="{% url 'redacoes:detalhe' redacao.pk %}">{{ redacao.aluno.nome }}</a></td>
+          <td role="cell" data-rotulo="{% translate "Atividade" %}">{{ redacao.atividade.tema }}</td>
+          <td role="cell" data-rotulo="{% translate "Turma" %}">{{ redacao.turma.nome }}</td>
+          <td role="cell" data-rotulo="{% translate "Último envio" %}">{{ redacao.enviado_em|date:"d/m/Y H:i" }}</td>
+          <td role="cell" data-rotulo="{% translate "Primeiro envio" %}">{{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</td>
+          <td role="cell" data-rotulo="{% translate "Status" %}">{% include "redacoes/_status.html" with redacao=redacao %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="6">{% translate "Nenhuma redação recebida." %}</td></tr>
+        <tr role="row"><td role="cell" colspan="6">{% translate "Nenhuma redação recebida." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

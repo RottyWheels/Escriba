@@ -8,19 +8,19 @@
   <p class="introducao">
     {% translate "Confirme pelo SIAPE ou por outro canal que a pessoa é professora antes de aprovar. A recusa desativa a conta e encerra as sessões dela." %}
   </p>
-  <table class="tabela mt-6">
+  <table class="tabela tabela--cartoes mt-6" role="table">
     <caption class="sr-only">{% translate "Professores pendentes" %}</caption>
-    <thead>
-      <tr><th scope="col">{% translate "Nome" %}</th><th scope="col">{% translate "Email" %}</th><th scope="col">{% translate "SIAPE" %}</th><th scope="col">{% translate "Cadastro" %}</th><th scope="col">{% translate "Ações" %}</th></tr>
+    <thead role="rowgroup">
+      <tr role="row"><th scope="col" role="columnheader">{% translate "Nome" %}</th><th scope="col" role="columnheader">{% translate "Email" %}</th><th scope="col" role="columnheader">{% translate "SIAPE" %}</th><th scope="col" role="columnheader">{% translate "Cadastro" %}</th><th scope="col" role="columnheader">{% translate "Ações" %}</th></tr>
     </thead>
-    <tbody>
+    <tbody role="rowgroup">
       {% for professor in professores %}
-        <tr>
-          <td>{{ professor.nome }}</td>
-          <td>{{ professor.email }}</td>
-          <td>{{ professor.matricula|default:"—" }}</td>
-          <td>{{ professor.criado_em|date:"d/m/Y" }}</td>
-          <td><div class="lista-itens__acoes">
+        <tr role="row">
+          <td role="cell" data-rotulo="{% translate "Nome" %}">{{ professor.nome }}</td>
+          <td role="cell" data-rotulo="{% translate "Email" %}">{{ professor.email }}</td>
+          <td role="cell" data-rotulo="{% translate "SIAPE" %}">{{ professor.matricula|default:"—" }}</td>
+          <td role="cell" data-rotulo="{% translate "Cadastro" %}">{{ professor.criado_em|date:"d/m/Y" }}</td>
+          <td role="cell" data-rotulo="{% translate "Ações" %}"><div class="lista-itens__acoes">
             {% url 'contas:professor_aprovar' professor.pk as url_aprovar %}
             {% url 'contas:professor_recusar' professor.pk as url_recusar %}
             {% blocktranslate asvar descricao with nome=professor.nome %}Aprovar {{ nome }}{% endblocktranslate %}
@@ -30,7 +30,7 @@
           </div></td>
         </tr>
       {% empty %}
-        <tr><td colspan="5">{% translate "Nenhum professor aguardando aprovação." %}</td></tr>
+        <tr role="row"><td role="cell" colspan="5">{% translate "Nenhum professor aguardando aprovação." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

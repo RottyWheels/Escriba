@@ -10,7 +10,7 @@
     <dt>{% translate "Situação" %}</dt><dd>{% if turma.arquivada %}{% blocktranslate with arquivada_em=turma.arquivada_em|date:"d/m/Y" %}Arquivada em {{ arquivada_em }}{% endblocktranslate %}{% else %}{% translate "Ativa" %}{% endif %}</dd>
     {% if not turma.arquivada %}
       <dt>{% translate "Código de entrada" %}</dt>
-      <dd><code class="rounded-sm bg-papiro-escuro px-2 py-1 font-texto text-xl font-semibold tracking-wider">{{ turma.codigo }}</code> <span class="pequeno text-tinta-suave">{% translate "(passe aos alunos)" %}</span></dd>
+      <dd><code class="rounded-sm bg-papiro-escuro px-2 py-1 font-texto text-xl font-semibold tracking-wider whitespace-nowrap">{{ turma.codigo }}</code> <span class="pequeno text-tinta-suave">{% translate "(passe aos alunos)" %}</span></dd>
     {% endif %}
   </dl>
 

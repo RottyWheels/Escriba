@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 12:03-0300\n"
+"POT-Creation-Date: 2026-12-16 12:14-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1372,7 +1372,13 @@ msgstr ""
 msgid "Baixar o PDF"
 msgstr ""
 
-msgid "Arraste sobre a página para marcar. Pelo teclado: Tab até a página, as setas movem a área, Shift com as setas muda o tamanho e Enter abre os marcadores."
+msgid "Arraste sobre a página para marcar."
+msgstr ""
+
+msgid "Para marcar, ligue “Marcar área” e arraste sobre a página. Desligue para rolar por cima dela."
+msgstr ""
+
+msgid "Pelo teclado: Tab até a página, as setas movem a área, Shift com as setas muda o tamanho e Enter abre os marcadores."
 msgstr ""
 
 #, python-format, python-brace-format
@@ -1383,7 +1389,13 @@ msgstr ""
 msgid "Página {n}: marcar uma área"
 msgstr ""
 
-msgid "Selecione um trecho para marcar. Pelo teclado: Tab até a redação, ← e → escolhem a palavra, Shift com as setas estende o trecho e Enter abre os marcadores."
+msgid "Marcar área"
+msgstr ""
+
+msgid "Selecione um trecho para marcar."
+msgstr ""
+
+msgid "Pelo teclado: Tab até a redação, ← e → escolhem a palavra, Shift com as setas estende o trecho e Enter abre os marcadores."
 msgstr ""
 
 #, python-brace-format
@@ -2188,6 +2200,9 @@ msgid "Pular para o conteúdo"
 msgstr ""
 
 msgid "Navegação principal"
+msgstr ""
+
+msgid "Menu"
 msgstr ""
 
 msgid "Verificação em duas etapas"

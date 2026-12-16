@@ -8,20 +8,20 @@
     <h1 class="titulo-1">{% translate "Suas turmas" %}</h1>
     {% url 'contas:turma_criar' as url_criar %}{% include "componentes/botao.html" with variante="principal" texto=_("Criar turma") href=url_criar %}
   </div>
-  <table class="tabela mt-6">
+  <table class="tabela tabela--cartoes mt-6" role="table">
     <caption class="sr-only">{% translate "Turmas do professor" %}</caption>
-    <thead>
-      <tr><th scope="col">{% translate "Turma" %}</th><th scope="col">{% translate "Campus" %}</th><th scope="col">{% translate "Situação" %}</th></tr>
+    <thead role="rowgroup">
+      <tr role="row"><th scope="col" role="columnheader">{% translate "Turma" %}</th><th scope="col" role="columnheader">{% translate "Campus" %}</th><th scope="col" role="columnheader">{% translate "Situação" %}</th></tr>
     </thead>
-    <tbody>
+    <tbody role="rowgroup">
       {% for turma in turmas %}
-        <tr>
-          <td><a href="{% url 'contas:turma_detalhe' turma.pk %}">{{ turma.nome }}</a></td>
-          <td>{{ turma.campus }}</td>
-          <td>{% if turma.arquivada %}{% include "componentes/etiqueta.html" with status="pendente" texto=_("Arquivada") %}{% else %}{% include "componentes/etiqueta.html" with status="corrigida" texto=_("Ativa") %}{% endif %}</td>
+        <tr role="row">
+          <td role="cell" data-rotulo="{% translate "Turma" %}"><a href="{% url 'contas:turma_detalhe' turma.pk %}">{{ turma.nome }}</a></td>
+          <td role="cell" data-rotulo="{% translate "Campus" %}">{{ turma.campus }}</td>
+          <td role="cell" data-rotulo="{% translate "Situação" %}">{% if turma.arquivada %}{% include "componentes/etiqueta.html" with status="pendente" texto=_("Arquivada") %}{% else %}{% include "componentes/etiqueta.html" with status="corrigida" texto=_("Ativa") %}{% endif %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="3">{% translate "Nenhuma turma ainda." %}</td></tr>
+        <tr role="row"><td role="cell" colspan="3">{% translate "Nenhuma turma ainda." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

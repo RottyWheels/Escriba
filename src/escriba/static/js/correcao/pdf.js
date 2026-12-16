@@ -57,8 +57,14 @@ function permitirMarcar(figura, menu, aoUsar) {
   };
 
   canvas.addEventListener("pointerdown", (evento) => {
+    // O dedo só marca com o modo ligado; fora dele, o gesto é do navegador (rolar e zoom).
+    if (evento.pointerType === "touch" && !conteiner.hasAttribute("data-marcando")) return;
     inicio = ponto(evento);
     canvas.setPointerCapture(evento.pointerId);
+  });
+  canvas.addEventListener("pointercancel", () => {
+    inicio = null;
+    rascunho.hidden = true;
   });
   canvas.addEventListener("pointermove", (evento) => {
     if (!inicio) return;
@@ -125,6 +131,11 @@ async function iniciar() {
     wasmUrl: new URL("wasm/", base).href,
   }).promise;
   conteiner.querySelector("[data-pdf-aviso]")?.remove();
+  const modo = document.querySelector("[data-marcar-area]");
+  modo?.addEventListener("click", () => {
+    const ligado = conteiner.toggleAttribute("data-marcando");
+    modo.setAttribute("aria-pressed", String(ligado));
+  });
   let emUso = null;
   const menu = criarMenu({
     // Esc no menu devolve o foco à página, se ele estava no menu.
