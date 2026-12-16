@@ -67,14 +67,29 @@ def test_menu_flutuante_tem_um_botao_por_tipo(professor, redacao):
     assert "data-menu-selecao" in html
     assert 'aria-label="Marcar o trecho selecionado"' in html
     for codigo in ("ortografia", "gramatica", "repeticao", "estrutura"):
-        assert f'data-tipo="{tipo(codigo).pk}"' in html
+        t = tipo(codigo)
+        # O botão mostra só a sigla; o nome acessível traz a sigla e o nome (WCAG 2.5.3).
+        assert (
+            f'data-tipo="{t.pk}" aria-label="{t.sigla}: {t.nome}" title="{t.nome}">'
+            f'<span class="selo-c marca--{codigo} ml-0" aria-hidden="true">'
+            f"{t.sigla}</span></button>"
+        ) in html
     assert 'data-form-marcador="texto"' in html
+
+
+def test_legenda_dos_marcadores_na_correcao_em_texto(professor, redacao):
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    assert "Legenda dos marcadores" in html
+    for codigo in ("ortografia", "gramatica", "repeticao", "estrutura"):
+        t = tipo(codigo)
+        assert f'<span class="selo-c marca--{codigo} ml-0">{t.sigla}</span> {t.nome}</li>' in html
 
 
 def test_menu_flutuante_tambem_na_correcao_em_pdf(entrar):
     redacao = _redacao_em_pdf()
     html = entrar(redacao.turma.professor).get(_url("corrigir", redacao)).content.decode()
     assert "data-menu-selecao" in html
+    assert "Legenda dos marcadores" in html
 
 
 def test_menu_flutuante_some_com_a_correcao_concluida(professor, redacao):
@@ -83,6 +98,7 @@ def test_menu_flutuante_some_com_a_correcao_concluida(professor, redacao):
     servicos.concluir(dono, redacao)
     html = professor.get(_url("corrigir", redacao)).content.decode()
     assert "data-menu-selecao" not in html
+    assert "Legenda dos marcadores" in html
 
 
 def test_tela_nao_repete_ids(professor, redacao):

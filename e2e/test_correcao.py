@@ -169,6 +169,12 @@ def test_menu_flutuante_marca_o_trecho_selecionado(site):
     # Mouse: selecionar mostra o menu; Esc fecha e devolve a seleção
     page.evaluate(SELECIONAR_TRECHO, "Sem leitura")
     expect(menu).to_be_visible()
+    # O botão mostra só a sigla e se chama pelo nome; o que é cada sigla está na legenda
+    gramatica = menu.get_by_role("button", name="GRA: Gramática", exact=True)
+    expect(gramatica).not_to_contain_text("Gramática")
+    legenda = page.get_by_role("region", name="Legenda dos marcadores")
+    expect(legenda).to_be_visible()
+    expect(legenda).to_contain_text("Gramática")
     verificar_acessibilidade(page, "menu de marcadores aberto")
     page.keyboard.press("Escape")
     expect(menu).to_be_hidden()
