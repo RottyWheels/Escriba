@@ -11,7 +11,9 @@ No sistema antigo, selecionar um trecho abria um menu pequeno junto da seleção
 
 ## Decisão
 
-**Menu junto da seleção, sem trocar o formulário.** Quando a seleção termina (soltar o mouse ou o dedo, ou uma tecla de seta ou Shift), aparece um menu com um botão por tipo de marcador, só com a sigla do tipo, e um comentário opcional. Escolher o tipo envia o formulário de marcador com o trecho já guardado. O formulário continua existindo, recolhido num `<details>` na coluna ("Marcar digitando o trecho" ou "Marcar digitando a área"), aprovado pelo Edwu em 16/12 por ter ficado repetido com o menu. Ele segue funcionando sem JavaScript, é o caminho de quem só usa o teclado sem seleção e a entrada por números no PDF (ADR 0016, RNF12), e volta aberto quando um marcador é recusado. Na coluna ficam em destaque a legenda e a lista de marcadores.
+**Menu junto da seleção, sem formulário à parte.** Quando a seleção termina, aparece um menu com um botão por tipo de marcador, só com a sigla do tipo, e um comentário opcional. O menu é o próprio formulário de marcador: os campos do trecho ou da área ficam escondidos nele e cada tipo é um botão de envio. O cartão "Novo marcador" da lateral foi removido por ter ficado repetido (decisão do Edwu em 16/12, depois de ver a alternativa de deixá-lo recolhido). Na coluna ficam a legenda e a lista de marcadores.
+
+**Marcar pelo teclado (ADR 0016).** Sem o formulário, o caminho por teclado é o próprio conteúdo. No texto, a redação recebe o foco: as setas esquerda e direita escolhem uma palavra, Shift com as setas estende o trecho e Enter abre o menu com o foco nos tipos. Uma seleção feita de outro jeito (mouse, navegação por cursor, leitor de tela) abre o mesmo menu, com Alt+M para entrar nele. No PDF, cada página recebe o foco: as setas movem uma área, Shift com as setas muda o tamanho, Enter abre o menu e Esc desiste. A área é anunciada por `aria-live`.
 
 **Posição.** O menu usa `position: fixed`, centrado no trecho, acima dele quando couber e abaixo quando não. No toque ele prefere ficar abaixo, para não brigar com o menu do sistema. A posição é calculada por uma função pura testada (`posicionarMenu`) e aplicada por CSSOM, sem estilo inline (ADR 0017).
 
@@ -23,18 +25,19 @@ No sistema antigo, selecionar um trecho abria um menu pequeno junto da seleção
 
 **Também no PDF.** Depois de arrastar a área sobre a página, o menu aparece junto do retângulo.
 
-**Sem alteração no servidor.** O menu só preenche e envia o formulário que já existe; as regras, a auditoria e os limites do ADR 0024 não mudam.
+**Quase nada muda no servidor.** O endpoint de marcar é o mesmo, com as mesmas regras, auditoria e limites do ADR 0024, e continua aceitando trecho e ocorrência digitados. Só o redirecionamento de um marcador recusado deixou de ter âncora, para a página voltar no topo, onde a mensagem de erro aparece.
 
 ## Consequências
 
 **Positivas**
 - Marcar passa de selecionar, ir à lateral, escolher e enviar para selecionar e clicar no tipo.
-- Quem não usa JavaScript, ou prefere digitar, não perde o caminho, mas precisa abrir o formulário recolhido.
+- Uma forma só de marcar na tela, no texto e no PDF.
 
 **Negativas**
 - A dica do comentário vale só para a redação em texto; as áreas do PDF continuam com o comentário na lista. O toque foi implementado, mas ainda não foi testado num aparelho.
 - Mais um componente de interface a testar com leitor de tela: falta a verificação manual com o NVDA (ADR 0016).
-- O menu depende de `selectionchange`, `pointerup` e `matchMedia`; em navegadores sem eles, vale o formulário da lateral.
+- **Marcar passa a exigir JavaScript.** Sem ele, a tela avisa e continua servindo para ler, dar as notas e remover marcadores. O ADR 0016 previa marcar sem JavaScript; essa parte fica revista aqui.
+- Marcar pelo número da ocorrência ou pelas porcentagens digitadas deixou de existir na tela. Quem usa leitor de tela depende do modo de foco (as setas na redação ou na página) ou da seleção do próprio leitor; falta validar com o NVDA.
 
 **A decidir**
 - A tecla do atalho (Alt+M) e se o menu deve abrir sozinho no toque ou só depois de um toque no trecho.
