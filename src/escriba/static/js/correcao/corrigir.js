@@ -1,5 +1,5 @@
-// Tela de correção (professor). Melhora o formulário que já funciona sem JavaScript:
-// - a seleção na folha preenche o trecho e as posições do novo marcador (RF21);
+// Tela de correção (professor):
+// - a seleção na folha, com o mouse ou pelo teclado, abre o menu de marcadores (RF21);
 // - destaca todas as ocorrências da palavra selecionada e diz quantas são (RF23);
 // - soma as notas enquanto o professor preenche (RF27).
 // Sem eval, sem estilo inline e sem HTML montado a partir de texto (CSP e RS05).
@@ -7,9 +7,11 @@ import {
   codePointsParaUtf16,
   deslocamento,
   ocorrencias,
+  palavras,
   preencher,
   somarNotas,
 } from "./posicoes.js";
+import { criarMenu } from "./menu.js";
 
 const folha = document.querySelector("[data-folha]");
 const formMarcador = document.querySelector('[data-form-marcador="texto"]');
@@ -85,21 +87,86 @@ if (folha && formMarcador) {
     ocorrencia: formMarcador.querySelector('[name="ocorrencia"]'),
   };
 
-  // Digitar o trecho à mão volta ao caminho sem JavaScript (trecho e ocorrência).
-  campos.trecho.addEventListener("input", () => {
-    campos.inicio.value = "";
-    campos.fim.value = "";
+  // O menu aparece quando a seleção termina (soltar o mouse ou o dedo, ou uma tecla), e
+  // não a cada mudança: assim ele não pula enquanto o professor ainda arrasta.
+  let selecaoGuardada = null;
+  let peloTeclado = false;
+  const menu = criarMenu({
+    aoFechar: () => {
+      // Esc devolve a seleção (e o foco, se veio do teclado), para continuar de onde estava.
+      if (peloTeclado) folha.focus({ preventScroll: true });
+      if (!selecaoGuardada) return;
+      const selecao = document.getSelection();
+      selecao.removeAllRanges();
+      selecao.addRange(selecaoGuardada);
+    },
+    aoPedir: () => abrirMenu(),
   });
 
-  document.addEventListener("selectionchange", () => {
+  function abrirMenu() {
+    if (!menu || !lerSelecao()) return;
+    selecaoGuardada = document.getSelection().getRangeAt(0).cloneRange();
+    menu.mostrar(() => selecaoGuardada.getBoundingClientRect());
+  }
+  const abrirDepois = () => setTimeout(abrirMenu, 0);
+  folha.addEventListener("pointerup", () => {
+    peloTeclado = false;
+    abrirDepois();
+  });
+
+  // Pelo teclado, com o foco na redação: as setas escolhem uma palavra, Shift estende o
+  // trecho e Enter abre o menu já com o foco nos tipos. Não depende da navegação por
+  // cursor do navegador.
+  let escolha = null;
+  function escolher(evento) {
+    const nos = nosDoTexto();
+    const lista = palavras(nos.map((no) => no.data).join(""));
+    if (!lista.length) return;
+    const passo = evento.key === "ArrowRight" ? 1 : -1;
+    const limitar = (indice) => Math.min(lista.length - 1, Math.max(0, indice));
+    if (!escolha || document.getSelection().isCollapsed) escolha = { de: 0, ate: 0 };
+    else if (evento.shiftKey) escolha.ate = limitar(escolha.ate + passo);
+    else escolha.de = escolha.ate = limitar(escolha.ate + passo);
+    const primeira = lista[Math.min(escolha.de, escolha.ate)];
+    const ultima = lista[Math.max(escolha.de, escolha.ate)];
+    const range = rangeDe(nos, primeira[0], ultima[1]);
+    if (!range) return;
     const selecao = document.getSelection();
-    if (!selecao.rangeCount || selecao.isCollapsed) return;
+    selecao.removeAllRanges();
+    selecao.addRange(range);
+    range.startContainer.parentElement.scrollIntoView({ block: "nearest" });
+    anunciar([...nos.map((no) => no.data).join("")].slice(primeira[0], ultima[1]).join(""));
+  }
+  folha.addEventListener("keydown", (evento) => {
+    if (evento.target !== folha || evento.altKey || evento.ctrlKey || evento.metaKey) return;
+    if (evento.key === "ArrowLeft" || evento.key === "ArrowRight") {
+      evento.preventDefault();
+      menu?.esconder();
+      escolher(evento);
+    } else if (evento.key === "Enter") {
+      evento.preventDefault();
+      peloTeclado = true;
+      abrirMenu();
+      if (menu?.aberto()) menu.focar();
+    }
+  });
+  // Seleção feita de outro jeito pelo teclado (navegação por cursor, leitor de tela).
+  document.addEventListener("keyup", (evento) => {
+    if (evento.target === folha) return;
+    if (evento.target.closest?.("[data-menu-selecao], input, textarea, select")) return;
+    if (evento.shiftKey || evento.key === "Shift") abrirDepois();
+  });
+
+  /** Copia a seleção da folha para os campos do formulário; false se não há seleção válida. */
+  function lerSelecao() {
+    const selecao = document.getSelection();
+    if (!selecao.rangeCount || selecao.isCollapsed) return false;
     const range = selecao.getRangeAt(0);
-    if (!folha.contains(range.commonAncestorContainer)) return;
+    if (!folha.contains(range.commonAncestorContainer)) return false;
     const nos = nosDoTexto();
     const inicio = posicaoDoPonto(nos, range.startContainer, range.startOffset);
     const fim = posicaoDoPonto(nos, range.endContainer, range.endOffset);
-    if (fim <= inicio) return;
+    if (fim <= inicio) return false;
     const texto = nos.map((no) => no.data).join("");
     const trecho = [...texto].slice(inicio, fim).join("");
     campos.inicio.value = inicio;
@@ -107,7 +174,10 @@ if (folha && formMarcador) {
     campos.trecho.value = trecho;
     campos.ocorrencia.value = "1";
     destacarOcorrencias(nos, trecho);
-  });
+    return true;
+  }
+
+  document.addEventListener("selectionchange", lerSelecao);
 }
 
 const formNotas = document.querySelector("[data-form-notas]");

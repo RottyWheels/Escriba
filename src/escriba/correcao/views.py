@@ -138,7 +138,8 @@ class MarcarView(CorrecaoMixin, View):
                 )
         except (ErroDeRegra, forms.ValidationError) as erro:
             messages.error(request, _mensagem(erro))
-            return self.voltar("marcar")
+            # Sem âncora: a página volta no topo, onde a mensagem de erro aparece.
+            return self.voltar()
         if len(criados) > 1:
             messages.success(
                 request,

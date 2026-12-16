@@ -30,46 +30,50 @@
       {% if redacao.formato == "pdf" %}
         {% url 'redacoes:pdf' redacao.pk as url_pdf %}
         <p class="mt-2">{% include "componentes/botao.html" with variante="secundario" texto=_("Baixar o PDF") href=url_pdf %}</p>
+        {% if pode_editar %}
+          <p class="mt-2 pequeno text-tinta-suave" id="dica-teclado">{% translate "Arraste sobre a página para marcar. Pelo teclado: Tab até a página, as setas movem a área, Shift com as setas muda o tamanho e Enter abre os marcadores." %}</p>
+          <p class="sr-only" aria-live="polite" data-anuncio-area data-modelo="{% translate "Área a {x}% da esquerda e {y}% do topo, com {largura}% de largura e {altura}% de altura." %}" data-pagina-rotulo="{% translate "Página {n}: marcar uma área" %}"></p>
+        {% endif %}
         {% include "correcao/_paginas_pdf.html" with editavel=pode_editar %}
       {% else %}
-        {% include "correcao/_texto_marcado.html" %}
+        {% if pode_editar %}
+          <p class="mt-2 pequeno text-tinta-suave" id="dica-teclado">{% translate "Selecione um trecho para marcar. Pelo teclado: Tab até a redação, ← e → escolhem a palavra, Shift com as setas estende o trecho e Enter abre os marcadores." %}</p>
+        {% endif %}
+        {% include "correcao/_texto_marcado.html" with selecionavel=pode_editar %}
         {# O texto do anúncio vem do servidor, já traduzido; o script troca {trecho} e {n}. #}
         <p class="sr-only" aria-live="polite" data-anuncio data-ocorrencias="{% translate "“{trecho}” aparece {n} vezes na redação." %}"></p>
       {% endif %}
     </section>
 
-    {% if pode_editar %}
-      <section id="marcar" aria-labelledby="titulo-marcar" class="cartao cartao--compacto lg:sticky lg:top-4 lg:self-start">
-        <h2 id="titulo-marcar" class="titulo-3">{% translate "Novo marcador" %}</h2>
-        <form method="post" action="{% url 'correcao:marcar' redacao.pk %}" class="grid gap-3" data-form-marcador="{{ redacao.formato }}">
-          {% csrf_token %}
-          {% include "componentes/campo.html" with campo=form_marcador.tipo %}
-          {% if redacao.formato == "pdf" %}
-            <fieldset class="grid gap-2">
-              <legend class="campo__rotulo">{% translate "Área" %}</legend>
-              <p class="pequeno text-tinta-suave" data-dica-area>{% translate "Arraste sobre a página para marcar, ou preencha os campos." %}</p>
-              {% include "componentes/campo.html" with campo=form_marcador.pagina %}
-              <div class="grid grid-cols-2 gap-2 [&_.campo]:min-w-0 [&_input]:w-full">
-                {% include "componentes/campo.html" with campo=form_marcador.x %}
-                {% include "componentes/campo.html" with campo=form_marcador.y %}
-                {% include "componentes/campo.html" with campo=form_marcador.largura %}
-                {% include "componentes/campo.html" with campo=form_marcador.altura %}
-              </div>
-            </fieldset>
-          {% else %}
-            {{ form_marcador.inicio }}{{ form_marcador.fim }}
-            {% include "componentes/campo.html" with campo=form_marcador.trecho %}
-            {% include "componentes/campo.html" with campo=form_marcador.ocorrencia %}
-            <p class="pequeno text-tinta-suave">{% translate "Em “Repetição”, todas as ocorrências da palavra são marcadas juntas." %}</p>
-          {% endif %}
-          {% include "componentes/campo.html" with campo=form_marcador.comentario %}
-          <p>{% include "componentes/botao.html" with variante="principal" texto=_("Marcar") %}</p>
-        </form>
-      </section>
-    {% endif %}
-  </div>
+  {% if pode_editar %}
+    <noscript><p class="mt-4">{% translate "Para marcar a redação, ative o JavaScript no navegador." %}</p></noscript>
+    {# O menu é o formulário de marcador: o script o mostra junto da seleção (ou da área no PDF), preenche os campos escondidos e cada tipo é um botão de envio. #}
+    <div class="menu-selecao" data-menu-selecao role="group" aria-label="{% translate "Marcar o trecho selecionado" %}" data-dica="{% translate "Menu de marcadores aberto junto da seleção. Pressione Alt+M para escolher o tipo, ou Esc para fechar." %}" hidden>
+      <form method="post" action="{% url 'correcao:marcar' redacao.pk %}" class="grid gap-2" data-form-marcador="{{ redacao.formato }}">
+        {% csrf_token %}
+        {% if redacao.formato == "pdf" %}
+          <input type="hidden" name="pagina"><input type="hidden" name="x"><input type="hidden" name="y"><input type="hidden" name="largura"><input type="hidden" name="altura">
+        {% else %}
+          <input type="hidden" name="inicio"><input type="hidden" name="fim"><input type="hidden" name="trecho"><input type="hidden" name="ocorrencia">
+        {% endif %}
+        <div class="campo">
+          <label class="campo__rotulo" for="menu-comentario">{% translate "Comentário (opcional)" %}</label>
+          <input type="text" id="menu-comentario" name="comentario" maxlength="{{ form_marcador.comentario.field.max_length }}" autocomplete="off" data-menu-comentario>
+        </div>
+        <div class="menu-selecao__tipos">
+          {% for tipo in form_marcador.tipo.field.queryset %}<button type="submit" name="tipo" value="{{ tipo.pk }}" class="botao botao--secundario" data-tipo="{{ tipo.pk }}" aria-label="{{ tipo.sigla }}: {{ tipo.nome }}" title="{{ tipo.nome }}"><span class="selo-c marca--{{ tipo.codigo }} ml-0" aria-hidden="true">{{ tipo.sigla }}</span></button>{% endfor %}
+        </div>
+        <p class="pequeno text-tinta-suave">{% translate "Alt+M entra no menu. Esc fecha." %}</p>
+      </form>
+    </div>
+    <p class="sr-only" aria-live="polite" data-anuncio-menu></p>
+  {% endif %}
 
-  {% include "correcao/_lista_marcadores.html" with editavel=pode_editar %}
+    <div class="grid min-w-0 content-start gap-4">
+    {% include "correcao/_legenda_marcadores.html" %}
+    {% include "correcao/_lista_marcadores.html" with editavel=pode_editar na_coluna=True %}
+    </div>
+  </div>
 
   <section class="mt-8" id="notas" aria-labelledby="titulo-notas">
     <h2 id="titulo-notas" class="titulo-2">{% translate "Notas" %}</h2>
@@ -96,6 +100,8 @@
 {% block scripts %}
   {% if redacao.formato == "pdf" %}
     <script type="module" src="{% static 'js/correcao/pdf.js' %}"></script>
+  {% else %}
+    <script type="module" src="{% static 'js/correcao/dica.js' %}"></script>
   {% endif %}
   <script type="module" src="{% static 'js/correcao/corrigir.js' %}"></script>
 {% endblock %}

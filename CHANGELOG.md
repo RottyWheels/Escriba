@@ -9,6 +9,26 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 16/12/2026 — menu de marcadores mais compacto
+
+#### Adicionado
+- O comentário de um marcador aparece numa dica ao passar o mouse sobre o trecho marcado
+  (ou ao focar o marcador pelo teclado), na correção e no resultado do aluno.
+
+#### Alterado
+- Na correção, o formulário "Novo marcador" foi removido: marca-se pelo menu junto da seleção
+  ou da área, com o mouse ou pelo teclado, e marcar passa a exigir JavaScript. A lista de
+  marcadores passa para a coluna, abaixo da legenda.
+- Os botões do menu flutuante mostram só a sigla do tipo, e a tela de correção ganha a
+  "Legenda dos marcadores" com o nome de cada sigla (ADR 0032).
+
+### 15/12/2026 — menu flutuante de marcadores
+
+#### Adicionado
+- Ao selecionar um trecho (ou arrastar uma área no PDF), um menu junto da seleção deixa
+  aplicar o marcador com um clique, com comentário opcional. Alt+M entra no menu, as setas
+  trocam de botão e Esc fecha. (ADR 0032).
+
 ### 14/12/2026 — ajustes no cadastro
 
 #### Corrigido

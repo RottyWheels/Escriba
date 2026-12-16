@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ajustarArea,
+  palavras,
   codePointsParaUtf16,
   contarCodePoints,
   deslocamento,
   emPorcentagem,
   normalizarRetangulo,
   ocorrencias,
+  posicionarMenu,
   preencher,
   somarNotas,
   utf16ParaCodePoints,
@@ -129,5 +132,85 @@ describe("preencher", () => {
 
   it("deixa como está o nome sem valor", () => {
     expect(preencher("{a} e {b}", { a: 1 })).toBe("1 e {b}");
+  });
+});
+
+describe("posição do menu flutuante junto da seleção", () => {
+  const janela = { largura: 1000, altura: 800 };
+  const menu = { largura: 300, altura: 100 };
+  const trecho = (esquerda, topo, largura = 100, altura = 24) => ({
+    left: esquerda,
+    top: topo,
+    width: largura,
+    bottom: topo + altura,
+  });
+
+  it("fica acima do trecho e centrado nele quando cabe", () => {
+    const { left, top, abaixo } = posicionarMenu(trecho(400, 300), menu, janela);
+    expect(abaixo).toBe(false);
+    expect(left).toBe(400 + 50 - 150);
+    expect(top).toBe(300 - 6 - 100);
+  });
+
+  it("vai para baixo quando não cabe acima", () => {
+    const { top, abaixo } = posicionarMenu(trecho(400, 50), menu, janela);
+    expect(abaixo).toBe(true);
+    expect(top).toBe(50 + 24 + 6);
+  });
+
+  it("prefere abaixo no toque quando cabe dos dois lados", () => {
+    const { abaixo } = posicionarMenu(trecho(400, 300), menu, janela, { preferirAbaixo: true });
+    expect(abaixo).toBe(true);
+  });
+
+  it("não sai da janela pelos lados", () => {
+    expect(posicionarMenu(trecho(0, 300, 20), menu, janela).left).toBe(8);
+    expect(posicionarMenu(trecho(980, 300, 20), menu, janela).left).toBe(1000 - 300 - 8);
+  });
+
+  it("numa janela estreita, encosta na margem esquerda", () => {
+    expect(posicionarMenu(trecho(50, 300), menu, { largura: 280, altura: 800 }).left).toBe(8);
+  });
+
+  it("sem espaço em nenhum lado, escolhe o maior e fica dentro da janela", () => {
+    const baixa = { largura: 1000, altura: 150 };
+    const { top, abaixo } = posicionarMenu(trecho(400, 100), menu, baixa);
+    expect(abaixo).toBe(false);
+    expect(top).toBeGreaterThanOrEqual(8);
+    expect(top).toBeLessThanOrEqual(150 - 100 - 8);
+  });
+});
+
+describe("palavras", () => {
+  it("dá as posições de cada palavra em code points, sem a pontuação", () => {
+    expect(palavras("😀 Sem leitura, não.")).toEqual([[2, 5], [6, 13], [15, 18]]);
+  });
+
+  it("mantém junta a palavra com hífen", () => {
+    expect(palavras("guarda-chuva novo")).toEqual([[0, 12], [13, 17]]);
+  });
+});
+
+describe("ajustarArea", () => {
+  const area = { x: 0.1, y: 0.1, largura: 0.3, altura: 0.06 };
+
+  it("move com as setas", () => {
+    expect(ajustarArea(area, "ArrowRight")).toEqual({ ...area, x: 0.12 });
+    expect(ajustarArea(area, "ArrowUp")).toEqual({ ...area, y: 0.08 });
+  });
+
+  it("muda o tamanho quando pedido", () => {
+    expect(ajustarArea(area, "ArrowDown", true)).toEqual({ ...area, altura: 0.08 });
+    expect(ajustarArea(area, "ArrowLeft", true)).toEqual({ ...area, largura: 0.28 });
+  });
+
+  it("não sai da página nem some", () => {
+    expect(ajustarArea({ ...area, x: 0 }, "ArrowLeft").x).toBe(0);
+    expect(ajustarArea({ ...area, x: 0.7 }, "ArrowRight").x).toBe(0.7);
+    expect(ajustarArea({ ...area, altura: 0.02 }, "ArrowUp", true).altura).toBe(0.02);
+  });
+
+  it("ignora as outras teclas", () => {
+    expect(ajustarArea(area, "Enter")).toBeNull();
   });
 });

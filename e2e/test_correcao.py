@@ -55,18 +55,24 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     site(f"/redacoes/{em_texto.pk}/correcao/")
     verificar_acessibilidade(page, "corrigir texto")
 
-    # Marcador no texto só pelo teclado (ADR 0016): sem mouse e sem seleção
-    page.get_by_label("Tipo").focus()
-    page.keyboard.press("ArrowDown")  # Gramática
-    page.keyboard.press("Tab")
-    expect(page.get_by_label("Trecho")).to_be_focused()
-    page.keyboard.type("Sem leitura")
-    page.keyboard.press("Tab")
-    expect(page.get_by_label("Ocorrência")).to_be_focused()
-    page.keyboard.press("Tab")
+    # Marcador no texto só pelo teclado (ADR 0016): as setas escolhem a palavra, Shift
+    # estende o trecho e Enter abre o menu
+    folha = page.locator("[data-folha]")
+    folha.focus()
+    for _ in range(6):
+        page.keyboard.press("ArrowRight")
+    assert page.evaluate("document.getSelection().toString()") == "Sem"
+    page.keyboard.press("Shift+ArrowRight")
+    assert page.evaluate("document.getSelection().toString()") == "Sem leitura"
+    page.keyboard.press("Enter")
+    menu = page.get_by_role("group", name="Marcar o trecho selecionado")
+    expect(menu.get_by_role("button").first).to_be_focused()
+    page.keyboard.press("Shift+Tab")
+    expect(menu.get_by_label("Comentário (opcional)")).to_be_focused()
     page.keyboard.type("Use vírgula depois do adjunto.")
     page.keyboard.press("Tab")
-    expect(page.get_by_role("button", name="Marcar")).to_be_focused()
+    page.keyboard.press("ArrowRight")
+    expect(menu.get_by_role("button", name="GRA: Gramática")).to_be_focused()
     page.keyboard.press("Enter")
     marcadores = page.get_by_role("region", name="Marcadores (1)")
     expect(marcadores).to_be_visible()
@@ -100,14 +106,31 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     page.mouse.down()
     page.mouse.move(caixa["x"] + caixa["width"] * 0.5, caixa["y"] + caixa["height"] * 0.2, steps=5)
     page.mouse.up()
-    expect(page.get_by_label("Página")).to_have_value("1")
-    expect(page.get_by_label("Largura (%)")).not_to_have_value("")
-    page.get_by_label("Tipo").select_option(label="Argumentação")
-    page.get_by_label("Comentário (opcional)").fill("Desenvolva o argumento.")
-    page.get_by_role("button", name="Marcar").click()
+    # A área preenche os campos escondidos do menu, que é o formulário
+    menu = page.get_by_role("group", name="Marcar o trecho selecionado")
+    expect(menu.locator("[name='pagina']")).to_have_value("1")
+    expect(menu.locator("[name='largura']")).not_to_have_value("")
+    menu.get_by_label("Comentário (opcional)").fill("Desenvolva o argumento.")
+    menu.get_by_role("button", name="Argumentação").click()
     expect(page.get_by_role("region", name="Marcadores (1)")).to_contain_text("Argumentação")
     expect(page.locator("[data-pagina='1'] .area-pdf")).to_have_count(1)
     verificar_acessibilidade(page, "corrigir PDF com marcador")
+
+    # PDF só pelo teclado: a primeira seta mostra a área, Shift muda o tamanho e Enter abre o menu
+    page.wait_for_function(PAGINAS_DESENHADAS)
+    segunda = page.locator("[data-pagina='2'][tabindex='0']")
+    segunda.focus()
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("Shift+ArrowRight")
+    page.keyboard.press("Enter")
+    expect(menu.get_by_role("button").first).to_be_focused()
+    expect(menu.locator("[name='pagina']")).to_have_value("2")
+    expect(menu.locator("[name='y']")).to_have_value("12")
+    expect(menu.locator("[name='largura']")).to_have_value("32")
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("region", name="Marcadores (2)")).to_contain_text("Ortografia")
+    expect(page.locator("[data-pagina='2'] a.area-pdf")).to_have_count(1)
     notas = page.get_by_role("region", name="Notas")
     for competencia in range(1, 6):
         notas.get_by_label(f"Competência {competencia}:").select_option("200")
@@ -134,3 +157,153 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     expect(page.locator("[data-pagina='1'] .area-pdf")).to_have_count(1)
     page.wait_for_function(PAGINAS_DESENHADAS)
     verificar_acessibilidade(page, "resultado em PDF")
+
+
+SELECIONAR_TRECHO = """trecho => {
+  const folha = document.querySelector("[data-folha]");
+  const no = folha.firstChild;
+  const inicio = no.data.indexOf(trecho);
+  const range = document.createRange();
+  range.setStart(no, inicio);
+  range.setEnd(no, inicio + trecho.length);
+  const selecao = document.getSelection();
+  selecao.removeAllRanges();
+  selecao.addRange(range);
+  folha.dispatchEvent(new PointerEvent("pointerup", {bubbles: true}));
+}"""
+
+
+def test_menu_flutuante_marca_o_trecho_selecionado(site):
+    page = site.page
+    professor, segredo = criar_com_totp(criar_professor, nome="Paula Professora")
+    turma = criar_turma(professor)
+    aluno = criar_aluno(turma, nome="Ana Aluna")
+    redacao = criar_redacao(
+        aluno, criar_atividade(professor, turmas=[turma], tema="Leitura"), texto=TEXTO
+    )
+    encerrar_prazo(redacao.atividade)
+    entrar(site, professor.email, SENHA, segredo)
+    site(f"/redacoes/{redacao.pk}/correcao/")
+
+    menu = page.get_by_role("group", name="Marcar o trecho selecionado")
+    expect(menu).to_be_hidden()
+
+    # Mouse: selecionar mostra o menu; Esc fecha e devolve a seleção
+    page.evaluate(SELECIONAR_TRECHO, "Sem leitura")
+    expect(menu).to_be_visible()
+    # O botão mostra só a sigla e se chama pelo nome; o que é cada sigla está na legenda
+    gramatica = menu.get_by_role("button", name="GRA: Gramática", exact=True)
+    expect(gramatica).not_to_contain_text("Gramática")
+    legenda = page.get_by_role("region", name="Legenda dos marcadores")
+    expect(legenda).to_be_visible()
+    expect(legenda).to_contain_text("Gramática")
+    verificar_acessibilidade(page, "menu de marcadores aberto")
+    page.keyboard.press("Escape")
+    expect(menu).to_be_hidden()
+    assert page.evaluate("document.getSelection().toString()") == "Sem leitura"
+
+    # Teclado: Alt+M entra no menu, o primeiro tipo recebe o foco, e a seta troca de botão
+    page.evaluate(SELECIONAR_TRECHO, "Sem leitura")
+    expect(menu).to_be_visible()
+    page.keyboard.press("Alt+m")
+    expect(menu.get_by_role("button").first).to_be_focused()
+    page.keyboard.press("ArrowRight")
+    expect(menu.get_by_role("button").nth(1)).to_be_focused()
+    menu.get_by_label("Comentário (opcional)").fill("Use vírgula depois do adjunto.")
+    menu.get_by_role("button", name="Gramática").click()
+
+    marcadores = page.get_by_role("region", name="Marcadores (1)")
+    expect(marcadores).to_contain_text("Gramática")
+    expect(marcadores).to_contain_text("Sem leitura")
+    expect(marcadores).to_contain_text("Use vírgula depois do adjunto.")
+    expect(menu).to_be_hidden()
+
+
+# Seleciona o trecho procurando só nos nós do texto da redação (sem os selos dos marcadores).
+SELECIONAR_COM_MARCADORES = """trecho => {
+  const folha = document.querySelector("[data-folha]");
+  const andar = document.createTreeWalker(folha, NodeFilter.SHOW_TEXT);
+  while (andar.nextNode()) {
+    const no = andar.currentNode;
+    if (no.parentElement.closest("[data-fora-do-texto]")) continue;
+    const inicio = no.data.indexOf(trecho);
+    if (inicio < 0) continue;
+    const range = document.createRange();
+    range.setStart(no, inicio);
+    range.setEnd(no, inicio + trecho.length);
+    const selecao = document.getSelection();
+    selecao.removeAllRanges();
+    selecao.addRange(range);
+    folha.dispatchEvent(new PointerEvent("pointerup", {bubbles: true}));
+    return true;
+  }
+  return false;
+}"""
+
+
+def test_comentario_aparece_na_dica_do_trecho_marcado(site):
+    page = site.page
+    professor, segredo = criar_com_totp(criar_professor, nome="Paula Professora")
+    turma = criar_turma(professor)
+    aluno = criar_aluno(turma, nome="Ana Aluna")
+    redacao = criar_redacao(
+        aluno, criar_atividade(professor, turmas=[turma], tema="Leitura"), texto=TEXTO
+    )
+    encerrar_prazo(redacao.atividade)
+    entrar(site, professor.email, SENHA, segredo)
+    site(f"/redacoes/{redacao.pk}/correcao/")
+
+    menu = page.get_by_role("group", name="Marcar o trecho selecionado")
+    assert page.evaluate(SELECIONAR_COM_MARCADORES, "Sem leitura")
+    menu.get_by_label("Comentário (opcional)").fill("Use vírgula depois do adjunto.")
+    menu.get_by_role("button", name="Gramática").click()
+    expect(page.get_by_role("region", name="Marcadores (1)")).to_be_visible()
+
+    def conferir_a_dica(tela):
+        dica = page.locator("[data-dica-marcador]")
+        marca = page.locator("[data-folha] .marca[data-comentarios]")
+        expect(dica).to_be_hidden()
+        # Mouse: aparece ao passar e continua quando o ponteiro vai para cima dela
+        marca.hover(position={"x": 12, "y": 10})
+        expect(dica).to_be_visible()
+        expect(dica).to_contain_text("Use vírgula depois do adjunto.")
+        verificar_acessibilidade(page, f"dica do marcador aberta ({tela})")
+        dica.hover()
+        page.wait_for_timeout(600)
+        expect(dica).to_be_visible()
+        # Esc dispensa sem mover o ponteiro
+        page.keyboard.press("Escape")
+        expect(dica).to_be_hidden()
+        # Sair com o ponteiro também fecha
+        page.mouse.move(2, 2)
+        marca.hover(position={"x": 12, "y": 10})
+        expect(dica).to_be_visible()
+        page.mouse.move(2, 2)
+        expect(dica).to_be_hidden()
+        # Teclado: o foco no link do marcador mostra a dica, e Esc dispensa sem tirar o foco
+        link = page.locator("[data-folha] a[href='#marcador-1']")
+        link.focus()
+        expect(dica).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(dica).to_be_hidden()
+        expect(link).to_be_focused()
+        link.blur()
+
+    conferir_a_dica("correção")
+
+    # Os selos e a dica não entram nas posições: selecionar dentro do trecho marcado e
+    # depois dele dá os mesmos índices do texto original.
+    for trecho in ("m leit", "bibliotecas"):
+        assert page.evaluate(SELECIONAR_COM_MARCADORES, trecho)
+        inicio = TEXTO.index(trecho)
+        expect(page.locator("[data-menu-selecao] [name='inicio']")).to_have_value(str(inicio))
+        expect(page.locator("[data-menu-selecao] [name='fim']")).to_have_value(
+            str(inicio + len(trecho))
+        )
+        expect(menu).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(menu).to_be_hidden()
+        page.evaluate("document.getSelection().removeAllRanges()")
+
+    site(f"/redacoes/{redacao.pk}/resultado/")
+    conferir_a_dica("resultado")

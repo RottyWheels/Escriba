@@ -347,6 +347,43 @@ pessoal, sem prazo.
 - **03h11.** ADR 0031 (branch `doc/adr-0031`): registra as escolhas do atendimento a pedidos
   de dados, do cadastro por perfil, do email ao professor e da CSP, aprovadas pelo Edwu.
 
+## 15/12/2026 — Menu flutuante de marcadores (noite)
+
+- **23h30.** O Edwu pediu de volta o menu do sistema antigo, que aparecia junto do texto
+  selecionado. Partimos da `main`, porque as dez branches empilhadas já estavam mescladas
+  (até o PR #21), e criamos `feat/menu-na-selecao`. O menu mostra um botão por tipo e um
+  comentário opcional; escolher o tipo envia o formulário "Novo marcador", que continua
+  valendo sem JavaScript. Funciona também depois de arrastar a área no PDF. Teclado: Alt+M
+  entra no menu, setas trocam de botão e Esc fecha. As escolhas estão no ADR 0032, que fica
+  como proposta até o Edwu revisar. A função de posição tem testes no vitest; faltam rodar
+  o pytest e o E2E (o computador do Edwu não tem Postgres fora do Docker) e a verificação
+  com o NVDA.
+
+## 16/12/2026 — Menu de marcadores só com as siglas (manhã)
+
+- **08h48.** Depois de testar o menu, o Edwu pediu que os botões mostrassem só a abreviação
+  e que a legenda ficasse em outra parte da tela. Os botões ficaram com a sigla e a correção
+  (texto e PDF) ganhou a "Legenda dos marcadores" acima de "Novo marcador". A primeira versão
+  tinha só o nome do tipo no `aria-label` e o axe reprovou (WCAG 2.5.3, o texto visível
+  precisa estar no nome acessível); o nome ficou "GRA: Gramática". ADR 0032 atualizado.
+
+- **09h08.** O Edwu pediu também o comentário ao passar o mouse sobre a palavra marcada. A
+  dica vale na correção e no resultado do aluno, abre com mouse, foco ou toque e fecha com
+  Esc. O E2E confere também que a seleção dentro e depois de um trecho marcado continua
+  dando as posições certas.
+
+- **10h17.** Com o menu funcionando, o Edwu achou o cartão "Novo marcador" desnecessário. O
+  formulário foi para um `<details>` fechado, porque o menu o envia e ele é o caminho sem
+  JavaScript e sem seleção, e a lista de marcadores subiu para a coluna, abaixo da legenda.
+
+- **11h56.** O Edwu preferiu remover o formulário de marcador de vez. O menu virou o próprio
+  formulário e, para não tirar o caminho por teclado, a redação e as páginas do PDF passaram a
+  receber o foco: setas escolhem a palavra ou movem a área, Enter abre o menu. Marcar agora
+  exige JavaScript, o que revê essa parte do ADR 0016. Suíte inteira e E2E passando.
+
+- **11h58.** O Edwu revisou e aprovou o ADR 0032, inclusive o atalho Alt+M, o menu abrir ao
+  fim da seleção e a posição abaixo do trecho no toque.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

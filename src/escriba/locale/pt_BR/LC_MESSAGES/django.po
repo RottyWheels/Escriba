@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 03:00-0300\n"
+"POT-Creation-Date: 2026-12-16 12:03-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1275,6 +1275,9 @@ msgstr ""
 msgid "Comentário geral: %(texto)s"
 msgstr ""
 
+msgid "Legenda dos marcadores"
+msgstr ""
+
 #, python-format
 msgid "Marcadores (%(marcadores)s)"
 msgstr ""
@@ -1369,23 +1372,34 @@ msgstr ""
 msgid "Baixar o PDF"
 msgstr ""
 
+msgid "Arraste sobre a página para marcar. Pelo teclado: Tab até a página, as setas movem a área, Shift com as setas muda o tamanho e Enter abre os marcadores."
+msgstr ""
+
+#, python-format, python-brace-format
+msgid "Área a {x}%% da esquerda e {y}%% do topo, com {largura}%% de largura e {altura}%% de altura."
+msgstr ""
+
+#, python-brace-format
+msgid "Página {n}: marcar uma área"
+msgstr ""
+
+msgid "Selecione um trecho para marcar. Pelo teclado: Tab até a redação, ← e → escolhem a palavra, Shift com as setas estende o trecho e Enter abre os marcadores."
+msgstr ""
+
 #, python-brace-format
 msgid "“{trecho}” aparece {n} vezes na redação."
 msgstr ""
 
-msgid "Novo marcador"
+msgid "Para marcar a redação, ative o JavaScript no navegador."
 msgstr ""
 
-msgid "Área"
+msgid "Marcar o trecho selecionado"
 msgstr ""
 
-msgid "Arraste sobre a página para marcar, ou preencha os campos."
+msgid "Menu de marcadores aberto junto da seleção. Pressione Alt+M para escolher o tipo, ou Esc para fechar."
 msgstr ""
 
-msgid "Em “Repetição”, todas as ocorrências da palavra são marcadas juntas."
-msgstr ""
-
-msgid "Marcar"
+msgid "Alt+M entra no menu. Esc fecha."
 msgstr ""
 
 msgid "Notas"

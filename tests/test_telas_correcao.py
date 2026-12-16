@@ -61,6 +61,65 @@ def test_tela_mostra_aluno_turma_e_texto(professor, redacao):
     assert EventoAuditoria.objects.filter(tipo=TipoEvento.REDACAO_ACESSADA).count() == 1
 
 
+def test_menu_flutuante_tem_um_botao_por_tipo(professor, redacao):
+    """O menu junto da seleção oferece todos os tipos; o formulário da lateral segue valendo."""
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    assert "data-menu-selecao" in html
+    assert 'aria-label="Marcar o trecho selecionado"' in html
+    for codigo in ("ortografia", "gramatica", "repeticao", "estrutura"):
+        t = tipo(codigo)
+        # O botão mostra só a sigla; o nome acessível traz a sigla e o nome (WCAG 2.5.3).
+        assert (
+            f'data-tipo="{t.pk}" aria-label="{t.sigla}: {t.nome}" title="{t.nome}">'
+            f'<span class="selo-c marca--{codigo} ml-0" aria-hidden="true">'
+            f"{t.sigla}</span></button>"
+        ) in html
+    assert 'data-form-marcador="texto"' in html
+
+
+def test_legenda_dos_marcadores_na_correcao_em_texto(professor, redacao):
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    assert "Legenda dos marcadores" in html
+    for codigo in ("ortografia", "gramatica", "repeticao", "estrutura"):
+        t = tipo(codigo)
+        assert f'<span class="selo-c marca--{codigo} ml-0">{t.sigla}</span> {t.nome}</li>' in html
+
+
+def test_o_menu_e_o_unico_formulario_de_marcador(professor, redacao):
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    assert html.count("data-form-marcador") == 1
+    menu = html[html.index("data-menu-selecao") : html.index("data-anuncio-menu")]
+    assert f'action="{_url("marcar", redacao)}"' in menu
+    assert "csrfmiddlewaretoken" in menu
+    for nome in ("inicio", "fim", "trecho", "ocorrencia"):
+        assert f'<input type="hidden" name="{nome}">' in menu
+    assert f'<button type="submit" name="tipo" value="{tipo().pk}"' in menu
+    assert "<details" not in html
+    assert "Novo marcador" not in html
+    # A redação recebe o foco para escolher o trecho pelo teclado.
+    assert 'data-folha tabindex="0"' in html
+    # Na coluna: a legenda e depois a lista.
+    assert html.index('id="titulo-legenda"') < html.index('id="marcadores"')
+
+
+def test_menu_flutuante_tambem_na_correcao_em_pdf(entrar):
+    redacao = _redacao_em_pdf()
+    html = entrar(redacao.turma.professor).get(_url("corrigir", redacao)).content.decode()
+    assert "data-menu-selecao" in html
+    assert "Legenda dos marcadores" in html
+    for nome in ("pagina", "x", "y", "largura", "altura"):
+        assert f'<input type="hidden" name="{nome}">' in html
+
+
+def test_menu_flutuante_some_com_a_correcao_concluida(professor, redacao):
+    dono = redacao.turma.professor
+    servicos.salvar_notas(dono, redacao, notas={f"nota_c{i}": 160 for i in range(1, 6)})
+    servicos.concluir(dono, redacao)
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    assert "data-menu-selecao" not in html
+    assert "Legenda dos marcadores" in html
+
+
 def test_tela_nao_repete_ids(professor, redacao):
     """Os dois comentários (marcador e geral) não dividem o id; cada rótulo aponta para o
     seu campo (WCAG 1.3.1 e 4.1.2, achado no E2E)."""
@@ -83,7 +142,10 @@ def test_marcar_pela_selecao(professor, redacao):
     # RS05: o comentário aparece escapado; o trecho fica no <mark> com selo e nome do tipo.
     assert "&lt;script&gt;x&lt;/script&gt;" in html
     assert "<script>x</script>" not in html
-    assert '<mark class="marca marca--ortografia">carro<span class="selo-c"' in html
+    assert (
+        '<mark class="marca marca--ortografia" data-comentarios="1">carro<span class="selo-c"'
+        in html
+    )
     assert "(marcador 1: Ortografia)" in html
 
 
@@ -117,7 +179,8 @@ def test_repeticao_pela_tela(professor, redacao):
 )
 def test_marcar_com_erro(professor, redacao, dados, mensagem):
     resposta = professor.post(_url("marcar", redacao), {"tipo": tipo().pk, **dados}, follow=True)
-    assert resposta.redirect_chain[-1][0].endswith("#marcar")
+    # Sem âncora: a página volta no topo, onde a mensagem de erro aparece.
+    assert resposta.redirect_chain[-1][0] == _url("corrigir", redacao)
     if mensagem:
         assert _mensagens(resposta) == [mensagem]
     assert not Marcador.objects.exists()
@@ -270,10 +333,32 @@ def test_aluno_ve_o_resultado_depois_de_concluida(entrar, redacao):
 def test_resultado_mostra_marcadores_e_comentarios(entrar, redacao):
     _concluir(redacao)
     html = entrar(redacao.aluno).get(_url("resultado", redacao)).content.decode()
-    assert '<mark class="marca marca--gramatica">carro' in html
+    assert '<mark class="marca marca--gramatica" data-comentarios="1">carro' in html
     assert "Gramática" in html
     assert "Parabéns" in html
     assert "Remover" not in html
+    # A dica com o comentário também vale para o aluno.
+    assert '<p class="dica-marcador__texto">Ok</p>' in html
+    assert "js/correcao/dica.js" in html
+
+
+def test_dica_so_para_marcador_com_comentario(professor, redacao):
+    dono = redacao.turma.professor
+    servicos.marcar_trecho(dono, redacao, tipo=tipo(), inicio=2, fim=7)
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    assert "data-comentarios" not in html
+    assert "data-dica-de" not in html
+
+    servicos.marcar_trecho(
+        dono, redacao, tipo=tipo("gramatica"), inicio=8, fim=13, comentario='<b>"verbo"</b>'
+    )
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    assert html.count("data-comentarios") == 1
+    assert 'data-comentarios="2"' in html
+    assert html.count("data-dica-de") == 1
+    # RS05: o comentário vem do banco e sai escapado.
+    assert ('<p class="dica-marcador__texto">&lt;b&gt;&quot;verbo&quot;&lt;/b&gt;</p>') in html
+    assert "<b>" not in html
 
 
 def test_professor_ve_o_rascunho_como_o_aluno_vera(professor, redacao):
