@@ -1,13 +1,13 @@
 # ADR 0032: Menu flutuante de marcadores junto da seleção
 
-- **Status:** Proposta (aguarda revisão do Edwu)
+- **Status:** Aceita (aprovada pelo Edwu em 16/12/2026)
 - **Data:** 2026-12-15
 - **Tipo:** Implementação
 - **Decisões relacionadas:** ADR 0005, 0013, 0016, 0017, 0024
 
 ## Contexto
 
-No sistema antigo, selecionar um trecho abria um menu pequeno junto da seleção para aplicar o marcador. No Escriba o professor selecionava o texto e precisava ir ao formulário "Novo marcador", na lateral, escolher o tipo e enviar. O Edwu pediu o comportamento antigo por ser mais prático. As escolhas abaixo foram feitas na implementação e ainda não foram revistas por ele.
+No sistema antigo, selecionar um trecho abria um menu pequeno junto da seleção para aplicar o marcador. No Escriba o professor selecionava o texto e precisava ir ao formulário "Novo marcador", na lateral, escolher o tipo e enviar. O Edwu pediu o comportamento antigo por ser mais prático. As escolhas abaixo foram feitas na implementação e aprovadas por ele em 16/12/2026.
 
 ## Decisão
 
@@ -39,5 +39,5 @@ No sistema antigo, selecionar um trecho abria um menu pequeno junto da seleção
 - **Marcar passa a exigir JavaScript.** Sem ele, a tela avisa e continua servindo para ler, dar as notas e remover marcadores. O ADR 0016 previa marcar sem JavaScript; essa parte fica revista aqui.
 - Marcar pelo número da ocorrência ou pelas porcentagens digitadas deixou de existir na tela. Quem usa leitor de tela depende do modo de foco (as setas na redação ou na página) ou da seleção do próprio leitor; falta validar com o NVDA.
 
-**A decidir**
-- A tecla do atalho (Alt+M) e se o menu deve abrir sozinho no toque ou só depois de um toque no trecho.
+**Decidido na revisão (16/12/2026)**
+- O atalho fica Alt+M, o menu abre sozinho só ao fim da seleção e, no toque, prefere ficar abaixo do trecho.

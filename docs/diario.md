@@ -381,6 +381,9 @@ pessoal, sem prazo.
   receber o foco: setas escolhem a palavra ou movem a área, Enter abre o menu. Marcar agora
   exige JavaScript, o que revê essa parte do ADR 0016. Suíte inteira e E2E passando.
 
+- **11h58.** O Edwu revisou e aprovou o ADR 0032, inclusive o atalho Alt+M, o menu abrir ao
+  fim da seleção e a posição abaixo do trecho no toque.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

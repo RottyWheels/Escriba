@@ -20,15 +20,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
   ou da área, com o mouse ou pelo teclado, e marcar passa a exigir JavaScript. A lista de
   marcadores passa para a coluna, abaixo da legenda.
 - Os botões do menu flutuante mostram só a sigla do tipo, e a tela de correção ganha a
-  "Legenda dos marcadores" com o nome de cada sigla (ADR 0032, proposta).
+  "Legenda dos marcadores" com o nome de cada sigla (ADR 0032).
 
 ### 15/12/2026 — menu flutuante de marcadores
 
 #### Adicionado
 - Ao selecionar um trecho (ou arrastar uma área no PDF), um menu junto da seleção deixa
   aplicar o marcador com um clique, com comentário opcional. Alt+M entra no menu, as setas
-  trocam de botão e Esc fecha. O formulário "Novo marcador" continua funcionando (ADR 0032,
-  proposta).
+  trocam de botão e Esc fecha. (ADR 0032).
 
 ### 14/12/2026 — ajustes no cadastro
 
