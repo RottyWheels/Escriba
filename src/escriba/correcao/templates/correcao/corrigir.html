@@ -46,15 +46,17 @@
         <input type="text" id="menu-comentario" maxlength="{{ form_marcador.comentario.field.max_length }}" autocomplete="off" data-menu-comentario>
       </div>
       <div class="menu-selecao__tipos">
-        {% for tipo in form_marcador.tipo.field.queryset %}<button type="button" class="botao botao--secundario" data-tipo="{{ tipo.pk }}"><span class="selo-c marca--{{ tipo.codigo }} ml-0" aria-hidden="true">{{ tipo.sigla }}</span>{{ tipo.nome }}</button>{% endfor %}
+        {% for tipo in form_marcador.tipo.field.queryset %}<button type="button" class="botao botao--secundario" data-tipo="{{ tipo.pk }}" aria-label="{{ tipo.sigla }}: {{ tipo.nome }}" title="{{ tipo.nome }}"><span class="selo-c marca--{{ tipo.codigo }} ml-0" aria-hidden="true">{{ tipo.sigla }}</span></button>{% endfor %}
       </div>
       <p class="pequeno text-tinta-suave">{% translate "Alt+M entra no menu. Esc fecha." %}</p>
     </div>
     <p class="sr-only" aria-live="polite" data-anuncio-menu></p>
   {% endif %}
 
+    <div class="grid content-start gap-4 lg:sticky lg:top-4 lg:self-start">
+    {% include "correcao/_legenda_marcadores.html" %}
     {% if pode_editar %}
-      <section id="marcar" aria-labelledby="titulo-marcar" class="cartao cartao--compacto lg:sticky lg:top-4 lg:self-start">
+      <section id="marcar" aria-labelledby="titulo-marcar" class="cartao cartao--compacto">
         <h2 id="titulo-marcar" class="titulo-3">{% translate "Novo marcador" %}</h2>
         <form method="post" action="{% url 'correcao:marcar' redacao.pk %}" class="grid gap-3" data-form-marcador="{{ redacao.formato }}">
           {% csrf_token %}
@@ -82,6 +84,7 @@
         </form>
       </section>
     {% endif %}
+    </div>
   </div>
 
   {% include "correcao/_lista_marcadores.html" with editavel=pode_editar %}

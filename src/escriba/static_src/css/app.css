@@ -540,8 +540,12 @@
     box-shadow: var(--shadow-folha);
   }
   .menu-selecao[hidden] { display: none; }
-  .menu-selecao__tipos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .menu-selecao__tipos { display: flex; flex-wrap: wrap; gap: 6px; }
+  .menu-selecao__tipos .botao { justify-content: center; min-width: 44px; padding: 8px; }
   .menu-selecao .selo-c { vertical-align: baseline; }
+  .legenda-marcadores { display: grid; gap: 6px; margin-top: 8px; font: 400 14px/20px var(--font-ui); }
+  .legenda-marcadores li { display: flex; align-items: center; gap: 8px; }
+  .legenda-marcadores .selo-c { min-width: 2.75rem; text-align: center; vertical-align: baseline; }
   [data-folha]::selection, [data-folha] *::selection { background: var(--color-info-fundo); }
   ::highlight(ocorrencias) { background-color: var(--color-alerta-fundo); text-decoration: underline 2px dashed var(--color-ocre); }
   [data-pdf] canvas { touch-action: none; cursor: crosshair; }
