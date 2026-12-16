@@ -30,6 +30,11 @@ class Pedaco:
     fecham: list = field(default_factory=list)
 
     @property
+    def comentados(self) -> list:
+        """Os marcadores do pedaço que têm comentário, para a dica ao passar o mouse."""
+        return [m for m in self.marcadores if m.comentario]
+
+    @property
     def principal(self):
         """O marcador que dá o estilo ao pedaço: o mais interno (o último a começar)."""
         return self.marcadores[-1] if self.marcadores else None

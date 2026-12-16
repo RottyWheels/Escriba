@@ -546,6 +546,29 @@
   .legenda-marcadores { display: grid; gap: 6px; margin-top: 8px; font: 400 14px/20px var(--font-ui); }
   .legenda-marcadores li { display: flex; align-items: center; gap: 8px; }
   .legenda-marcadores .selo-c { min-width: 2.75rem; text-align: center; vertical-align: baseline; }
+  /* Dica com o comentário do marcador. Abaixo do menu de marcadores (z-index 40). */
+  .marca:has(a:focus-visible) { outline: 3px solid var(--color-foco); outline-offset: 2px; }
+  .dica-marcador {
+    position: fixed;
+    z-index: 30;
+    display: grid;
+    gap: 12px;
+    width: max-content;
+    max-width: min(20rem, calc(100vw - 16px));
+    max-height: 40vh;
+    overflow-y: auto;
+    padding: 10px 12px;
+    background: var(--color-folha);
+    color: var(--color-tinta);
+    border: 1px solid var(--color-borda);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-folha);
+    font: 400 15px/20px var(--font-ui);
+  }
+  .dica-marcador[hidden], .dica-marcador [hidden] { display: none; }
+  .dica-marcador__tipo { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .dica-marcador__tipo .selo-c { vertical-align: baseline; }
+  .dica-marcador__texto { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
   [data-folha]::selection, [data-folha] *::selection { background: var(--color-info-fundo); }
   ::highlight(ocorrencias) { background-color: var(--color-alerta-fundo); text-decoration: underline 2px dashed var(--color-ocre); }
   [data-pdf] canvas { touch-action: none; cursor: crosshair; }
