@@ -448,12 +448,6 @@ pessoal, sem prazo.
   confirmação pelo email da conta ou, para o responsável, pelo professor da turma, ficha do
   atendimento, prazo de 15 dias e escalonamento. As decisões novas estão no ADR 0039, aprovado pelo Edwu
   em seguida. As mudanças pedidas ao sistema só foram listadas.
-## 16/12/2026 — Criptografia dos PDFs (noite)
-
-- **20h36.** Para o checklist do deploy, o Edwu escolheu como proteger os PDFs em repouso: um
-  disco de bloco extra do Lightsail, que a AWS documenta como criptografado por padrão (o disco
-  do sistema não tem essa confirmação), e backup cifrado com age. A criptografia por arquivo na
-  aplicação ficou de fora por ora (ADR 0041, PR 32).
 
 ## 16/12/2026 — Escopo do monitoramento (noite)
 
@@ -462,6 +456,13 @@ pessoal, sem prazo.
   alarmes do Lightsail, monitor externo, ping por rotina agendada, alerta de disco e aviso de
   denúncia perto do prazo. O resto fica para a fase 2 (ADR 0042, branch
   `doc/adr-0040-monitoramento`). Só a decisão foi registrada; nada foi implementado.
+
+## 16/12/2026 — Criptografia dos PDFs (noite)
+
+- **20h36.** Para o checklist do deploy, o Edwu escolheu como proteger os PDFs em repouso: um
+  disco de bloco extra do Lightsail, que a AWS documenta como criptografado por padrão (o disco
+  do sistema não tem essa confirmação), e backup cifrado com age. A criptografia por arquivo na
+  aplicação ficou de fora por ora (ADR 0041, PR 32).
 
 ## Pendências em aberto
 
