@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 19:53-0300\n"
+"POT-Creation-Date: 2026-12-16 23:30-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1316,13 +1316,6 @@ msgstr ""
 msgid "Comentário geral: %(texto)s"
 msgstr ""
 
-msgid "Legenda dos marcadores"
-msgstr ""
-
-#, python-format
-msgid "Marcadores (%(marcadores)s)"
-msgstr ""
-
 msgid "no trecho"
 msgstr ""
 
@@ -1335,6 +1328,16 @@ msgstr ""
 
 #, python-format
 msgid "o marcador %(numero)s"
+msgstr ""
+
+msgid "Fechar"
+msgstr ""
+
+msgid "Legenda dos marcadores"
+msgstr ""
+
+#, python-format
+msgid "Marcadores (%(marcadores)s)"
 msgstr ""
 
 msgid "Nenhum marcador."
@@ -1413,7 +1416,7 @@ msgstr ""
 msgid "Baixar o PDF"
 msgstr ""
 
-msgid "Arraste sobre a página para marcar."
+msgid "Arraste sobre a página para marcar. Para remover um marcador, clique na área dele."
 msgstr ""
 
 msgid "Para marcar, ligue “Marcar área” e arraste sobre a página. Desligue para rolar por cima dela."
@@ -1434,6 +1437,9 @@ msgid "Marcar área"
 msgstr ""
 
 msgid "Selecione um trecho para marcar."
+msgstr ""
+
+msgid "Para remover um marcador, abra a sigla ao lado do trecho."
 msgstr ""
 
 msgid "Pelo teclado: Tab até a redação, ← e → escolhem a palavra, Shift com as setas estende o trecho e Enter abre os marcadores."

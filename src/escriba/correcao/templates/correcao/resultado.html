@@ -29,13 +29,17 @@
       {% url 'correcao:resultado_pdf' redacao.pk as url_marcado %}
       <p class="mt-2">{% include "componentes/botao.html" with variante="principal" texto=_("Baixar o PDF com as marcações") href=url_marcado %}</p>
       {% url 'redacoes:pdf' redacao.pk as url_pdf %}
-      {% include "correcao/_paginas_pdf.html" %}
+      {% include "correcao/_paginas_pdf.html" with detalhes=True %}
+      {# Sem JavaScript as áreas não se posicionam: a lista continua sendo o jeito de ler. #}
+      <noscript>{% include "correcao/_lista_marcadores.html" with sem_ids=True %}</noscript>
     {% else %}
-      {% include "correcao/_texto_marcado.html" %}
+      {% include "correcao/_texto_marcado.html" with detalhes=True %}
     {% endif %}
   </section>
 
-  {% include "correcao/_lista_marcadores.html" %}
+  {# Fora da vista (ADR 0043): o leitor de tela segue com todos os comentários num lugar só. #}
+  <div class="sr-only">{% include "correcao/_lista_marcadores.html" with sem_ids=True %}</div>
+  {% include "correcao/_detalhes_marcadores.html" %}
 
   {% if e_autor %}
     <section class="mt-8 max-w-prose" aria-labelledby="titulo-denunciar">
@@ -52,4 +56,5 @@
   {% else %}
     <script type="module" src="{% static 'js/correcao/dica.js' %}"></script>
   {% endif %}
+  <script type="module" src="{% static 'js/correcao/detalhe.js' %}"></script>
 {% endblock %}

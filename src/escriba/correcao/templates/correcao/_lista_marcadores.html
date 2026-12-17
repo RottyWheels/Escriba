@@ -2,12 +2,12 @@
 {% comment %}
   Lista dos marcadores na ordem de leitura: número, tipo por extenso, o trecho (ou a página)
   e o comentário. É a forma acessível da correção (RNF12); `editavel` mostra o botão de remover.
-{% endcomment %}<section class="{% if na_coluna %}min-w-0{% else %}mt-8{% endif %}" id="marcadores" aria-labelledby="titulo-marcadores">
-  <h2 id="titulo-marcadores" class="{% if na_coluna %}titulo-3{% else %}titulo-2{% endif %}">{% blocktranslate with marcadores=marcadores|length %}Marcadores ({{ marcadores }}){% endblocktranslate %}</h2>
+{% endcomment %}<section class="mt-8" id="marcadores" aria-labelledby="titulo-marcadores">
+  <h2 id="titulo-marcadores" class="titulo-2">{% blocktranslate with marcadores=marcadores|length %}Marcadores ({{ marcadores }}){% endblocktranslate %}</h2>
   {% if marcadores %}
     <ol class="mt-3 grid gap-3">
       {% for marcador in marcadores %}
-        <li id="marcador-{{ marcador.numero }}" class="cartao cartao--compacto">
+        <li{% if not sem_ids %} id="marcador-{{ marcador.numero }}"{% endif %} class="cartao cartao--compacto">
           <p><span class="selo-c marca--{{ marcador.tipo.codigo }} ml-0 mr-1" aria-hidden="true">{{ marcador.numero }} {{ marcador.tipo.sigla }}</span><strong>{{ marcador.tipo.nome }}</strong>
             {% if marcador.no_texto %}<span class="text-tinta-suave">{% translate "no trecho" %}</span> “<span class="redacao-trecho">{{ marcador.trecho }}</span>”{% else %}<span class="text-tinta-suave">{% blocktranslate with pagina=marcador.pagina %}na página {{ pagina }}{% endblocktranslate %}</span>{% endif %}
           </p>
