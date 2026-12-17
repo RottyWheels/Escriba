@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 19:53-0300\n"
+"POT-Creation-Date: 2026-12-16 23:30-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1316,13 +1316,6 @@ msgstr ""
 msgid "Comentário geral: %(texto)s"
 msgstr ""
 
-msgid "Legenda dos marcadores"
-msgstr ""
-
-#, python-format
-msgid "Marcadores (%(marcadores)s)"
-msgstr ""
-
 msgid "no trecho"
 msgstr ""
 
@@ -1335,6 +1328,16 @@ msgstr ""
 
 #, python-format
 msgid "o marcador %(numero)s"
+msgstr ""
+
+msgid "Fechar"
+msgstr ""
+
+msgid "Legenda dos marcadores"
+msgstr ""
+
+#, python-format
+msgid "Marcadores (%(marcadores)s)"
 msgstr ""
 
 msgid "Nenhum marcador."
@@ -2269,7 +2272,4 @@ msgid "Verificação em duas etapas"
 msgstr ""
 
 msgid "Sair"
-msgstr ""
-
-msgid "Fechar"
 msgstr ""
