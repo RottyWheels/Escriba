@@ -37,6 +37,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
   publicada (notas, marcadores e comentários), uma com correção em rascunho e duas por
   corrigir (ADR 0038).
 
+### 16/12/2026 — correção sem a lista de marcadores
+
+#### Alterado
+- A tela de correção e o resultado do aluno não mostram mais a lista de marcadores. O
+  comentário (e, para o professor, o botão de remover) abre pela sigla do marcador no texto ou pela área marcada no PDF (ADR 0043).
+
 ### 16/12/2026 — textos legais
 
 #### Alterado

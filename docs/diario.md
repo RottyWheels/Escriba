@@ -439,6 +439,12 @@ pessoal, sem prazo.
   com o relógio recuado, e passou para o módulo `denuncias` por causa das camadas (ADR 0038).
 - **20h32.** O Edwu aprovou o ADR 0038 e pediu o PR. A branch foi refeita sobre a `main`, como
   `feat/popular-dev-correcoes-main`.
+## 16/12/2026 — Correção sem a lista de marcadores (noite)
+
+- O Edwu pediu para tirar a lista de marcadores da coluna direita. Ela tinha o único botão de
+  remover e o único lugar com o comentário das áreas do PDF, então os dois foram para um painel
+  aberto pelo selo do marcador ou pela área. A lista continua para o leitor de tela (ADR 0043,
+  em proposta). Em seguida o Edwu pediu o mesmo na tela de resultado.
 
 ## 16/12/2026 — Procedimento de atendimento ao titular (noite)
 
