@@ -69,5 +69,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0040](0040-isolamento-do-sanitizador-de-pdf.md) | Sanitizador e desenhador de PDF num container separado, sem rede, sem volumes e com privilégios mínimos, no deploy |
 | [0041](0041-criptografia-dos-pdfs-em-repouso.md) | Os PDFs e o banco ficam num disco de bloco extra do Lightsail, criptografado por padrão, com backup cifrado com age; sem criptografia por arquivo na aplicação |
 | [0042](0042-escopo-do-monitoramento.md) | Escopo do monitoramento no primeiro deploy: nível mínimo viável (alarmes do Lightsail, monitor externo, ping por rotina, alerta de disco, aviso de denúncia perto do prazo), com o resto na fase 2 |
+| [0043](0043-remover-marcador-pelo-selo.md) | Tela de correção sem a lista de marcadores na coluna: comentário e botão de remover num painel aberto pelo selo do marcador ou pela área no PDF |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".
