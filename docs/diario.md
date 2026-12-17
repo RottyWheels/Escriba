@@ -444,7 +444,7 @@ pessoal, sem prazo.
 - O Edwu pediu para tirar a lista de marcadores da coluna direita. Ela tinha o único botão de
   remover e o único lugar com o comentário das áreas do PDF, então os dois foram para um painel
   aberto pelo selo do marcador ou pela área. A lista continua para o leitor de tela (ADR 0043,
-  em proposta). Em seguida o Edwu pediu o mesmo na tela de resultado.
+  aprovado pelo Edwu). Em seguida o Edwu pediu o mesmo na tela de resultado.
 
 ## 16/12/2026 — Procedimento de atendimento ao titular (noite)
 

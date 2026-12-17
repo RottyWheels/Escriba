@@ -1,6 +1,6 @@
 # ADR 0043: Marcadores sem a lista, com o comentário e o remover no selo
 
-- **Status:** Proposta (a retirada da lista, na correção e no resultado, foi pedida pelo Edwu em 16/12/2026; as demais escolhas aguardam revisão)
+- **Status:** Aceito (aprovado pelo Edwu em 16/12/2026)
 - **Data:** 2026-12-16
 - **Tipo:** Implementação
 - **Decisões relacionadas:** ADR 0005, 0016, 0024, 0032
