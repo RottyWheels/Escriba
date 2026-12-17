@@ -132,7 +132,14 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     expect(menu.locator("[name='largura']")).to_have_value("32")
     page.keyboard.press("Enter")
     expect(page.get_by_role("region", name="Marcadores (2)")).to_contain_text("Ortografia")
-    expect(page.locator("[data-pagina='2'] a.area-pdf")).to_have_count(1)
+    expect(page.locator("[data-pagina='2'] button.area-pdf")).to_have_count(1)
+    # No PDF, a área abre o painel do marcador com o comentário e o botão de remover
+    page.locator("[data-pagina='1'] button.area-pdf").click()
+    painel = page.get_by_role("dialog")
+    expect(painel).to_contain_text("Desenvolva o argumento.")
+    expect(painel.get_by_role("button", name="Remover o marcador 1")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(painel).to_be_hidden()
     notas = page.get_by_role("region", name="Notas")
     for competencia in range(1, 6):
         notas.get_by_role("group", name=re.compile(f"^Competência {competencia}:")).get_by_role(
@@ -153,7 +160,7 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     expect(page.get_by_text("Bom texto. Cuide da vírgula.")).to_be_visible()
     expect(page.get_by_role("region", name="Marcadores (1)")).to_contain_text("Gramática")
     # RNF12: na folha, o trecho marcado leva o número e a sigla, além da cor
-    expect(page.locator("[data-folha] .selo-c").first).to_have_text(re.compile(r"^1 [A-Z]+$"))
+    expect(page.locator("[data-folha] .selo-c").first).to_have_text(re.compile(r"^1 [A-Z]+\b"))
     expect(page.get_by_role("link", name="Denunciar esta correção")).to_be_visible()
     verificar_acessibilidade(page, "resultado em texto")
     site(f"/redacoes/{em_pdf.pk}/resultado/")
@@ -285,7 +292,7 @@ def test_comentario_aparece_na_dica_do_trecho_marcado(site):
         page.mouse.move(2, 2)
         expect(dica).to_be_hidden()
         # Teclado: o foco no link do marcador mostra a dica, e Esc dispensa sem tirar o foco
-        link = page.locator("[data-folha] a[href='#marcador-1']")
+        link = page.locator("[data-folha] [data-marcador='1']")
         link.focus()
         expect(dica).to_be_visible()
         page.keyboard.press("Escape")
@@ -294,6 +301,12 @@ def test_comentario_aparece_na_dica_do_trecho_marcado(site):
         link.blur()
 
     conferir_a_dica("correção")
+
+    # A lista não ocupa a coluna (ADR 0043), mas continua para o leitor de tela
+    lista = page.get_by_role("region", name="Marcadores (1)")
+    expect(lista).to_contain_text("Use vírgula depois do adjunto.")
+    assert lista.locator("..").evaluate("e => e.getBoundingClientRect().width") <= 1
+    expect(lista.get_by_role("button")).to_have_count(0)
 
     # Os selos e a dica não entram nas posições: selecionar dentro do trecho marcado e
     # depois dele dá os mesmos índices do texto original.
@@ -311,3 +324,31 @@ def test_comentario_aparece_na_dica_do_trecho_marcado(site):
 
     site(f"/redacoes/{redacao.pk}/resultado/")
     conferir_a_dica("resultado")
+
+    # No resultado, o selo abre o mesmo painel, sem o botão de remover
+    page.locator("[data-folha] button[data-marcador='1']").click()
+    painel = page.get_by_role("dialog")
+    expect(painel).to_contain_text("Use vírgula depois do adjunto.")
+    expect(painel.get_by_role("button", name="Remover o marcador 1")).to_have_count(0)
+    verificar_acessibilidade(page, "painel do marcador no resultado")
+    page.keyboard.press("Escape")
+    expect(painel).to_be_hidden()
+
+    # O professor remove pelo selo, só com o teclado; Esc fecha o painel sem remover
+    site(f"/redacoes/{redacao.pk}/correcao/")
+    selo = page.locator("[data-folha] button[data-marcador='1']")
+    painel = page.get_by_role("dialog")
+    selo.focus()
+    page.keyboard.press("Enter")
+    expect(painel).to_contain_text("Use vírgula depois do adjunto.")
+    verificar_acessibilidade(page, "painel do marcador aberto")
+    page.keyboard.press("Escape")
+    expect(painel).to_be_hidden()
+    selo.focus()
+    page.keyboard.press("Enter")
+    page.keyboard.press("Tab")
+    remover = painel.get_by_role("button", name="Remover o marcador 1")
+    expect(remover).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.get_by_text("Marcador removido.")).to_be_visible()
+    expect(page.get_by_role("region", name="Marcadores (0)")).to_contain_text("Nenhum marcador.")

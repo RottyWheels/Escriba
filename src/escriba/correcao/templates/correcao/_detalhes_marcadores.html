@@ -1,0 +1,22 @@
+{% load i18n %}
+{% comment %}
+  Um painel por marcador, aberto pelo selo no texto ou pela área no PDF (atributo popover, do
+  próprio navegador: abre com clique, Enter ou Espaço e fecha com Esc). Com `editavel`, traz o
+  botão de remover (ADR 0043). Fica fora da folha, para não entrar nas posições da seleção.
+{% endcomment %}{% for marcador in marcadores %}
+  <div id="marcador-{{ marcador.numero }}" class="detalhe-marcador" popover role="dialog" aria-labelledby="titulo-marcador-{{ marcador.numero }}">
+    <p id="titulo-marcador-{{ marcador.numero }}"><span class="selo-c marca--{{ marcador.tipo.codigo }} ml-0 mr-1" aria-hidden="true">{{ marcador.numero }} {{ marcador.tipo.sigla }}</span><strong>{{ marcador.tipo.nome }}</strong>
+      {% if marcador.no_texto %}<span class="text-tinta-suave">{% translate "no trecho" %}</span> “<span class="redacao-trecho">{{ marcador.trecho }}</span>”{% else %}<span class="text-tinta-suave">{% blocktranslate with pagina=marcador.pagina %}na página {{ pagina }}{% endblocktranslate %}</span>{% endif %}
+    </p>
+    {% if marcador.comentario %}<p class="detalhe-marcador__texto">{{ marcador.comentario }}</p>{% endif %}
+    <div class="flex flex-wrap gap-2">
+      {% if editavel %}
+        <form method="post" action="{% url 'correcao:excluir_marcador' redacao.pk marcador.pk %}">
+          {% csrf_token %}
+          <button class="botao botao--discreto" type="submit">{% include "componentes/icone.html" with nome="lixeira" %}{% translate "Remover" %}{% if marcador.grupo %} {% translate "todas as ocorrências" %}{% endif %}<span class="sr-only"> {% blocktranslate with numero=marcador.numero %}o marcador {{ numero }}{% endblocktranslate %}</span></button>
+        </form>
+      {% endif %}
+      <button class="botao botao--discreto" type="button" popovertarget="marcador-{{ marcador.numero }}" popovertargetaction="hide">{% translate "Fechar" %}</button>
+    </div>
+  </div>
+{% endfor %}

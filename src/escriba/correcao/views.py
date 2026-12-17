@@ -148,7 +148,7 @@ class MarcarView(CorrecaoMixin, View):
             )
         else:
             messages.success(request, _("Marcador adicionado."))
-        return self.voltar("marcadores")
+        return self.voltar("redacao")
 
 
 class ExcluirMarcadorView(CorrecaoMixin, View):
@@ -167,7 +167,7 @@ class ExcluirMarcadorView(CorrecaoMixin, View):
                 "n": apagados
             }
             messages.success(request, texto)
-        return self.voltar("marcadores")
+        return self.voltar("redacao")
 
 
 class NotasView(CorrecaoMixin, View):

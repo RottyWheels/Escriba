@@ -38,7 +38,7 @@ if (folha && dica) {
   }
 
   function mostrar(marca, numeros) {
-    if (menuAberto()) return;
+    if (menuAberto() || document.querySelector(".detalhe-marcador:popover-open")) return;
     clearTimeout(espera);
     let algum = false;
     for (const item of itens) {
@@ -77,11 +77,15 @@ if (folha && dica) {
     if (marca && evento.pointerType === "touch") mostrar(marca, numerosDe(marca));
   });
 
-  // Teclado: o link de cada marcador (só para leitor de tela e foco) mostra o comentário dele.
+  // Teclado: o foco no selo do marcador mostra o comentário dele.
   folha.addEventListener("focusin", (evento) => {
-    const link = evento.target.closest('a[href^="#marcador-"]');
-    if (link) mostrar(link.closest(".marca"), [link.hash.replace("#marcador-", "")]);
+    const alvo = evento.target.closest("[data-marcador]");
+    if (alvo) mostrar(alvo.closest(".marca"), [alvo.dataset.marcador]);
   });
+  // O painel do marcador tem o mesmo comentário: aberto, a dica sai.
+  document.addEventListener("toggle", (evento) => {
+    if (evento.target.matches?.(".detalhe-marcador") && evento.newState === "open") esconder();
+  }, true);
   folha.addEventListener("focusout", esconder);
 
   document.addEventListener("keydown", (evento) => {

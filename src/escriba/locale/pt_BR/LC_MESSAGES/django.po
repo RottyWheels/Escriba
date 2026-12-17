@@ -1413,7 +1413,7 @@ msgstr ""
 msgid "Baixar o PDF"
 msgstr ""
 
-msgid "Arraste sobre a página para marcar."
+msgid "Arraste sobre a página para marcar. Para remover um marcador, clique na área dele."
 msgstr ""
 
 msgid "Para marcar, ligue “Marcar área” e arraste sobre a página. Desligue para rolar por cima dela."
@@ -1434,6 +1434,9 @@ msgid "Marcar área"
 msgstr ""
 
 msgid "Selecione um trecho para marcar."
+msgstr ""
+
+msgid "Para remover um marcador, abra a sigla ao lado do trecho."
 msgstr ""
 
 msgid "Pelo teclado: Tab até a redação, ← e → escolhem a palavra, Shift com as setas estende o trecho e Enter abre os marcadores."
@@ -2266,4 +2269,7 @@ msgid "Verificação em duas etapas"
 msgstr ""
 
 msgid "Sair"
+msgstr ""
+
+msgid "Fechar"
 msgstr ""

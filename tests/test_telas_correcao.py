@@ -98,8 +98,8 @@ def test_o_menu_e_o_unico_formulario_de_marcador(professor, redacao):
     assert "Novo marcador" not in html
     # A redação recebe o foco para escolher o trecho pelo teclado.
     assert 'data-folha tabindex="0"' in html
-    # Na coluna: a legenda e depois a lista.
-    assert html.index('id="titulo-legenda"') < html.index('id="marcadores"')
+    # Na coluna só a legenda se vê; a lista fica para o leitor de tela (ADR 0043).
+    assert re.search(r'<div class="sr-only">\s*<section class="mt-8" id="marcadores"', html)
 
 
 def test_menu_flutuante_tambem_na_correcao_em_pdf(entrar):
@@ -143,8 +143,8 @@ def test_marcar_pela_selecao(professor, redacao):
     assert "&lt;script&gt;x&lt;/script&gt;" in html
     assert "<script>x</script>" not in html
     assert (
-        '<mark class="marca marca--ortografia" data-comentarios="1">carro<span class="selo-c"'
-        in html
+        '<mark class="marca marca--ortografia" data-comentarios="1">carro<button type="button" '
+        'class="selo-c selo-c--botao marca--ortografia" popovertarget="marcador-1"' in html
     )
     assert "(marcador 1: Ortografia)" in html
 
@@ -192,6 +192,21 @@ def test_tipo_invalido(professor, redacao):
     )
     assert len(_mensagens(resposta)) == 1
     assert not Marcador.objects.exists()
+
+
+def test_remover_fica_no_painel_do_marcador(professor, redacao):
+    """ADR 0043: o botão de remover está no painel aberto pelo selo, e não na lista."""
+    servicos.marcar_trecho(
+        redacao.turma.professor, redacao, tipo=tipo(), inicio=2, fim=7, comentario="Ok"
+    )
+    marcador = Marcador.objects.get()
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    painel = html[html.index('id="marcador-1" class="detalhe-marcador" popover') :]
+    assert _url("excluir_marcador", redacao, marcador.pk) in painel
+    assert html.count(_url("excluir_marcador", redacao, marcador.pk)) == 1
+    lista = html[html.index('id="marcadores"') : html.index('class="detalhe-marcador"')]
+    assert "Ok" in lista
+    assert "Remover" not in lista
 
 
 def test_excluir_marcador(professor, redacao):
@@ -334,6 +349,10 @@ def test_resultado_mostra_marcadores_e_comentarios(entrar, redacao):
     _concluir(redacao)
     html = entrar(redacao.aluno).get(_url("resultado", redacao)).content.decode()
     assert '<mark class="marca marca--gramatica" data-comentarios="1">carro' in html
+    # ADR 0043: o comentário abre pelo selo, e a lista fica só para o leitor de tela.
+    assert 'popovertarget="marcador-1"' in html
+    assert 'id="marcador-1" class="detalhe-marcador" popover' in html
+    assert re.search(r'<div class="sr-only">\s*<section class="mt-8" id="marcadores"', html)
     assert "Gramática" in html
     assert "Parabéns" in html
     assert "Remover" not in html
