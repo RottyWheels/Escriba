@@ -457,6 +457,13 @@ pessoal, sem prazo.
   denúncia perto do prazo. O resto fica para a fase 2 (ADR 0042, branch
   `doc/adr-0040-monitoramento`). Só a decisão foi registrada; nada foi implementado.
 
+## 16/12/2026 — Criptografia dos PDFs (noite)
+
+- **20h36.** Para o checklist do deploy, o Edwu escolheu como proteger os PDFs em repouso: um
+  disco de bloco extra do Lightsail, que a AWS documenta como criptografado por padrão (o disco
+  do sistema não tem essa confirmação), e backup cifrado com age. A criptografia por arquivo na
+  aplicação ficou de fora por ora (ADR 0041, PR 32).
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
