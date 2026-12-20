@@ -50,3 +50,6 @@ desktop.ini
 
 # Catálogos compilados do gettext (gerados a partir do .po)
 *.mo
+
+# Build da Vercel (ambiente de teste)
+public/
