@@ -9,6 +9,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 20/12/2026 — lista de páginas legais
+
+#### Corrigido
+- Nas páginas de termos, privacidade e segurança, a lista de links (Termos, Privacidade, Segurança e
+  riscos, Denúncia e contato) aparecia com marcadores e desalinhada. Agora é uma linha de links sem
+  marcadores.
+
 ### 16/12/2026 — criptografia dos PDFs em repouso
 
 #### Adicionado
