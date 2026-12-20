@@ -585,6 +585,9 @@ msgstr ""
 msgid "Todas as turmas, inclusive arquivadas"
 msgstr ""
 
+msgid "Notas das turmas"
+msgstr ""
+
 msgid "Rascunho para revisão"
 msgstr ""
 
@@ -1013,6 +1016,9 @@ msgstr ""
 msgid "o código de entrada"
 msgstr ""
 
+msgid "Ver as notas da turma"
+msgstr ""
+
 msgid "Arquivar"
 msgstr ""
 
@@ -1184,6 +1190,24 @@ msgstr ""
 msgid "Comentário geral"
 msgstr ""
 
+msgid "Atividade"
+msgstr ""
+
+msgid "Corrigidas a partir de"
+msgstr ""
+
+msgid "Corrigidas até"
+msgstr ""
+
+msgid "Todas as atividades"
+msgstr ""
+
+msgid "Incluir turmas arquivadas"
+msgstr ""
+
+msgid "A data final não pode ser anterior à inicial."
+msgstr ""
+
 msgid "código"
 msgstr ""
 
@@ -1343,6 +1367,149 @@ msgstr ""
 msgid "Nenhum marcador."
 msgstr ""
 
+msgid "Andamento das correções"
+msgstr ""
+
+msgid "Redações aguardando correção e em correção, por turma"
+msgstr ""
+
+msgid "Aguardando"
+msgstr ""
+
+msgid "Em correção"
+msgstr ""
+
+msgid "Concluídas"
+msgstr ""
+
+msgid "Corrija os filtros acima para ver as notas."
+msgstr ""
+
+msgid "Ainda não há correções concluídas neste recorte. As notas aparecem aqui quando você concluir a primeira correção."
+msgstr ""
+
+msgid "Resumo"
+msgstr ""
+
+msgid "Correções concluídas"
+msgstr ""
+
+msgid "Média da nota final"
+msgstr ""
+
+msgid "Mediana"
+msgstr ""
+
+msgid "Maior nota"
+msgstr ""
+
+msgid "Menor nota"
+msgstr ""
+
+msgid "Média por competência"
+msgstr ""
+
+#, python-format
+msgid "Mais fraca: %(rotulo)s (média %(media)s de 200)."
+msgstr ""
+
+msgid "Média de cada competência, de 0 a 200"
+msgstr ""
+
+msgid "Competência"
+msgstr ""
+
+msgid "Média"
+msgstr ""
+
+msgid "Proporção do máximo (200)"
+msgstr ""
+
+msgid "mais fraca"
+msgstr ""
+
+msgid "Distribuição da nota final"
+msgstr ""
+
+msgid "Quantas redações caem em cada faixa de nota final"
+msgstr ""
+
+msgid "Faixa"
+msgstr ""
+
+msgid "Redações"
+msgstr ""
+
+msgid "Parte do total"
+msgstr ""
+
+#, python-format
+msgid "%(inicio)s a %(fim)s"
+msgstr ""
+
+msgid "Comparação entre turmas"
+msgstr ""
+
+msgid "Média da nota final de cada turma"
+msgstr ""
+
+msgid "Corrigidas"
+msgstr ""
+
+msgid "Proporção do máximo (1000)"
+msgstr ""
+
+msgid "A corrigir"
+msgstr ""
+
+msgid "sem correções concluídas"
+msgstr ""
+
+msgid "Evolução por atividade"
+msgstr ""
+
+msgid "Da atividade mais antiga para a mais recente, pelo prazo. A média usa só as correções concluídas."
+msgstr ""
+
+msgid "Média da nota final em cada atividade"
+msgstr ""
+
+msgid "A tendência compara a última nota com a anterior. Colunas na ordem das atividades acima."
+msgstr ""
+
+msgid "Notas finais de cada aluno por atividade"
+msgstr ""
+
+msgid "Tendência"
+msgstr ""
+
+msgid "sem nota"
+msgstr ""
+
+msgid "Subiu"
+msgstr ""
+
+msgid "Caiu"
+msgstr ""
+
+msgid "Estável"
+msgstr ""
+
+msgid "só uma nota"
+msgstr ""
+
+msgid "Filtrar"
+msgstr ""
+
+msgid "Sem nenhuma marcada, entram todas as turmas."
+msgstr ""
+
+msgid "Aplicar filtros"
+msgstr ""
+
+msgid "Limpar filtros"
+msgstr ""
+
 #, python-format
 msgid "Página %(pagina)s de %(total)s, com %(n)s área marcada"
 msgid_plural "Página %(pagina)s de %(total)s, com %(n)s áreas marcadas"
@@ -1364,9 +1531,6 @@ msgid "Para ver as páginas aqui, o navegador precisa de JavaScript. Você pode 
 msgstr ""
 
 msgid "Notas por competência"
-msgstr ""
-
-msgid "Competência"
 msgstr ""
 
 msgid "Nota"
@@ -1486,6 +1650,26 @@ msgstr ""
 msgid "Concluir correção"
 msgstr ""
 
+msgid "Acompanhe as notas de todas as turmas que você leciona. Só as correções concluídas entram nas médias."
+msgstr ""
+
+msgid "Você ainda não tem turmas."
+msgstr ""
+
+#, python-format
+msgid "Notas: %(nome)s"
+msgstr ""
+
+#, python-format
+msgid "Notas da turma %(nome)s"
+msgstr ""
+
+msgid "Voltar para a turma"
+msgstr ""
+
+msgid "Notas de todas as turmas"
+msgstr ""
+
 #, python-format
 msgid "Correção: %(tema)s"
 msgstr ""
@@ -1542,6 +1726,9 @@ msgid "Só uma correção concluída pode ser reaberta."
 msgstr ""
 
 msgid "Correção reaberta. O aluno deixa de ver o resultado até você concluir."
+msgstr ""
+
+msgid " (arquivada)"
 msgstr ""
 
 msgid "Confira os dados."
@@ -1831,9 +2018,6 @@ msgstr ""
 msgid "Toda denúncia precisa de resposta em até 15 dias (ADR 0026). As que esperam resposta vêm primeiro, da mais antiga para a mais nova; as que vencem em até 5 dias e as vencidas aparecem destacadas."
 msgstr ""
 
-msgid "Filtrar"
-msgstr ""
-
 msgid "Denúncias e pedidos recebidos"
 msgstr ""
 
@@ -1998,9 +2182,6 @@ msgstr ""
 msgid "Entrar"
 msgstr ""
 
-msgid "Redações"
-msgstr ""
-
 msgid "Como você vai enviar"
 msgstr ""
 
@@ -2033,9 +2214,6 @@ msgid "PDF"
 msgstr ""
 
 msgid "Aguardando correção"
-msgstr ""
-
-msgid "Em correção"
 msgstr ""
 
 msgid "Corrigida"
@@ -2170,9 +2348,6 @@ msgid "Nenhuma atividade encerrada."
 msgstr ""
 
 msgid "Redações enviadas, com o status de cada uma"
-msgstr ""
-
-msgid "Atividade"
 msgstr ""
 
 msgid "Último envio"
