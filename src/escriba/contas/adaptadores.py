@@ -42,7 +42,8 @@ class AdaptadorDeConta(DefaultAccountAdapter):
 class AdaptadorDeMFA(DefaultMFAAdapter):
     def can_delete_authenticator(self, authenticator: Authenticator) -> bool:
         """Professor e administrador não desligam o TOTP: o MFA é obrigatório (ADR 0017)."""
-        obrigatorio = getattr(settings, "MFA_OBRIGATORIO", True) and authenticator.user.perfil in (Perfil.PROFESSOR, Perfil.ADMINISTRADOR)
+        perfis = (Perfil.PROFESSOR, Perfil.ADMINISTRADOR)
+        obrigatorio = getattr(settings, "MFA_OBRIGATORIO", True) and authenticator.user.perfil in perfis
         if obrigatorio and authenticator.type == Authenticator.Type.TOTP:
             return False
         return super().can_delete_authenticator(authenticator)
