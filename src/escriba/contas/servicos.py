@@ -23,7 +23,7 @@ from django.utils.translation import gettext as _
 from escriba.nucleo.servicos import TipoEvento, executar_ganchos_exclusao, registrar_evento
 
 from . import mixins, politicas
-from .models import Perfil, Turma, normalizar_codigo, normalizar_matricula
+from .models import Campus, Perfil, Turma, normalizar_codigo, normalizar_matricula
 
 Usuario = get_user_model()
 logger = logging.getLogger(__name__)
@@ -452,3 +452,23 @@ def criar_administrador(email: str, nome: str, senha: str):
     EmailAddress.objects.create(user=admin, email=admin.email, verified=True, primary=True)
     registrar_evento(TipoEvento.ADMINISTRADOR_CRIADO, alvo=admin)
     return admin
+
+
+# ------------------------------------------------- atalhos só para dados de teste
+def criar_turma_de_teste(professor, nome: str) -> Turma:
+    """Turma do professor no "Campus de teste", criada se ainda não existir.
+
+    Só para o comando `popular_dev` no ambiente de teste online; a tela usa o formulário.
+    """
+    turma = Turma.objects.filter(professor=professor, nome=nome).first()
+    if turma is None:
+        campus, _criado = Campus.objects.get_or_create(nome="Campus de teste")
+        turma = Turma.objects.create(nome=nome, campus=campus, professor=professor)
+    return turma
+
+
+def aprovar_professor_de_teste(professor) -> None:
+    """Aprova o professor sem administrador e sem o email de aviso (só para dados de teste)."""
+    if professor.professor_pendente:
+        professor.professor_aprovado_em = timezone.now()
+        professor.save(update_fields=["professor_aprovado_em", "atualizado_em"])

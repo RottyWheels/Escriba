@@ -9,6 +9,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 20/12/2026 — dados de teste no ambiente online
+
+#### Adicionado
+- `popular_dev` aceita `--permitir-sem-debug`, `--aprovar-professor`, `--criar-turma` e
+  `--senha`, para popular a turma de teste da Vercel. Só para o ambiente de teste.
+
 ### 20/12/2026 — painel de notas do professor
 
 #### Adicionado
