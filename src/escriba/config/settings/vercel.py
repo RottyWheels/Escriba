@@ -8,11 +8,12 @@ conhecidas da plataforma: corpo de requisição de 4,5 MB, sem disco persistente
 from .prod import *  # noqa: F403
 from .prod import BASE_DIR, env
 
+# Sem manifest: o staticfiles.json não chega à função (os estáticos vão para a CDN).
 # Os estáticos saem do build direto para public/, que a CDN da Vercel serve em /static/.
 STATIC_ROOT = BASE_DIR / "public" / "static"
 STORAGES = {
     **STORAGES,  # noqa: F405
-    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 
 # Sem disco persistente: PDFs enviados valem só enquanto a instância vive.
