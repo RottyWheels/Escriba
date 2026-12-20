@@ -14,6 +14,7 @@
   <p class="flex flex-wrap items-center gap-4">
     {% url 'contas:turma_criar' as url_criar %}{% include "componentes/botao.html" with variante="principal" texto=_("Criar turma") href=url_criar %}
     <a href="{% url 'contas:turma_lista' %}">{% translate "Todas as turmas, inclusive arquivadas" %}</a>
+    <a href="{% url 'correcao:notas_geral' %}">{% translate "Notas das turmas" %}</a>
   </p>
 </section>
 {% include "contas/_painel_conta.html" %}

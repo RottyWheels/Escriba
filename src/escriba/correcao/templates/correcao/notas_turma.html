@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% blocktranslate with nome=turma.nome %}Notas: {{ nome }}{% endblocktranslate %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% blocktranslate with nome=turma.nome %}Notas da turma {{ nome }}{% endblocktranslate %}</h1>
+  <p class="mt-2">
+    <a href="{% url 'contas:turma_detalhe' turma.pk %}">{% translate "Voltar para a turma" %}</a> ·
+    <a href="{% url 'correcao:notas_geral' %}">{% translate "Notas de todas as turmas" %}</a>
+  </p>
+  {% include "correcao/_notas_filtro.html" %}
+  {% include "correcao/_notas_conteudo.html" with mostra_alunos=True %}
+{% endblock %}

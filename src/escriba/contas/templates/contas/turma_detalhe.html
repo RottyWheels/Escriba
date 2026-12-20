@@ -19,6 +19,8 @@
     {% endif %}
   </dl>
 
+  <p class="mt-4">{% url 'correcao:notas_turma' turma.pk as url_notas %}{% include "componentes/botao.html" with variante="secundario" texto=_("Ver as notas da turma") href=url_notas %}</p>
+
   {% if not turma.arquivada %}
     <ul class="mt-4 flex flex-wrap gap-3">
       <li>{% url 'contas:turma_editar' turma.pk as url_editar %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar") href=url_editar %}</li>

@@ -9,6 +9,17 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 20/12/2026 — painel de notas do professor
+
+#### Adicionado
+- Painel de notas do professor (ADR 0044): `/painel/notas/` para todas as turmas e
+  `/turmas/<id>/notas/` para uma. Mostra média, mediana, maior e menor nota, média por
+  competência com a mais fraca destacada, distribuição da nota final, evolução por atividade,
+  andamento das correções e, na turma, a tabela de alunos com a tendência. Filtros por
+  atividade, período e turmas. Só entram correções concluídas e só das turmas do professor.
+  Cada gráfico é uma tabela com barras em SVG, sem JavaScript. Link "Notas" no menu do
+  professor, no painel e na página da turma.
+
 ### 20/12/2026 — lista de páginas legais
 
 #### Corrigido
