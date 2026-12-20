@@ -96,26 +96,6 @@ def _travar(usuario):
     return Usuario.objects.select_for_update().get(pk=usuario.pk)
 
 
-# ------------------------------------------------- atalhos só para dados de teste
-def criar_turma_de_teste(professor, nome: str) -> Turma:
-    """Turma do professor no "Campus de teste", criada se ainda não existir.
-
-    Só para o comando `popular_dev` no ambiente de teste online; a tela usa o formulário.
-    """
-    turma = Turma.objects.filter(professor=professor, nome=nome).first()
-    if turma is None:
-        campus, _criado = Campus.objects.get_or_create(nome="Campus de teste")
-        turma = Turma.objects.create(nome=nome, campus=campus, professor=professor)
-    return turma
-
-
-def aprovar_professor_de_teste(professor) -> None:
-    """Aprova o professor sem administrador e sem o email de aviso (só para dados de teste)."""
-    if professor.professor_pendente:
-        professor.professor_aprovado_em = timezone.now()
-        professor.save(update_fields=["professor_aprovado_em", "atualizado_em"])
-
-
 # ------------------------------------------------- aprovação de professor
 @transaction.atomic
 def aprovar_professor(admin, professor) -> None:
@@ -472,3 +452,23 @@ def criar_administrador(email: str, nome: str, senha: str):
     EmailAddress.objects.create(user=admin, email=admin.email, verified=True, primary=True)
     registrar_evento(TipoEvento.ADMINISTRADOR_CRIADO, alvo=admin)
     return admin
+
+
+# ------------------------------------------------- atalhos só para dados de teste
+def criar_turma_de_teste(professor, nome: str) -> Turma:
+    """Turma do professor no "Campus de teste", criada se ainda não existir.
+
+    Só para o comando `popular_dev` no ambiente de teste online; a tela usa o formulário.
+    """
+    turma = Turma.objects.filter(professor=professor, nome=nome).first()
+    if turma is None:
+        campus, _criado = Campus.objects.get_or_create(nome="Campus de teste")
+        turma = Turma.objects.create(nome=nome, campus=campus, professor=professor)
+    return turma
+
+
+def aprovar_professor_de_teste(professor) -> None:
+    """Aprova o professor sem administrador e sem o email de aviso (só para dados de teste)."""
+    if professor.professor_pendente:
+        professor.professor_aprovado_em = timezone.now()
+        professor.save(update_fields=["professor_aprovado_em", "atualizado_em"])
