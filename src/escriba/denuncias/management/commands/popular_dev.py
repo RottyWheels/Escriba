@@ -8,6 +8,11 @@ uma em andamento e uma com o prazo já encerrado, em que há correções publica
 rascunho e redações por corrigir. Passa pelos serviços dos módulos, então as regras e a
 auditoria valem como na tela; a atividade encerrada é criada com o relógio recuado
 (ADR 0038). Pode rodar de novo: o que já existe é mantido. Só roda com DEBUG ligado.
+
+Para um ambiente de teste online (sem DEBUG), como o da Vercel, há opções extras:
+`--permitir-sem-debug` libera o comando, `--aprovar-professor` aprova um professor
+pendente, `--criar-turma NOME` cria a turma se o professor ainda não tiver essa e
+`--senha` troca a senha das contas de aluno. Nunca use em produção.
 Fica em `denuncias`, a camada acima de `correcao`, porque usa atividades e correção e
 `correcao` não importa `atividades` (ADR 0011, 0018 e 0038).
 """
@@ -254,11 +259,40 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--professor", required=True, help="email do professor")
         parser.add_argument("--turma", help="nome da turma (dispensável se houver só uma)")
+        parser.add_argument(
+            "--permitir-sem-debug",
+            action="store_true",
+            help="libera o comando fora do DEBUG (só para o ambiente de teste online)",
+        )
+        parser.add_argument(
+            "--aprovar-professor",
+            action="store_true",
+            help="aprova o professor se ele ainda estiver aguardando aprovação",
+        )
+        parser.add_argument(
+            "--criar-turma",
+            action="store_true",
+            help="cria a turma (nome em --turma) se o professor ainda não a tiver",
+        )
+        parser.add_argument("--senha", default=SENHA_DE_TESTE, help="senha das contas de aluno")
 
-    def handle(self, *args, professor, turma, **opcoes):
-        if not settings.DEBUG:
+    def handle(
+        self,
+        *args,
+        professor,
+        turma,
+        permitir_sem_debug=False,
+        aprovar_professor=False,
+        criar_turma=False,
+        senha=SENHA_DE_TESTE,
+        **opcoes,
+    ):
+        if not settings.DEBUG and not permitir_sem_debug:
             raise CommandError("popular_dev só roda no ambiente de desenvolvimento (DEBUG).")
-        professor = self._professor(professor)
+        self.senha = senha
+        professor = self._professor(professor, aprovar_professor)
+        if criar_turma:
+            turma = self._criar_turma(professor, turma)
         turma = self._turma(professor, turma)
         try:
             with transaction.atomic():
@@ -266,11 +300,19 @@ class Command(BaseCommand):
         except contas.ErroDeRegra as erro:
             raise CommandError(erro.mensagem) from erro
 
-    def _professor(self, email):
+    def _professor(self, email, aprovar=False):
         professor = get_user_model().objects.filter(email=email.strip().lower()).first()
+        if aprovar and professor is not None:
+            contas.aprovar_professor_de_teste(professor)
         if professor is None or not contas.e_professor_aprovado(professor):
             raise CommandError(f"Não há professor aprovado com o email {email}.")
         return professor
+
+    def _criar_turma(self, professor, nome):
+        if not nome:
+            raise CommandError("--criar-turma precisa do nome da turma em --turma.")
+        contas.criar_turma_de_teste(professor, nome)
+        return nome
 
     def _turma(self, professor, nome):
         turmas = contas.turmas_ativas_do_professor(professor)
@@ -316,7 +358,7 @@ class Command(BaseCommand):
         for aluno, _texto in alunos:
             if aluno is not None:
                 self.stdout.write(f"  {aluno.email}  ({aluno.nome})")
-        self.stdout.write(self.style.SUCCESS(f"Senha das contas novas: {SENHA_DE_TESTE}"))
+        self.stdout.write(self.style.SUCCESS(f"Senha das contas novas: {self.senha}"))
 
     def _enviar(self, aluno, atividade, texto):
         """A redação enviada agora; None se o aluno saiu da turma ou já tinha enviado."""
@@ -354,7 +396,7 @@ class Command(BaseCommand):
         if aluno is None:
             aluno = Usuario.objects.create_user(
                 email,
-                SENHA_DE_TESTE,
+                self.senha,
                 nome=nome,
                 matricula=f"TESTE{turma.pk:03d}{numero:02d}",
                 aceitou_termos_em=timezone.now(),

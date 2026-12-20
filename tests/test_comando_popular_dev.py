@@ -68,3 +68,22 @@ def test_pede_o_nome_quando_ha_mais_de_uma_turma(settings):
     criar_turma(professor)
     with pytest.raises(CommandError, match="--turma"):
         _popular(professor)
+
+
+def test_ambiente_de_teste_online_aprova_professor_e_cria_a_turma(settings):
+    settings.DEBUG = False
+    professor = criar_professor(aprovado=False)
+    _popular(
+        professor,
+        permitir_sem_debug=True,
+        aprovar_professor=True,
+        criar_turma=True,
+        turma="Turma de teste",
+        senha="outra-senha-de-teste-9",
+    )
+    professor.refresh_from_db()
+    turma = professor.turmas_lecionadas.get()
+    assert professor.professor_aprovado_em is not None
+    assert turma.nome == "Turma de teste"
+    assert turma.alunos.filter(turma_aprovada_em__isnull=False).count() == 6
+    assert turma.alunos.first().check_password("outra-senha-de-teste-9")
