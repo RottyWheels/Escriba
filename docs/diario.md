@@ -470,6 +470,14 @@ pessoal, sem prazo.
   do sistema não tem essa confirmação), e backup cifrado com age. A criptografia por arquivo na
   aplicação ficou de fora por ora (ADR 0041, PR 32).
 
+## 20/12/2026 — Lista de links das páginas legais
+
+- **16h20.** O Edwu notou que as páginas de termos de uso e de privacidade estavam com a lista de
+  links do topo desalinhada e com marcadores. A causa: a regra de listas do texto corrido
+  (`disc` e recuo) também valia para a navegação dentro dele. A regra foi limitada para a
+  navegação ficar sem marcadores. O aceite dos termos já é obrigatório no cadastro (campo
+  `aceita_termos` exigido), então nada mudou nisso.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
