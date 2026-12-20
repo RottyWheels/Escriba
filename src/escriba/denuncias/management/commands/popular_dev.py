@@ -29,7 +29,6 @@ from django.utils import timezone
 
 from escriba.atividades import servicos as atividades
 from escriba.contas import servicos as contas
-from escriba.contas.models import Campus, Turma
 from escriba.correcao import servicos as correcao
 from escriba.redacoes import servicos as redacoes
 
@@ -303,10 +302,8 @@ class Command(BaseCommand):
 
     def _professor(self, email, aprovar=False):
         professor = get_user_model().objects.filter(email=email.strip().lower()).first()
-        if aprovar and professor is not None and professor.professor_pendente:
-            # Atalho só para teste: sem administrador e sem o email de aviso.
-            professor.professor_aprovado_em = timezone.now()
-            professor.save(update_fields=["professor_aprovado_em", "atualizado_em"])
+        if aprovar and professor is not None:
+            contas.aprovar_professor_de_teste(professor)
         if professor is None or not contas.e_professor_aprovado(professor):
             raise CommandError(f"Não há professor aprovado com o email {email}.")
         return professor
@@ -314,9 +311,7 @@ class Command(BaseCommand):
     def _criar_turma(self, professor, nome):
         if not nome:
             raise CommandError("--criar-turma precisa do nome da turma em --turma.")
-        if not Turma.objects.filter(professor=professor, nome=nome).exists():
-            campus, _criado = Campus.objects.get_or_create(nome="Campus de teste")
-            Turma.objects.create(nome=nome, campus=campus, professor=professor)
+        contas.criar_turma_de_teste(professor, nome)
         return nome
 
     def _turma(self, professor, nome):
