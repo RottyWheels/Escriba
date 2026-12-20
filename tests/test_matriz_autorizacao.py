@@ -151,6 +151,9 @@ MATRIZ = [
     # O resultado segue o escopo da redação; para o aluno, só a correção concluída.
     ("correcao:resultado", lambda c: [c["corrigida"].pk], "get", DA_REDACAO),
     ("correcao:resultado_pdf", lambda c: [c["corrigida"].pk], "get", DA_REDACAO),
+    # painel de notas (ADR 0044): só o professor, e só das turmas dele
+    ("correcao:notas_geral", lambda c: [], "get", SO_PROFESSOR),
+    ("correcao:notas_turma", lambda c: [c["turma"].pk], "get", DA_TURMA),
     # canal de denúncia (ADR 0020): formulário público; cada um vê as próprias denúncias,
     # e o administrador trata a fila
     ("denuncias:nova", lambda c: [], "get", _matriz(200, anonimo=200)),
@@ -194,6 +197,8 @@ FORA_DO_ESCOPO = [
     ("correcao:excluir_marcador", lambda c: [c["a_corrigir"].pk, c["marcador"].pk], "professor"),
     ("correcao:resultado", lambda c: [c["redacao_de_colega"].pk], "aluno"),
     ("correcao:resultado", lambda c: [c["redacao"].pk], "aluno"),
+    ("correcao:notas_turma", lambda c: [c["turma"].pk], "outro_professor"),
+    ("correcao:notas_turma", lambda c: [999_999], "professor"),
     # denúncia de outra pessoa e denúncia que não existe
     ("denuncias:detalhe", lambda c: [c["denuncia_de_outro"].pk], "aluno"),
     ("denuncias:detalhe", lambda c: [999_999], "administrador"),

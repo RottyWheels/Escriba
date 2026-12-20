@@ -25,7 +25,7 @@ def _menu(client, usuario):
     [
         (
             criar_professor,
-            ["Turmas", "Atividades", "Redações"],
+            ["Turmas", "Atividades", "Redações", "Notas"],
             ["Painel", "Senha", "Verificação em duas etapas", "Sair"],
         ),
         (

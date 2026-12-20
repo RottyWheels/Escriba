@@ -33,6 +33,8 @@
                 <li><a href="{{ url_turmas }}"{% if request.path == url_turmas %} aria-current="page"{% endif %}>{% translate "Turmas" %}</a></li>
                 <li><a href="{{ url_atividades }}"{% if request.path == url_atividades %} aria-current="page"{% endif %}>{% translate "Atividades" %}</a></li>
                 <li><a href="{{ url_redacoes }}"{% if request.path == url_redacoes %} aria-current="page"{% endif %}>{% translate "Redações" %}</a></li>
+                {% url 'correcao:notas_geral' as url_notas %}
+                <li><a href="{{ url_notas }}"{% if request.path == url_notas %} aria-current="page"{% endif %}>{% translate "Notas" %}</a></li>
               {% elif user.perfil == "aluno" %}
                 {% url 'redacoes:minhas_atividades' as url_atividades %}{% url 'redacoes:minhas_redacoes' as url_redacoes %}
                 <li><a href="{{ url_atividades }}"{% if request.path == url_atividades %} aria-current="page"{% endif %}>{% translate "Atividades" %}</a></li>

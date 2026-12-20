@@ -68,6 +68,13 @@ def turmas_ativas_do_professor(user):
     return Turma.objects.visiveis_para(user).ativas()
 
 
+def turmas_do_professor(user):
+    """Todas as turmas do professor aprovado, arquivadas incluídas; vazio para os demais."""
+    if not politicas.e_professor_aprovado(user):
+        return Turma.objects.none()
+    return Turma.objects.visiveis_para(user)
+
+
 # -------------------------------------------------------------- sessões
 def encerrar_sessoes(usuario) -> int:
     """Apaga as sessões abertas do usuário (ADR 0017). Devolve quantas foram apagadas.

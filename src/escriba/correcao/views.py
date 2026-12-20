@@ -21,8 +21,13 @@ from escriba.contas import servicos as contas
 from escriba.contas.servicos import PoliticaMixin
 from escriba.redacoes import servicos as redacoes
 
-from . import marcacao, politicas, servicos
-from .formularios import NOMES_DAS_COMPETENCIAS, FormularioDeMarcador, FormularioDeNotas
+from . import estatisticas, marcacao, politicas, servicos
+from .formularios import (
+    NOMES_DAS_COMPETENCIAS,
+    FormularioDeFiltroDeNotas,
+    FormularioDeMarcador,
+    FormularioDeNotas,
+)
 from .models import Correcao, Marcador, MarcadorTipo
 from .servicos import ErroDeRegra
 
@@ -266,6 +271,80 @@ class ResultadoPdfView(ResultadoMixin, View):
         resposta["Cache-Control"] = "private, no-store"
         resposta["Content-Security-Policy"] = "sandbox"
         return resposta
+
+
+# ------------------------------------------------------------------ painel de notas
+class NotasMixin(PoliticaMixin):
+    """Painel de notas (ADR 0044): só o professor aprovado, sobre as turmas dele."""
+
+    politica_autorizacao = "professor aprovado (turmas dele)"
+
+    def tem_permissao(self) -> bool:
+        return redacoes.pode_ver_redacoes_recebidas(self.request.user)
+
+    def contexto_do_painel(self, turmas, *, escolhas=None, selecionadas=None) -> dict:
+        """Monta o formulário e as estatísticas. Filtro inválido mostra os erros e nenhum dado,
+        em vez de números de um recorte que o professor não pediu."""
+        user = self.request.user
+        form = FormularioDeFiltroDeNotas(
+            self.request.GET,
+            atividades=estatisticas.atividades_do_professor(user, selecionadas),
+            turmas=escolhas,
+        )
+        contexto = {"form": form, "filtrado": bool(self.request.GET), "competencias": []}
+        if not form.is_valid():
+            return {**contexto, "invalido": True}
+        dados = form.cleaned_data
+        filtro = estatisticas.Filtro(
+            turmas=selecionadas,
+            atividade=int(dados["atividade"]) if dados.get("atividade") else None,
+            de=dados.get("de"),
+            ate=dados.get("ate"),
+        )
+        return {
+            **contexto,
+            "invalido": False,
+            **estatisticas.painel(user, filtro, turmas),
+            "faixas_legenda": estatisticas.FAIXAS,
+        }
+
+
+class NotasGeralView(NotasMixin, TemplateView):
+    """Todas as turmas do professor, com a comparação entre elas."""
+
+    template_name = "correcao/notas_geral.html"
+
+    def get_context_data(self, **kwargs):
+        todas = list(contas.turmas_do_professor(self.request.user).order_by("nome", "pk"))
+        pedidas = self.request.GET.getlist("turmas")
+        incluir_arquivadas = bool(self.request.GET.get("arquivadas"))
+        visiveis = [t for t in todas if incluir_arquivadas or t.arquivada_em is None]
+        # Turma escolhida à mão aparece mesmo arquivada; sem escolha, valem as visíveis.
+        escolhidas = [t for t in todas if str(t.pk) in pedidas] or visiveis
+        contexto = self.contexto_do_painel(
+            escolhidas,
+            escolhas=[
+                (t.pk, t.nome + (_(" (arquivada)") if t.arquivada_em else "")) for t in todas
+            ],
+            selecionadas=[t.pk for t in escolhidas],
+        )
+        return {**super().get_context_data(**kwargs), **contexto, "total_de_turmas": len(todas)}
+
+
+class NotasDaTurmaView(NotasMixin, TemplateView):
+    """Uma turma: as notas, a evolução e os alunos."""
+
+    template_name = "correcao/notas_turma.html"
+
+    @cached_property
+    def turma(self):
+        return get_object_or_404(
+            contas.turmas_do_professor(self.request.user), pk=self.kwargs["pk"]
+        )
+
+    def get_context_data(self, **kwargs):
+        contexto = self.contexto_do_painel([self.turma], selecionadas=[self.turma.pk])
+        return {**super().get_context_data(**kwargs), **contexto, "turma": self.turma}
 
 
 # ------------------------------------------------------------------ apoio

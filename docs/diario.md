@@ -470,6 +470,22 @@ pessoal, sem prazo.
   do sistema não tem essa confirmação), e backup cifrado com age. A criptografia por arquivo na
   aplicação ficou de fora por ora (ADR 0041, PR 32).
 
+## 20/12/2026 — Lista de links das páginas legais
+
+- **16h20.** O Edwu notou que as páginas de termos de uso e de privacidade estavam com a lista de
+  links do topo desalinhada e com marcadores. A causa: a regra de listas do texto corrido
+  (`disc` e recuo) também valia para a navegação dentro dele. A regra foi limitada para a
+  navegação ficar sem marcadores. O aceite dos termos já é obrigatório no cadastro (campo
+  `aceita_termos` exigido), então nada mudou nisso.
+
+- **16h50.** O Edwu pediu telas de notas para o professor acompanhar a turma e todas as
+  turmas que leciona. O escopo (métricas, filtros, privacidade e gráficos) foi proposto e
+  aprovado antes do código (ADR 0044). Entrou o painel `/painel/notas/` e a tela de cada
+  turma, com as médias, a competência mais fraca, a distribuição, a evolução por atividade
+  e a tabela de alunos. Os gráficos são tabelas com barras em SVG, sem biblioteca, por causa
+  da CSP e do leitor de tela. Os testes de PostgreSQL 18 e de textos em inglês do cadastro
+  falharam no ambiente de teste da sessão (PostgreSQL 16 e sem gettext), não por esta mudança.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
