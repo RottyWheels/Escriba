@@ -22,8 +22,24 @@ MEDIA_ROOT = env.path("MEDIA_ROOT", default="/tmp/escriba-media")
 # Funções serverless: sem conexão persistente.
 DATABASES["default"]["CONN_MAX_AGE"] = 0  # noqa: F405
 
-# Email de teste: vai para o log da função, não sai para ninguém.
-MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+# Email: com EMAIL_HOST_USER definido na Vercel, envia de verdade por SMTP (padrão: Brevo,
+# plano gratuito). Sem a variável, cai no log da função e não sai para ninguém.
+if env("EMAIL_HOST_USER", default=""):
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": env("EMAIL_HOST", default="smtp-relay.brevo.com"),
+                "port": env.int("EMAIL_PORT", default=587),
+                "username": env("EMAIL_HOST_USER"),
+                "password": env("EMAIL_HOST_PASSWORD", default=""),
+                "use_tls": True,
+                "timeout": 10,
+            },
+        }
+    }
+else:
+    MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
 
 # A função não vê o STATIC_ROOT e a CDN pode não ter os arquivos: o WhiteNoise serve os
 # estáticos direto das pastas do código (src/escriba/static e o PDF.js versionado).
