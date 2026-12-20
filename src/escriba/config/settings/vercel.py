@@ -44,3 +44,8 @@ else:
 # A função não vê o STATIC_ROOT e a CDN pode não ter os arquivos: o WhiteNoise serve os
 # estáticos direto das pastas do código (src/escriba/static e o PDF.js versionado).
 WHITENOISE_USE_FINDERS = True
+
+# Teste na Vercel: 2FA (TOTP) obrigatório para professor e administrador DESLIGADO por
+# padrão, para facilitar a experimentação. Produção (Lightsail) mantém o 2FA obrigatório
+# (ADR 0017). Para religar aqui: MFA_OBRIGATORIO=true nas variáveis da Vercel.
+MFA_OBRIGATORIO = env.bool("MFA_OBRIGATORIO", default=False)

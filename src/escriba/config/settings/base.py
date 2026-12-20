@@ -116,6 +116,7 @@ PASSWORD_RESET_TIMEOUT = 3600
 # MFA por TOTP com 10 códigos de recuperação. A passkey opcional do ADR 0017 fica
 # para depois (exige HTTPS também em desenvolvimento).
 MFA_ADAPTER = "escriba.contas.adaptadores.AdaptadorDeMFA"
+MFA_OBRIGATORIO = True  # só settings/vercel.py desliga (teste)
 MFA_SUPPORTED_TYPES = ["totp", "recovery_codes"]
 MFA_RECOVERY_CODE_COUNT = 10
 MFA_TOTP_ISSUER = "Escriba"

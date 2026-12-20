@@ -3,6 +3,7 @@
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.mfa.adapter import DefaultMFAAdapter
 from allauth.mfa.models import Authenticator
+from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -41,7 +42,7 @@ class AdaptadorDeConta(DefaultAccountAdapter):
 class AdaptadorDeMFA(DefaultMFAAdapter):
     def can_delete_authenticator(self, authenticator: Authenticator) -> bool:
         """Professor e administrador não desligam o TOTP: o MFA é obrigatório (ADR 0017)."""
-        obrigatorio = authenticator.user.perfil in (Perfil.PROFESSOR, Perfil.ADMINISTRADOR)
+        obrigatorio = getattr(settings, "MFA_OBRIGATORIO", True) and authenticator.user.perfil in (Perfil.PROFESSOR, Perfil.ADMINISTRADOR)
         if obrigatorio and authenticator.type == Authenticator.Type.TOTP:
             return False
         return super().can_delete_authenticator(authenticator)

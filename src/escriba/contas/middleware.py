@@ -7,6 +7,7 @@ preciso para ativar: as telas do MFA, a reautenticação e a saída.
 
 from allauth.mfa.models import Authenticator
 from allauth.mfa.utils import is_mfa_enabled
+from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.utils.translation import gettext as _
@@ -31,6 +32,9 @@ class MFAObrigatorioMiddleware:
         return self.get_response(request)
 
     def process_view(self, request, view_func, view_args, view_kwargs):
+        # Desligável só no ambiente de teste da Vercel (settings/vercel.py).
+        if not getattr(settings, "MFA_OBRIGATORIO", True):
+            return None
         user = request.user
         if not user.is_authenticated or user.perfil not in PERFIS_COM_MFA:
             return None
