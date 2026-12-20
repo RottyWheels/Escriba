@@ -35,6 +35,10 @@ e2e = [
     "pytest-playwright>=0.10.0",
 ]
 
+# Ambiente de teste na Vercel: o pacote fica em src/, então o ponto de entrada é explícito.
+[tool.vercel]
+entrypoint = "src.escriba.config.wsgi:application"
+
 [build-system]
 requires = ["uv_build>=0.11.32,<0.14"]
 build-backend = "uv_build"
