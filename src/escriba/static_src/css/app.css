@@ -412,6 +412,14 @@
   .tabela tfoot td { border-top: 2px solid var(--color-linha); font-weight: 700; }
 
   /*
+   * Gráfico de barras do painel de notas (ADR 0044): a barra só reforça o número escrito na
+   * mesma linha da tabela. Trilho e preenchimento têm contraste de 3:1 com o fundo.
+   */
+  .grafico-celula { min-width: 8rem; width: 40%; }
+  .barra { display: block; background: var(--color-papiro-escuro); border: 1px solid var(--color-borda); border-radius: 3px; }
+  .barra__preenchimento { fill: var(--color-azul-egipcio); }
+
+  /*
    * Listagens no celular: cada linha vira um cartão, com o nome da coluna (data-rotulo)
    * antes do valor (ADR 0033). Os role="..." no HTML mantêm a tabela para o leitor de tela,
    * porque alguns navegadores tiram a semântica quando o display muda.

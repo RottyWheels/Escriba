@@ -1,0 +1,23 @@
+{% load i18n %}
+<form method="get" class="cartao mt-6" aria-labelledby="titulo-filtro">
+  <h2 id="titulo-filtro" class="titulo-3">{% translate "Filtrar" %}</h2>
+  {% if form.com_turmas %}
+    <fieldset class="campo">
+      <legend class="campo__rotulo">{{ form.turmas.label }}</legend>
+      <p class="campo__dica">{% translate "Sem nenhuma marcada, entram todas as turmas." %}</p>
+      <ul class="lista-links">
+        {% for caixa in form.turmas %}<li>{{ caixa }}</li>{% endfor %}
+      </ul>
+    </fieldset>
+    <div class="campo">{{ form.arquivadas }} <label for="{{ form.arquivadas.id_for_label }}">{{ form.arquivadas.label }}</label></div>
+  {% endif %}
+  {% include "componentes/campo.html" with campo=form.atividade %}
+  <div class="grid gap-4 sm:grid-cols-2">
+    {% include "componentes/campo.html" with campo=form.de %}
+    {% include "componentes/campo.html" with campo=form.ate %}
+  </div>
+  <p class="flex flex-wrap items-center gap-4">
+    <button type="submit" class="botao botao--principal">{% translate "Aplicar filtros" %}</button>
+    {% if filtrado %}<a href="{{ request.path }}">{% translate "Limpar filtros" %}</a>{% endif %}
+  </p>
+</form>

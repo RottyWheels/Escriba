@@ -1,0 +1,15 @@
+{% load i18n %}
+<section class="mt-8" aria-labelledby="titulo-andamento">
+  <h2 id="titulo-andamento" class="titulo-2">{% translate "Andamento das correções" %}</h2>
+  <div class="overflow-x-auto mt-3">
+  <table class="tabela">
+    <caption class="sr-only">{% translate "Redações aguardando correção e em correção, por turma" %}</caption>
+    <thead><tr><th scope="col">{% translate "Turma" %}</th><th scope="col" class="text-right">{% translate "Aguardando" %}</th><th scope="col" class="text-right">{% translate "Em correção" %}</th><th scope="col" class="text-right">{% translate "Concluídas" %}</th></tr></thead>
+    <tbody>
+      {% for t in turmas %}
+        <tr><th scope="row" class="font-normal"><a href="{% url 'correcao:notas_turma' t.id %}">{{ t.nome }}</a></th><td class="text-right">{{ t.aguardando }}</td><td class="text-right">{{ t.em_correcao }}</td><td class="text-right">{{ t.corrigidas }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
