@@ -24,3 +24,7 @@ DATABASES["default"]["CONN_MAX_AGE"] = 0  # noqa: F405
 
 # Email de teste: vai para o log da função, não sai para ninguém.
 MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+
+# A função não vê o STATIC_ROOT e a CDN pode não ter os arquivos: o WhiteNoise serve os
+# estáticos direto das pastas do código (src/escriba/static e o PDF.js versionado).
+WHITENOISE_USE_FINDERS = True
