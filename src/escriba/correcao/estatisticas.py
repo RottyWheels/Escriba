@@ -1,0 +1,297 @@
+"""Estatísticas de notas para o painel do professor (ADR 0044).
+
+Só leitura. Tudo parte de `Correcao.objects.visiveis_para(professor)`, então o
+professor só enxerga as correções das turmas de que é o professor atual (RN12), e
+só as concluídas entram nas notas: rascunho e "em correção" aparecem apenas nas
+contagens de andamento. As contas são feitas em Python sobre as linhas já
+filtradas, porque o volume de uma turma é pequeno e assim cada regra tem teste
+próprio, sem depender de agregações do banco.
+"""
+
+from collections import defaultdict
+from datetime import date, datetime, time, timedelta
+from statistics import mean, median
+
+from django.db.models import Count
+from django.utils import timezone
+
+from escriba.redacoes import servicos as redacoes
+
+from .formularios import NOMES_DAS_COMPETENCIAS
+from .models import COMPETENCIAS, Correcao
+
+NOTA_MAXIMA = 1000
+COMPETENCIA_MAXIMA = 200
+# Faixas da nota final: de 200 em 200 pontos, os inteiros 0-200, 201-400 ... 801-1000.
+FAIXAS = [(0, 200), (201, 400), (401, 600), (601, 800), (801, 1000)]
+
+_CAMPOS = [
+    "redacao__turma_id",
+    "redacao__turma__nome",
+    "redacao__turma__arquivada_em",
+    "redacao__atividade_id",
+    "redacao__atividade__tema",
+    "redacao__atividade__prazo_em",
+    "redacao__aluno_id",
+    "redacao__aluno__nome",
+    "concluida_em",
+    "nota_final",
+    *COMPETENCIAS,
+]
+
+
+class Filtro:
+    """Recorte pedido pelo professor: turmas, atividade e período de conclusão."""
+
+    def __init__(
+        self,
+        *,
+        turmas: list[int] | None = None,
+        atividade: int | None = None,
+        de: date | None = None,
+        ate: date | None = None,
+    ):
+        self.turmas = turmas
+        self.atividade = atividade
+        self.de = de
+        self.ate = ate
+
+    def aplicar_a_redacoes(self, consulta):
+        if self.turmas is not None:
+            consulta = consulta.filter(turma_id__in=self.turmas)
+        if self.atividade is not None:
+            consulta = consulta.filter(atividade_id=self.atividade)
+        return consulta
+
+    def aplicar_a_correcoes(self, consulta):
+        if self.turmas is not None:
+            consulta = consulta.filter(redacao__turma_id__in=self.turmas)
+        if self.atividade is not None:
+            consulta = consulta.filter(redacao__atividade_id=self.atividade)
+        fuso = timezone.get_current_timezone()
+        if self.de is not None:
+            consulta = consulta.filter(
+                concluida_em__gte=timezone.make_aware(datetime.combine(self.de, time.min), fuso)
+            )
+        if self.ate is not None:
+            # Até o fim do dia escolhido.
+            consulta = consulta.filter(
+                concluida_em__lt=timezone.make_aware(
+                    datetime.combine(self.ate + timedelta(days=1), time.min), fuso
+                )
+            )
+        return consulta
+
+
+# ------------------------------------------------------------------ leitura
+def linhas(professor, filtro: Filtro) -> list[dict]:
+    """Correções concluídas que o professor vê, já no recorte, como dicionários simples."""
+    consulta = Correcao.objects.visiveis_para(professor).filter(concluida_em__isnull=False)
+    consulta = filtro.aplicar_a_correcoes(consulta)
+    resultado = []
+    for linha in consulta.values(*_CAMPOS).order_by("concluida_em", "pk"):
+        resultado.append(
+            {
+                "turma_id": linha["redacao__turma_id"],
+                "turma": linha["redacao__turma__nome"],
+                "arquivada": linha["redacao__turma__arquivada_em"] is not None,
+                "atividade_id": linha["redacao__atividade_id"],
+                "tema": linha["redacao__atividade__tema"],
+                "prazo_em": linha["redacao__atividade__prazo_em"],
+                "aluno_id": linha["redacao__aluno_id"],
+                "aluno": linha["redacao__aluno__nome"],
+                "concluida_em": linha["concluida_em"],
+                "final": linha["nota_final"],
+                "competencias": [linha[campo] for campo in COMPETENCIAS],
+            }
+        )
+    return resultado
+
+
+def atividades_do_professor(professor, turmas: list[int] | None = None) -> list[tuple[int, str]]:
+    """Atividades com redação nas turmas do professor, para o filtro (mais recente antes)."""
+    consulta = redacoes.redacoes_visiveis_para(professor)
+    if turmas is not None:
+        consulta = consulta.filter(turma_id__in=turmas)
+    vistas = consulta.values_list("atividade_id", "atividade__tema", "atividade__prazo_em")
+    unicas = {id_: (tema, prazo) for id_, tema, prazo in vistas}
+    ordem = sorted(unicas.items(), key=lambda item: (item[1][1], item[0]), reverse=True)
+    return [(id_, tema) for id_, (tema, _prazo) in ordem]
+
+
+def andamento(professor, filtro: Filtro) -> dict:
+    """Contagem de redações por situação, por turma e por atividade. Não depende do período:
+    o que ainda não foi concluído não tem data de conclusão."""
+    consulta = filtro.aplicar_a_redacoes(redacoes.redacoes_visiveis_para(professor))
+    por_turma: dict[int, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    por_atividade: dict[int, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    for item in consulta.values("turma_id", "atividade_id", "status").annotate(n=Count("pk")):
+        por_turma[item["turma_id"]][item["status"]] += item["n"]
+        por_atividade[item["atividade_id"]][item["status"]] += item["n"]
+    return {"turmas": por_turma, "atividades": por_atividade}
+
+
+# ------------------------------------------------------------------- contas
+def _arredondar(valor: float) -> float:
+    return round(valor + 1e-9, 1)
+
+
+def resumo(notas: list[int]) -> dict | None:
+    """Média, mediana, maior e menor da lista; `None` sem notas."""
+    if not notas:
+        return None
+    return {
+        "quantidade": len(notas),
+        "media": _arredondar(mean(notas)),
+        "mediana": _arredondar(median(notas)),
+        "maior": max(notas),
+        "menor": min(notas),
+    }
+
+
+def medias_por_competencia(itens: list[dict]) -> list[dict]:
+    """Média de cada competência, com o rótulo e a mais fraca marcada."""
+    if not itens:
+        return []
+    medias = [
+        _arredondar(mean(item["competencias"][i] for item in itens))
+        for i in range(len(COMPETENCIAS))
+    ]
+    # Com todas iguais não há "mais fraca" a destacar.
+    menor = min(medias) if len(set(medias)) > 1 else None
+    return [
+        {
+            "rotulo": rotulo,
+            "numero": i + 1,
+            "media": media,
+            "percentual": _percentual(media, COMPETENCIA_MAXIMA),
+            "mais_fraca": media == menor,
+        }
+        for i, (rotulo, media) in enumerate(zip(NOMES_DAS_COMPETENCIAS, medias, strict=True))
+    ]
+
+
+def distribuicao(notas: list[int]) -> list[dict]:
+    """Quantas notas finais caem em cada faixa de 200 pontos."""
+    total = len(notas)
+    resultado = []
+    for inicio, fim in FAIXAS:
+        quantidade = sum(inicio <= nota <= fim for nota in notas)
+        resultado.append(
+            {
+                "inicio": inicio,
+                "fim": fim,
+                "quantidade": quantidade,
+                "percentual": _percentual(quantidade, total) if total else 0,
+            }
+        )
+    return resultado
+
+
+def _percentual(valor: float, maximo: float) -> float:
+    return round(100 * valor / maximo, 1) if maximo else 0
+
+
+def por_atividade(itens: list[dict], situacao: dict) -> list[dict]:
+    """Uma linha por atividade, da mais antiga para a mais nova (evolução da turma)."""
+    grupos: dict[int, list[dict]] = defaultdict(list)
+    for item in itens:
+        grupos[item["atividade_id"]].append(item)
+    resultado = []
+    for atividade_id, grupo in grupos.items():
+        notas = [item["final"] for item in grupo]
+        contagem = situacao.get(atividade_id, {})
+        resultado.append(
+            {
+                "id": atividade_id,
+                "tema": grupo[0]["tema"],
+                "prazo_em": grupo[0]["prazo_em"],
+                "corrigidas": len(notas),
+                "media": _arredondar(mean(notas)),
+                "percentual": _percentual(mean(notas), NOTA_MAXIMA),
+                "aguardando": contagem.get("aguardando", 0),
+                "em_correcao": contagem.get("em_correcao", 0),
+            }
+        )
+    resultado.sort(key=lambda linha: (linha["prazo_em"], linha["id"]))
+    return resultado
+
+
+def tendencia(notas: list[int]) -> str | None:
+    """Compara a última nota com a anterior: subiu, caiu ou estável. Nula com menos de duas."""
+    if len(notas) < 2:
+        return None
+    anterior, ultima = notas[-2], notas[-1]
+    if ultima > anterior:
+        return "subiu"
+    if ultima < anterior:
+        return "caiu"
+    return "estavel"
+
+
+def por_aluno(itens: list[dict], atividades: list[dict]) -> list[dict]:
+    """Uma linha por aluno, com a nota em cada atividade (na ordem das colunas)."""
+    ordem = [atividade["id"] for atividade in atividades]
+    por_pessoa: dict[int, dict] = {}
+    for item in itens:
+        pessoa = por_pessoa.setdefault(
+            item["aluno_id"], {"id": item["aluno_id"], "nome": item["aluno"], "notas": {}}
+        )
+        pessoa["notas"][item["atividade_id"]] = item["final"]
+    resultado = []
+    for pessoa in por_pessoa.values():
+        na_ordem = [pessoa["notas"][id_] for id_ in ordem if id_ in pessoa["notas"]]
+        resultado.append(
+            {
+                "id": pessoa["id"],
+                "nome": pessoa["nome"],
+                "colunas": [pessoa["notas"].get(id_) for id_ in ordem],
+                "quantidade": len(na_ordem),
+                "media": _arredondar(mean(na_ordem)),
+                "ultima": na_ordem[-1],
+                "tendencia": tendencia(na_ordem),
+            }
+        )
+    resultado.sort(key=lambda linha: (linha["nome"].casefold(), linha["id"]))
+    return resultado
+
+
+def por_turma(turmas, itens: list[dict], situacao: dict) -> list[dict]:
+    """Uma linha por turma do professor, mesmo sem correção concluída."""
+    grupos: dict[int, list[int]] = defaultdict(list)
+    for item in itens:
+        grupos[item["turma_id"]].append(item["final"])
+    resultado = []
+    for turma in turmas:
+        notas = grupos.get(turma.pk, [])
+        contagem = situacao.get(turma.pk, {})
+        resultado.append(
+            {
+                "id": turma.pk,
+                "nome": turma.nome,
+                "arquivada": turma.arquivada_em is not None,
+                "corrigidas": len(notas),
+                "media": _arredondar(mean(notas)) if notas else None,
+                "percentual": _percentual(mean(notas), NOTA_MAXIMA) if notas else 0,
+                "aguardando": contagem.get("aguardando", 0),
+                "em_correcao": contagem.get("em_correcao", 0),
+            }
+        )
+    return resultado
+
+
+def painel(professor, filtro: Filtro, turmas) -> dict:
+    """Tudo o que as telas mostram, para as turmas já escolhidas em `filtro`."""
+    itens = linhas(professor, filtro)
+    situacao = andamento(professor, filtro)
+    notas = [item["final"] for item in itens]
+    atividades = por_atividade(itens, situacao["atividades"])
+    return {
+        "resumo": resumo(notas),
+        "competencias": medias_por_competencia(itens),
+        "distribuicao": distribuicao(notas),
+        "atividades": atividades,
+        "alunos": por_aluno(itens, atividades),
+        "turmas": por_turma(turmas, itens, situacao["turmas"]),
+        "sem_dados": not itens,
+    }

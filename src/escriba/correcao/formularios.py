@@ -146,3 +146,47 @@ class FormularioDeNotas(forms.Form):
             ]
             grupos.append({"campo": campo, "sem_nota": opcoes[0], "opcoes": opcoes[1:]})
         return grupos
+
+
+class FormularioDeFiltroDeNotas(forms.Form):
+    """Filtros do painel de notas (ADR 0044). Vai por GET, então a URL guarda o recorte.
+
+    As opções de atividade e de turma vêm só do que o professor já vê; um id de fora
+    delas é recusado como qualquer outra escolha inválida."""
+
+    atividade = forms.ChoiceField(label=_("Atividade"), required=False)
+    de = forms.DateField(
+        label=_("Corrigidas a partir de"),
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
+    ate = forms.DateField(
+        label=_("Corrigidas até"),
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
+
+    def __init__(self, *args, atividades, turmas=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["atividade"].choices = [
+            ("", _("Todas as atividades")),
+            *[(str(id_), tema) for id_, tema in atividades],
+        ]
+        self.com_turmas = turmas is not None
+        if self.com_turmas:
+            self.fields["turmas"] = forms.MultipleChoiceField(
+                label=_("Turmas"),
+                required=False,
+                choices=[(str(id_), nome) for id_, nome in turmas],
+                widget=forms.CheckboxSelectMultiple,
+            )
+            self.fields["arquivadas"] = forms.BooleanField(
+                label=_("Incluir turmas arquivadas"), required=False
+            )
+            self.order_fields(["turmas", "arquivadas", "atividade", "de", "ate"])
+
+    def clean(self):
+        dados = super().clean()
+        if dados.get("de") and dados.get("ate") and dados["de"] > dados["ate"]:
+            self.add_error("ate", _("A data final não pode ser anterior à inicial."))
+        return dados

@@ -478,6 +478,14 @@ pessoal, sem prazo.
   navegação ficar sem marcadores. O aceite dos termos já é obrigatório no cadastro (campo
   `aceita_termos` exigido), então nada mudou nisso.
 
+- **16h50.** O Edwu pediu telas de notas para o professor acompanhar a turma e todas as
+  turmas que leciona. O escopo (métricas, filtros, privacidade e gráficos) foi proposto e
+  aprovado antes do código (ADR 0044). Entrou o painel `/painel/notas/` e a tela de cada
+  turma, com as médias, a competência mais fraca, a distribuição, a evolução por atividade
+  e a tabela de alunos. Os gráficos são tabelas com barras em SVG, sem biblioteca, por causa
+  da CSP e do leitor de tela. Os testes de PostgreSQL 18 e de textos em inglês do cadastro
+  falharam no ambiente de teste da sessão (PostgreSQL 16 e sem gettext), não por esta mudança.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

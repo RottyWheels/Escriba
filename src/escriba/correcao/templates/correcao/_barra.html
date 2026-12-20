@@ -1,0 +1,5 @@
+{% load l10n %}{% comment %}
+Barra de um gráfico: só reforça o número que está escrito na mesma linha da tabela, então
+fica fora da leitura de tela. O tamanho é atributo SVG (a CSP bloqueia style inline).
+Uso: {% include "correcao/_barra.html" with percentual=62.5 %}
+{% endcomment %}<svg class="barra" width="100%" height="14" aria-hidden="true" focusable="false"><rect class="barra__preenchimento" width="{{ percentual|unlocalize }}%" height="14"></rect></svg>

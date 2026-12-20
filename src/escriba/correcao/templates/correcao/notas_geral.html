@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Notas das turmas" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Notas das turmas" %}</h1>
+  <p class="mt-2 max-w-prose">{% translate "Acompanhe as notas de todas as turmas que você leciona. Só as correções concluídas entram nas médias." %}</p>
+  {% if not total_de_turmas %}
+    <div class="mt-6">{% include "componentes/aviso.html" with tipo="info" texto=_("Você ainda não tem turmas.") %}</div>
+  {% else %}
+    {% include "correcao/_notas_filtro.html" %}
+    {% include "correcao/_notas_conteudo.html" %}
+    {% if not invalido and not sem_dados %}{% include "correcao/_notas_andamento.html" %}{% endif %}
+  {% endif %}
+{% endblock %}
