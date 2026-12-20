@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["gru1"],
   "buildCommand": "sh scripts/vercel-build.sh",
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
 }
