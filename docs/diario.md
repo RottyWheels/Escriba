@@ -493,6 +493,15 @@ painel do professor (ADR 0044): tabelas com barras SVG, sem JavaScript. O aluno 
 próprias correções concluídas, sem comparação com a turma. Registrado no ADR 0045 como
 proposta, a confirmar pelo Edwu.
 
+## 21/12/2026 — Tabelas quebrando no meio da palavra
+
+O Edwu mandou o print de "Sua evolução" com colunas quebrando letra por letra ("Médi/a",
+"200/,0"). A causa era `overflow-wrap: anywhere` nas células das tabelas, que deixa a coluna
+encolher até um caractere. Troquei por `break-word`, dei largura mínima à primeira coluna e
+usei `whitespace-nowrap` do Tailwind na coluna de variação (uma classe própria só para isso
+foi revista e retirada, porque o sistema usa utilitários para uma propriedade só). Na revisão
+das classes, a única outra fora do padrão era `redacao-trecho`, sem estilo no CSS, que saiu.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

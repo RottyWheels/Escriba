@@ -400,12 +400,14 @@
     text-align: left;
   }
   .tabela th,
-  .tabela td { padding: 12px 16px; vertical-align: middle; overflow-wrap: anywhere; }
+  .tabela td { padding: 12px 16px; vertical-align: middle; overflow-wrap: break-word; }
   .tabela thead th {
     font: 600 14px/20px var(--font-ui);
     color: var(--color-tinta-suave);
     border-bottom: 2px solid var(--color-linha);
   }
+  /* Largura mínima do rótulo da linha, para não ficar em uma coluna estreita demais. */
+  .tabela tbody th[scope="row"] { min-width: 10rem; }
   .tabela tbody tr + tr td,
   .tabela tbody tr + tr th { border-top: 1px solid var(--color-linha); }
   .tabela tfoot th,
@@ -415,7 +417,7 @@
    * Gráfico de barras do painel de notas (ADR 0044): a barra só reforça o número escrito na
    * mesma linha da tabela. Trilho e preenchimento têm contraste de 3:1 com o fundo.
    */
-  .grafico-celula { min-width: 8rem; width: 40%; }
+  .grafico-celula { min-width: 6rem; width: 30%; }
   .barra { display: block; background: var(--color-papiro-escuro); border: 1px solid var(--color-borda); border-radius: 3px; }
   .barra__preenchimento { fill: var(--color-azul-egipcio); }
 
