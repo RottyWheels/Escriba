@@ -32,14 +32,14 @@
       <div class="overflow-x-auto mt-3">
       <table class="tabela">
         <caption class="sr-only">{% translate "Nota final de cada redação corrigida, de 0 a 1000" %}</caption>
-        <thead><tr><th scope="col">{% translate "Atividade" %}</th><th scope="col" class="text-right">{% translate "Nota" %}</th><th scope="col">{% translate "Proporção do máximo (1000)" %}</th><th scope="col" class="nao-quebra">{% translate "Variação" %}</th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Atividade" %}</th><th scope="col" class="text-right">{% translate "Nota" %}</th><th scope="col">{% translate "Proporção do máximo (1000)" %}</th><th scope="col" class="whitespace-nowrap">{% translate "Variação" %}</th></tr></thead>
         <tbody>
           {% for r in redacoes %}
             <tr>
               <th scope="row" class="font-normal"><a href="{% url 'correcao:resultado' r.redacao_id %}">{{ r.tema }}</a><br><span class="pequeno text-tinta-suave">{{ r.prazo_em|date:"d/m/Y" }}</span></th>
               <td class="text-right font-semibold">{{ r.final }}</td>
               <td class="grafico-celula">{% include "correcao/_barra.html" with percentual=r.percentual %}</td>
-              <td class="nao-quebra">{% if r.sinal == "subiu" %}<span aria-hidden="true">▲</span> {% blocktranslate with n=r.variacao %}Subiu {{ n }}{% endblocktranslate %}{% elif r.sinal == "caiu" %}<span aria-hidden="true">▼</span> {% blocktranslate with n=r.variacao|cut:"-" %}Caiu {{ n }}{% endblocktranslate %}{% elif r.sinal == "estavel" %}<span aria-hidden="true">■</span> {% translate "Estável" %}{% else %}<span class="pequeno text-tinta-suave">{% translate "primeira" %}</span>{% endif %}</td>
+              <td class="whitespace-nowrap">{% if r.sinal == "subiu" %}<span aria-hidden="true">▲</span> {% blocktranslate with n=r.variacao %}Subiu {{ n }}{% endblocktranslate %}{% elif r.sinal == "caiu" %}<span aria-hidden="true">▼</span> {% blocktranslate with n=r.variacao|cut:"-" %}Caiu {{ n }}{% endblocktranslate %}{% elif r.sinal == "estavel" %}<span aria-hidden="true">■</span> {% translate "Estável" %}{% else %}<span class="pequeno text-tinta-suave">{% translate "primeira" %}</span>{% endif %}</td>
             </tr>
           {% endfor %}
         </tbody>
@@ -55,7 +55,7 @@
       <div class="overflow-x-auto mt-3">
       <table class="tabela">
         <caption class="sr-only">{% translate "Média de cada competência, de 0 a 200, e quanto mudou da primeira à última correção" %}</caption>
-        <thead><tr><th scope="col">{% translate "Competência" %}</th><th scope="col" class="text-right">{% translate "Média" %}</th><th scope="col">{% translate "Proporção do máximo (200)" %}</th><th scope="col" class="text-right">{% translate "Primeira" %}</th><th scope="col" class="text-right">{% translate "Última" %}</th><th scope="col" class="nao-quebra">{% translate "Variação" %}</th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Competência" %}</th><th scope="col" class="text-right">{% translate "Média" %}</th><th scope="col">{% translate "Proporção do máximo (200)" %}</th><th scope="col" class="text-right">{% translate "Primeira" %}</th><th scope="col" class="text-right">{% translate "Última" %}</th><th scope="col" class="whitespace-nowrap">{% translate "Variação" %}</th></tr></thead>
         <tbody>
           {% for c in competencias %}
             <tr>
@@ -64,7 +64,7 @@
               <td class="grafico-celula">{% include "correcao/_barra.html" with percentual=c.percentual %}</td>
               <td class="text-right">{{ c.primeira }}</td>
               <td class="text-right">{{ c.ultima }}</td>
-              <td class="nao-quebra">{% if c.sinal == "subiu" %}<span aria-hidden="true">▲</span> {% blocktranslate with n=c.variacao %}Subiu {{ n }}{% endblocktranslate %}{% elif c.sinal == "caiu" %}<span aria-hidden="true">▼</span> {% blocktranslate with n=c.variacao|cut:"-" %}Caiu {{ n }}{% endblocktranslate %}{% elif c.sinal == "estavel" %}<span aria-hidden="true">■</span> {% translate "Estável" %}{% else %}<span class="pequeno text-tinta-suave">—</span>{% endif %}</td>
+              <td class="whitespace-nowrap">{% if c.sinal == "subiu" %}<span aria-hidden="true">▲</span> {% blocktranslate with n=c.variacao %}Subiu {{ n }}{% endblocktranslate %}{% elif c.sinal == "caiu" %}<span aria-hidden="true">▼</span> {% blocktranslate with n=c.variacao|cut:"-" %}Caiu {{ n }}{% endblocktranslate %}{% elif c.sinal == "estavel" %}<span aria-hidden="true">■</span> {% translate "Estável" %}{% else %}<span class="pequeno text-tinta-suave">—</span>{% endif %}</td>
             </tr>
           {% endfor %}
         </tbody>

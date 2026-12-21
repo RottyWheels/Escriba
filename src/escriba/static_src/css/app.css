@@ -406,10 +406,7 @@
     color: var(--color-tinta-suave);
     border-bottom: 2px solid var(--color-linha);
   }
-  /* Números e rótulos curtos não quebram no meio (com overflow-wrap: anywhere a coluna encolhia até 1 caractere). */
-  .tabela th.text-right,
-  .tabela td.text-right,
-  .tabela .nao-quebra { white-space: nowrap; overflow-wrap: normal; }
+  /* Largura mínima do rótulo da linha, para não ficar em uma coluna estreita demais. */
   .tabela tbody th[scope="row"] { min-width: 10rem; }
   .tabela tbody tr + tr td,
   .tabela tbody tr + tr th { border-top: 1px solid var(--color-linha); }
