@@ -9,6 +9,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 21/12/2026 — tabelas sem quebra no meio da palavra
+
+#### Corrigido
+- Nas tabelas, números e rótulos (Média, Primeira, Última, Variação, 200,0) quebravam letra
+  por letra, como em "Sua evolução". As células passam a usar `overflow-wrap: break-word`, a
+  primeira coluna tem largura mínima e a coluna de variação não quebra.
+- Removida a classe `redacao-trecho`, que não existia no CSS.
+
 ### 21/12/2026 — painel de evolução do aluno
 
 #### Adicionado
