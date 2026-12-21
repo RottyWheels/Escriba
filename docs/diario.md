@@ -512,11 +512,24 @@ etiquetas com borda, fio azul sob o cabeçalho e grão de papel no fundo. Nenhum
 marcação mudou. Conferi o contraste das etiquetas e olhei as telas do aluno no navegador.
 Registrado no ADR 0046.
 
+## 21/12/2026 — Avisos no site (sininho)
+
+- **13h05.** O Edwu pediu um sistema de notificações. Propus os eventos e três formatos; ele
+  escolheu **só dentro do site**, sem email, para não depender de domínio próprio nem decidir
+  agora o email de menores.
+- **13h40.** Implementado no `nucleo` (tabela `nucleo_aviso`, sem chave estrangeira, como na
+  auditoria) e chamado pelos serviços de contas, redações, correção e atividades. Aluno,
+  professor e administrador recebem avisos dos eventos que mudam o trabalho deles; o aviso de
+  redação nova não cita o aluno. O prazo encerrado vem de um comando por hora, que não repete
+  aviso. Lidos saem em 30 dias e os demais em 90, e os avisos entram no pacote de dados.
+  Registrado no ADR 0047, com os eventos e prazos pendentes de revisão do Edwu.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
   foram revistos no ADR 0030); passkey, revisão dos textos de termos, privacidade e riscos;
-  agendamento diário de `excluir_denuncias_vencidas` e `expurgar_auditoria` no deploy.
+  agendamento diário de `excluir_denuncias_vencidas`, `expurgar_auditoria` e
+  `expurgar_avisos`, e de hora em hora de `avisar_prazos`, no deploy.
 - No deploy: rotação dos logs do servidor em 6 meses e descarte de backups e snapshots em 30
   dias, como promete a política de privacidade (ADR 0037).
 - Verificação manual com o NVDA antes de deploys que mudem as telas de marcação (ADR 0016).

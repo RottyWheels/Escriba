@@ -10,17 +10,27 @@ from datetime import datetime, timedelta
 from django.db import connection, models, transaction
 from django.utils import timezone
 
-from .models import EventoAuditoria, TipoEvento
+from .models import Aviso, EventoAuditoria, TipoAviso, TipoEvento
 
 __all__ = [
+    "PRAZO_AVISO_LIDO",
+    "PRAZO_AVISO_QUALQUER",
     "PRAZO_MINIMO_AUDITORIA",
     "TIPOS_DE_ACESSO",
+    "TipoAviso",
     "TipoEvento",
     "anos_antes",
+    "avisar",
+    "avisos_do_usuario",
+    "contar_avisos_novos",
+    "dados_dos_avisos",
     "eventos_sobre",
     "executar_ganchos_exclusao",
     "expurgar_auditoria",
     "expurgar_auditoria_vencida",
+    "expurgar_avisos",
+    "marcar_aviso_lido",
+    "marcar_avisos_lidos",
     "registrar_evento",
     "registrar_gancho_exclusao",
 ]
@@ -161,3 +171,95 @@ def expurgar_auditoria_vencida(*, agora: datetime | None = None, simular: bool =
         simular=simular,
     )
     return acesso + demais
+
+
+# ------------------------------------------------------------------- avisos
+# Prazos de guarda dos avisos (ADR 0047): lidos saem em 30 dias, os demais em 90.
+PRAZO_AVISO_LIDO = timedelta(days=30)
+PRAZO_AVISO_QUALQUER = timedelta(days=90)
+LIMITE_DE_AVISOS_NA_LISTA = 100
+
+
+def avisar(
+    usuarios: Iterable[models.Model | int],
+    tipo: TipoAviso,
+    texto: str,
+    *,
+    url: str = "",
+    chave: str = "",
+) -> None:
+    """Cria um aviso para cada pessoa de `usuarios` (ADR 0047).
+
+    `url` é um caminho do próprio site (começa com uma barra). Com `chave`, a pessoa
+    recebe o aviso uma vez só: repetir a chamada não duplica.
+    """
+    if url and (not url.startswith("/") or url.startswith("//")):
+        raise ValueError("O endereço do aviso é um caminho do próprio site.")
+    ids = {_id(usuario) for usuario in usuarios}
+    Aviso.objects.bulk_create(
+        [
+            Aviso(
+                usuario_id=usuario_id,
+                tipo=TipoAviso(tipo),
+                texto=texto[:200],
+                url=url,
+                chave=chave,
+            )
+            for usuario_id in sorted(ids)
+        ],
+        ignore_conflicts=True,
+    )
+
+
+def avisos_do_usuario(usuario: models.Model | int) -> list[Aviso]:
+    """Os avisos mais novos da pessoa, do mais novo para o mais antigo."""
+    consulta = Aviso.objects.filter(usuario_id=_id(usuario))
+    return list(consulta[:LIMITE_DE_AVISOS_NA_LISTA])
+
+
+def contar_avisos_novos(usuario: models.Model | int) -> int:
+    return Aviso.objects.filter(usuario_id=_id(usuario), lido_em__isnull=True).count()
+
+
+def marcar_aviso_lido(usuario: models.Model | int, aviso_id: int) -> bool:
+    """Marca um aviso da própria pessoa como lido. Devolve False se não é dela."""
+    marcados = Aviso.objects.filter(
+        usuario_id=_id(usuario), pk=aviso_id, lido_em__isnull=True
+    ).update(lido_em=timezone.now())
+    return bool(marcados) or Aviso.objects.filter(usuario_id=_id(usuario), pk=aviso_id).exists()
+
+
+def marcar_avisos_lidos(usuario: models.Model | int) -> int:
+    return Aviso.objects.filter(usuario_id=_id(usuario), lido_em__isnull=True).update(
+        lido_em=timezone.now()
+    )
+
+
+def dados_dos_avisos(usuario_id: int) -> list[dict]:
+    """Os avisos guardados da pessoa, para o pedido de acesso aos dados (LGPD)."""
+    return [
+        {
+            "texto": aviso.texto,
+            "criado_em": aviso.criado_em.isoformat(),
+            "lido_em": aviso.lido_em.isoformat() if aviso.lido_em else None,
+        }
+        for aviso in Aviso.objects.filter(usuario_id=usuario_id).order_by("criado_em", "id")
+    ]
+
+
+def expurgar_avisos(*, agora: datetime | None = None, simular: bool = False) -> int:
+    """Apaga os avisos lidos há mais de 30 dias e os demais com mais de 90."""
+    agora = agora or timezone.now()
+    vencidos = Aviso.objects.filter(
+        models.Q(lido_em__lt=agora - PRAZO_AVISO_LIDO)
+        | models.Q(criado_em__lt=agora - PRAZO_AVISO_QUALQUER)
+    )
+    if simular:
+        return vencidos.count()
+    return vencidos.delete()[0]
+
+
+@registrar_gancho_exclusao
+def _apagar_avisos_da_conta(usuario_id: int) -> None:
+    """Gancho de exclusão (ADR 0018): os avisos saem junto com a conta."""
+    Aviso.objects.filter(usuario_id=usuario_id).delete()

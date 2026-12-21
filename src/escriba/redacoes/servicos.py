@@ -22,13 +22,14 @@ import uuid
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from escriba.atividades import servicos as atividades
 from escriba.contas import servicos as contas
 from escriba.contas.servicos import ErroDeRegra
-from escriba.nucleo.servicos import TipoEvento, registrar_evento
+from escriba.nucleo.servicos import TipoAviso, TipoEvento, avisar, registrar_evento
 
 from . import pdf, politicas
 from .models import TAMANHO_MAXIMO_TEXTO, Formato, Redacao, Status
@@ -167,7 +168,7 @@ def _gravar(aluno, atividade_id: int, conteudo: dict) -> Redacao:
     if redacao is None:
         try:
             with transaction.atomic():
-                return Redacao.objects.create(
+                nova = Redacao.objects.create(
                     aluno=aluno,
                     atividade_id=atividade_id,
                     turma_id=contas.turma_aprovada_id(aluno),
@@ -175,6 +176,8 @@ def _gravar(aluno, atividade_id: int, conteudo: dict) -> Redacao:
                     enviado_em=agora,
                     **conteudo,
                 )
+                _avisar_redacao_nova(nova, atividade)
+                return nova
         except IntegrityError:
             # Outro envio do mesmo aluno criou a linha primeiro: vira edição.
             redacao = _travar(aluno, atividade_id)
@@ -191,6 +194,19 @@ def _gravar(aluno, atividade_id: int, conteudo: dict) -> Redacao:
     if pdf_antigo != redacao.pdf_nome:
         _apagar_depois_do_commit(pdf_antigo)
     return redacao
+
+
+def _avisar_redacao_nova(redacao: Redacao, atividade) -> None:
+    """Avisa o professor da turma do primeiro envio (ADR 0047). Sem o nome do aluno."""
+    professor_id = contas.professor_da_turma_id(redacao.turma_id)
+    if professor_id is None:
+        return
+    avisar(
+        [professor_id],
+        TipoAviso.REDACAO_ENVIADA,
+        _("Redação nova na atividade “%(tema)s”.") % {"tema": atividade.tema[:100]},
+        url=reverse("redacoes:detalhe", args=[redacao.pk]),
+    )
 
 
 def _travar(aluno, atividade_id: int) -> Redacao | None:

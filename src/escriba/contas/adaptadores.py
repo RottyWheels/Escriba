@@ -6,7 +6,7 @@ from allauth.mfa.models import Authenticator
 from django.urls import reverse
 from django.utils import timezone
 
-from . import politicas
+from . import politicas, servicos
 from .models import Perfil
 from .servicos import VERSAO_TERMOS
 
@@ -35,6 +35,8 @@ class AdaptadorDeConta(DefaultAccountAdapter):
         user.versao_termos = VERSAO_TERMOS
         if commit:
             user.save()
+            if user.perfil == Perfil.PROFESSOR:
+                servicos.avisar_professor_pendente(user)
         return user
 
 

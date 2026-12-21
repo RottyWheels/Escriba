@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Avisos" %}{% endblock %}
+
+{% block conteudo %}
+  <div class="pagina-topo">
+    <h1 class="titulo-1">{% translate "Avisos" %}</h1>
+    {% if avisos_novos %}
+      <form method="post" action="{% url 'nucleo:avisos_lidos' %}">
+        {% csrf_token %}
+        <button type="submit" class="botao botao--secundario">{% translate "Marcar todos como lidos" %}</button>
+      </form>
+    {% endif %}
+  </div>
+  {% if avisos %}
+    <ul class="mt-6 grid gap-3">
+      {% for aviso in avisos %}
+        <li class="cartao cartao--compacto">
+          <p>
+            {% if not aviso.lido_em %}<span class="etiqueta etiqueta--enviada">{% translate "Novo" %}</span>{% endif %}
+            {% if aviso.url %}<a class="font-semibold" href="{{ aviso.url }}">{{ aviso.texto }}</a>{% else %}<span class="font-semibold">{{ aviso.texto }}</span>{% endif %}
+          </p>
+          <p class="pequeno text-tinta-suave">{{ aviso.criado_em|date:"d/m/Y H:i" }}</p>
+          {% if not aviso.lido_em %}
+            <form method="post" action="{% url 'nucleo:aviso_lido' aviso.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="botao botao--secundario">{% translate "Marcar como lido" %}</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="pequeno mt-6 text-tinta-suave">{% translate "Os avisos lidos somem em 30 dias e os demais em 90." %}</p>
+  {% else %}
+    <p class="mt-4">{% translate "Você não tem avisos." %}</p>
+  {% endif %}
+{% endblock %}

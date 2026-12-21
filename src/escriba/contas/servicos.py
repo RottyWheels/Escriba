@@ -17,10 +17,17 @@ from django.contrib.sessions.models import Session
 from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import ProtectedError, Q
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from escriba.nucleo.servicos import TipoEvento, executar_ganchos_exclusao, registrar_evento
+from escriba.nucleo.servicos import (
+    TipoAviso,
+    TipoEvento,
+    avisar,
+    executar_ganchos_exclusao,
+    registrar_evento,
+)
 
 from . import mixins, politicas
 from .models import Campus, Perfil, Turma, normalizar_codigo, normalizar_matricula
@@ -125,6 +132,23 @@ def recusar_professor(admin, professor) -> None:
     transaction.on_commit(lambda: _avisar_professor(professor, aprovado=False))
 
 
+def avisar_professor_pendente(professor) -> None:
+    """Avisa os administradores ativos de que um professor espera aprovação (ADR 0047)."""
+    administradores = Usuario.objects.filter(perfil=Perfil.ADMINISTRADOR, is_active=True)
+    avisar(
+        administradores,
+        TipoAviso.PROFESSOR_PENDENTE,
+        _("Há um professor aguardando aprovação."),
+        url=reverse("contas:professores_pendentes"),
+        chave=f"professor-pendente:{professor.pk}",
+    )
+
+
+def professor_da_turma_id(turma_id: int) -> int | None:
+    """O id do professor dono da turma, para os outros módulos avisarem sem importar o modelo."""
+    return Turma.objects.filter(pk=turma_id).values_list("professor_id", flat=True).first()
+
+
 def _avisar_professor(professor, *, aprovado: bool) -> None:
     """Email com a decisão sobre o cadastro. A decisão já está gravada: se o envio
     falhar, fica no log (só com o id) e a tela do administrador segue normal."""
@@ -227,6 +251,12 @@ def pedir_entrada(aluno, codigo: str) -> Turma:
     registrar_evento(
         TipoEvento.ALUNO_TURMA_SOLICITADA, ator=aluno, alvo=aluno, dados={"turma_id": turma.pk}
     )
+    avisar(
+        [turma.professor_id],
+        TipoAviso.ENTRADA_PEDIDA,
+        _("Há um pedido de entrada na turma %(turma)s.") % {"turma": turma.nome},
+        url=reverse("contas:turma_detalhe", args=[turma.pk]),
+    )
     return turma
 
 
@@ -251,6 +281,12 @@ def aprovar_entrada(professor, turma, aluno) -> None:
     registrar_evento(
         TipoEvento.ALUNO_TURMA_APROVADA, ator=professor, alvo=aluno, dados={"turma_id": turma.pk}
     )
+    avisar(
+        [aluno],
+        TipoAviso.ENTRADA_APROVADA,
+        _("Sua entrada na turma %(turma)s foi aprovada.") % {"turma": turma.nome},
+        url=reverse("contas:painel"),
+    )
 
 
 @transaction.atomic
@@ -264,6 +300,12 @@ def recusar_entrada(professor, turma, aluno) -> None:
     _desvincular(aluno)
     registrar_evento(
         TipoEvento.ALUNO_TURMA_RECUSADA, ator=professor, alvo=aluno, dados={"turma_id": turma.pk}
+    )
+    avisar(
+        [aluno],
+        TipoAviso.ENTRADA_RECUSADA,
+        _("Sua entrada na turma %(turma)s não foi aprovada.") % {"turma": turma.nome},
+        url=reverse("contas:painel"),
     )
 
 

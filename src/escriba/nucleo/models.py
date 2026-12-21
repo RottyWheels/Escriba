@@ -72,3 +72,58 @@ class EventoAuditoria(models.Model):
 
     def __str__(self) -> str:
         return f"{self.tipo} #{self.pk}"
+
+
+class TipoAviso(models.TextChoices):
+    """Avisos mostrados no sininho do site (ADR 0047).
+
+    Como a auditoria, a lista fica no banco como CHECK com texto: um aviso novo
+    entra aqui e ganha uma migração.
+    """
+
+    CORRECAO_CONCLUIDA = "correcao_concluida", _("Correção concluída")
+    CORRECAO_REABERTA = "correcao_reaberta", _("Correção reaberta")
+    ENTRADA_APROVADA = "entrada_aprovada", _("Entrada na turma aprovada")
+    ENTRADA_RECUSADA = "entrada_recusada", _("Entrada na turma recusada")
+    ENTRADA_PEDIDA = "entrada_pedida", _("Pedido de entrada na turma")
+    REDACAO_ENVIADA = "redacao_enviada", _("Redação nova")
+    PRAZO_ENCERRADO = "prazo_encerrado", _("Prazo da atividade encerrado")
+    PROFESSOR_PENDENTE = "professor_pendente", _("Professor aguardando aprovação")
+
+
+class Aviso(models.Model):
+    """Um aviso para uma pessoa (ADR 0047).
+
+    Referência ao usuário sem FK, como na auditoria: nucleo não conhece o modelo de
+    contas. A exclusão da conta apaga os avisos por gancho. O texto pode citar nomes,
+    por isso a guarda é curta: lidos saem em 30 dias, os demais em 90.
+    """
+
+    usuario_id = models.BigIntegerField(_("id do usuário"))
+    tipo = models.CharField(_("tipo"), max_length=30, choices=TipoAviso.choices)
+    texto = models.CharField(_("texto"), max_length=200)
+    url = models.CharField(_("endereço"), max_length=200, blank=True)
+    # Evita avisar duas vezes do mesmo fato (o prazo encerrado, por exemplo).
+    chave = models.CharField(_("chave"), max_length=100, blank=True)
+    criado_em = models.DateTimeField(_("criado em"), auto_now_add=True)
+    lido_em = models.DateTimeField(_("lido em"), null=True, blank=True)
+
+    class Meta:
+        db_table = "nucleo_aviso"
+        verbose_name = _("aviso")
+        verbose_name_plural = _("avisos")
+        ordering = ["-criado_em", "-id"]
+        indexes = [models.Index(fields=["usuario_id", "-criado_em"], name="nucleo_aviso_usuario")]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(tipo__in=TipoAviso.values), name="nucleo_aviso_tipo_valido"
+            ),
+            models.UniqueConstraint(
+                fields=["usuario_id", "chave"],
+                condition=~models.Q(chave=""),
+                name="nucleo_aviso_chave_unica",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.tipo} #{self.pk}"

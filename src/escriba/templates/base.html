@@ -45,6 +45,9 @@
                 {% url 'contas:painel' as url_painel %}
                 <li><a href="{{ url_painel }}"{% if request.path == url_painel %} aria-current="page"{% endif %}>{% translate "Painel" %}</a></li>
               {% endif %}
+              {# Avisos: o número fica escrito (não só a cor) e vai no nome acessível do link (ADR 0047). #}
+              {% url 'nucleo:avisos' as url_avisos %}
+              <li><a href="{{ url_avisos }}"{% if request.path == url_avisos %} aria-current="page"{% endif %}>{% translate "Avisos" %}{% if avisos_novos %} <span class="etiqueta etiqueta--enviada">{{ avisos_novos }}<span class="sr-only"> {% translate "novos" %}</span></span>{% endif %}</a></li>
               {# A partir de 768px, a conta abre num <details>; abaixo disso, os mesmos itens aparecem agrupados dentro do "Menu". O CSS mostra só um dos dois. #}
               <li class="navegacao__conta">
                 <details class="menu-conta">

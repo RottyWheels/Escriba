@@ -9,6 +9,18 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 21/12/2026 — avisos no site (sininho)
+
+#### Adicionado
+- Avisos dentro do site, só para quem está logado: link "Avisos" no menu com o número de
+  não lidos, lista com "Marcar como lido" e "Marcar todos como lidos". O aluno é avisado
+  quando a correção fica pronta ou é reaberta e quando a entrada na turma é aprovada ou
+  recusada; o professor, quando chega redação nova, quando há pedido de entrada e quando o
+  prazo de uma atividade termina; o administrador, quando há professor aguardando
+  aprovação (ADR 0047).
+- Comandos `avisar_prazos` (a cada hora) e `expurgar_avisos` (por dia) para agendar no
+  deploy. Lidos saem em 30 dias e os demais em 90; os avisos entram no pacote de dados.
+
 ### 21/12/2026 — redesign em cartões de relevo
 
 #### Alterado

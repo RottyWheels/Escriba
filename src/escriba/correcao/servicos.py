@@ -14,11 +14,12 @@ import math
 import uuid
 
 from django.db import transaction
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from escriba.contas.servicos import ErroDeRegra
-from escriba.nucleo.servicos import TipoEvento, registrar_evento
+from escriba.nucleo.servicos import TipoAviso, TipoEvento, avisar, registrar_evento
 from escriba.redacoes import servicos as redacoes
 
 from . import marcacao, politicas
@@ -227,6 +228,12 @@ def concluir(professor, redacao) -> Correcao:
     correcao.concluida_em = timezone.now()
     correcao.save(update_fields=["concluida_em", "atualizado_em"])
     redacoes.concluir_correcao(redacao)
+    avisar(
+        [redacao.aluno_id],
+        TipoAviso.CORRECAO_CONCLUIDA,
+        _("A correção da sua redação ficou pronta."),
+        url=reverse("correcao:resultado", args=[redacao.pk]),
+    )
     return correcao
 
 
@@ -241,6 +248,12 @@ def reabrir(professor, redacao) -> Correcao:
     redacoes.reabrir_correcao(redacao)
     correcao.concluida_em = None
     correcao.save(update_fields=["concluida_em", "atualizado_em"])
+    avisar(
+        [redacao.aluno_id],
+        TipoAviso.CORRECAO_REABERTA,
+        _("O professor reabriu a correção da sua redação para ajustes."),
+        url=reverse("redacoes:detalhe", args=[redacao.pk]),
+    )
     return correcao
 
 
