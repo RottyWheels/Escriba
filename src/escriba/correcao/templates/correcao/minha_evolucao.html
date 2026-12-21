@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Sua evolução" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Sua evolução" %}</h1>
+  <p class="mt-2 text-tinta-suave">{% translate "Só as redações já corrigidas entram aqui, e só as suas." %}</p>
+
+  {% if sem_dados %}
+    <div class="mt-6">{% include "componentes/aviso.html" with tipo="info" texto=_("Você ainda não tem redação corrigida. Quando o professor concluir a primeira correção, sua evolução aparece aqui.") %}</div>
+    <p class="mt-4"><a href="{% url 'redacoes:minhas_redacoes' %}">{% translate "Ver suas redações" %}</a></p>
+  {% else %}
+    <section class="mt-8" aria-labelledby="titulo-resumo">
+      <h2 id="titulo-resumo" class="titulo-2">{% translate "Resumo" %}</h2>
+      <dl class="ficha ficha--compacta mt-3">
+        <div><dt>{% translate "Redações corrigidas" %}</dt><dd>{{ resumo.quantidade }}</dd></div>
+        <div><dt>{% translate "Última nota" %}</dt><dd>{{ resumo.ultima }} / 1000</dd></div>
+        <div><dt>{% translate "Média" %}</dt><dd>{{ resumo.media|floatformat:1 }}</dd></div>
+        <div><dt>{% translate "Melhor nota" %}</dt><dd>{{ resumo.maior }}</dd></div>
+        <div><dt>{% translate "Menor nota" %}</dt><dd>{{ resumo.menor }}</dd></div>
+        {% if resumo.variacao_total is not None %}
+          <div><dt>{% translate "Da primeira à última" %}</dt><dd>{% if resumo.sinal_total == "subiu" %}<span aria-hidden="true">▲</span> {% translate "Subiu" %} {{ resumo.variacao_total }}{% elif resumo.sinal_total == "caiu" %}<span aria-hidden="true">▼</span> {% translate "Caiu" %} {{ resumo.variacao_total|cut:"-" }}{% else %}<span aria-hidden="true">■</span> {% translate "Estável" %}{% endif %}</dd></div>
+        {% endif %}
+      </dl>
+      {% if uma_so %}<p class="mt-3 text-tinta-suave">{% translate "Com a segunda redação corrigida você passa a ver como suas notas mudam." %}</p>{% endif %}
+    </section>
+
+    <section class="mt-8" aria-labelledby="titulo-notas">
+      <h2 id="titulo-notas" class="titulo-2">{% translate "Nota de cada redação" %}</h2>
+      <p class="mt-2 text-tinta-suave">{% translate "Da atividade mais antiga para a mais recente, pelo prazo. A variação compara com a redação anterior." %}</p>
+      <div class="overflow-x-auto mt-3">
+      <table class="tabela">
+        <caption class="sr-only">{% translate "Nota final de cada redação corrigida, de 0 a 1000" %}</caption>
+        <thead><tr><th scope="col">{% translate "Atividade" %}</th><th scope="col" class="text-right">{% translate "Nota" %}</th><th scope="col">{% translate "Proporção do máximo (1000)" %}</th><th scope="col">{% translate "Variação" %}</th></tr></thead>
+        <tbody>
+          {% for r in redacoes %}
+            <tr>
+              <th scope="row" class="font-normal"><a href="{% url 'correcao:resultado' r.redacao_id %}">{{ r.tema }}</a><br><span class="pequeno text-tinta-suave">{{ r.prazo_em|date:"d/m/Y" }}</span></th>
+              <td class="text-right font-semibold">{{ r.final }}</td>
+              <td class="grafico-celula">{% include "correcao/_barra.html" with percentual=r.percentual %}</td>
+              <td>{% if r.sinal == "subiu" %}<span aria-hidden="true">▲</span> {% blocktranslate with n=r.variacao %}Subiu {{ n }}{% endblocktranslate %}{% elif r.sinal == "caiu" %}<span aria-hidden="true">▼</span> {% blocktranslate with n=r.variacao|cut:"-" %}Caiu {{ n }}{% endblocktranslate %}{% elif r.sinal == "estavel" %}<span aria-hidden="true">■</span> {% translate "Estável" %}{% else %}<span class="pequeno text-tinta-suave">{% translate "primeira" %}</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section class="mt-8" aria-labelledby="titulo-competencias">
+      <h2 id="titulo-competencias" class="titulo-2">{% translate "Por competência" %}</h2>
+      {% if mais_fraca_agora %}
+        <p class="mt-2">{% blocktranslate with rotulo=mais_fraca_agora.rotulo nota=mais_fraca_agora.nota %}Na última correção, o ponto mais fraco foi: {{ rotulo }} ({{ nota }} de 200).{% endblocktranslate %}</p>
+      {% endif %}
+      <div class="overflow-x-auto mt-3">
+      <table class="tabela">
+        <caption class="sr-only">{% translate "Média de cada competência, de 0 a 200, e quanto mudou da primeira à última correção" %}</caption>
+        <thead><tr><th scope="col">{% translate "Competência" %}</th><th scope="col" class="text-right">{% translate "Média" %}</th><th scope="col">{% translate "Proporção do máximo (200)" %}</th><th scope="col" class="text-right">{% translate "Primeira" %}</th><th scope="col" class="text-right">{% translate "Última" %}</th><th scope="col">{% translate "Variação" %}</th></tr></thead>
+        <tbody>
+          {% for c in competencias %}
+            <tr>
+              <th scope="row" class="font-normal">{{ c.rotulo }}{% if c.mais_fraca %} <span class="etiqueta etiqueta--em-correcao">{% translate "mais fraca" %}</span>{% endif %}</th>
+              <td class="text-right">{{ c.media|floatformat:1 }}</td>
+              <td class="grafico-celula">{% include "correcao/_barra.html" with percentual=c.percentual %}</td>
+              <td class="text-right">{{ c.primeira }}</td>
+              <td class="text-right">{{ c.ultima }}</td>
+              <td>{% if c.sinal == "subiu" %}<span aria-hidden="true">▲</span> {% blocktranslate with n=c.variacao %}Subiu {{ n }}{% endblocktranslate %}{% elif c.sinal == "caiu" %}<span aria-hidden="true">▼</span> {% blocktranslate with n=c.variacao|cut:"-" %}Caiu {{ n }}{% endblocktranslate %}{% elif c.sinal == "estavel" %}<span aria-hidden="true">■</span> {% translate "Estável" %}{% else %}<span class="pequeno text-tinta-suave">—</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

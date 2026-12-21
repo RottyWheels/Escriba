@@ -39,6 +39,8 @@
                 {% url 'redacoes:minhas_atividades' as url_atividades %}{% url 'redacoes:minhas_redacoes' as url_redacoes %}
                 <li><a href="{{ url_atividades }}"{% if request.path == url_atividades %} aria-current="page"{% endif %}>{% translate "Atividades" %}</a></li>
                 <li><a href="{{ url_redacoes }}"{% if request.path == url_redacoes %} aria-current="page"{% endif %}>{% translate "Redações" %}</a></li>
+                {% url 'correcao:minha_evolucao' as url_evolucao %}
+                <li><a href="{{ url_evolucao }}"{% if request.path == url_evolucao %} aria-current="page"{% endif %}>{% translate "Evolução" %}</a></li>
               {% elif user.perfil == "administrador" %}
                 {% url 'contas:painel' as url_painel %}
                 <li><a href="{{ url_painel }}"{% if request.path == url_painel %} aria-current="page"{% endif %}>{% translate "Painel" %}</a></li>
