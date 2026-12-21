@@ -25,15 +25,19 @@ def _menu(client, usuario):
     [
         (
             criar_professor,
-            ["Turmas", "Atividades", "Redações", "Notas"],
+            ["Turmas", "Atividades", "Redações", "Notas", "Avisos"],
             ["Painel", "Senha", "Verificação em duas etapas", "Sair"],
         ),
         (
             lambda: criar_aluno(criar_turma()),
-            ["Atividades", "Redações", "Evolução"],
+            ["Atividades", "Redações", "Evolução", "Avisos"],
             ["Painel", "Senha", "Sair"],
         ),
-        (criar_administrador, ["Painel"], ["Senha", "Verificação em duas etapas", "Sair"]),
+        (
+            criar_administrador,
+            ["Painel", "Avisos"],
+            ["Senha", "Verificação em duas etapas", "Sair"],
+        ),
     ],
     ids=["professor", "aluno", "administrador"],
 )

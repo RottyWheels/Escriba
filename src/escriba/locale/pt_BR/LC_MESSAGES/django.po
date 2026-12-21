@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 23:47-0300\n"
+"POT-Creation-Date: 2026-12-21 13:12-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -182,6 +182,10 @@ msgid "Só quem criou a atividade pode editá-la."
 msgstr ""
 
 msgid "A atividade já começou: só o prazo e os textos motivadores podem mudar."
+msgstr ""
+
+#, python-format
+msgid "O prazo da atividade “%(tema)s” terminou. Já dá para corrigir as redações."
 msgstr ""
 
 msgid "Agendada"
@@ -445,6 +449,9 @@ msgstr ""
 msgid "Este professor não está aguardando aprovação."
 msgstr ""
 
+msgid "Há um professor aguardando aprovação."
+msgstr ""
+
 msgid "[Escriba] Seu cadastro de professor foi aprovado"
 msgstr ""
 
@@ -480,6 +487,10 @@ msgstr ""
 msgid "Nenhuma turma ativa com esse código."
 msgstr ""
 
+#, python-format
+msgid "Há um pedido de entrada na turma %(turma)s."
+msgstr ""
+
 msgid "Este aluno não pediu entrada nesta turma."
 msgstr ""
 
@@ -489,7 +500,15 @@ msgstr ""
 msgid "A turma está arquivada."
 msgstr ""
 
+#, python-format
+msgid "Sua entrada na turma %(turma)s foi aprovada."
+msgstr ""
+
 msgid "A entrada deste aluno já foi aprovada. Use remover."
+msgstr ""
+
+#, python-format
+msgid "Sua entrada na turma %(turma)s não foi aprovada."
 msgstr ""
 
 msgid "A entrada deste aluno ainda está pendente. Use recusar."
@@ -1340,6 +1359,12 @@ msgid "Cada competência vale 0, 40, 80, 120, 160 ou 200."
 msgstr ""
 
 msgid "Dê a nota das cinco competências antes de concluir."
+msgstr ""
+
+msgid "A correção da sua redação ficou pronta."
+msgstr ""
+
+msgid "O professor reabriu a correção da sua redação para ajustes."
 msgstr ""
 
 #, python-format
@@ -2242,6 +2267,57 @@ msgstr ""
 msgid "eventos de auditoria"
 msgstr ""
 
+msgid "Correção reaberta"
+msgstr ""
+
+msgid "Pedido de entrada na turma"
+msgstr ""
+
+msgid "Redação nova"
+msgstr ""
+
+msgid "Prazo da atividade encerrado"
+msgstr ""
+
+msgid "Professor aguardando aprovação"
+msgstr ""
+
+msgid "id do usuário"
+msgstr ""
+
+msgid "endereço"
+msgstr ""
+
+msgid "chave"
+msgstr ""
+
+msgid "lido em"
+msgstr ""
+
+msgid "aviso"
+msgstr ""
+
+msgid "avisos"
+msgstr ""
+
+msgid "Avisos"
+msgstr ""
+
+msgid "Marcar todos como lidos"
+msgstr ""
+
+msgid "Novo"
+msgstr ""
+
+msgid "Marcar como lido"
+msgstr ""
+
+msgid "Os avisos lidos somem em 30 dias e os demais em 90."
+msgstr ""
+
+msgid "Você não tem avisos."
+msgstr ""
+
 msgid "Escriba"
 msgstr ""
 
@@ -2354,6 +2430,10 @@ msgid "O prazo desta atividade terminou. O envio não foi aceito."
 msgstr ""
 
 msgid "A correção desta redação já começou. Ela não pode mais ser alterada."
+msgstr ""
+
+#, python-format
+msgid "Redação nova na atividade “%(tema)s”."
 msgstr ""
 
 msgid "A redação não está no estado esperado para esta ação."
@@ -2507,6 +2587,9 @@ msgid "Menu"
 msgstr ""
 
 msgid "Evolução"
+msgstr ""
+
+msgid "novos"
 msgstr ""
 
 msgid "Minha conta"

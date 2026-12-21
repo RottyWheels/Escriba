@@ -73,5 +73,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0044](0044-painel-de-notas-do-professor.md) | Painel de notas do professor: médias, competência mais fraca, distribuição, evolução e alunos por turma e geral, só correções concluídas, gráficos em tabelas com barras SVG |
 | [0045](0045-painel-de-evolucao-do-aluno.md) | Painel de evolução do aluno: notas por redação, variação e competências, só as próprias correções concluídas, sem comparação com a turma |
 | [0046](0046-redesign-em-cartoes-de-relevo.md) | Redesign visual em cartões de relevo: bordas de tinta, moldura dupla, botões e campos em relevo, fio azul sob o cabeçalho, grão de papel; sem mascote e sem friso no topo |
+| [0047](0047-avisos-no-site.md) | Avisos no site (sininho) para aluno, professor e administrador, sem email, com guarda de 30 dias para lidos e 90 para os demais |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".

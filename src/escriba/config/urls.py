@@ -18,6 +18,7 @@ urlpatterns = [
     # Antes do allauth: o cadastro começa pela escolha do perfil (RF01).
     path("contas/signup/", cadastro, name="account_signup"),
     path("contas/", include("allauth.urls")),
+    path("", include("escriba.nucleo.urls")),
     path("", include("escriba.contas.urls")),
     path("", include("escriba.atividades.urls")),
     path("", include("escriba.redacoes.urls")),
