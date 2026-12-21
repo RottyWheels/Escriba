@@ -23,7 +23,13 @@ from escriba.atividades import servicos as atividades
 from escriba.contas import servicos as contas
 from escriba.contas.servicos import ErroDeRegra
 from escriba.correcao import servicos as correcao
-from escriba.nucleo.servicos import TipoEvento, anos_antes, eventos_sobre, registrar_evento
+from escriba.nucleo.servicos import (
+    TipoEvento,
+    anos_antes,
+    dados_dos_avisos,
+    eventos_sobre,
+    registrar_evento,
+)
 from escriba.redacoes import servicos as redacoes
 
 from . import politicas
@@ -229,6 +235,7 @@ def exportar_dados(admin, conta) -> bytes:
     dados.update(das_atividades)
     dados["redacoes"] = list(enviadas.values())
     dados["denuncias_e_pedidos"] = _denuncias_enviadas(conta.pk)
+    dados["avisos"] = dados_dos_avisos(conta.pk)
     registrar_evento(TipoEvento.DADOS_EXPORTADOS, ator=admin, alvo=conta)
     dados["registros_de_atividade"] = eventos_sobre(
         conta.pk, objetos={"redacoes.redacao": list(enviadas)}

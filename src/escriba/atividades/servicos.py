@@ -19,18 +19,20 @@ gravação no banco falha, o arquivo novo é apagado na hora.
 import io
 import uuid
 from collections.abc import Iterable
+from datetime import datetime, timedelta
 
 from django.core.files import File
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import transaction
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from escriba.contas import servicos as contas
 from escriba.contas.servicos import ErroDeRegra
-from escriba.nucleo.servicos import TipoEvento, registrar_evento
+from escriba.nucleo.servicos import TipoAviso, TipoEvento, avisar, registrar_evento
 
 from . import politicas
 from .models import (
@@ -47,6 +49,7 @@ __all__ = [
     "ErroDeRegra",
     "abrir_imagem",
     "atividades_visiveis_para",
+    "avisar_prazos_encerrados",
     "criar_atividade",
     "criar_texto",
     "dados_do_usuario",
@@ -437,3 +440,30 @@ def editar_atividade(
     if prazo_em != prazo_antigo:
         registrar_evento(TipoEvento.ATIVIDADE_PRAZO_ALTERADO, ator=autor, alvo=atual)
     return atual
+
+
+# ------------------------------------------------------- prazo encerrado (ADR 0047)
+JANELA_DO_AVISO_DE_PRAZO = timedelta(days=7)
+
+
+def avisar_prazos_encerrados(*, agora: datetime | None = None) -> int:
+    """Avisa o autor das atividades cujo prazo terminou nos últimos 7 dias: a partir
+    daí as redações podem ser corrigidas (RN10). A chave (atividade e prazo) impede
+    avisar duas vezes, mesmo se o comando rodar várias vezes ou o prazo mudar.
+    Devolve quantas atividades entraram na conta."""
+    agora = agora or timezone.now()
+    encerradas = Atividade.objects.filter(
+        prazo_em__lte=agora, prazo_em__gt=agora - JANELA_DO_AVISO_DE_PRAZO
+    )
+    quantidade = 0
+    for atividade in encerradas:
+        avisar(
+            [atividade.autor_id],
+            TipoAviso.PRAZO_ENCERRADO,
+            _("O prazo da atividade “%(tema)s” terminou. Já dá para corrigir as redações.")
+            % {"tema": atividade.tema[:100]},
+            url=reverse("atividades:atividade_detalhe", args=[atividade.pk]),
+            chave=f"prazo:{atividade.pk}:{int(atividade.prazo_em.timestamp())}",
+        )
+        quantidade += 1
+    return quantidade
