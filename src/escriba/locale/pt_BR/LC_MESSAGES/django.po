@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 23:30-0300\n"
+"POT-Creation-Date: 2026-12-20 23:47-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -550,6 +550,12 @@ msgid "Escolher outra turma"
 msgstr ""
 
 msgid "Entrar numa turma"
+msgstr ""
+
+msgid "Sua evolução"
+msgstr ""
+
+msgid "Ver as notas das suas redações corrigidas"
 msgstr ""
 
 msgid "Sua conta"
@@ -1650,6 +1656,69 @@ msgstr ""
 msgid "Concluir correção"
 msgstr ""
 
+msgid "Só as redações já corrigidas entram aqui, e só as suas."
+msgstr ""
+
+msgid "Você ainda não tem redação corrigida. Quando o professor concluir a primeira correção, sua evolução aparece aqui."
+msgstr ""
+
+msgid "Ver suas redações"
+msgstr ""
+
+msgid "Redações corrigidas"
+msgstr ""
+
+msgid "Última nota"
+msgstr ""
+
+msgid "Melhor nota"
+msgstr ""
+
+msgid "Da primeira à última"
+msgstr ""
+
+msgid "Com a segunda redação corrigida você passa a ver como suas notas mudam."
+msgstr ""
+
+msgid "Nota de cada redação"
+msgstr ""
+
+msgid "Da atividade mais antiga para a mais recente, pelo prazo. A variação compara com a redação anterior."
+msgstr ""
+
+msgid "Nota final de cada redação corrigida, de 0 a 1000"
+msgstr ""
+
+msgid "Variação"
+msgstr ""
+
+#, python-format
+msgid "Subiu %(n)s"
+msgstr ""
+
+#, python-format
+msgid "Caiu %(n)s"
+msgstr ""
+
+msgid "primeira"
+msgstr ""
+
+msgid "Por competência"
+msgstr ""
+
+#, python-format
+msgid "Na última correção, o ponto mais fraco foi: %(rotulo)s (%(nota)s de 200)."
+msgstr ""
+
+msgid "Média de cada competência, de 0 a 200, e quanto mudou da primeira à última correção"
+msgstr ""
+
+msgid "Primeira"
+msgstr ""
+
+msgid "Última"
+msgstr ""
+
 msgid "Acompanhe as notas de todas as turmas que você leciona. Só as correções concluídas entram nas médias."
 msgstr ""
 
@@ -2435,6 +2504,9 @@ msgid "Navegação principal"
 msgstr ""
 
 msgid "Menu"
+msgstr ""
+
+msgid "Evolução"
 msgstr ""
 
 msgid "Minha conta"

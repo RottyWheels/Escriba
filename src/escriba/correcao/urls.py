@@ -6,6 +6,7 @@ app_name = "correcao"
 
 urlpatterns = [
     path("painel/notas/", views.NotasGeralView.as_view(), name="notas_geral"),
+    path("minha-evolucao/", views.MinhaEvolucaoView.as_view(), name="minha_evolucao"),
     path("turmas/<int:pk>/notas/", views.NotasDaTurmaView.as_view(), name="notas_turma"),
     path("redacoes/<int:pk>/correcao/", views.CorrigirView.as_view(), name="corrigir"),
     path("redacoes/<int:pk>/correcao/marcadores/", views.MarcarView.as_view(), name="marcar"),

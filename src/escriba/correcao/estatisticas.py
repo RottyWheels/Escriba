@@ -295,3 +295,88 @@ def painel(professor, filtro: Filtro, turmas) -> dict:
         "turmas": por_turma(turmas, itens, situacao["turmas"]),
         "sem_dados": not itens,
     }
+
+
+# ------------------------------------------------------------ evolução do aluno
+def _linhas_do_aluno(aluno) -> list[dict]:
+    """Correções concluídas das redações do próprio aluno, da atividade mais antiga para a
+    mais nova (pelo prazo). `visiveis_para` já limita o aluno às próprias redações."""
+    consulta = Correcao.objects.visiveis_para(aluno).filter(concluida_em__isnull=False)
+    campos = [
+        "redacao_id",
+        "redacao__atividade__tema",
+        "redacao__atividade__prazo_em",
+        "concluida_em",
+        "nota_final",
+        *COMPETENCIAS,
+    ]
+    itens = [
+        {
+            "redacao_id": linha["redacao_id"],
+            "tema": linha["redacao__atividade__tema"],
+            "prazo_em": linha["redacao__atividade__prazo_em"],
+            "concluida_em": linha["concluida_em"],
+            "final": linha["nota_final"],
+            "competencias": [linha[campo] for campo in COMPETENCIAS],
+        }
+        for linha in consulta.values(*campos)
+    ]
+    itens.sort(key=lambda item: (item["prazo_em"], item["redacao_id"]))
+    return itens
+
+
+def _sinal(variacao: int | None) -> str | None:
+    if variacao is None:
+        return None
+    return "subiu" if variacao > 0 else "caiu" if variacao < 0 else "estavel"
+
+
+def evolucao_do_aluno(aluno) -> dict:
+    """Painel do próprio aluno: a nota de cada redação corrigida, a variação entre elas e a
+    média de cada competência (com a primeira e a última nota, para ver o que melhorou).
+    Só dados dele; não há comparação com a turma, para ninguém ver nota de colega."""
+    itens = _linhas_do_aluno(aluno)
+    if not itens:
+        return {"sem_dados": True}
+    notas = [item["final"] for item in itens]
+    redacoes_ = []
+    for posicao, item in enumerate(itens):
+        variacao = item["final"] - notas[posicao - 1] if posicao else None
+        redacoes_.append(
+            {
+                **item,
+                "percentual": _percentual(item["final"], NOTA_MAXIMA),
+                "variacao": variacao,
+                "sinal": _sinal(variacao),
+            }
+        )
+    primeira, ultima = itens[0], itens[-1]
+    competencias = medias_por_competencia(itens)
+    for i, competencia in enumerate(competencias):
+        competencia["primeira"] = primeira["competencias"][i]
+        competencia["ultima"] = ultima["competencias"][i]
+        competencia["variacao"] = ultima["competencias"][i] - primeira["competencias"][i]
+        competencia["sinal"] = _sinal(competencia["variacao"] if len(itens) > 1 else None)
+    return {
+        "sem_dados": False,
+        "resumo": {
+            **resumo(notas),
+            "ultima": notas[-1],
+            "primeira": notas[0],
+            "variacao_total": notas[-1] - notas[0] if len(notas) > 1 else None,
+            "sinal_total": _sinal(notas[-1] - notas[0]) if len(notas) > 1 else None,
+            "tendencia": tendencia(notas),
+        },
+        "redacoes": redacoes_,
+        "competencias": competencias,
+        "mais_fraca_agora": _mais_fraca(ultima["competencias"]),
+        "uma_so": len(itens) == 1,
+    }
+
+
+def _mais_fraca(notas: list[int]) -> dict | None:
+    """Competência de menor nota na última correção; nula se todas forem iguais."""
+    if len(set(notas)) == 1:
+        return None
+    i = notas.index(min(notas))
+    return {"rotulo": NOMES_DAS_COMPETENCIAS[i], "nota": notas[i]}

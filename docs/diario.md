@@ -486,6 +486,13 @@ pessoal, sem prazo.
   da CSP e do leitor de tela. Os testes de PostgreSQL 18 e de textos em inglês do cadastro
   falharam no ambiente de teste da sessão (PostgreSQL 16 e sem gettext), não por esta mudança.
 
+## 21/12/2026 — Painel de evolução do aluno
+
+O Edwu pediu um painel para o aluno acompanhar a própria evolução. Reaproveitei o estilo do
+painel do professor (ADR 0044): tabelas com barras SVG, sem JavaScript. O aluno vê só as
+próprias correções concluídas, sem comparação com a turma. Registrado no ADR 0045 como
+proposta, a confirmar pelo Edwu.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

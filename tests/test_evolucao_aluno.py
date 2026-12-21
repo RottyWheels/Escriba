@@ -1,0 +1,89 @@
+"""Painel de evolução do aluno (ADR 0045)."""
+
+import pytest
+from django.urls import reverse
+
+from escriba.correcao import estatisticas
+
+from .fabricas import criar_aluno, criar_atividade, criar_professor, criar_turma
+from .test_notas import concluir, vencer
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def cenario():
+    professor = criar_professor()
+    turma = criar_turma(professor)
+    ana, bia = criar_aluno(turma, nome="Ana"), criar_aluno(turma, nome="Bia")
+    a1 = vencer(criar_atividade(professor, turmas=[turma], tema="Tema um"), 20)
+    a2 = vencer(criar_atividade(professor, turmas=[turma], tema="Tema dois"), 10)
+    a3 = vencer(criar_atividade(professor, turmas=[turma], tema="Tema tres"), 3)
+    return {"ana": ana, "bia": bia, "a1": a1, "a2": a2, "a3": a3}
+
+
+def test_sem_correcao_concluida_nao_ha_dados(cenario):
+    assert estatisticas.evolucao_do_aluno(cenario["ana"]) == {"sem_dados": True}
+
+
+def test_evolucao_ordena_por_prazo_e_calcula_variacoes(cenario):
+    ana = cenario["ana"]
+    concluir(ana, cenario["a2"], [160, 160, 160, 160, 160])  # 800, enviada antes na lista
+    concluir(ana, cenario["a1"], [120, 120, 120, 120, 120])  # 600
+    concluir(ana, cenario["a3"], [160, 160, 120, 160, 120])  # 720
+    dados = estatisticas.evolucao_do_aluno(ana)
+    assert [r["final"] for r in dados["redacoes"]] == [600, 800, 720]
+    assert [r["variacao"] for r in dados["redacoes"]] == [None, 200, -80]
+    assert [r["sinal"] for r in dados["redacoes"]] == [None, "subiu", "caiu"]
+    resumo = dados["resumo"]
+    assert (resumo["quantidade"], resumo["ultima"], resumo["maior"], resumo["menor"]) == (
+        3,
+        720,
+        800,
+        600,
+    )
+    assert resumo["variacao_total"] == 120
+    assert resumo["sinal_total"] == "subiu"
+    assert resumo["tendencia"] == "caiu"
+    c3 = dados["competencias"][2]
+    assert (c3["primeira"], c3["ultima"], c3["variacao"], c3["sinal"]) == (120, 120, 0, "estavel")
+    assert dados["mais_fraca_agora"]["nota"] == 120
+
+
+def test_uma_correcao_so_nao_tem_variacao(cenario):
+    concluir(cenario["ana"], cenario["a1"], [120] * 5)
+    dados = estatisticas.evolucao_do_aluno(cenario["ana"])
+    assert dados["uma_so"]
+    assert dados["resumo"]["variacao_total"] is None
+    assert dados["mais_fraca_agora"] is None
+    assert dados["competencias"][0]["sinal"] is None
+
+
+def test_nao_inclui_notas_de_outro_aluno_nem_correcao_nao_concluida(cenario):
+    concluir(cenario["bia"], cenario["a1"], [200] * 5)
+    assert estatisticas.evolucao_do_aluno(cenario["ana"])["sem_dados"]
+    # Redação enviada e ainda sem correção concluída não conta.
+    from .fabricas import criar_redacao
+
+    criar_redacao(cenario["ana"], cenario["a2"])
+    assert estatisticas.evolucao_do_aluno(cenario["ana"])["sem_dados"]
+
+
+def test_tela_mostra_as_notas_do_proprio_aluno(client, cenario):
+    concluir(cenario["ana"], cenario["a1"], [120] * 5)
+    concluir(cenario["ana"], cenario["a2"], [160] * 5)
+    concluir(cenario["bia"], cenario["a1"], [200] * 5)
+    client.force_login(cenario["ana"])
+    resposta = client.get(reverse("correcao:minha_evolucao"))
+    html = resposta.content.decode()
+    assert resposta.status_code == 200
+    assert "Subiu 200" in html
+    assert "Tema um" in html
+    assert "Tema dois" in html
+    assert "Bia" not in html
+
+
+def test_tela_vazia_explica_o_que_falta(client, cenario):
+    client.force_login(cenario["ana"])
+    html = client.get(reverse("correcao:minha_evolucao")).content.decode()
+    assert "ainda não tem redação corrigida" in html

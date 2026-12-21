@@ -347,6 +347,22 @@ class NotasDaTurmaView(NotasMixin, TemplateView):
         return {**super().get_context_data(**kwargs), **contexto, "turma": self.turma}
 
 
+class MinhaEvolucaoView(PoliticaMixin, TemplateView):
+    """ADR 0045: o aluno acompanha a própria evolução, só com correções concluídas dele."""
+
+    politica_autorizacao = "aluno (só as próprias correções concluídas)"
+    template_name = "correcao/minha_evolucao.html"
+
+    def tem_permissao(self) -> bool:
+        return contas.e_aluno(self.request.user)
+
+    def get_context_data(self, **kwargs):
+        return {
+            **super().get_context_data(**kwargs),
+            **estatisticas.evolucao_do_aluno(self.request.user),
+        }
+
+
 # ------------------------------------------------------------------ apoio
 def _primeiro_erro(form) -> str:
     for erros in form.errors.values():
