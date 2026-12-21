@@ -9,6 +9,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 21/12/2026 — redesign em cartões de relevo
+
+#### Alterado
+- Novo visual de todas as telas, só pelo CSS: cartões, fichas, tabelas e listas em relevo
+  (borda de tinta, moldura dupla e sombra dura), botões que afundam ao clicar, campos,
+  avisos e etiquetas com borda, aba em relevo para a página atual, fio azul sob o cabeçalho e
+  grão de papel no fundo. Sem mascote e sem friso colorido no topo (ADR 0046).
+
 ### 21/12/2026 — tabelas sem quebra no meio da palavra
 
 #### Corrigido

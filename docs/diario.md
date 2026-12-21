@@ -502,6 +502,16 @@ usei `whitespace-nowrap` do Tailwind na coluna de variação (uma classe própri
 foi revista e retirada, porque o sistema usa utilitários para uma propriedade só). Na revisão
 das classes, a única outra fora do padrão era `redacao-trecho`, sem estilo no CSS, que saiu.
 
+## 21/12/2026 — Redesign em cartões de relevo
+
+O Edwu pediu um redesign completo, com os cartões e elementos visuais da exploração com o
+Thot, primeiro numa prévia e depois no sistema. Aprovada a prévia, ele pediu para tirar o
+mascote e o friso colorido do topo. Apliquei só pelo CSS do design system: cartões, fichas,
+tabelas e listas com borda de tinta e moldura dupla, botões e campos em relevo, avisos e
+etiquetas com borda, fio azul sob o cabeçalho e grão de papel no fundo. Nenhum texto, rota ou
+marcação mudou. Conferi o contraste das etiquetas e olhei as telas do aluno no navegador.
+Registrado no ADR 0046.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
