@@ -33,7 +33,11 @@ def _menu(client, usuario):
             ["Atividades", "Redações", "Evolução", "Avisos"],
             ["Painel", "Senha", "Sair"],
         ),
-        (criar_administrador, ["Painel", "Avisos"], ["Senha", "Verificação em duas etapas", "Sair"]),
+        (
+            criar_administrador,
+            ["Painel", "Avisos"],
+            ["Senha", "Verificação em duas etapas", "Sair"],
+        ),
     ],
     ids=["professor", "aluno", "administrador"],
 )
