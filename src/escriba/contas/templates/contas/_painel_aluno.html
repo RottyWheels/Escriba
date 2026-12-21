@@ -12,4 +12,10 @@
     <p><a href="{% url 'contas:pedir_turma' %}">{% if turma %}{% translate "Escolher outra turma" %}{% else %}{% translate "Entrar numa turma" %}{% endif %}</a></p>
   {% endif %}
 </section>
+{% if turma %}
+<section class="cartao" aria-labelledby="titulo-evolucao-aluno">
+  <h2 id="titulo-evolucao-aluno">{% translate "Sua evolução" %}</h2>
+  <p><a href="{% url 'correcao:minha_evolucao' %}">{% translate "Ver as notas das suas redações corrigidas" %}</a></p>
+</section>
+{% endif %}
 {% include "contas/_painel_conta.html" %}

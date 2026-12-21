@@ -30,7 +30,7 @@ def _menu(client, usuario):
         ),
         (
             lambda: criar_aluno(criar_turma()),
-            ["Atividades", "Redações"],
+            ["Atividades", "Redações", "Evolução"],
             ["Painel", "Senha", "Sair"],
         ),
         (criar_administrador, ["Painel"], ["Senha", "Verificação em duas etapas", "Sair"]),

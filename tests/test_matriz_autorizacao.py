@@ -154,6 +154,8 @@ MATRIZ = [
     # painel de notas (ADR 0044): só o professor, e só das turmas dele
     ("correcao:notas_geral", lambda c: [], "get", SO_PROFESSOR),
     ("correcao:notas_turma", lambda c: [c["turma"].pk], "get", DA_TURMA),
+    # evolução do aluno (ADR 0045): só aluno, com turma ou sem (as próprias correções)
+    ("correcao:minha_evolucao", lambda c: [], "get", DE_ALUNO),
     # canal de denúncia (ADR 0020): formulário público; cada um vê as próprias denúncias,
     # e o administrador trata a fila
     ("denuncias:nova", lambda c: [], "get", _matriz(200, anonimo=200)),

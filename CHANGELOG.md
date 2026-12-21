@@ -9,6 +9,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 21/12/2026 — painel de evolução do aluno
+
+#### Adicionado
+- Tela `/minha-evolucao/` para o aluno acompanhar as próprias notas: resumo, nota e variação
+  de cada redação corrigida e evolução por competência (ADR 0045). Link no menu e no painel.
+
 ### 20/12/2026 — dados de teste no ambiente online
 
 #### Adicionado
