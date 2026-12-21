@@ -6,7 +6,7 @@
 {% endcomment %}{% for marcador in marcadores %}
   <div id="marcador-{{ marcador.numero }}" class="detalhe-marcador" popover role="dialog" aria-labelledby="titulo-marcador-{{ marcador.numero }}">
     <p id="titulo-marcador-{{ marcador.numero }}"><span class="selo-c marca--{{ marcador.tipo.codigo }} ml-0 mr-1" aria-hidden="true">{{ marcador.numero }} {{ marcador.tipo.sigla }}</span><strong>{{ marcador.tipo.nome }}</strong>
-      {% if marcador.no_texto %}<span class="text-tinta-suave">{% translate "no trecho" %}</span> “<span class="redacao-trecho">{{ marcador.trecho }}</span>”{% else %}<span class="text-tinta-suave">{% blocktranslate with pagina=marcador.pagina %}na página {{ pagina }}{% endblocktranslate %}</span>{% endif %}
+      {% if marcador.no_texto %}<span class="text-tinta-suave">{% translate "no trecho" %}</span> “{{ marcador.trecho }}”{% else %}<span class="text-tinta-suave">{% blocktranslate with pagina=marcador.pagina %}na página {{ pagina }}{% endblocktranslate %}</span>{% endif %}
     </p>
     {% if marcador.comentario %}<p class="detalhe-marcador__texto">{{ marcador.comentario }}</p>{% endif %}
     <div class="flex flex-wrap gap-2">
