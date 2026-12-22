@@ -32,6 +32,7 @@ from django.views.generic import (
     View,
 )
 
+from escriba.nucleo.paginacao import parametros_sem_pagina
 from escriba.nucleo.servicos import consultar_indicadores, ultimos_expurgos
 
 from . import politicas, servicos, trilha
@@ -341,13 +342,6 @@ class ConsultaDeUsuariosMixin(AdministradorMixin):
         return politicas.pode_consultar_usuarios(self.request.user)
 
 
-def _parametros_sem_pagina(request) -> str:
-    """Os filtros da URL, para os links da paginação."""
-    parametros = request.GET.copy()
-    parametros.pop("page", None)
-    return parametros.urlencode()
-
-
 class ProfessoresView(ConsultaDeUsuariosMixin, ListView):
     template_name = "contas/professor_lista.html"
     context_object_name = "professores"
@@ -377,7 +371,7 @@ class ProfessoresView(ConsultaDeUsuariosMixin, ListView):
         return {
             **super().get_context_data(**kwargs),
             "busca": self.request.GET.get("q", ""),
-            "parametros": _parametros_sem_pagina(self.request),
+            "parametros": parametros_sem_pagina(self.request),
         }
 
 
@@ -417,7 +411,7 @@ class TurmasDoAdminView(ConsultaDeUsuariosMixin, ListView):
         return {
             **super().get_context_data(**kwargs),
             "filtro": self.filtro,
-            "parametros": _parametros_sem_pagina(self.request),
+            "parametros": parametros_sem_pagina(self.request),
         }
 
 
@@ -572,11 +566,9 @@ class AuditoriaView(AdministradorMixin, ListView):
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
-        parametros = self.request.GET.copy()
-        parametros.pop("page", None)
         contexto["filtro"] = self.filtro
         contexto["linhas"] = trilha.apresentar(self.request.user, contexto["object_list"])
-        contexto["parametros"] = parametros.urlencode()
+        contexto["parametros"] = parametros_sem_pagina(self.request)
         # Depois de montar as linhas, para a consulta atual não aparecer nela mesma.
         self._registrar_abertura()
         return contexto
