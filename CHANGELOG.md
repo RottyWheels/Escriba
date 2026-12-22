@@ -9,6 +9,28 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — níveis de desempenho e motivos de nota zero
+
+#### Adicionado
+- Na correção, a descrição de cada nível por competência e os motivos de nota zero, com os
+  textos da cartilha do Enem 2026 (ADR 0054).
+- O professor pode registrar o motivo da nota zero, que zera as cinco competências
+  (migração `correcao` 0004).
+- No resultado, o aluno vê a descrição do nível recebido ou o motivo da nota zero.
+
+### 22/12/2026 — filtros em "Redações recebidas"
+
+#### Adicionado
+- O professor filtra as redações recebidas também por turma e por situação, vê quantas há e
+  navega em páginas de 50, que mantêm os filtros (ADR 0055).
+
+### 22/12/2026 — resumo diário ao professor
+
+#### Adicionado
+- Comando `enviar_resumo_diario`: um email por dia a cada professor que recebeu redações novas,
+  com as contagens por atividade e turma e o link para as redações, sem nome de aluno
+  (migração `redacoes` 0005; ADR 0057).
+
 ### 22/12/2026 — reescrita da redação corrigida
 
 #### Adicionado
