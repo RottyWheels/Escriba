@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:41-0300\n"
+"POT-Creation-Date: 2026-12-22 17:47-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1072,6 +1072,9 @@ msgstr ""
 msgid "Sua redação só é vista por você e pelo professor da sua turma. O resultado da correção aparece para você depois que o professor conclui."
 msgstr ""
 
+msgid "O professor pode baixar uma planilha com as notas, o nome e a matrícula dos alunos das turmas dele, sem o texto das redações."
+msgstr ""
+
 msgid "Os colegas da turma não veem sua redação, sua nota nem seu nome."
 msgstr ""
 
@@ -1704,6 +1707,15 @@ msgstr ""
 msgid "marcadores"
 msgstr ""
 
+msgid "Correção concluída em"
+msgstr ""
+
+msgid "Nota final"
+msgstr ""
+
+msgid "Notas"
+msgstr ""
+
 #, python-format
 msgid "A correção fica disponível depois do prazo da atividade (%(prazo)s)."
 msgstr ""
@@ -1913,6 +1925,12 @@ msgstr ""
 msgid "só uma nota"
 msgstr ""
 
+msgid "Exportar notas em planilha (.xlsx)"
+msgstr ""
+
+msgid "Saem as notas corrigidas dos filtros aplicados, com o nome e a matrícula de cada aluno. Guarde o arquivo em local seguro e apague quando não precisar mais."
+msgstr ""
+
 msgid "Sem nenhuma marcada, entram todas as turmas."
 msgstr ""
 
@@ -1943,9 +1961,6 @@ msgid "Notas por competência"
 msgstr ""
 
 msgid "Nota"
-msgstr ""
-
-msgid "Nota final"
 msgstr ""
 
 #, python-format
@@ -1979,9 +1994,6 @@ msgid "Voltar à redação"
 msgstr ""
 
 msgid "Comparar versões"
-msgstr ""
-
-msgid "Notas"
 msgstr ""
 
 msgid "Notas das duas versões"
@@ -2255,6 +2267,9 @@ msgid "Só uma correção concluída pode ser reaberta."
 msgstr ""
 
 msgid "Correção reaberta. O aluno deixa de ver o resultado até você concluir."
+msgstr ""
+
+msgid "Não há nota para exportar com estes filtros."
 msgstr ""
 
 msgid " (arquivada)"
@@ -2688,6 +2703,9 @@ msgid "Cadastro de conta consultado"
 msgstr ""
 
 msgid "Email marcado como verificado"
+msgstr ""
+
+msgid "Notas exportadas em planilha"
 msgstr ""
 
 msgid "Prazo de um aluno estendido"

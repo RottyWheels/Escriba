@@ -13,8 +13,18 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 #### Adicionado
 - O professor da turma pode dar a um aluno mais tempo numa atividade, e cancelar a extensão,
-  na tela "Prazo por aluno" (migrações `atividades` 0002 e `nucleo` 0018; ADR 0058). O aluno é
+  na tela "Prazo por aluno" (migrações `atividades` 0002 e `nucleo` 0019; ADR 0058). O aluno é
   avisado, e o envio, o rascunho e o início da correção passam a seguir o prazo dele.
+
+### 22/12/2026 — notas em planilha
+
+#### Adicionado
+- O professor baixa em .xlsx as notas do recorte das telas de notas, com nome e matrícula do
+  aluno (ADR 0056). Cada exportação fica na auditoria (migração `nucleo` 0018).
+- Dependência `openpyxl`.
+
+#### Alterado
+- A política de privacidade cita a planilha.
 
 ### 22/12/2026 — filtros em "Redações recebidas"
 
