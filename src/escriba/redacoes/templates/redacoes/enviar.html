@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block titulo %}{% if redacao %}{% translate "Editar envio" %}{% else %}{% translate "Enviar redação" %}{% endif %}: {{ atividade.tema }}{% endblock %}
 
@@ -9,6 +9,20 @@
   <p class="pequeno mt-1 text-tinta-suave">{% blocktranslate with prazo_em=atividade.prazo_em|date:"d/m/Y H:i" %}Prazo: {{ prazo_em }}.{% endblocktranslate %} <a href="{% url 'atividades:atividade_detalhe' atividade.pk %}">{% translate "Ver os textos motivadores" %}</a></p>
   {% if redacao %}
     <p class="pequeno mt-2">{% blocktranslate with primeiro_envio_em=redacao.primeiro_envio_em|date:"d/m/Y H:i" enviado_em=redacao.enviado_em|date:"d/m/Y H:i" %}Primeiro envio em {{ primeiro_envio_em }}; último em {{ enviado_em }}{% endblocktranslate %}{% if redacao.formato == "pdf" %}{% translate ", em PDF" %}{% endif %}{% translate ". O novo envio substitui o anterior." %}</p>
+  {% endif %}
+  {% if rascunho %}
+    <div class="aviso aviso--alerta mt-6 max-w-prose">
+      {% include "componentes/icone.html" with nome="alerta" %}
+      <div>
+        <p class="aviso__titulo">{% translate "Rascunho ainda não enviado" %}</p>
+        <p class="aviso__texto">{% blocktranslate with salvo_em=rascunho.salvo_em|date:"d/m/Y H:i" %}O texto abaixo foi salvo em {{ salvo_em }}. O professor só o recebe quando você enviar.{% endblocktranslate %}</p>
+        <form method="post" action="{% url 'redacoes:descartar_rascunho' atividade.pk %}" class="mt-3" data-descartar>
+          {% csrf_token %}
+          {% if redacao %}{% translate "Descartar e voltar ao texto enviado" as rotulo_descartar %}{% else %}{% translate "Descartar rascunho" as rotulo_descartar %}{% endif %}
+          {% include "componentes/botao.html" with variante="secundario" texto=rotulo_descartar %}
+        </form>
+      </div>
+    </div>
   {% endif %}
   <form method="post" enctype="multipart/form-data" novalidate class="mt-6 max-w-prose space-y-6">
     {% csrf_token %}
@@ -22,8 +36,27 @@
       {% endfor %}
       {% for erro in form.formato.errors %}<p class="campo__erro">{% include "componentes/icone.html" with nome="erro" %}{{ erro }}</p>{% endfor %}
     </fieldset>
-    {% include "componentes/campo.html" with campo=form.texto %}
+    <div data-rascunho="{% url 'redacoes:rascunho' atividade.pk %}" data-autor="{{ user.pk }}"
+         data-salvando="{% translate "Salvando rascunho…" %}"
+         data-salvo="{% translate "Rascunho salvo às {hora}. Ainda não enviado." %}"
+         data-sem-pendencia="{% translate "Nada pendente de envio." %}"
+         data-falha="{% translate "Não foi possível salvar o rascunho. Verifique a conexão; vamos tentar de novo." %}"
+         data-sessao="{% translate "Sua sessão terminou e o rascunho parou de ser salvo. Não feche esta aba: entre de novo em outra aba e volte aqui." %}"
+         data-palavras="{% translate "Palavras: {n}." %}"
+         data-linhas="{% translate "Linhas: cerca de {n} de {limite} (estimativa para a folha do ENEM)." %}"
+         data-excesso="{% translate "O texto passou do limite de {limite} linhas do ENEM." %}">
+      {% include "componentes/campo.html" with campo=form.texto %}
+      <p class="campo__dica" id="contador-do-texto" data-contador hidden></p>
+      <p class="campo__erro" role="status" data-alerta></p>
+      <p class="campo__dica" data-estado></p>
+      <p data-entrar hidden><a href="{% url 'account_login' %}" target="_blank" rel="noopener">{% translate "Entrar de novo (abre em outra aba)" %}</a></p>
+      <button type="submit" class="botao botao--secundario mt-2" formaction="{% url 'redacoes:rascunho' atividade.pk %}">{% translate "Salvar rascunho" %}</button>
+    </div>
     {% include "componentes/campo.html" with campo=form.arquivo %}
     {% include "componentes/botao.html" with variante="principal" texto=_("Enviar redação") %}
   </form>
+{% endblock %}
+
+{% block scripts %}
+  <script type="module" src="{% static 'js/redacoes/enviar.js' %}"></script>
 {% endblock %}

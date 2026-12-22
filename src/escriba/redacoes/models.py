@@ -146,3 +146,40 @@ class Redacao(models.Model):
     @property
     def aguardando(self) -> bool:
         return self.status == Status.AGUARDANDO
+
+
+class Rascunho(models.Model):
+    """O texto que o aluno está escrevendo e ainda não enviou (ADR 0050). Só ele lê;
+    some quando a redação é enviada."""
+
+    aluno = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("aluno"),
+        on_delete=models.CASCADE,
+        related_name="rascunhos",
+    )
+    atividade = models.ForeignKey(
+        "atividades.Atividade",
+        verbose_name=_("atividade"),
+        on_delete=models.CASCADE,
+        related_name="rascunhos",
+    )
+    texto = models.TextField(_("texto"))
+    salvo_em = models.DateTimeField(_("salvo em"))
+
+    class Meta:
+        db_table = "redacoes_rascunho"
+        verbose_name = _("rascunho")
+        verbose_name_plural = _("rascunhos")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["aluno", "atividade"], name="redacoes_rascunho_aluno_atividade"
+            ),
+            models.CheckConstraint(
+                condition=LessThanOrEqual(Length("texto"), TAMANHO_MAXIMO_TEXTO),
+                name="redacoes_rascunho_tamanho",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"rascunho {self.pk} (aluno {self.aluno_id}, atividade {self.atividade_id})"

@@ -9,6 +9,17 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — rascunho automático e contador na redação
+
+#### Adicionado
+- Rascunho da redação salvo enquanto o aluno escreve, recuperado ao voltar à tela, com aviso de
+  que ainda não foi enviado e opção de descartar (migração `redacoes` 0003; ADR 0050).
+- Contador de palavras e estimativa de linhas, com aviso acima das 30 linhas do ENEM.
+- Comando `expurgar_rascunhos`, para agendar uma vez por dia no deploy (migração `nucleo` 0017).
+
+#### Alterado
+- A política de privacidade cita o rascunho e o prazo de guarda dele.
+
 ### 22/12/2026 — aluno em várias turmas
 
 #### Adicionado

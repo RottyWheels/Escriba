@@ -8,7 +8,7 @@ sem permissão recebe 403 (mixin); objeto fora do escopo `visiveis_para` recebe
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.utils.functional import cached_property
@@ -20,7 +20,7 @@ from escriba.contas import servicos as contas
 from escriba.contas.servicos import PoliticaMixin
 
 from . import politicas, servicos
-from .formularios import FormularioDeRedacao
+from .formularios import FormularioDeRascunho, FormularioDeRedacao
 from .models import Formato, Redacao
 from .servicos import ErroDeRegra
 
@@ -68,6 +68,7 @@ class MinhasAtividadesView(AlunoMixin, TemplateView):
         agora = timezone.now()
         visiveis = list(atividades.atividades_visiveis_para(user).prefetch_related("turmas"))
         redacoes = _redacoes_por_atividade(user, [a.pk for a in visiveis])
+        com_rascunho = servicos.atividades_com_rascunho(user)
         # Com mais de uma turma, cada atividade diz de qual é (ADR 0049).
         turmas = _turmas_por_atividade(user, visiveis)
         itens = [
@@ -75,6 +76,7 @@ class MinhasAtividadesView(AlunoMixin, TemplateView):
                 "turmas": turmas.get(atividade.pk, ""),
                 "atividade": atividade,
                 "redacao": redacoes.get(atividade.pk),
+                "tem_rascunho": atividade.pk in com_rascunho,
                 "pode_enviar": politicas.pode_enviar(
                     user, atividade, redacoes.get(atividade.pk), agora
                 ),
@@ -96,13 +98,11 @@ class MinhasAtividadesView(AlunoMixin, TemplateView):
         }
 
 
-class EnviarView(AlunoMixin, FormView):
-    """RF15, RF16 e RF31: primeiro envio e edição dentro do prazo, em texto ou PDF.
-    Atividade fora da turma do aluno dá 404; prazo encerrado ou correção começada, 403."""
+class AtividadeAbertaMixin(AlunoMixin):
+    """A atividade e a redação do aluno, para enviar ou guardar rascunho. Fora da turma
+    do aluno dá 404; prazo encerrado ou correção começada, 403."""
 
     politica_autorizacao = "aluno aprovado na turma, atividade aberta, correção não começada"
-    form_class = FormularioDeRedacao
-    template_name = "redacoes/enviar.html"
 
     @cached_property
     def atividade(self):
@@ -124,8 +124,22 @@ class EnviarView(AlunoMixin, FormView):
         ):
             raise PermissionDenied
 
+
+class EnviarView(AtividadeAbertaMixin, FormView):
+    """RF15, RF16 e RF31: primeiro envio e edição dentro do prazo, em texto ou PDF.
+    Atividade fora da turma do aluno dá 404; prazo encerrado ou correção começada, 403."""
+
+    form_class = FormularioDeRedacao
+    template_name = "redacoes/enviar.html"
+
+    @cached_property
+    def rascunho(self):
+        return servicos.rascunho_pendente(self.request.user, self.atividade, self.redacao)
+
     def get_initial(self):
-        redacao = self.redacao
+        redacao, rascunho = self.redacao, self.rascunho
+        if rascunho is not None:
+            return {"formato": Formato.TEXTO, "texto": rascunho.texto}
         if redacao is None:
             return {}
         # RF16: a edição começa com o último texto enviado.
@@ -136,6 +150,7 @@ class EnviarView(AlunoMixin, FormView):
             **super().get_context_data(**kwargs),
             "atividade": self.atividade,
             "redacao": self.redacao,
+            "rascunho": self.rascunho,
         }
 
     def form_valid(self, form):
@@ -146,6 +161,50 @@ class EnviarView(AlunoMixin, FormView):
             return self.form_invalid(form)
         messages.success(self.request, _("Redação enviada."))
         return redirect("redacoes:detalhe", pk=redacao.pk)
+
+
+class RascunhoView(AtividadeAbertaMixin, View):
+    """Guarda o rascunho (ADR 0050). O JavaScript pede JSON; o botão "Salvar rascunho",
+    sem JavaScript, volta para a tela de envio."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        quer_json = request.accepts("application/json") and not request.accepts("text/html")
+        # Quem entrou com outra conta nesta máquina não grava o texto de quem estava.
+        if request.POST.get("autor", str(request.user.pk)) != str(request.user.pk):
+            raise PermissionDenied
+        form = FormularioDeRascunho(request.POST)
+        erro = None
+        rascunho = None
+        if not form.is_valid():
+            erro = " ".join(form.errors["texto"])
+        else:
+            try:
+                rascunho = servicos.salvar_rascunho(
+                    request.user, self.atividade, form.cleaned_data["texto"]
+                )
+            except ErroDeRegra as recusa:
+                erro = recusa.mensagem
+        if quer_json:
+            if erro:
+                return JsonResponse({"erro": erro}, status=400)
+            salvo_em = rascunho and timezone.localtime(rascunho.salvo_em).strftime("%H:%M")
+            return JsonResponse({"salvo_em": salvo_em})
+        if erro:
+            messages.error(request, erro)
+        elif rascunho:
+            messages.success(request, _("Rascunho salvo. A redação ainda não foi enviada."))
+        return redirect("redacoes:enviar", pk=self.atividade.pk)
+
+
+class DescartarRascunhoView(AtividadeAbertaMixin, View):
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        servicos.descartar_rascunho(request.user, self.atividade)
+        messages.success(request, _("Rascunho descartado."))
+        return redirect("redacoes:enviar", pk=self.atividade.pk)
 
 
 class MinhasRedacoesView(AlunoMixin, ListView):
