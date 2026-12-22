@@ -538,9 +538,16 @@ Registrado no ADR 0046.
   com email sem conta). Os demais emails do allauth (avisos de troca de senha, email e MFA)
   não são enviados pelo sistema hoje.
 
+- **13h40.** O Edwu pediu um painel de administração no próprio Escriba, para criar
+  cadastros, ver a auditoria e outras informações sem o `/admin/` do Django. Li "campos"
+  como cadastros (principalmente o campus). Saiu um plano em 6 fases (campus, auditoria,
+  usuários e turmas, redefinição de MFA, painel de situação e desligar o `/admin/`) com 9
+  decisões, que ele aprovou como recomendadas. Registrado no ADR 0048; a implementação vai
+  em PRs separados.
+
 ## 22/12/2026 — Gestão de campus pelo administrador
 
-- **13h40.** Primeira fase do painel de administração próprio (ADR 0048): o administrador
+- **13h55.** Primeira fase do painel de administração próprio (ADR 0048): o administrador
   cria, renomeia e exclui campus em `/administracao/campus/`, sem o `/admin/` do Django. A
   exclusão só vale para campus sem turmas, arquivadas inclusive, e nomes repetidos são
   recusados sem diferenciar maiúsculas. Cada ação grava um evento na auditoria (migração
