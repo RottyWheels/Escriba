@@ -17,7 +17,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
 from django.db import transaction
-from django.db.models import ProtectedError, Q
+from django.db.models import Count, ProtectedError, Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -99,6 +99,17 @@ def encerrar_sessoes(usuario) -> int:
     ]
     Session.objects.filter(pk__in=ids).delete()
     return len(ids)
+
+
+def contas_sem_mfa() -> dict[str, int]:
+    """Quantos professores e administradores ativos ainda não têm o autenticador
+    (a consulta periódica do ADR 0017, no painel de situação do ADR 0048)."""
+    com_totp = Authenticator.objects.filter(type=Authenticator.Type.TOTP).values("user_id")
+    sem = Usuario.objects.filter(is_active=True).exclude(pk__in=com_totp)
+    return sem.aggregate(
+        professores=Count("pk", filter=Q(perfil=Perfil.PROFESSOR)),
+        administradores=Count("pk", filter=Q(perfil=Perfil.ADMINISTRADOR)),
+    )
 
 
 def _travar(usuario):
