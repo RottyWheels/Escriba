@@ -6,7 +6,7 @@
 {% block conteudo %}
   <h1 class="titulo-1">{% blocktranslate with nome=conta.nome %}Redefinir o MFA de {{ nome }}?{% endblocktranslate %}</h1>
   <p class="introducao">{% translate "Antes de continuar, confirme por outro canal que foi a própria pessoa que pediu." %}</p>
-  <p class="mt-3">{% blocktranslate with email=conta.email %}O aplicativo autenticador e os códigos de recuperação de {{ email }} serão apagados, e as sessões abertas serão encerradas. Professores e administradores precisam ativar o MFA de novo no próximo login.{% endblocktranslate %}</p>
+  <p class="mt-3">{% blocktranslate with email=conta.email %}O aplicativo autenticador e os códigos de recuperação de {{ email }} serão apagados, as sessões abertas serão encerradas e a pessoa receberá um email avisando. Professores e administradores precisam ativar o MFA de novo no próximo login.{% endblocktranslate %}</p>
   <form method="post" class="mt-6 flex flex-wrap items-center gap-4">
     {% csrf_token %}
     <button type="submit" class="botao botao--perigo">{% translate "Sim, redefinir" %}</button>

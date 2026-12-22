@@ -34,7 +34,9 @@ def _eventos():
     return EventoAuditoria.objects.filter(tipo=TipoEvento.MFA_DESATIVADO)
 
 
-def test_apaga_o_mfa_encerra_as_sessoes_e_audita(client):
+def test_apaga_o_mfa_encerra_as_sessoes_e_audita(
+    client, mailoutbox, django_capture_on_commit_callbacks
+):
     professor = criar_professor()
     totp = _com_mfa_completo(professor)
     client.force_login(professor)
@@ -52,7 +54,11 @@ def test_apaga_o_mfa_encerra_as_sessoes_e_audita(client):
     assert professor.email in pagina.content.decode()
     assert Authenticator.objects.filter(user=professor).count() == 2
 
-    resposta = cliente.post(_rota(professor))
+    with django_capture_on_commit_callbacks(execute=True):
+        resposta = cliente.post(_rota(professor))
+    (email,) = mailoutbox
+    assert email.to == [professor.email]
+    assert "ativar a verificação em duas etapas de novo" in email.body
     assert resposta["Location"] == reverse("contas:conta_detalhe", args=[professor.pk])
     assert not Authenticator.objects.filter(user=professor).exists()
     assert not Session.objects.filter(session_key=sessao_do_professor).exists()

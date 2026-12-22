@@ -573,7 +573,7 @@ Registrado no ADR 0046.
 
 - **14h30.** Fase 4 do ADR 0048: o administrador redefine o MFA de outra conta pelo próprio
   Escriba, com reautenticação. Saem o autenticador, os códigos de recuperação (o allauth os
-  reaproveitaria na ativação seguinte) e as sessões abertas; o evento `mfa_desativado` leva o
+  reaproveitaria na ativação seguinte) e as sessões abertas; a pessoa recebe um email; o evento `mfa_desativado` leva o
   administrador como ator. A própria conta fica de fora.
 
 ## Pendências em aberto

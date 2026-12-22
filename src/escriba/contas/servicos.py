@@ -423,6 +423,25 @@ def redefinir_mfa(admin, conta) -> None:
     )
     autenticadores.delete()
     encerrar_sessoes(conta)
+    transaction.on_commit(lambda: _avisar_mfa_redefinido(conta))
+
+
+def _avisar_mfa_redefinido(conta) -> None:
+    """Email para a pessoa perceber uma redefinição que não pediu. A redefinição já
+    está gravada: se o envio falhar, fica no log (só com o id)."""
+    try:
+        enviar_email(
+            "mfa_redefinido",
+            conta.email,
+            _("[Escriba] Sua verificação em duas etapas foi redefinida"),
+            {
+                "nome": conta.nome,
+                "obrigatorio": conta.perfil != Perfil.ALUNO,
+                "url_entrar": f"{settings.SITE_URL}{reverse('account_login')}",
+            },
+        )
+    except Exception:
+        logger.exception("Falha no email da redefinição de MFA da conta %s", conta.pk)
 
 
 # --------------------------------------------------- exclusão de conta (LGPD)

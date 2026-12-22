@@ -1,0 +1,12 @@
+{% extends "email/base.html" %}
+{% load i18n %}
+{% block titulo_pagina %}{% translate "Verificação em duas etapas redefinida" %}{% endblock %}
+{% block preheader %}{% translate "Sobre a segurança da sua conta." %}{% endblock %}
+{% block titulo %}{% translate "Sua verificação em duas etapas foi redefinida" %}{% endblock %}
+{% block conteudo %}
+<p style="margin:0 0 16px 0;">{% blocktranslate %}Olá, {{ nome }}.{% endblocktranslate %}</p>
+<p style="margin:0 0 16px 0;">{% translate "Um administrador redefiniu a verificação em duas etapas da sua conta no Escriba. O aplicativo autenticador e os códigos de recuperação antigos não valem mais, e as sessões abertas foram encerradas." %}</p>
+{% if obrigatorio %}<p style="margin:0 0 16px 0;">{% translate "No próximo acesso, você vai ativar a verificação em duas etapas de novo." %}</p>{% endif %}
+{% include "email/_botao.html" with url=url_entrar texto=_("Entrar no Escriba") %}
+<p style="margin:0 0 16px 0;">{% translate "Se você não pediu isso, troque a sua senha e avise pela página de denúncia e contato do Escriba." %}</p>
+{% endblock %}
