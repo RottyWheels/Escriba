@@ -670,6 +670,16 @@ Registrado no ADR 0046.
   regra nem identidade visual mudou. As tabelas com muitas colunas continuam com rolagem
   lateral no celular. A verificação com o NVDA segue pendente.
 
+## 22/12/2026 — revisão dos textos legais
+
+Os textos públicos e a avaliação de riscos foram conferidos contra o código e contra a LGPD e o
+ECA Digital. Várias funções novas não apareciam neles, e uma frase sobre denúncias estava
+errada: quando a exclusão é pedida ao administrador, o nome e o email ficam nos pedidos ainda
+sem resposta. A frase que dava "cumprir a lei" como motivo dos registros técnicos virou
+legítimo interesse, porque o dever de guarda do Marco Civil vale para empresas. Continua sem
+regra sobre uso abusivo do canal de denúncia (ECA Digital, arts. 32 e 33), e a revisão
+jurídica segue pendente.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

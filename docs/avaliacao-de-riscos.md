@@ -1,6 +1,6 @@
 # Avaliação de riscos do Escriba
 
-> **Rascunho para o Edwu revisar.** Não é parecer jurídico. Versão 2026-12, escrita em 13/12/2026 e revista em 15/12/2026.
+> **Rascunho para o Edwu revisar.** Não é parecer jurídico. Versão 2026-12, escrita em 13/12/2026 e revista em 22/12/2026.
 
 Esta é a avaliação de riscos pedida pelo ECA Digital (Lei 15.211/2025, art. 8, I; Decreto 12.880/2026, art. 47) para um sistema usado por adolescentes. Ela também serve de relatório de impacto à proteção de dados pessoais (LGPD, art. 38), como decidido no ADR 0020. O resumo público fica em `/seguranca-e-riscos/`.
 
@@ -20,7 +20,8 @@ O Escriba serve para treinar a redação do ENEM. O professor cria atividades pa
   - perfis;
   - rankings;
   - mensagens entre usuários.
-- **Hospedagem:** servidor no Brasil (Amazon Lightsail, São Paulo, ADR 0015). Os emails saem por um serviço de envio de emails.
+- **Hospedagem:** servidor no Brasil (Amazon Lightsail, São Paulo, ADR 0015). Os emails saem pelo Amazon SES, em São Paulo (ADR 0037). O email de contato é uma conta do Gmail.
+- **Ambiente de teste:** a cópia na Vercel usa outros serviços (Vercel, banco Neon e, se configurado, envio pelo Brevo) e é só para dados fictícios; a política de privacidade não o descreve.
 
 ## 2. Dados tratados
 
@@ -30,12 +31,15 @@ O Escriba serve para treinar a redação do ENEM. O professor cria atividades pa
 | Endereço IP e página pedida (log do servidor; IP no limite de envios) | Todos | Segurança e falhas | Quem opera o servidor |
 | Aceite dos termos (data e versão) | Todos | Prova do aceite | Administrador (cadastro da conta) |
 | Turmas e aprovação de cada entrada | Aluno | Ligar o aluno às turmas | Aluno; cada professor, só a própria turma; o administrador |
+| Rascunho da redação | Aluno | Não perder o texto antes do envio | Só o aluno |
+| Prazo estendido (só a data, sem motivo) | Aluno | Dar mais tempo | Aluno e professor da turma |
+| Avisos no site | Todos | Contar o que mudou | A própria pessoa |
 | Redação (texto ou PDF) | Aluno | Correção | Aluno e professor atual da turma; o administrador, só na cópia de um pedido de acesso |
 | Correção (notas, marcadores e comentários) | Professor, sobre o aluno | Devolutiva | Professor da turma; o aluno, depois de concluída |
 | Denúncia (relato, cópia do conteúdo denunciado; nome e email de quem não tem conta) | Qualquer pessoa | Canal de denúncia e contato | Quem enviou e o administrador |
 | Trilha de auditoria (só ids) | Todos | Comprovar ações sensíveis | Administrador (tela de auditoria) |
 
-O sistema não coleta data de nascimento, e a auditoria não guarda endereço IP. Os logs do servidor ficam por 6 meses, e as cópias de segurança por até 30 dias (ADR 0037). Os cookies são só os de sessão e de proteção contra CSRF.
+O sistema não coleta data de nascimento, e a auditoria não guarda endereço IP. Os logs do servidor ficam por 6 meses, e as cópias de segurança por até 30 dias (ADR 0037). Os cookies são só os de sessão, de mensagens da tela e de proteção contra CSRF.
 
 ## 3. Riscos e mitigações
 
@@ -56,15 +60,19 @@ Escala: B (baixa), M (média), A (alta).
 | R11 | Imagem de texto motivador leva metadados, como a localização de onde foi tirada | M | M | Só professores enviam imagens; o envio regrava a imagem sem metadados (ADR 0030) | B |
 | R12 | Conta aberta em computador compartilhado da escola | M | M | A sessão acaba ao fechar o navegador e, no máximo, em 12 horas, sem "Lembrar de Mim" (ADR 0030); botão "Sair" em todas as telas | B |
 | R13 | Outra pessoa lê, na caixa de email, o resultado de um aluno | M | M | O email da correção pronta leva só o nome e o link, que pede login; sem nota, comentário, tema, turma nem professor (ADR 0052) | B |
+| R14 | A planilha de notas, com nome e matrícula, circula fora do sistema | M | M | Só o professor da turma baixa; sem email nem texto da redação; aviso na tela; cada download fica na auditoria; fórmulas neutralizadas (ADR 0056); os termos limitam o uso | M |
+| R15 | O administrador consulta dados de contas sem necessidade | B | M | MFA; sem acesso a redações nas telas; abrir o cadastro e a auditoria fica registrado (ADR 0048) | B |
 
 ## 4. Riscos aceitos e pendências
 
-- **Riscos aceitos nos ADRs 0022, 0023 e 0024**: revistos em `docs/revisao-dos-riscos-aceitos.md`, que aguarda a decisão do Edwu.
+- **Riscos aceitos nos ADRs 0022, 0023 e 0024**: revistos em `docs/revisao-dos-riscos-aceitos.md` e decididos no ADR 0030.
 - **Procedimento de confirmação de identidade** para pedidos de acesso e exclusão (R10): escrito em `docs/procedimento-atendimento-titular.md` (ADR 0039).
-- **Prazo dos logs do servidor**, que guardam endereço IP: a definir no deploy.
-- **Prazo de retenção:** denúncias por 5 anos depois de respondidas (prazo geral de reparação civil); trilha de auditoria, que inclui as entradas na conta, por no mínimo 6 meses (Marco Civil da Internet, art. 15). Os comandos `excluir_denuncias_vencidas` e `expurgar_auditoria` aplicam esses prazos (a auditoria guarda os registros de acesso por 1 ano e os demais eventos por 5 anos); falta agendá-los no deploy, uma vez por dia.
+- **Logs do servidor**, que guardam endereço IP: 6 meses (ADR 0037). A rotação por tamanho do ADR 0042 não garante esse prazo sozinha; conferir no deploy.
+- **Prazo de retenção:** denúncias por 5 anos depois de respondidas (prazo geral de reparação civil); trilha de auditoria, que inclui as entradas na conta, por no mínimo 6 meses (Marco Civil da Internet, art. 15). Os comandos `excluir_denuncias_vencidas`, `expurgar_auditoria`, `expurgar_avisos` e `expurgar_rascunhos` aplicam os prazos (a auditoria guarda os registros de acesso por 1 ano e os demais eventos por 5 anos); falta agendá-los no deploy, uma vez por dia.
 - **Prazo de resposta:** até 15 dias para denúncias e pedidos sobre dados (LGPD, art. 19). A fila do administrador ordena pelo prazo e destaca, em texto, as que vencem em até 5 dias e as vencidas.
 - **Controlador dos dados:** o responsável pelo projeto, enquanto o Escriba for projeto pessoal. Se uma escola (como o IFBA) adotar o sistema, ela passa a ser a controladora e o responsável pelo projeto, o operador; esta avaliação deve ser refeita com o jurídico dela (ADR 0020).
+- **Uso abusivo do canal de denúncia** (ECA Digital, arts. 32 e 33): a lei pede que se informe o que é abuso e quais as sanções, com recurso. Ainda não há regra definida nem suspensão de conta no sistema.
+- **Revisão jurídica:** pendente, inclusive das bases legais, da faixa etária indicada no acesso (ECA Digital, art. 8, V) e dos prazos de resposta (LGPD, art. 19).
 - **Aferição de idade** pelo contexto escolar: será revista se o guia final da ANPD exigir outro método (ADR 0020).
 
 ## 5. Revisões
@@ -75,3 +83,4 @@ Escala: B (baixa), M (média), A (alta).
 - 15/12/2026: atendimento a pedidos de dados, CSP em modo de bloqueio, logs com IP e os riscos R10 a R12. Continua rascunho.
 - 15/12/2026: R11 e R12 reduzidos pelo ADR 0030 (imagem sem metadados, sessão de 12 horas). Continua rascunho.
 - 22/12/2026: email ao aluno quando a correção fica pronta e o risco R13 (ADR 0052). Continua rascunho.
+- 22/12/2026: revisão final dos textos contra o sistema (rascunho automático, avisos, várias turmas, reescrita, emails, planilha, prazo estendido e painel de administração); riscos R14 e R15. Continua rascunho até a revisão jurídica.
