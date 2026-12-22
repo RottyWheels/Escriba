@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 {% load i18n static %}
 
-{% block titulo %}{% if redacao %}{% translate "Editar envio" %}{% else %}{% translate "Enviar redação" %}{% endif %}: {{ atividade.tema }}{% endblock %}
+{% block titulo %}{% if base %}{% translate "Reescrever redação" %}{% elif redacao %}{% translate "Editar envio" %}{% else %}{% translate "Enviar redação" %}{% endif %}: {{ atividade.tema }}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">{% if redacao %}{% translate "Editar envio" %}{% else %}{% translate "Enviar redação" %}{% endif %}</h1>
+  <h1 class="titulo-1">{% if base %}{% translate "Reescrever redação" %}{% elif redacao %}{% translate "Editar envio" %}{% else %}{% translate "Enviar redação" %}{% endif %}</h1>
   <p class="mt-3 font-texto text-xl"><span class="font-ui font-semibold">{% translate "Tema:" %}</span> {{ atividade.tema }}</p>
-  <p class="pequeno mt-1 text-tinta-suave">{% blocktranslate with prazo_em=atividade.prazo_em|date:"d/m/Y H:i" %}Prazo: {{ prazo_em }}.{% endblocktranslate %} <a href="{% url 'atividades:atividade_detalhe' atividade.pk %}">{% translate "Ver os textos motivadores" %}</a></p>
+  <p class="pequeno mt-1 text-tinta-suave">{% if base %}{% translate "A reescrita não tem prazo." %}{% else %}{% blocktranslate with prazo_em=atividade.prazo_em|date:"d/m/Y H:i" %}Prazo: {{ prazo_em }}.{% endblocktranslate %}{% endif %} <a href="{% url 'atividades:atividade_detalhe' atividade.pk %}">{% translate "Ver os textos motivadores" %}</a></p>
+  {% if base %}
+    <p class="pequeno mt-2">{% blocktranslate with anterior=base.versao %}A versão {{ anterior }} e a correção dela continuam guardadas.{% endblocktranslate %} <a href="{% url 'correcao:resultado' base.pk %}">{% translate "Ver a correção anterior" %}</a></p>
+  {% endif %}
   {% if redacao %}
     <p class="pequeno mt-2">{% blocktranslate with primeiro_envio_em=redacao.primeiro_envio_em|date:"d/m/Y H:i" enviado_em=redacao.enviado_em|date:"d/m/Y H:i" %}Primeiro envio em {{ primeiro_envio_em }}; último em {{ enviado_em }}{% endblocktranslate %}{% if redacao.formato == "pdf" %}{% translate ", em PDF" %}{% endif %}{% translate ". O novo envio substitui o anterior." %}</p>
   {% endif %}
@@ -16,9 +19,9 @@
       <div>
         <p class="aviso__titulo">{% translate "Rascunho ainda não enviado" %}</p>
         <p class="aviso__texto">{% blocktranslate with salvo_em=rascunho.salvo_em|date:"d/m/Y H:i" %}O texto abaixo foi salvo em {{ salvo_em }}. O professor só o recebe quando você enviar.{% endblocktranslate %}</p>
-        <form method="post" action="{% url 'redacoes:descartar_rascunho' atividade.pk %}" class="mt-3" data-descartar>
+        <form method="post" action="{{ url_descartar }}" class="mt-3" data-descartar>
           {% csrf_token %}
-          {% if redacao %}{% translate "Descartar e voltar ao texto enviado" as rotulo_descartar %}{% else %}{% translate "Descartar rascunho" as rotulo_descartar %}{% endif %}
+          {% if redacao %}{% translate "Descartar e voltar ao texto enviado" as rotulo_descartar %}{% elif base %}{% translate "Descartar e voltar ao texto anterior" as rotulo_descartar %}{% else %}{% translate "Descartar rascunho" as rotulo_descartar %}{% endif %}
           {% include "componentes/botao.html" with variante="secundario" texto=rotulo_descartar %}
         </form>
       </div>
@@ -36,7 +39,7 @@
       {% endfor %}
       {% for erro in form.formato.errors %}<p class="campo__erro">{% include "componentes/icone.html" with nome="erro" %}{{ erro }}</p>{% endfor %}
     </fieldset>
-    <div data-rascunho="{% url 'redacoes:rascunho' atividade.pk %}" data-autor="{{ user.pk }}"
+    <div data-rascunho="{{ url_rascunho }}" data-autor="{{ user.pk }}"
          data-salvando="{% translate "Salvando rascunho…" %}"
          data-salvo="{% translate "Rascunho salvo às {hora}. Ainda não enviado." %}"
          data-sem-pendencia="{% translate "Nada pendente de envio." %}"
@@ -50,10 +53,11 @@
       <p class="campo__erro" role="status" data-alerta></p>
       <p class="campo__dica" data-estado></p>
       <p data-entrar hidden><a href="{% url 'account_login' %}" target="_blank" rel="noopener">{% translate "Entrar de novo (abre em outra aba)" %}</a></p>
-      <button type="submit" class="botao botao--secundario mt-2" formaction="{% url 'redacoes:rascunho' atividade.pk %}">{% translate "Salvar rascunho" %}</button>
+      <button type="submit" class="botao botao--secundario mt-2" formaction="{{ url_rascunho }}">{% translate "Salvar rascunho" %}</button>
     </div>
     {% include "componentes/campo.html" with campo=form.arquivo %}
-    {% include "componentes/botao.html" with variante="principal" texto=_("Enviar redação") %}
+    {% if base %}{% translate "Enviar reescrita" as rotulo_enviar %}{% else %}{% translate "Enviar redação" as rotulo_enviar %}{% endif %}
+    {% include "componentes/botao.html" with variante="principal" texto=rotulo_enviar %}
   </form>
 {% endblock %}
 

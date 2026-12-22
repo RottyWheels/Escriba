@@ -6,8 +6,9 @@
       <a class="titulo-3" href="{% url 'atividades:atividade_detalhe' item.atividade.pk %}">{{ item.atividade.tema }}</a>
       <p class="pequeno text-tinta-suave">{% if aberta %}{% translate "Prazo" %}{% else %}{% translate "Encerrada em" %}{% endif %} {{ item.atividade.prazo_em|date:"d/m/Y H:i" }}</p>
       {% if item.turmas %}<p class="pequeno text-tinta-suave">{% blocktranslate with turmas=item.turmas %}Turma: {{ turmas }}{% endblocktranslate %}</p>{% endif %}
-      {% if item.redacao %}<p class="pequeno text-tinta-suave">{% blocktranslate with primeiro_envio_em=item.redacao.primeiro_envio_em|date:"d/m/Y H:i" %}Primeiro envio em {{ primeiro_envio_em }}{% endblocktranslate %}</p>{% endif %}
-      {% if item.tem_rascunho and item.pode_enviar %}<p class="pequeno text-tinta-suave">{% translate "Há um rascunho ainda não enviado." %}</p>{% endif %}
+      {% if item.primeira %}<p class="pequeno text-tinta-suave">{% blocktranslate with primeiro_envio_em=item.primeira.primeiro_envio_em|date:"d/m/Y H:i" %}Primeiro envio em {{ primeiro_envio_em }}{% endblocktranslate %}</p>{% endif %}
+      {% if item.redacao.reescrita %}<p class="pequeno text-tinta-suave">{% blocktranslate with versao=item.redacao.versao %}Reescrita (versão {{ versao }}){% endblocktranslate %}</p>{% endif %}
+      {% if item.tem_rascunho %}{% if item.pode_enviar or item.base_da_reescrita %}<p class="pequeno text-tinta-suave">{% translate "Há um rascunho ainda não enviado." %}</p>{% endif %}{% endif %}
     </div>
     {% include "redacoes/_status.html" with redacao=item.redacao %}
   </div>
@@ -15,6 +16,10 @@
     {% if item.pode_enviar %}
       {% url 'redacoes:enviar' item.atividade.pk as url_enviar %}
       {% if item.redacao %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar envio") href=url_enviar %}{% else %}{% include "componentes/botao.html" with variante="principal" texto=_("Enviar") href=url_enviar %}{% endif %}
+    {% endif %}
+    {% if item.base_da_reescrita %}
+      {% url 'redacoes:reescrever' item.base_da_reescrita.pk as url_reescrever %}
+      {% if item.editando_reescrita %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar reescrita") href=url_reescrever %}{% else %}{% include "componentes/botao.html" with variante="secundario" texto=_("Reescrever") href=url_reescrever %}{% endif %}
     {% endif %}
     {% if item.redacao %}<a href="{% url 'redacoes:detalhe' item.redacao.pk %}">{% translate "Ver redação" %}</a>{% endif %}
   </p>

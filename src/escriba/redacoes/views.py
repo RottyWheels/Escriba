@@ -10,6 +10,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
 from django.utils.translation import gettext as _
@@ -39,9 +40,37 @@ class ProfessorMixin(PoliticaMixin):
         return politicas.pode_ver_redacoes_recebidas(self.request.user)
 
 
-def _redacoes_por_atividade(user, atividade_ids) -> dict[int, Redacao]:
-    redacoes = Redacao.objects.visiveis_para(user).filter(atividade_id__in=atividade_ids)
-    return {redacao.atividade_id: redacao for redacao in redacoes}
+def _versoes_por_atividade(user, atividade_ids) -> dict[int, list[Redacao]]:
+    """As versões do aluno em cada atividade, da primeira à última."""
+    versoes: dict[int, list[Redacao]] = {}
+    consulta = Redacao.objects.visiveis_para(user).filter(atividade_id__in=atividade_ids)
+    for redacao in consulta.order_by("versao"):
+        versoes.setdefault(redacao.atividade_id, []).append(redacao)
+    return versoes
+
+
+def _base_para_reescrever(user, versoes: list[Redacao]) -> Redacao | None:
+    """A versão corrigida a partir da qual o aluno pode escrever agora (ADR 0051)."""
+    if not versoes:
+        return None
+    ultima = versoes[-1]
+    base = versoes[-2] if ultima.aguardando and len(versoes) > 1 else ultima
+    return base if servicos.pode_reescrever(user, base) else None
+
+
+def _item_da_atividade(user, atividade, versoes, agora) -> dict:
+    redacao = versoes[-1] if versoes else None
+    base = _base_para_reescrever(user, versoes)
+    return {
+        "atividade": atividade,
+        "redacao": redacao,
+        "primeira": versoes[0] if versoes else None,
+        "base_da_reescrita": base,
+        "editando_reescrita": base is not None and base != redacao,
+        # O envio dentro do prazo é sempre da primeira versão.
+        "pode_enviar": (redacao is None or not redacao.reescrita)
+        and politicas.pode_enviar(user, atividade, redacao, agora),
+    }
 
 
 def _turmas_por_atividade(user, visiveis) -> dict[int, str]:
@@ -67,19 +96,15 @@ class MinhasAtividadesView(AlunoMixin, TemplateView):
         user = self.request.user
         agora = timezone.now()
         visiveis = list(atividades.atividades_visiveis_para(user).prefetch_related("turmas"))
-        redacoes = _redacoes_por_atividade(user, [a.pk for a in visiveis])
+        versoes = _versoes_por_atividade(user, [a.pk for a in visiveis])
         com_rascunho = servicos.atividades_com_rascunho(user)
         # Com mais de uma turma, cada atividade diz de qual é (ADR 0049).
         turmas = _turmas_por_atividade(user, visiveis)
         itens = [
             {
+                **_item_da_atividade(user, atividade, versoes.get(atividade.pk, []), agora),
                 "turmas": turmas.get(atividade.pk, ""),
-                "atividade": atividade,
-                "redacao": redacoes.get(atividade.pk),
                 "tem_rascunho": atividade.pk in com_rascunho,
-                "pode_enviar": politicas.pode_enviar(
-                    user, atividade, redacoes.get(atividade.pk), agora
-                ),
             }
             for atividade in visiveis
         ]
@@ -114,7 +139,7 @@ class AtividadeAbertaMixin(AlunoMixin):
     def redacao(self) -> Redacao | None:
         return (
             Redacao.objects.visiveis_para(self.request.user)
-            .filter(atividade_id=self.atividade.pk)
+            .filter(atividade_id=self.atividade.pk, versao=1)
             .first()
         )
 
@@ -151,11 +176,16 @@ class EnviarView(AtividadeAbertaMixin, FormView):
             "atividade": self.atividade,
             "redacao": self.redacao,
             "rascunho": self.rascunho,
+            "url_rascunho": reverse("redacoes:rascunho", args=[self.atividade.pk]),
+            "url_descartar": reverse("redacoes:descartar_rascunho", args=[self.atividade.pk]),
         }
+
+    def gravar(self, envio) -> Redacao:
+        return servicos.enviar(self.request.user, self.atividade, **envio)
 
     def form_valid(self, form):
         try:
-            redacao = servicos.enviar(self.request.user, self.atividade, **form.envio())
+            redacao = self.gravar(form.envio())
         except ErroDeRegra as erro:
             form.add_error(None, forms.ValidationError(erro.mensagem, code=erro.codigo))
             return self.form_invalid(form)
@@ -181,9 +211,7 @@ class RascunhoView(AtividadeAbertaMixin, View):
             erro = " ".join(form.errors["texto"])
         else:
             try:
-                rascunho = servicos.salvar_rascunho(
-                    request.user, self.atividade, form.cleaned_data["texto"]
-                )
+                rascunho = self.salvar(form.cleaned_data["texto"])
             except ErroDeRegra as recusa:
                 erro = recusa.mensagem
         if quer_json:
@@ -195,6 +223,12 @@ class RascunhoView(AtividadeAbertaMixin, View):
             messages.error(request, erro)
         elif rascunho:
             messages.success(request, _("Rascunho salvo. A redação ainda não foi enviada."))
+        return self.voltar()
+
+    def salvar(self, texto):
+        return servicos.salvar_rascunho(self.request.user, self.atividade, texto)
+
+    def voltar(self):
         return redirect("redacoes:enviar", pk=self.atividade.pk)
 
 
@@ -204,7 +238,76 @@ class DescartarRascunhoView(AtividadeAbertaMixin, View):
     def post(self, request, *args, **kwargs):
         servicos.descartar_rascunho(request.user, self.atividade)
         messages.success(request, _("Rascunho descartado."))
+        return self.voltar()
+
+    def voltar(self):
         return redirect("redacoes:enviar", pk=self.atividade.pk)
+
+
+# ---------------------------------------------------------------- reescrita
+class ReescritaMixin(AlunoMixin):
+    """ADR 0051: a versão corrigida (`pk`) e a que vem depois dela. Redação de outra
+    pessoa dá 404; o que não pode ser reescrito, 403."""
+
+    politica_autorizacao = "aluno autor, versão anterior corrigida, turma ativa"
+
+    @cached_property
+    def base(self) -> Redacao:
+        return get_object_or_404(
+            Redacao.objects.visiveis_para(self.request.user).select_related("atividade", "turma"),
+            pk=self.kwargs["pk"],
+        )
+
+    @cached_property
+    def atividade(self):
+        return self.base.atividade
+
+    @cached_property
+    def redacao(self) -> Redacao | None:
+        return servicos.versao_seguinte(self.base)
+
+    def checar_objeto(self) -> None:
+        if not politicas.pode_reescrever(self.request.user, self.base, self.redacao):
+            raise PermissionDenied
+
+
+class ReescreverView(ReescritaMixin, EnviarView):
+    def get_initial(self):
+        if self.rascunho is not None:
+            return super().get_initial()
+        # A escrita começa do texto da última versão enviada.
+        atual = self.redacao or self.base
+        return {"formato": atual.formato, "texto": atual.texto or ""}
+
+    @cached_property
+    def rascunho(self):
+        return servicos.rascunho_pendente(
+            self.request.user, self.atividade, self.redacao or self.base
+        )
+
+    def get_context_data(self, **kwargs):
+        return {
+            **super().get_context_data(**kwargs),
+            "base": self.base,
+            "url_rascunho": reverse("redacoes:rascunho_reescrita", args=[self.base.pk]),
+            "url_descartar": reverse("redacoes:descartar_rascunho_reescrita", args=[self.base.pk]),
+        }
+
+    def gravar(self, envio) -> Redacao:
+        return servicos.reescrever(self.request.user, self.base, **envio)
+
+
+class RascunhoDaReescritaView(ReescritaMixin, RascunhoView):
+    def salvar(self, texto):
+        return servicos.salvar_rascunho_da_reescrita(self.request.user, self.base, texto)
+
+    def voltar(self):
+        return redirect("redacoes:reescrever", pk=self.base.pk)
+
+
+class DescartarRascunhoDaReescritaView(ReescritaMixin, DescartarRascunhoView):
+    def voltar(self):
+        return redirect("redacoes:reescrever", pk=self.base.pk)
 
 
 class MinhasRedacoesView(AlunoMixin, ListView):
@@ -214,7 +317,11 @@ class MinhasRedacoesView(AlunoMixin, ListView):
     context_object_name = "redacoes"
 
     def get_queryset(self):
-        return Redacao.objects.visiveis_para(self.request.user).select_related("atividade")
+        return (
+            Redacao.objects.visiveis_para(self.request.user)
+            .select_related("atividade")
+            .order_by("-atividade__prazo_em", "atividade_id", "-versao")
+        )
 
 
 # -------------------------------------------------------------- professor
@@ -242,7 +349,7 @@ class RedacaoListaView(ProfessorMixin, ListView):
         )
         if self.atividade_escolhida is not None:
             redacoes = redacoes.filter(atividade=self.atividade_escolhida)
-        return redacoes.order_by("-atividade__prazo_em", "aluno__nome", "id")
+        return redacoes.order_by("-atividade__prazo_em", "aluno__nome", "versao", "id")
 
     def get_context_data(self, **kwargs):
         return {
@@ -284,13 +391,20 @@ class RedacaoDetalheView(RedacaoMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         user, redacao = self.request.user, self.redacao
+        e_autor = redacao.aluno_id == user.pk
+        versoes = servicos.versoes(user, redacao)
+        base = _base_para_reescrever(user, versoes) if e_autor else None
         return {
             **super().get_context_data(**kwargs),
             "redacao": redacao,
-            "e_autor": redacao.aluno_id == user.pk,
-            "pode_editar": redacao.aluno_id == user.pk
+            "e_autor": e_autor,
+            "pode_editar": e_autor
+            and not redacao.reescrita
             and politicas.pode_enviar(user, redacao.atividade, redacao, timezone.now()),
             "pode_corrigir": politicas.pode_corrigir(user, redacao),
+            "versoes": versoes if len(versoes) > 1 else [],
+            "base_da_reescrita": base,
+            "editando_reescrita": base is not None and base != versoes[-1],
         }
 
 

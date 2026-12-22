@@ -11,6 +11,7 @@
       <dt>{% translate "Turma" %}</dt><dd>{{ redacao.turma.nome }}</dd>
     {% endif %}
     <dt>{% translate "Status" %}</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd>
+    {% if versoes %}<dt>{% translate "Versão" %}</dt><dd>{{ redacao.versao }}</dd>{% endif %}
     <dt>{% translate "Primeiro envio" %}</dt><dd>{{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</dd>
     <dt>{% translate "Último envio" %}</dt><dd>{{ redacao.enviado_em|date:"d/m/Y H:i" }}</dd>
     <dt>{% translate "Prazo" %}</dt><dd>{{ redacao.atividade.prazo_em|date:"d/m/Y H:i" }}</dd>
@@ -24,6 +25,22 @@
     <p class="mt-4">{% blocktranslate with prazo_em=redacao.atividade.prazo_em|date:"d/m/Y H:i" %}Correção disponível após o prazo ({{ prazo_em }}).{% endblocktranslate %}</p>
   {% elif not e_autor %}
     <p class="mt-4">{% url 'correcao:corrigir' redacao.pk as url_corrigir %}{% if redacao.status == "concluida" %}{% include "componentes/botao.html" with variante="secundario" texto=_("Abrir a correção") href=url_corrigir %}{% else %}{% include "componentes/botao.html" with variante="principal" texto=_("Corrigir redação") href=url_corrigir %}{% endif %}</p>
+  {% endif %}
+
+  {% if base_da_reescrita %}
+    <p class="mt-4">{% url 'redacoes:reescrever' base_da_reescrita.pk as url_reescrever %}{% if editando_reescrita %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar reescrita") href=url_reescrever %}{% else %}{% include "componentes/botao.html" with variante="secundario" texto=_("Reescrever") href=url_reescrever %}{% endif %}</p>
+  {% endif %}
+
+  {% if versoes %}
+    <nav class="mt-6" aria-labelledby="titulo-versoes">
+      <h2 id="titulo-versoes" class="titulo-3">{% translate "Versões" %}</h2>
+      <ul class="mt-2 grid gap-1">
+        {% for v in versoes %}
+          <li><a href="{% url 'redacoes:detalhe' v.pk %}"{% if v.pk == redacao.pk %} aria-current="page"{% endif %}>{% blocktranslate with versao=v.versao %}Versão {{ versao }}{% endblocktranslate %}</a> <span class="pequeno text-tinta-suave">{{ v.enviado_em|date:"d/m/Y H:i" }}</span></li>
+        {% endfor %}
+      </ul>
+      {% if redacao.reescrita %}<p class="mt-2"><a href="{% url 'correcao:comparar' redacao.pk %}">{% translate "Comparar com a versão anterior" %}</a></p>{% endif %}
+    </nav>
   {% endif %}
 
   <section class="mt-8" aria-labelledby="titulo-texto">

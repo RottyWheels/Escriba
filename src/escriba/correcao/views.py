@@ -21,7 +21,7 @@ from escriba.contas import servicos as contas
 from escriba.contas.servicos import PoliticaMixin
 from escriba.redacoes import servicos as redacoes
 
-from . import estatisticas, marcacao, politicas, servicos
+from . import comparacao, estatisticas, marcacao, politicas, servicos
 from .formularios import (
     NOMES_DAS_COMPETENCIAS,
     FormularioDeFiltroDeNotas,
@@ -247,6 +247,17 @@ class ResultadoView(ResultadoMixin, TemplateView):
             "e_autor": self.redacao.aluno_id == self.request.user.pk,
             # Canal de denúncia (ADR 0020), já apontando para esta correção.
             "url_denuncia": f"{reverse('denuncias:nova')}?redacao={self.redacao.pk}",
+            **self._reescrita(),
+        }
+
+    def _reescrita(self) -> dict:
+        """ADR 0051: o que o aluno pode fazer a partir deste resultado."""
+        user, redacao = self.request.user, self.redacao
+        if redacao.aluno_id != user.pk or not redacoes.pode_reescrever(user, redacao):
+            return {}
+        return {
+            "pode_reescrever": True,
+            "editando_reescrita": len(redacoes.versoes(user, redacao)) > redacao.versao,
         }
 
 
@@ -271,6 +282,51 @@ class ResultadoPdfView(ResultadoMixin, View):
         resposta["Cache-Control"] = "private, no-store"
         resposta["Content-Security-Policy"] = "sandbox"
         return resposta
+
+
+# ------------------------------------------------------------------ comparação
+class CompararView(RedacaoMixin, TemplateView):
+    """ADR 0051: uma reescrita ao lado da versão anterior. Cada correção só aparece para
+    quem já a veria sozinha (o aluno, só concluída)."""
+
+    politica_autorizacao = "aluno autor ou professor da turma (escopo visiveis_para)"
+    template_name = "correcao/comparar.html"
+
+    def tem_permissao(self) -> bool:
+        user = self.request.user
+        return contas.e_aluno(user) or redacoes.pode_ver_redacoes_recebidas(user)
+
+    def checar_objeto(self) -> None:
+        if not self.redacao.reescrita:
+            raise Http404
+
+    def get(self, request, *args, **kwargs):
+        for redacao in self.par:
+            redacoes.registrar_acesso(request.user, redacao)
+        return super().get(request, *args, **kwargs)
+
+    @cached_property
+    def par(self):
+        versoes = redacoes.versoes(self.request.user, self.redacao)
+        anterior = next(v for v in versoes if v.versao == self.redacao.versao - 1)
+        return anterior, self.redacao
+
+    def get_context_data(self, **kwargs):
+        user = self.request.user
+        lados = []
+        for redacao in self.par:
+            correcao = Correcao.objects.visiveis_para(user).filter(redacao=redacao).first()
+            lados.append(_contexto_da_correcao(redacao, correcao))
+        antes, depois = lados
+        textos = antes["redacao"].texto, depois["redacao"].texto
+        return {
+            **super().get_context_data(**kwargs),
+            "redacao": self.redacao,
+            "e_autor": self.redacao.aluno_id == user.pk,
+            "lados": lados,
+            "notas": comparacao.notas_lado_a_lado(antes["correcao"], depois["correcao"]),
+            "diferencas": comparacao.diferencas(*textos) if all(textos) else None,
+        }
 
 
 # ------------------------------------------------------------------ painel de notas

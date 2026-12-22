@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:43-0300\n"
+"POT-Creation-Date: 2026-12-22 16:00-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1084,7 +1084,7 @@ msgstr ""
 msgid "Por quanto tempo guardamos"
 msgstr ""
 
-msgid "Rascunhos: até a redação ser enviada ou o rascunho ser descartado. Os que sobram são apagados 30 dias depois do prazo da atividade."
+msgid "Rascunhos: até a redação ser enviada ou o rascunho ser descartado. Os que sobram são apagados 30 dias depois do prazo da atividade ou, numa reescrita, 30 dias depois do último salvamento."
 msgstr ""
 
 msgid "Conta, redações e correções: enquanto a conta existir. Não apagamos contas só por ficarem paradas. Quando você exclui a conta, eles saem do sistema na hora, como explicado acima."
@@ -1920,6 +1920,56 @@ msgid "(marcador %(numero)s: %(nome)s)"
 msgstr ""
 
 #, python-format
+msgid "Versão %(versao)s"
+msgstr ""
+
+#, python-format
+msgid "Enviada em %(enviado_em)s"
+msgstr ""
+
+msgid "Sem correção para mostrar ainda."
+msgstr ""
+
+#, python-format
+msgid "Baixar o PDF da versão %(versao)s"
+msgstr ""
+
+#, python-format
+msgid "Baixar o PDF com as marcações da versão %(versao)s"
+msgstr ""
+
+#, python-format
+msgid "Comparar versões: %(tema)s"
+msgstr ""
+
+msgid "Voltar à redação"
+msgstr ""
+
+msgid "Comparar versões"
+msgstr ""
+
+msgid "Notas"
+msgstr ""
+
+msgid "Notas das duas versões"
+msgstr ""
+
+msgid "Variação"
+msgstr ""
+
+msgid "O que mudou no texto"
+msgstr ""
+
+msgid "Riscado saiu; sublinhado entrou."
+msgstr ""
+
+msgid "[saiu:"
+msgstr ""
+
+msgid "[entrou:"
+msgstr ""
+
+#, python-format
 msgid "Corrigir: %(nome)s"
 msgstr ""
 
@@ -1930,6 +1980,13 @@ msgid "Corrigir redação"
 msgstr ""
 
 msgid "Status"
+msgstr ""
+
+#, python-format
+msgid "Esta é a reescrita (versão %(versao)s)."
+msgstr ""
+
+msgid "Comparar com a versão anterior"
 msgstr ""
 
 msgid "Correção concluída"
@@ -1998,9 +2055,6 @@ msgstr ""
 msgid "Alt+M entra no menu. Esc fecha."
 msgstr ""
 
-msgid "Notas"
-msgstr ""
-
 msgid "Concluir exige as cinco notas. O aluno só vê a correção depois de concluída."
 msgstr ""
 
@@ -2023,7 +2077,7 @@ msgstr ""
 msgid "Concluir correção"
 msgstr ""
 
-msgid "Só as redações já corrigidas entram aqui, e só as suas."
+msgid "Só as redações já corrigidas entram aqui, e só as suas. As reescritas não contam."
 msgstr ""
 
 msgid "Você ainda não tem redação corrigida. Quando o professor concluir a primeira correção, sua evolução aparece aqui."
@@ -2056,9 +2110,6 @@ msgstr ""
 msgid "Nota final de cada redação corrigida, de 0 a 1000"
 msgstr ""
 
-msgid "Variação"
-msgstr ""
-
 #, python-format
 msgid "Subiu %(n)s"
 msgstr ""
@@ -2086,7 +2137,7 @@ msgstr ""
 msgid "Última"
 msgstr ""
 
-msgid "Acompanhe as notas de todas as turmas que você leciona. Só as correções concluídas entram nas médias."
+msgid "Acompanhe as notas de todas as turmas que você leciona. Só as correções concluídas entram nas médias, e as reescritas ficam de fora."
 msgstr ""
 
 msgid "Você ainda não tem turmas."
@@ -2106,6 +2157,9 @@ msgstr ""
 msgid "Notas de todas as turmas"
 msgstr ""
 
+msgid "As reescritas não entram nas médias."
+msgstr ""
+
 #, python-format
 msgid "Correção: %(tema)s"
 msgstr ""
@@ -2120,6 +2174,12 @@ msgid "Rascunho"
 msgstr ""
 
 msgid "O aluno ainda não vê esta correção."
+msgstr ""
+
+msgid "Editar reescrita"
+msgstr ""
+
+msgid "Reescrever"
 msgstr ""
 
 msgid "Redação marcada"
@@ -2730,6 +2790,9 @@ msgstr ""
 msgid "Corrigida"
 msgstr ""
 
+msgid "versão"
+msgstr ""
+
 msgid "formato"
 msgstr ""
 
@@ -2805,7 +2868,17 @@ msgid "A correção desta redação já começou. Ela não pode mais ser alterad
 msgstr ""
 
 #, python-format
+msgid "Reescrita nova na atividade “%(tema)s”."
+msgstr ""
+
+#, python-format
 msgid "Redação nova na atividade “%(tema)s”."
+msgstr ""
+
+msgid "Esta redação não pode ser reescrita agora."
+msgstr ""
+
+msgid "A reescrita está igual à versão anterior."
 msgstr ""
 
 msgid "O prazo desta atividade terminou. O rascunho não foi salvo."
@@ -2825,6 +2898,10 @@ msgstr ""
 msgid "Primeiro envio em %(primeiro_envio_em)s"
 msgstr ""
 
+#, python-format
+msgid "Reescrita (versão %(versao)s)"
+msgstr ""
+
 msgid "Há um rascunho ainda não enviado."
 msgstr ""
 
@@ -2837,10 +2914,16 @@ msgstr ""
 msgid "Não enviada"
 msgstr ""
 
+msgid "Reescrever redação"
+msgstr ""
+
 msgid "Enviar redação"
 msgstr ""
 
 msgid "Tema:"
+msgstr ""
+
+msgid "A reescrita não tem prazo."
 msgstr ""
 
 #, python-format
@@ -2848,6 +2931,13 @@ msgid "Prazo: %(prazo_em)s."
 msgstr ""
 
 msgid "Ver os textos motivadores"
+msgstr ""
+
+#, python-format
+msgid "A versão %(anterior)s e a correção dela continuam guardadas."
+msgstr ""
+
+msgid "Ver a correção anterior"
 msgstr ""
 
 #, python-format
@@ -2868,6 +2958,9 @@ msgid "O texto abaixo foi salvo em %(salvo_em)s. O professor só o recebe quando
 msgstr ""
 
 msgid "Descartar e voltar ao texto enviado"
+msgstr ""
+
+msgid "Descartar e voltar ao texto anterior"
 msgstr ""
 
 msgid "Descartar rascunho"
@@ -2904,6 +2997,9 @@ msgstr ""
 msgid "Entrar de novo (abre em outra aba)"
 msgstr ""
 
+msgid "Enviar reescrita"
+msgstr ""
+
 msgid "Suas atividades"
 msgstr ""
 
@@ -2931,6 +3027,10 @@ msgstr ""
 msgid "Primeiro envio"
 msgstr ""
 
+#, python-format
+msgid "(versão %(versao)s)"
+msgstr ""
+
 msgid "Ver a correção"
 msgstr ""
 
@@ -2941,11 +3041,17 @@ msgstr ""
 msgid "Redação: %(tema)s"
 msgstr ""
 
+msgid "Versão"
+msgstr ""
+
 #, python-format
 msgid "Correção disponível após o prazo (%(prazo_em)s)."
 msgstr ""
 
 msgid "Abrir a correção"
+msgstr ""
+
+msgid "Versões"
 msgstr ""
 
 #, python-format

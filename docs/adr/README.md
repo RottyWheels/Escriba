@@ -77,6 +77,7 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0048](0048-painel-de-administracao-proprio.md) | Painel de administração próprio (campus, auditoria, usuários e turmas, redefinição de MFA, situação) e desligamento do /admin/ do Django, em 6 PRs |
 | [0049](0049-aluno-em-varias-turmas.md) | Aluno em várias turmas: tabela de vínculo, cada entrada aprovada pelo professor da turma, uma redação por atividade e telas do administrador para incluir e retirar |
 | [0050](0050-rascunho-automatico-e-contador.md) | Rascunho automático da redação guardado no servidor e contador de palavras e linhas, com estimativa das 30 linhas do ENEM |
+| [0051](0051-reescrita-da-redacao-corrigida.md) | Reescrita da redação corrigida: cada versão com a própria correção, sem prazo, tela de comparação, e só a primeira versão conta nas notas |
 | [0052](0052-email-da-correcao-pronta.md) | Email ao aluno quando a correção fica pronta: uma vez por redação, só o nome e o link, sem nota nem outros dados |
 | [0053](0053-pagina-de-erro-500.md) | Página própria para o erro 500, no visual do 403 e 404, sem menu, sem detalhes do erro e sem consultar o banco |
 

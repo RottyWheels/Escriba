@@ -14,6 +14,9 @@ PDFs (ADR 0017): conferidos e sanitizados em `pdf.py` antes da transação, que
 ou apagado sai do disco só depois do commit; se a gravação no banco falha, o
 arquivo novo é apagado na hora.
 
+Reescrita (ADR 0051): depois de corrigida, o aluno pode escrever uma versão nova.
+Cada versão é uma linha, com a própria correção; a anterior não muda.
+
 Rascunho (ADR 0050): o texto ainda não enviado, salvo enquanto o aluno escreve.
 Vale a mesma regra de quando se pode enviar; some no envio.
 """
@@ -64,15 +67,20 @@ __all__ = [
     "expurgar_rascunhos",
     "iniciar_correcao",
     "pode_corrigir",
+    "pode_reescrever",
     "pode_ver_redacoes_recebidas",
     "prazo_encerrado",
     "rascunho_pendente",
     "rascunhos_do_usuario",
     "reabrir_correcao",
     "redacoes_visiveis_para",
+    "reescrever",
     "registrar_acesso",
     "registrar_acesso_ao_pdf",
     "salvar_rascunho",
+    "salvar_rascunho_da_reescrita",
+    "versao_seguinte",
+    "versoes",
 ]
 
 TAMANHO_MAXIMO_PDF = pdf.TAMANHO_MAXIMO_PDF
@@ -90,6 +98,28 @@ pode_ver_redacoes_recebidas = politicas.pode_ver_redacoes_recebidas
 def redacoes_visiveis_para(user):
     """Escopo das redações (ADR 0017), para o módulo correcao."""
     return Redacao.objects.visiveis_para(user)
+
+
+def versoes(user, redacao: Redacao) -> list[Redacao]:
+    """As versões da mesma redação que `user` vê, da primeira à última (ADR 0051)."""
+    return list(
+        Redacao.objects.visiveis_para(user)
+        .filter(aluno_id=redacao.aluno_id, atividade_id=redacao.atividade_id)
+        .order_by("versao")
+    )
+
+
+def versao_seguinte(redacao: Redacao) -> Redacao | None:
+    return Redacao.objects.filter(
+        aluno_id=redacao.aluno_id,
+        atividade_id=redacao.atividade_id,
+        versao=redacao.versao + 1,
+    ).first()
+
+
+def pode_reescrever(user, redacao: Redacao) -> bool:
+    """`user` pode escrever (ou trocar) a versão que vem depois desta."""
+    return politicas.pode_reescrever(user, redacao, versao_seguinte(redacao))
 
 
 # -------------------------------------------------------------------- envio
@@ -216,6 +246,10 @@ def _gravar(aluno, atividade_id: int, conteudo: dict) -> Redacao:
             _("A correção desta redação já começou. Ela não pode mais ser alterada."),
             codigo="correcao_iniciada",
         )
+    return _substituir(redacao, conteudo, agora)
+
+
+def _substituir(redacao: Redacao, conteudo: dict, agora) -> Redacao:
     pdf_antigo = redacao.pdf_nome
     for campo, valor in conteudo.items():
         setattr(redacao, campo, valor)
@@ -231,22 +265,79 @@ def _avisar_redacao_nova(redacao: Redacao, atividade) -> None:
     professor_id = contas.professor_da_turma_id(redacao.turma_id)
     if professor_id is None:
         return
+    mensagem = (
+        _("Reescrita nova na atividade “%(tema)s”.")
+        if redacao.reescrita
+        else _("Redação nova na atividade “%(tema)s”.")
+    )
     avisar(
         [professor_id],
         TipoAviso.REDACAO_ENVIADA,
-        _("Redação nova na atividade “%(tema)s”.") % {"tema": atividade.tema[:100]},
+        mensagem % {"tema": atividade.tema[:100]},
         url=reverse("redacoes:detalhe", args=[redacao.pk]),
     )
 
 
-def _travar(aluno, atividade_id: int) -> Redacao | None:
+def _travar(aluno, atividade_id: int, versao: int = 1) -> Redacao | None:
     return (
-        Redacao.objects.select_for_update().filter(aluno=aluno, atividade_id=atividade_id).first()
+        Redacao.objects.select_for_update()
+        .filter(aluno=aluno, atividade_id=atividade_id, versao=versao)
+        .first()
     )
+
+
+# ---------------------------------------------------------------- reescrita
+def _travar_para_reescrever(aluno, redacao_id: int) -> tuple[Redacao, Redacao | None]:
+    """A versão corrigida e a seguinte, se já houver, com as linhas travadas. Travar a
+    primeira põe em fila dois envios simultâneos."""
+    base = Redacao.objects.select_for_update().filter(pk=redacao_id, aluno=aluno).first()
+    seguinte = base and _travar(aluno, base.atividade_id, base.versao + 1)
+    if base is None or not politicas.pode_reescrever(aluno, base, seguinte):
+        raise ErroDeRegra(
+            _("Esta redação não pode ser reescrita agora."), codigo="reescrita_indisponivel"
+        )
+    return base, seguinte
+
+
+def reescrever(aluno, redacao: Redacao, *, texto: str | None = None, arquivo=None) -> Redacao:
+    """Envia a versão que vem depois de `redacao`, já corrigida, ou troca a que ainda
+    aguarda correção (ADR 0051). Não tem prazo. A versão anterior e a correção dela
+    não mudam."""
+    if not politicas.pode_enviar_redacoes(aluno):
+        raise ErroDeRegra(_("Só aluno aprovado numa turma envia redações."), codigo="sem_permissao")
+    conteudo = _conteudo(texto, arquivo)
+    try:
+        with transaction.atomic():
+            base, seguinte = _travar_para_reescrever(aluno, redacao.pk)
+            if conteudo["hash_conteudo"] == base.hash_conteudo:
+                raise ErroDeRegra(
+                    _("A reescrita está igual à versão anterior."), codigo="reescrita_igual"
+                )
+            agora = timezone.now()
+            if seguinte is None:
+                seguinte = Redacao.objects.create(
+                    aluno=aluno,
+                    atividade_id=base.atividade_id,
+                    turma_id=base.turma_id,
+                    versao=base.versao + 1,
+                    primeiro_envio_em=agora,
+                    enviado_em=agora,
+                    **conteudo,
+                )
+                _avisar_redacao_nova(seguinte, base.atividade)
+            else:
+                _substituir(seguinte, conteudo, agora)
+            _rascunhos(aluno, base.atividade_id).delete()
+            return seguinte
+    except BaseException:
+        if conteudo["pdf_nome"]:
+            default_storage.delete(conteudo["pdf_nome"])
+        raise
 
 
 # ----------------------------------------------------------------- rascunho
 def _rascunhos(aluno, atividade_id: int):
+    """`aluno` pode ser o usuário ou o id dele."""
     return Rascunho.objects.filter(aluno=aluno, atividade_id=atividade_id)
 
 
@@ -272,18 +363,29 @@ def salvar_rascunho(aluno, atividade, texto: str) -> Rascunho | None:
             _("A correção desta redação já começou. Ela não pode mais ser alterada."),
             codigo="correcao_iniciada",
         )
+    return _guardar_rascunho(aluno, atividade.pk, texto, redacao)
+
+
+@transaction.atomic
+def salvar_rascunho_da_reescrita(aluno, redacao: Redacao, texto: str) -> Rascunho | None:
+    """O rascunho da versão que vem depois de `redacao` (ADR 0051)."""
+    base, seguinte = _travar_para_reescrever(aluno, redacao.pk)
+    return _guardar_rascunho(aluno, base.atividade_id, texto, seguinte or base)
+
+
+def _guardar_rascunho(aluno, atividade_id: int, texto: str, enviada: Redacao | None):
     texto = _quebras_e_nfc(texto)
     if len(texto) > TAMANHO_MAXIMO_TEXTO:
         raise ErroDeRegra(
             _("A redação passa de %(limite)s caracteres.") % {"limite": TAMANHO_MAXIMO_TEXTO},
             codigo="redacao_longa",
         )
-    if not texto.strip() or (redacao is not None and texto.strip() == redacao.texto):
-        _rascunhos(aluno, atividade.pk).delete()
+    if not texto.strip() or (enviada is not None and texto.strip() == enviada.texto):
+        _rascunhos(aluno, atividade_id).delete()
         return None
     rascunho, _criado = Rascunho.objects.update_or_create(
         aluno=aluno,
-        atividade_id=atividade.pk,
+        atividade_id=atividade_id,
         defaults={"texto": texto, "salvo_em": timezone.now()},
     )
     return rascunho
@@ -307,10 +409,10 @@ def descartar_rascunho(aluno, atividade) -> None:
 
 
 def expurgar_rascunhos(*, simular: bool = False) -> int:
-    """Apaga os rascunhos de atividades encerradas há mais de `VALIDADE_DO_RASCUNHO`."""
-    vencidos = Rascunho.objects.filter(
-        atividade__prazo_em__lt=timezone.now() - VALIDADE_DO_RASCUNHO
-    )
+    """Apaga os rascunhos de atividades encerradas há mais de `VALIDADE_DO_RASCUNHO` e
+    parados há esse tempo: o de uma reescrita é salvo depois do prazo (ADR 0051)."""
+    limite = timezone.now() - VALIDADE_DO_RASCUNHO
+    vencidos = Rascunho.objects.filter(atividade__prazo_em__lt=limite, salvo_em__lt=limite)
     if simular:
         return vencidos.count()
     quantidade = vencidos.delete()[0]
@@ -340,6 +442,9 @@ def iniciar_correcao(redacao: Redacao) -> Redacao:
     atual = Redacao.objects.select_for_update().get(pk=redacao.pk)
     if atual.status != Status.AGUARDANDO:
         return atual
+    # O rascunho de edição desta versão já não pode ser enviado; se ficasse, apareceria
+    # como começo de uma reescrita (ADR 0051).
+    _rascunhos(atual.aluno_id, atual.atividade_id).delete()
     return _mudar_status(atual, Status.AGUARDANDO, Status.EM_CORRECAO)
 
 
@@ -387,6 +492,7 @@ def dados_do_usuario(usuario_id: int) -> tuple[dict[int, dict], dict[str, str]]:
     for redacao in consulta.order_by("primeiro_envio_em", "id"):
         item = {
             "tema": redacao.atividade.tema,
+            "versao": redacao.versao,
             "formato": redacao.formato,
             "status": redacao.status,
             "primeiro_envio_em": redacao.primeiro_envio_em.isoformat(),
