@@ -1,17 +1,14 @@
-"""Cadastro, login, MFA obrigatório e /admin/ com o django-allauth (ADR 0017 e 0020)."""
+"""Cadastro, login e MFA obrigatório com o django-allauth (ADR 0017 e 0020)."""
 
 import pytest
 from allauth.mfa import signals as mfa
 from allauth.mfa.adapter import get_adapter as adaptador_mfa
 from allauth.mfa.models import Authenticator
-from django.contrib.admin.sites import site
 from django.contrib.auth import get_user_model
 from django.core import mail
-from django.test import RequestFactory
 from django.urls import reverse
 from django.utils import timezone
 
-from escriba.contas.admin import AutenticadorAuditadoAdmin
 from escriba.nucleo.models import EventoAuditoria
 
 from .fabricas import (
@@ -212,41 +209,11 @@ def test_eventos_do_mfa_sao_auditados(sinal, tipo):
     assert evento.dados == {"autenticador_id": autenticador.pk}
 
 
-def test_admin_redefine_mfa_com_auditoria():
-    admin, professor = criar_administrador(), criar_professor()
-    autenticador = ativar_mfa(professor)
-    requisicao = RequestFactory().post("/")
-    requisicao.user = admin
-    model_admin = AutenticadorAuditadoAdmin(Authenticator, site)
-    model_admin.delete_queryset(requisicao, Authenticator.objects.filter(pk=autenticador.pk))
-    outro = ativar_mfa(criar_professor())
-    model_admin.delete_model(requisicao, outro)
-    assert not Authenticator.objects.exists()
-    assert _tipos() == ["mfa_desativado", "mfa_desativado"]
-    assert set(EventoAuditoria.objects.values_list("ator_id", flat=True)) == {admin.pk}
-    assert not model_admin.has_add_permission(requisicao)
-    assert not model_admin.has_change_permission(requisicao)
-
-
 # ------------------------------------------------------------------ admin
-def test_admin_anonimo_vai_para_o_login_do_site(client):
-    resposta = client.get("/admin/", follow=True)
-    assert resposta.redirect_chain[-1][0].startswith(reverse("account_login"))
-
-
-def test_admin_recusa_quem_nao_e_administrador(entrar):
-    cliente = entrar(criar_professor())
-    assert cliente.get("/admin/login/").status_code == 403
-
-
-def test_admin_abre_para_o_administrador_com_mfa(entrar):
-    cliente = entrar(criar_administrador())
-    assert cliente.get("/admin/").status_code == 200
-    assert cliente.get("/admin/contas/usuario/").status_code == 200
-    assert cliente.get("/admin/contas/campus/add/").status_code == 200
-    assert cliente.get("/admin/nucleo/eventoauditoria/").status_code == 200
-    # Usuários e turmas só para consulta; mudanças passam pelas telas auditadas.
-    assert cliente.get("/admin/contas/usuario/add/").status_code == 403
+@pytest.mark.parametrize("caminho", ["/admin/", "/admin/login/", "/admin/contas/usuario/"])
+def test_admin_do_django_nao_existe(entrar, caminho):
+    """Desligado no ADR 0048: nem o administrador com MFA chega lá."""
+    assert entrar(criar_administrador()).get(caminho).status_code == 404
 
 
 # ------------------------------------------------------------------ painel

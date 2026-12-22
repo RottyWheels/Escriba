@@ -110,6 +110,7 @@ MATRIZ = [
     ("contas:campus_criar", lambda c: [], "get", SO_ADMIN),
     ("contas:campus_editar", lambda c: [c["turma"].campus_id], "get", SO_ADMIN),
     ("contas:conta_redefinir_mfa", lambda c: [c["professor"].pk], "get", ACAO_DO_ADMIN),
+    ("contas:conta_verificar_email", lambda c: [c["professor"].pk], "get", ACAO_DO_ADMIN),
     ("contas:campus_excluir", lambda c: [c["turma"].campus_id], "get", SO_ADMIN),
     ("contas:aluno_alterar_turma", lambda c: [c["aluno"].pk], "get", SO_ADMIN),
     # atividades e textos motivadores
