@@ -12,6 +12,7 @@ checam de novo o estado da linha, travada com `select_for_update()`, e levantam
 import logging
 
 from allauth.account.models import EmailAddress
+from allauth.mfa.models import Authenticator
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
@@ -394,6 +395,53 @@ def alterar_turma_do_aluno(admin, aluno, turma_nova) -> None:
     aluno.turma = turma_nova
     aluno.turma_aprovada_em = None
     aluno.save(update_fields=["turma", "turma_aprovada_em", "atualizado_em"])
+
+
+# -------------------------------------------------------------------- MFA
+@transaction.atomic
+def redefinir_mfa(admin, conta) -> None:
+    """O administrador apaga o segundo fator de quem o perdeu (ADR 0017 e 0048).
+
+    Saem o TOTP e os códigos de recuperação (o allauth reaproveitaria os antigos na
+    ativação seguinte) e as sessões abertas da conta. Professor e administrador têm
+    de ativar o MFA de novo no próximo login.
+    """
+    conta = _travar(conta)
+    if not politicas.pode_redefinir_mfa(admin, conta):
+        raise ErroDeRegra(
+            _("Só outro administrador redefine o MFA desta conta."), codigo="sem_permissao"
+        )
+    autenticadores = Authenticator.objects.filter(user=conta)
+    ids_por_tipo = dict(autenticadores.values_list("type", "pk"))
+    if not ids_por_tipo:
+        raise ErroDeRegra(_("Esta conta não tem MFA para redefinir."), codigo="sem_mfa")
+    registrar_evento(
+        TipoEvento.MFA_DESATIVADO,
+        ator=admin,
+        alvo=conta,
+        dados={"autenticador_id": ids_por_tipo.get(Authenticator.Type.TOTP)},
+    )
+    autenticadores.delete()
+    encerrar_sessoes(conta)
+    transaction.on_commit(lambda: _avisar_mfa_redefinido(conta))
+
+
+def _avisar_mfa_redefinido(conta) -> None:
+    """Email para a pessoa perceber uma redefinição que não pediu. A redefinição já
+    está gravada: se o envio falhar, fica no log (só com o id)."""
+    try:
+        enviar_email(
+            "mfa_redefinido",
+            conta.email,
+            _("[Escriba] Sua verificação em duas etapas foi redefinida"),
+            {
+                "nome": conta.nome,
+                "obrigatorio": conta.perfil != Perfil.ALUNO,
+                "url_entrar": f"{settings.SITE_URL}{reverse('account_login')}",
+            },
+        )
+    except Exception:
+        logger.exception("Falha no email da redefinição de MFA da conta %s", conta.pk)
 
 
 # --------------------------------------------------- exclusão de conta (LGPD)

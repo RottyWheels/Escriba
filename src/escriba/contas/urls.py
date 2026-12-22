@@ -65,6 +65,11 @@ urlpatterns = [
     ),
     path("administracao/turmas/", views.TurmasDoAdminView.as_view(), name="turmas_do_admin"),
     path("administracao/contas/<int:pk>/", views.ContaView.as_view(), name="conta_detalhe"),
+    path(
+        "administracao/contas/<int:pk>/redefinir-mfa/",
+        views.RedefinirMFAView.as_view(),
+        name="conta_redefinir_mfa",
+    ),
     path("administracao/auditoria/", views.AuditoriaView.as_view(), name="auditoria"),
     path("administracao/campus/", views.CampusListaView.as_view(), name="campus_lista"),
     path("administracao/campus/novo/", views.CampusCriarView.as_view(), name="campus_criar"),

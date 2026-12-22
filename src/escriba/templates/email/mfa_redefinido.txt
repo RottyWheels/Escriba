@@ -1,0 +1,9 @@
+{% extends "email/base.txt" %}{% load i18n %}{% block conteudo %}{% blocktranslate %}Olá, {{ nome }}.{% endblocktranslate %}
+
+{% translate "Um administrador redefiniu a verificação em duas etapas da sua conta no Escriba. O aplicativo autenticador e os códigos de recuperação antigos não valem mais, e as sessões abertas foram encerradas." %}
+{% if obrigatorio %}
+{% translate "No próximo acesso, você vai ativar a verificação em duas etapas de novo." %}
+{% endif %}
+{{ url_entrar }}
+
+{% translate "Se você não pediu isso, troque a sua senha e avise pela página de denúncia e contato do Escriba." %}{% endblock %}
