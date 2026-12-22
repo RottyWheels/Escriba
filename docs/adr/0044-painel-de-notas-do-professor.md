@@ -32,3 +32,7 @@ O Edwu pediu telas para o professor acompanhar as notas da turma e de todas as t
 - As contas são feitas em Python sobre as linhas já filtradas: é simples de testar e basta para o tamanho de uma turma. Com milhares de correções por professor seria preciso agregar no banco.
 - Aluno excluído some das médias junto com a correção (ADR 0018, LGPD).
 - Faltam a conferência visual no celular e com o NVDA (ADR 0016).
+
+## Revisões
+
+- 22/12/2026: o item 7 (sem exportação) foi substituído pelo ADR 0056.

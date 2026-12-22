@@ -10,6 +10,7 @@
     <div class="mt-6">{% include "componentes/aviso.html" with tipo="info" texto=_("Você ainda não tem turmas.") %}</div>
   {% else %}
     {% include "correcao/_notas_filtro.html" %}
+    {% if not invalido and not sem_dados %}{% include "correcao/_notas_exportar.html" %}{% endif %}
     {% include "correcao/_notas_conteudo.html" %}
     {% if not invalido and not sem_dados %}{% include "correcao/_notas_andamento.html" %}{% endif %}
   {% endif %}
