@@ -55,6 +55,7 @@ Escala: B (baixa), M (média), A (alta).
 | R10 | Alguém se passa pelo aluno ou responsável para receber os dados ou apagar a conta | M | A | Só o administrador atende, depois de reautenticar; a exclusão pede o email da conta; exportação e exclusão ficam na auditoria; a confirmação de identidade é feita fora do sistema: pelo email da conta ou, para o responsável, com o professor da turma (ADR 0037) | M |
 | R11 | Imagem de texto motivador leva metadados, como a localização de onde foi tirada | M | M | Só professores enviam imagens; o envio regrava a imagem sem metadados (ADR 0030) | B |
 | R12 | Conta aberta em computador compartilhado da escola | M | M | A sessão acaba ao fechar o navegador e, no máximo, em 12 horas, sem "Lembrar de Mim" (ADR 0030); botão "Sair" em todas as telas | B |
+| R13 | Outra pessoa lê, na caixa de email, o resultado de um aluno | M | M | O email da correção pronta leva só o nome e o link, que pede login; sem nota, comentário, tema, turma nem professor (ADR 0052) | B |
 
 ## 4. Riscos aceitos e pendências
 
@@ -73,3 +74,4 @@ Escala: B (baixa), M (média), A (alta).
 - 13/12/2026: comandos de exclusão das denúncias vencidas e de expurgo da auditoria, e o prazo de 15 dias destacado na fila. Continua rascunho.
 - 15/12/2026: atendimento a pedidos de dados, CSP em modo de bloqueio, logs com IP e os riscos R10 a R12. Continua rascunho.
 - 15/12/2026: R11 e R12 reduzidos pelo ADR 0030 (imagem sem metadados, sessão de 12 horas). Continua rascunho.
+- 22/12/2026: email ao aluno quando a correção fica pronta e o risco R13 (ADR 0052). Continua rascunho.
