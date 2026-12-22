@@ -75,5 +75,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0046](0046-redesign-em-cartoes-de-relevo.md) | Redesign visual em cartões de relevo: bordas de tinta, moldura dupla, botões e campos em relevo, fio azul sob o cabeçalho, grão de papel; sem mascote e sem friso no topo |
 | [0047](0047-avisos-no-site.md) | Avisos no site (sininho) para aluno, professor e administrador, sem email, com guarda de 30 dias para lidos e 90 para os demais |
 | [0048](0048-painel-de-administracao-proprio.md) | Painel de administração próprio (campus, auditoria, usuários e turmas, redefinição de MFA, situação) e desligamento do /admin/ do Django, em 6 PRs |
+| [0053](0053-pagina-de-erro-500.md) | Página própria para o erro 500, no visual do 403 e 404, sem menu, sem detalhes do erro e sem consultar o banco |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".
