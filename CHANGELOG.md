@@ -9,6 +9,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — página de erro 500
+
+#### Adicionado
+- Página própria para o erro interno (500), em português e no visual das páginas 403 e 404,
+  sem menu e sem detalhes do erro (ADR 0053).
+
 ### 22/12/2026 — fim do /admin/ do Django
 
 #### Adicionado
