@@ -51,6 +51,12 @@ def pode_consultar_usuarios(user) -> bool:
     return e_administrador(user)
 
 
+def pode_redefinir_mfa(user, conta) -> bool:
+    """Apagar o MFA de outra pessoa, que perdeu o segundo fator (ADR 0017 e 0048):
+    o administrador, nunca sobre a própria conta."""
+    return e_administrador(user) and conta.pk != user.pk
+
+
 # ----------------------------------------------------------------- turmas
 def pode_gerenciar_turmas(user) -> bool:
     """Criar e listar as próprias turmas: só professor aprovado."""

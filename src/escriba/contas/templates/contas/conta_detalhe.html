@@ -64,7 +64,7 @@
     </section>
   {% endif %}
 
-  {% if pode_decidir or pode_alterar_turma or pode_atender %}
+  {% if pode_decidir or pode_alterar_turma or pode_atender or pode_redefinir_mfa %}
     <section class="cartao mt-6" aria-labelledby="titulo-acoes">
       <h2 id="titulo-acoes">{% translate "Ações" %}</h2>
       {% if pode_decidir %}
@@ -78,6 +78,7 @@
       {% endif %}
       <ul class="lista-links">
         {% if pode_alterar_turma %}<li><a href="{% url 'contas:aluno_alterar_turma' conta.pk %}">{% translate "Alterar turma" %}</a></li>{% endif %}
+        {% if pode_redefinir_mfa %}<li><a href="{% url 'contas:conta_redefinir_mfa' conta.pk %}">{% translate "Redefinir MFA" %}</a></li>{% endif %}
         {% if pode_atender %}<li><a href="{% url 'denuncias:dados_conta' conta.pk %}">{% translate "Dados da conta (acesso e exclusão)" %}</a></li>{% endif %}
       </ul>
     </section>

@@ -40,3 +40,10 @@ O pedido foi poder fazer isso no próprio Escriba. "Criação de campos" foi ent
 - **Nova app `administracao` acima de `contas`:** pede mudar o contrato do import-linter sem ganho agora.
 - **Manter o `/admin/` só para campus:** deixa duas formas de administrar e um login a mais para proteger.
 - **Editor de parâmetros no banco:** mudar retenção é decisão registrada em ADR, não um clique.
+
+## Revisões
+
+- 2026-12-22: escolhas da redefinição de MFA aprovadas pelo Edwu (fase 4): saem o autenticador
+  e os códigos de recuperação, e as sessões abertas da conta são encerradas; o administrador se
+  reautentica antes (ADR 0017) e nunca redefine o próprio MFA (quem faz é outro administrador); a
+  pessoa recebe um email avisando da redefinição.
