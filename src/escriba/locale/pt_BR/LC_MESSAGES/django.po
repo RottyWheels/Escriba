@@ -2901,6 +2901,15 @@ msgstr ""
 msgid "Voltar ao início"
 msgstr ""
 
+msgid "Algo deu errado"
+msgstr ""
+
+msgid "O Escriba teve um problema e não conseguiu concluir o que você pediu. A falha não foi sua."
+msgstr ""
+
+msgid "Tente de novo em alguns minutos. Se você estava enviando ou salvando algo, confira se chegou antes de repetir."
+msgstr ""
+
 msgid "Conta já existente"
 msgstr ""
 

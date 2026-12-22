@@ -601,6 +601,12 @@ Registrado no ADR 0046.
   site. O email não leva nota, comentário nem nome do professor, só o link, e sai uma vez por
   redação, mesmo que o professor reabra (ADR 0052). Os testes passaram com o PostgreSQL 18.
 
+## 22/12/2026 — Página de erro 500
+
+- **15h23.** Uma falha interna mostrava a página crua do Django, em inglês. Agora há uma página do
+  Escriba, sem menu (o Django a renderiza sem saber quem está conectado), que pede para conferir
+  o envio antes de repetir (ADR 0053).
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
