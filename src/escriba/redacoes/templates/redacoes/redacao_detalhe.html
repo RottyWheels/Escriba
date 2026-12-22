@@ -14,7 +14,7 @@
     {% if versoes %}<dt>{% translate "Versão" %}</dt><dd>{{ redacao.versao }}</dd>{% endif %}
     <dt>{% translate "Primeiro envio" %}</dt><dd>{{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</dd>
     <dt>{% translate "Último envio" %}</dt><dd>{{ redacao.enviado_em|date:"d/m/Y H:i" }}</dd>
-    <dt>{% translate "Prazo" %}</dt><dd>{{ redacao.atividade.prazo_em|date:"d/m/Y H:i" }}</dd>
+    <dt>{% translate "Prazo" %}</dt><dd>{{ prazo|date:"d/m/Y H:i" }}{% if prazo > redacao.atividade.prazo_em %} {% translate "(estendido)" %}{% endif %}</dd>
   </dl>
   {% if pode_editar %}
     <p class="mt-4">{% url 'redacoes:enviar' redacao.atividade_id as url_enviar %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar envio") href=url_enviar %}</p>
@@ -22,7 +22,7 @@
   {% if e_autor and redacao.status == "concluida" %}
     <p class="mt-4">{% url 'correcao:resultado' redacao.pk as url_resultado %}{% include "componentes/botao.html" with variante="principal" texto=_("Ver a correção") href=url_resultado %}</p>
   {% elif not e_autor and not pode_corrigir %}
-    <p class="mt-4">{% blocktranslate with prazo_em=redacao.atividade.prazo_em|date:"d/m/Y H:i" %}Correção disponível após o prazo ({{ prazo_em }}).{% endblocktranslate %}</p>
+    <p class="mt-4">{% blocktranslate with prazo_em=prazo|date:"d/m/Y H:i" %}Correção disponível após o prazo ({{ prazo_em }}).{% endblocktranslate %}</p>
   {% elif not e_autor %}
     <p class="mt-4">{% url 'correcao:corrigir' redacao.pk as url_corrigir %}{% if redacao.status == "concluida" %}{% include "componentes/botao.html" with variante="secundario" texto=_("Abrir a correção") href=url_corrigir %}{% else %}{% include "componentes/botao.html" with variante="principal" texto=_("Corrigir redação") href=url_corrigir %}{% endif %}</p>
   {% endif %}

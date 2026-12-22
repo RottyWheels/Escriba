@@ -21,7 +21,7 @@ from escriba.contas import servicos as contas
 from escriba.contas.servicos import PoliticaMixin
 
 from . import politicas, servicos
-from .formularios import FormularioDeRascunho, FormularioDeRedacao
+from .formularios import FormularioDePrazo, FormularioDeRascunho, FormularioDeRedacao
 from .models import Formato, Redacao
 from .servicos import ErroDeRegra
 
@@ -58,18 +58,19 @@ def _base_para_reescrever(user, versoes: list[Redacao]) -> Redacao | None:
     return base if servicos.pode_reescrever(user, base) else None
 
 
-def _item_da_atividade(user, atividade, versoes, agora) -> dict:
+def _item_da_atividade(user, atividade, versoes, agora, prazo) -> dict:
     redacao = versoes[-1] if versoes else None
     base = _base_para_reescrever(user, versoes)
     return {
         "atividade": atividade,
+        "prazo": prazo,
         "redacao": redacao,
         "primeira": versoes[0] if versoes else None,
         "base_da_reescrita": base,
         "editando_reescrita": base is not None and base != redacao,
         # O envio dentro do prazo é sempre da primeira versão.
         "pode_enviar": (redacao is None or not redacao.reescrita)
-        and politicas.pode_enviar(user, atividade, redacao, agora),
+        and politicas.pode_enviar(user, atividade, redacao, agora, prazo=prazo),
     }
 
 
@@ -100,9 +101,12 @@ class MinhasAtividadesView(AlunoMixin, TemplateView):
         com_rascunho = servicos.atividades_com_rascunho(user)
         # Com mais de uma turma, cada atividade diz de qual é (ADR 0049).
         turmas = _turmas_por_atividade(user, visiveis)
+        prazos = atividades.prazos_do_aluno(user.pk, visiveis)
         itens = [
             {
-                **_item_da_atividade(user, atividade, versoes.get(atividade.pk, []), agora),
+                **_item_da_atividade(
+                    user, atividade, versoes.get(atividade.pk, []), agora, prazos[atividade.pk]
+                ),
                 "turmas": turmas.get(atividade.pk, ""),
                 "tem_rascunho": atividade.pk in com_rascunho,
             }
@@ -112,12 +116,12 @@ class MinhasAtividadesView(AlunoMixin, TemplateView):
             **super().get_context_data(**kwargs),
             "aprovado": politicas.pode_enviar_redacoes(user),
             "abertas": sorted(
-                (i for i in itens if agora < i["atividade"].prazo_em),
-                key=lambda i: i["atividade"].prazo_em,
+                (i for i in itens if agora < i["prazo"]),
+                key=lambda i: i["prazo"],
             ),
             "encerradas": sorted(
-                (i for i in itens if i["atividade"].prazo_em <= agora),
-                key=lambda i: i["atividade"].prazo_em,
+                (i for i in itens if i["prazo"] <= agora),
+                key=lambda i: i["prazo"],
                 reverse=True,
             ),
         }
@@ -143,9 +147,13 @@ class AtividadeAbertaMixin(AlunoMixin):
             .first()
         )
 
+    @cached_property
+    def prazo(self):
+        return atividades.prazo_do_aluno(self.atividade, self.request.user.pk)
+
     def checar_objeto(self) -> None:
         if not politicas.pode_enviar(
-            self.request.user, self.atividade, self.redacao, timezone.now()
+            self.request.user, self.atividade, self.redacao, timezone.now(), prazo=self.prazo
         ):
             raise PermissionDenied
 
@@ -174,6 +182,7 @@ class EnviarView(AtividadeAbertaMixin, FormView):
         return {
             **super().get_context_data(**kwargs),
             "atividade": self.atividade,
+            "prazo": atividades.prazo_do_aluno(self.atividade, self.request.user.pk),
             "redacao": self.redacao,
             "rascunho": self.rascunho,
             "url_rascunho": reverse("redacoes:rascunho", args=[self.atividade.pk]),
@@ -359,6 +368,66 @@ class RedacaoListaView(ProfessorMixin, ListView):
         }
 
 
+class PrazosView(ProfessorMixin, FormView):
+    """Prazo por aluno (ADR 0058): o professor estende o prazo de uma atividade para um
+    aluno das turmas dele, ou cancela a extensão. Atividade fora do escopo dá 404."""
+
+    form_class = FormularioDePrazo
+    template_name = "redacoes/prazos.html"
+
+    @cached_property
+    def atividade(self):
+        return get_object_or_404(
+            atividades.atividades_visiveis_para(self.request.user), pk=self.kwargs["pk"]
+        )
+
+    def checar_objeto(self) -> None:
+        self.atividade  # noqa: B018  (404 se a atividade estiver fora do escopo)
+
+    @cached_property
+    def alunos(self):
+        return list(contas.alunos_do_professor(self.request.user, self.atividade.turmas.all()))
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "alunos": self.alunos}
+
+    def get_context_data(self, **kwargs):
+        prazos = atividades.prazos_estendidos(self.atividade, [a.pk for a in self.alunos])
+        return {
+            **super().get_context_data(**kwargs),
+            "atividade": self.atividade,
+            "tem_alunos": bool(self.alunos),
+            "estendidos": [(a, prazos[a.pk]) for a in self.alunos if a.pk in prazos],
+        }
+
+    def form_valid(self, form):
+        try:
+            servicos.estender_prazo(
+                self.request.user,
+                self.atividade,
+                int(form.cleaned_data["aluno"]),
+                form.cleaned_data["prazo_em"],
+            )
+        except ErroDeRegra as erro:
+            form.add_error(None, forms.ValidationError(erro.mensagem, code=erro.codigo))
+            return self.form_invalid(form)
+        messages.success(self.request, _("Prazo estendido."))
+        return redirect("redacoes:prazos", pk=self.atividade.pk)
+
+
+class RemoverPrazoView(PrazosView):
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        try:
+            atividades.remover_prazo_estendido(request.user, self.atividade, kwargs["aluno_id"])
+        except ErroDeRegra as erro:
+            messages.error(request, erro.mensagem)
+        else:
+            messages.success(request, _("Extensão cancelada."))
+        return redirect("redacoes:prazos", pk=self.atividade.pk)
+
+
 # --------------------------------------------------- aluno autor e professor
 class RedacaoMixin(PoliticaMixin):
     """Aluno autor e professor atual da turma gravada; fora do escopo dá 404."""
@@ -394,14 +463,18 @@ class RedacaoDetalheView(RedacaoMixin, TemplateView):
         e_autor = redacao.aluno_id == user.pk
         versoes = servicos.versoes(user, redacao)
         base = _base_para_reescrever(user, versoes) if e_autor else None
+        prazo = servicos.prazo_da_redacao(redacao)
         return {
             **super().get_context_data(**kwargs),
             "redacao": redacao,
+            "prazo": prazo,
             "e_autor": e_autor,
             "pode_editar": e_autor
             and not redacao.reescrita
-            and politicas.pode_enviar(user, redacao.atividade, redacao, timezone.now()),
-            "pode_corrigir": politicas.pode_corrigir(user, redacao),
+            and politicas.pode_enviar(
+                user, redacao.atividade, redacao, timezone.now(), prazo=prazo
+            ),
+            "pode_corrigir": servicos.pode_corrigir(user, redacao),
             "versoes": versoes if len(versoes) > 1 else [],
             "base_da_reescrita": base,
             "editando_reescrita": base is not None and base != versoes[-1],

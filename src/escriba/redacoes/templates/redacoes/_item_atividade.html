@@ -4,7 +4,7 @@
   <div class="flex flex-wrap items-start justify-between gap-2">
     <div>
       <a class="titulo-3" href="{% url 'atividades:atividade_detalhe' item.atividade.pk %}">{{ item.atividade.tema }}</a>
-      <p class="pequeno text-tinta-suave">{% if aberta %}{% translate "Prazo" %}{% else %}{% translate "Encerrada em" %}{% endif %} {{ item.atividade.prazo_em|date:"d/m/Y H:i" }}</p>
+      <p class="pequeno text-tinta-suave">{% if aberta %}{% translate "Prazo" %}{% else %}{% translate "Encerrada em" %}{% endif %} {{ item.prazo|date:"d/m/Y H:i" }}{% if item.prazo > item.atividade.prazo_em %} {% translate "(estendido para você)" %}{% endif %}</p>
       {% if item.turmas %}<p class="pequeno text-tinta-suave">{% blocktranslate with turmas=item.turmas %}Turma: {{ turmas }}{% endblocktranslate %}</p>{% endif %}
       {% if item.primeira %}<p class="pequeno text-tinta-suave">{% blocktranslate with primeiro_envio_em=item.primeira.primeiro_envio_em|date:"d/m/Y H:i" %}Primeiro envio em {{ primeiro_envio_em }}{% endblocktranslate %}</p>{% endif %}
       {% if item.redacao.reescrita %}<p class="pequeno text-tinta-suave">{% blocktranslate with versao=item.redacao.versao %}Reescrita (versão {{ versao }}){% endblocktranslate %}</p>{% endif %}

@@ -630,6 +630,13 @@ Registrado no ADR 0046.
   linha com a própria correção, então nada da anterior se perde. A escolha que mais pesa: só a
   primeira versão conta nas notas dos painéis.
 
+## 22/12/2026 — Prazo estendido para um aluno
+
+- **18h.** Melhoria pedida para o professor: dar mais tempo a um aluno sem mudar o prazo da
+  turma toda (ADR 0058, escolhas delegadas pelo Edwu). O prazo individual vale em todo lugar em
+  que o prazo decide algo para aquele aluno, inclusive o momento em que a redação dele pode ser
+  corrigida; depois que a correção começa, não muda mais.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

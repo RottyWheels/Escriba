@@ -64,11 +64,13 @@ __all__ = [
     "desenhar_areas",
     "e_professor_da_redacao",
     "enviar",
+    "estender_prazo",
     "expurgar_rascunhos",
     "iniciar_correcao",
     "pode_corrigir",
     "pode_reescrever",
     "pode_ver_redacoes_recebidas",
+    "prazo_da_redacao",
     "prazo_encerrado",
     "rascunho_pendente",
     "rascunhos_do_usuario",
@@ -89,10 +91,21 @@ PASTA_DOS_PDFS = "redacoes"
 # Depois do prazo o rascunho não pode mais virar envio; fica este tempo e é apagado.
 VALIDADE_DO_RASCUNHO = timedelta(days=30)
 
-pode_corrigir = politicas.pode_corrigir
 e_professor_da_redacao = politicas.e_professor_da_redacao
-prazo_encerrado = politicas.prazo_encerrado
 pode_ver_redacoes_recebidas = politicas.pode_ver_redacoes_recebidas
+
+
+def prazo_da_redacao(redacao: Redacao):
+    """O prazo que vale para o autor desta redação (ADR 0058)."""
+    return atividades.prazo_do_aluno(redacao.atividade, redacao.aluno_id)
+
+
+def pode_corrigir(user, redacao: Redacao, agora=None) -> bool:
+    return politicas.pode_corrigir(user, redacao, agora, prazo=prazo_da_redacao(redacao))
+
+
+def prazo_encerrado(redacao: Redacao, agora) -> bool:
+    return politicas.prazo_encerrado(redacao, agora, prazo=prazo_da_redacao(redacao))
 
 
 def redacoes_visiveis_para(user):
@@ -218,7 +231,8 @@ def enviar(aluno, atividade, *, texto: str | None = None, arquivo=None) -> Redac
 def _gravar(aluno, atividade_id: int, conteudo: dict) -> Redacao:
     atividade = _atividade_do_aluno(aluno, atividade_id)
     agora = timezone.now()
-    if not politicas.atividade_aberta(atividade, agora):
+    prazo = atividades.prazo_do_aluno(atividade, aluno.pk)
+    if not politicas.atividade_aberta(atividade, agora, prazo=prazo):
         raise ErroDeRegra(
             _("O prazo desta atividade terminou. O envio não foi aceito."), codigo="prazo_encerrado"
         )
@@ -352,7 +366,8 @@ def salvar_rascunho(aluno, atividade, texto: str) -> Rascunho | None:
     if not politicas.pode_enviar_redacoes(aluno):
         raise ErroDeRegra(_("Só aluno aprovado numa turma envia redações."), codigo="sem_permissao")
     atividade = _atividade_do_aluno(aluno, atividade.pk)
-    if not politicas.atividade_aberta(atividade, timezone.now()):
+    prazo = atividades.prazo_do_aluno(atividade, aluno.pk)
+    if not politicas.atividade_aberta(atividade, timezone.now(), prazo=prazo):
         raise ErroDeRegra(
             _("O prazo desta atividade terminou. O rascunho não foi salvo."),
             codigo="prazo_encerrado",
@@ -413,11 +428,31 @@ def expurgar_rascunhos(*, simular: bool = False) -> int:
     parados há esse tempo: o de uma reescrita é salvo depois do prazo (ADR 0051)."""
     limite = timezone.now() - VALIDADE_DO_RASCUNHO
     vencidos = Rascunho.objects.filter(atividade__prazo_em__lt=limite, salvo_em__lt=limite)
+    # O prazo estendido para o aluno também segura o rascunho dele (ADR 0058).
+    estendidos = atividades.prazos_estendidos_depois_de(limite)
+    for aluno_id, atividade_id in estendidos:
+        vencidos = vencidos.exclude(aluno_id=aluno_id, atividade_id=atividade_id)
     if simular:
         return vencidos.count()
     quantidade = vencidos.delete()[0]
     registrar_expurgo(Expurgo.RASCUNHOS)
     return quantidade
+
+
+# ------------------------------------------------- prazo por aluno (ADR 0058)
+@transaction.atomic
+def estender_prazo(professor, atividade, aluno_id: int, prazo_em) -> None:
+    """Estende o prazo de um aluno, se a correção da redação dele não começou: depois
+    disso o texto está congelado (RS02) e o prazo novo não serviria."""
+    redacoes = Redacao.objects.select_for_update().filter(
+        aluno_id=aluno_id, atividade_id=atividade.pk
+    )
+    if any(not redacao.aguardando for redacao in redacoes):
+        raise ErroDeRegra(
+            _("A correção da redação deste aluno já começou. O prazo não pode mais mudar."),
+            codigo="correcao_iniciada",
+        )
+    atividades.estender_prazo(professor, atividade, aluno_id, prazo_em)
 
 
 # ------------------------------------------------------- status da correção

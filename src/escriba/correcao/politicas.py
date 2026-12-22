@@ -37,7 +37,7 @@ def aguarda_o_prazo(user, redacao) -> bool:
 
 
 def mensagem_do_prazo(redacao) -> str:
-    prazo = formats.date_format(timezone.localtime(redacao.atividade.prazo_em), "d/m/Y H:i")
+    prazo = formats.date_format(timezone.localtime(redacoes.prazo_da_redacao(redacao)), "d/m/Y H:i")
     return _("A correção fica disponível depois do prazo da atividade (%(prazo)s).") % {
         "prazo": prazo
     }

@@ -160,6 +160,14 @@ MATRIZ = [
     ),
     ("correcao:comparar", lambda c: [c["reescrita"].pk], "get", DA_REDACAO),
     ("redacoes:lista", lambda c: [], "get", SO_PROFESSOR),
+    # prazo por aluno (ADR 0058): o professor da turma do aluno
+    ("redacoes:prazos", lambda c: [c["atividade"].pk], "get", DA_TURMA),
+    (
+        "redacoes:remover_prazo",
+        lambda c: [c["atividade"].pk, c["aluno"].pk],
+        "post",
+        ACAO_NA_TURMA,
+    ),
     # A redação segue o escopo: o autor e o professor da turma; o administrador, nunca.
     ("redacoes:detalhe", lambda c: [c["redacao"].pk], "get", DA_REDACAO),
     ("redacoes:pdf", lambda c: [c["redacao"].pk], "get", DA_REDACAO),
