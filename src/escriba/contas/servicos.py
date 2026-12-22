@@ -104,6 +104,58 @@ def _travar(usuario):
     return Usuario.objects.select_for_update().get(pk=usuario.pk)
 
 
+# ------------------------------------------------------------------ campus
+def _checar_gestao_de_campus(admin) -> None:
+    if not politicas.pode_gerenciar_campus(admin):
+        raise ErroDeRegra(_("Só o administrador gerencia os campi."), codigo="sem_permissao")
+
+
+def _nome_de_campus_livre(nome: str, *, ignorar_pk=None) -> str:
+    nome = " ".join(nome.split())
+    if not nome:
+        raise ErroDeRegra(_("Informe o nome do campus."), codigo="campus_sem_nome")
+    repetido = Campus.objects.filter(nome__iexact=nome).exclude(pk=ignorar_pk)
+    if repetido.exists():
+        raise ErroDeRegra(_("Já existe um campus com este nome."), codigo="campus_repetido")
+    return nome
+
+
+@transaction.atomic
+def criar_campus(admin, nome: str) -> Campus:
+    _checar_gestao_de_campus(admin)
+    campus = Campus.objects.create(nome=_nome_de_campus_livre(nome))
+    registrar_evento(TipoEvento.CAMPUS_CRIADO, ator=admin, alvo=campus)
+    return campus
+
+
+@transaction.atomic
+def renomear_campus(admin, campus, nome: str) -> Campus:
+    _checar_gestao_de_campus(admin)
+    campus = Campus.objects.select_for_update().get(pk=campus.pk)
+    novo = _nome_de_campus_livre(nome, ignorar_pk=campus.pk)
+    if novo != campus.nome:
+        campus.nome = novo
+        campus.save(update_fields=["nome", "atualizado_em"])
+        registrar_evento(TipoEvento.CAMPUS_RENOMEADO, ator=admin, alvo=campus)
+    return campus
+
+
+@transaction.atomic
+def excluir_campus(admin, campus) -> None:
+    """Só campus sem turmas (nem arquivadas) pode ser excluído (ADR 0048)."""
+    _checar_gestao_de_campus(admin)
+    campus = Campus.objects.select_for_update().get(pk=campus.pk)
+    if campus.turmas.exists():
+        raise ErroDeRegra(
+            _("O campus tem turmas e não pode ser excluído."), codigo="campus_com_turmas"
+        )
+    campus_id = campus.pk
+    campus.delete()
+    # O objeto já saiu do banco; o evento guarda só o id (alvo_tipo vem do modelo).
+    campus.pk = campus_id
+    registrar_evento(TipoEvento.CAMPUS_EXCLUIDO, ator=admin, alvo=campus)
+
+
 # ------------------------------------------------- aprovação de professor
 @transaction.atomic
 def aprovar_professor(admin, professor) -> None:

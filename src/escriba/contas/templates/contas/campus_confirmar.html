@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Excluir campus" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% blocktranslate with nome=campus.nome %}Excluir {{ nome }}?{% endblocktranslate %}</h1>
+  {% if total_turmas %}
+    {% include "componentes/aviso.html" with tipo="erro" texto=_("O campus tem turmas e não pode ser excluído.") %}
+  {% else %}
+    <p class="introducao">{% translate "A exclusão não pode ser desfeita. Só é possível excluir um campus sem turmas." %}</p>
+  {% endif %}
+  <form method="post" class="mt-6 flex flex-wrap items-center gap-4">
+    {% csrf_token %}
+    {% if not total_turmas %}<button type="submit" class="botao botao--perigo">{% translate "Sim, excluir" %}</button>{% endif %}
+    <a href="{% url 'contas:campus_lista' %}" class="botao botao--secundario">{% translate "Voltar" %}</a>
+  </form>
+{% endblock %}

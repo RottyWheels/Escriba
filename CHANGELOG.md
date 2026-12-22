@@ -9,6 +9,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — gestão de campus pelo administrador
+
+#### Adicionado
+- Telas `/administracao/campus/` para o administrador criar, renomear e excluir campus, sem
+  passar pelo `/admin/` do Django (ADR 0048, fase 1). Só se exclui campus sem turmas.
+- Eventos de auditoria `campus_criado`, `campus_renomeado` e `campus_excluido` (migração
+  `nucleo` 0012).
+
 ### 22/12/2026 — ADR 0048, painel de administração próprio
 
 #### Adicionado
