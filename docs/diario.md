@@ -583,6 +583,10 @@ Registrado no ADR 0046.
   cada execução passou a ser registrada numa tabela própria, fora da auditoria. Os testes
   locais passaram, menos o que exige PostgreSQL 18 (o ambiente tinha o 16); o CI confere com o 18.
 
+- **15h05.** Registros da auditoria ajustados: a tela da trilha passou a registrar só a abertura,
+  e não cada filtro ou página, e abrir o cadastro de uma conta passou a ficar registrado. O Edwu
+  também manteve as demais escolhas da consulta de usuários e turmas; tudo está no ADR 0048.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

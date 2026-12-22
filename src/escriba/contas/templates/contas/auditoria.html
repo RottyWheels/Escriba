@@ -15,7 +15,7 @@
     {% include "componentes/campo.html" with campo=filtro.alvo %}
     <div class="flex basis-full flex-wrap items-center gap-4">
       {% include "componentes/botao.html" with variante="secundario" texto=_("Filtrar") %}
-      <a href="{% url 'contas:auditoria' %}">{% translate "Limpar filtros" %}</a>
+      <a href="{% url 'contas:auditoria' %}?limpar=1">{% translate "Limpar filtros" %}</a>
     </div>
   </form>
   <table class="tabela tabela--cartoes mt-6" role="table">

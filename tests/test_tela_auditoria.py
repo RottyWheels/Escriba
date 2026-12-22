@@ -83,14 +83,32 @@ def test_filtros_por_ator_alvo_e_periodo():
     assert _linhas(admin, ate=hoje - timedelta(days=1)) == []
 
 
-def test_tela_registra_a_consulta_sem_os_filtros(entrar):
+def _consultas():
+    return EventoAuditoria.objects.filter(tipo=TipoEvento.AUDITORIA_CONSULTADA)
+
+
+def test_tela_registra_a_abertura_e_nao_os_filtros_nem_as_paginas(entrar):
     admin = criar_administrador()
     cliente = entrar(admin)
     url = reverse("contas:auditoria")
-    resposta = cliente.get(url, {"ator": "alguém", "tipo": TipoEvento.LOGIN})
-    assert resposta.status_code == 200
-    (evento,) = EventoAuditoria.objects.filter(tipo=TipoEvento.AUDITORIA_CONSULTADA)
+    assert cliente.get(url).status_code == 200
+    (evento,) = _consultas()
     assert (evento.ator_id, evento.alvo_id, evento.dados) == (admin.pk, None, {})
+
+    for parametros in ({"tipo": TipoEvento.LOGIN}, {"page": "1"}, {"limpar": "1"}):
+        assert cliente.get(url, parametros).status_code == 200
+    assert _consultas().count() == 1
+
+    cliente.get(url)  # abrir a tela de novo, pelo menu
+    assert _consultas().count() == 2
+
+
+def test_link_direto_para_um_filtro_registra_a_primeira_abertura_da_sessao(entrar):
+    cliente = entrar(criar_administrador())
+    url = reverse("contas:auditoria")
+    cliente.get(url, {"tipo": TipoEvento.LOGIN})
+    cliente.get(url, {"tipo": TipoEvento.LOGIN, "page": "1"})
+    assert _consultas().count() == 1
 
 
 def test_data_invalida_nao_mostra_eventos(entrar):
