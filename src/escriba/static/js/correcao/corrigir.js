@@ -194,6 +194,24 @@ if (formNotas) {
     else if (n === 1) faltam.textContent = faltam.dataset.uma;
     else faltam.textContent = preencher(faltam.dataset.varias, { n });
   };
-  formNotas.addEventListener("change", atualizar);
+  // Motivo de nota zero (ADR 0054): marca 0 nas cinco; desfazer devolve o que havia, e dar
+  // pontos a uma competência retira o motivo. O servidor aplica a mesma regra.
+  const motivo = formNotas.querySelector('[name="motivo_zero"]');
+  const marcar = (grupo, valor) => {
+    const radio = [...grupo.querySelectorAll("input")].find((r) => r.value === valor);
+    radio.checked = true;
+  };
+  const marcadas = () => grupos.map((grupo) => grupo.querySelector("input:checked")?.value ?? "");
+  let antes = motivo?.value ? null : marcadas();
+  formNotas.addEventListener("change", (evento) => {
+    if (evento.target === motivo) {
+      if (motivo.value) grupos.forEach((grupo) => marcar(grupo, "0"));
+      else if (antes) grupos.forEach((grupo, i) => marcar(grupo, antes[i]));
+    } else if (evento.target.type === "radio") {
+      if (motivo?.value && evento.target.value !== "0") motivo.value = "";
+      if (!motivo?.value) antes = marcadas();
+    }
+    atualizar();
+  });
   atualizar();
 }

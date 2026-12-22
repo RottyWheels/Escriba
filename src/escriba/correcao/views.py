@@ -28,6 +28,7 @@ from .formularios import (
     FormularioDeMarcador,
     FormularioDeNotas,
 )
+from .grade import DESCRICOES, MOTIVOS
 from .models import Correcao, Marcador, MarcadorTipo
 from .servicos import ErroDeRegra
 
@@ -87,9 +88,15 @@ def _contexto_da_correcao(redacao, correcao) -> dict:
         "correcao": correcao,
         "marcadores": marcadores,
         "pedacos": marcacao.pedacos(redacao.texto, marcadores) if redacao.texto else [],
-        "notas": list(zip(NOMES_DAS_COMPETENCIAS, correcao.notas(), strict=True))
+        "notas": [
+            (rotulo, nota, descricoes.get(nota, ""))
+            for rotulo, nota, descricoes in zip(
+                NOMES_DAS_COMPETENCIAS, correcao.notas(), DESCRICOES, strict=True
+            )
+        ]
         if correcao
         else [],
+        "motivo_zero": MOTIVOS.get(correcao.motivo_zero) if correcao else None,
         "areas_por_pagina": {
             pagina: [m for m in marcadores if m.pagina == pagina]
             for pagina in range(1, (redacao.pdf_paginas or 0) + 1)
@@ -109,7 +116,11 @@ class CorrigirView(CorrecaoMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         redacao, correcao = self.redacao, self.correcao
-        inicial = {"comentario": correcao.comentario} if correcao else {}
+        inicial = (
+            {"comentario": correcao.comentario, "motivo_zero": correcao.motivo_zero}
+            if correcao
+            else {}
+        )
         if correcao:
             inicial.update(zip(servicos.COMPETENCIAS, correcao.notas(), strict=True))
         return {
@@ -120,6 +131,7 @@ class CorrigirView(CorrecaoMixin, TemplateView):
             "tipos": MarcadorTipo.objects.all(),
             "form_marcador": FormularioDeMarcador(),
             "form_notas": FormularioDeNotas(initial=inicial),
+            "motivos_zero": MOTIVOS.values(),
         }
 
 
@@ -191,6 +203,7 @@ class NotasView(CorrecaoMixin, View):
                 self.redacao,
                 notas=form.notas(),
                 comentario=form.cleaned_data["comentario"],
+                motivo_zero=form.cleaned_data["motivo_zero"],
             )
             if concluir:
                 servicos.concluir(request.user, self.redacao)

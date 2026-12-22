@@ -90,6 +90,16 @@
     {% if pode_editar %}
       <form method="post" action="{% url 'correcao:notas' redacao.pk %}" id="form-notas" class="mt-3 grid max-w-3xl gap-4" data-form-notas>
         {% csrf_token %}
+        <div class="grid gap-1">
+          {% include "componentes/campo.html" with campo=form_notas.motivo_zero %}
+          <details class="ajuda">
+            <summary>{% translate "Quando a redação recebe zero" %}</summary>
+            <dl>
+              {% for motivo in motivos_zero %}<dt>{{ motivo.rotulo }}</dt><dd>{{ motivo.texto }}</dd>{% endfor %}
+            </dl>
+          </details>
+        </div>
+        <p class="pequeno text-tinta-suave">{% translate "As descrições e os motivos de nota zero são os da Cartilha do Participante do Enem 2026 (Inep)." %}</p>
         {% for grupo in form_notas.campos_de_nota %}
           <fieldset class="notas">
             <legend class="campo__rotulo">{{ grupo.campo.label }}</legend>
@@ -99,6 +109,12 @@
               {% endfor %}
             </div>
             <label class="notas__sem"><input type="radio" name="{{ grupo.campo.html_name }}" value=""{% if grupo.sem_nota.marcada %} checked{% endif %}> {{ grupo.sem_nota.rotulo }}</label>
+            <details class="ajuda">
+              <summary>{% translate "O que cada nível significa" %}<span class="sr-only">: {{ grupo.campo.label }}</span></summary>
+              <dl>
+                {% for d in grupo.descricoes %}<dt>{{ d.nota }} · {{ d.nivel }}</dt><dd>{{ d.texto }}</dd>{% endfor %}
+              </dl>
+            </details>
           </fieldset>
         {% endfor %}
         {% include "componentes/campo.html" with campo=form_notas.comentario %}

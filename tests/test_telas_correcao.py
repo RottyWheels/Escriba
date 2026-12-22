@@ -5,10 +5,12 @@ import re
 import pytest
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
+from django.db import IntegrityError, transaction
 from django.urls import reverse
 
 from escriba.correcao import servicos
-from escriba.correcao.models import Correcao, Marcador
+from escriba.correcao.grade import DESCRICOES, MOTIVOS
+from escriba.correcao.models import NOTAS_VALIDAS, Correcao, Marcador
 from escriba.nucleo.models import EventoAuditoria, TipoEvento
 from escriba.redacoes.models import Status
 
@@ -94,7 +96,9 @@ def test_o_menu_e_o_unico_formulario_de_marcador(professor, redacao):
     for nome in ("inicio", "fim", "trecho", "ocorrencia"):
         assert f'<input type="hidden" name="{nome}">' in menu
     assert f'<button type="submit" name="tipo" value="{tipo().pk}"' in menu
-    assert "<details" not in html[html.index('<main id="conteudo"') :]
+    # Os blocos que abrem e fecham são só ajuda (ADR 0054): nenhum tem formulário.
+    principal = html[html.index('<main id="conteudo"') :]
+    assert all("<form" not in b for b in re.findall(r"<details.*?</details>", principal, re.S))
     assert "Novo marcador" not in html
     # A redação recebe o foco para escolher o trecho pelo teclado.
     assert 'data-folha tabindex="0"' in html
@@ -441,3 +445,66 @@ def test_notas_sao_botoes_de_opcao_com_o_nivel():
     assert [o["valor"] for o in grupos[1]["opcoes"] if o["marcada"]] == ["0"]
     assert not grupos[1]["sem_nota"]["marcada"]
     assert grupos[2]["sem_nota"]["marcada"]
+
+
+# ------------------------------------------- níveis e motivos de nota zero (ADR 0054)
+def test_tela_mostra_os_niveis_e_os_motivos_de_zero(professor, redacao):
+    html = professor.get(_url("corrigir", redacao)).content.decode()
+    assert html.count("O que cada nível significa") == 5
+    assert "Articula as partes do texto de forma precária." in html
+    assert "Quando a redação recebe zero" in html
+    for motivo in MOTIVOS.values():
+        assert str(motivo.texto) in html
+
+
+def test_cada_competencia_descreve_os_seis_niveis():
+    assert len(DESCRICOES) == 5
+    for descricoes in DESCRICOES:
+        assert sorted(descricoes) == NOTAS_VALIDAS
+
+
+def test_motivo_de_nota_zero_zera_as_cinco_e_o_aluno_ve(professor, redacao, entrar):
+    professor.post(
+        _url("notas", redacao),
+        {**NOTAS, "motivo_zero": "fuga_ao_tema", "acao": "concluir"},
+    )
+    correcao = Correcao.objects.get(redacao=redacao)
+    assert correcao.notas() == [0] * 5
+    assert correcao.motivo_zero == "fuga_ao_tema"
+    redacao.refresh_from_db()
+    assert redacao.status == Status.CONCLUIDA
+
+    html = entrar(redacao.aluno).get(_url("resultado", redacao)).content.decode()
+    assert "Nota zero: Fuga ao tema." in " ".join(html.split())
+    assert "Fuga total ao tema." in html
+    # O motivo explica o zero; a descrição de cada nível não se repete.
+    assert "Não articula as informações." not in html
+    dados = servicos.correcoes_do_aluno(redacao.aluno_id)[redacao.pk]
+    assert dados["motivo_nota_zero"] == "Fuga ao tema"
+
+
+def test_resultado_descreve_o_nivel_de_cada_competencia(professor, redacao, entrar):
+    professor.post(_url("notas", redacao), {**NOTAS, "nota_c4": "40", "acao": "concluir"})
+    html = entrar(redacao.aluno).get(_url("resultado", redacao)).content.decode()
+    assert "Articula as partes do texto de forma precária." in html
+    assert "Nota zero:" not in html
+
+
+def test_retirar_o_motivo_de_nota_zero(professor, redacao):
+    professor.post(_url("notas", redacao), {"motivo_zero": "em_branco"})
+    professor.post(_url("notas", redacao), {**NOTAS, "motivo_zero": ""})
+    correcao = Correcao.objects.get(redacao=redacao)
+    assert (correcao.motivo_zero, correcao.nota_final) == ("", 800)
+
+
+def test_motivo_de_nota_zero_desconhecido(professor, redacao):
+    professor.post(_url("notas", redacao), {"motivo_zero": "outro"})
+    assert not Correcao.objects.exists()
+    with pytest.raises(servicos.ErroDeRegra):
+        servicos.salvar_notas(redacao.turma.professor, redacao, notas={}, motivo_zero="outro")
+
+
+def test_banco_recusa_motivo_de_zero_com_pontos(redacao):
+    servicos.salvar_notas(redacao.turma.professor, redacao, notas=dict.fromkeys(NOTAS, 160))
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Correcao.objects.update(motivo_zero="ilegivel")

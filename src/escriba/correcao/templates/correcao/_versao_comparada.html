@@ -6,6 +6,7 @@
   <h2 id="titulo-versao-{{ redacao.versao }}" class="titulo-2">{% blocktranslate with versao=redacao.versao %}Versão {{ versao }}{% endblocktranslate %}</h2>
   <p class="pequeno mt-1 text-tinta-suave">{% blocktranslate with enviado_em=redacao.enviado_em|date:"d/m/Y H:i" %}Enviada em {{ enviado_em }}{% endblocktranslate %}</p>
   {% if not correcao %}<p class="mt-2">{% translate "Sem correção para mostrar ainda." %}</p>{% endif %}
+  {% if motivo_zero %}<p class="mt-2"><strong>{% translate "Nota zero:" %} {{ motivo_zero.rotulo }}.</strong></p>{% endif %}
   {% if redacao.formato == "pdf" %}
     <p class="mt-3"><a href="{% url 'redacoes:pdf' redacao.pk %}">{% blocktranslate with versao=redacao.versao %}Baixar o PDF da versão {{ versao }}{% endblocktranslate %}</a></p>
     {% if correcao %}<p class="mt-2"><a href="{% url 'correcao:resultado_pdf' redacao.pk %}">{% blocktranslate with versao=redacao.versao %}Baixar o PDF com as marcações da versão {{ versao }}{% endblocktranslate %}</a></p>{% endif %}

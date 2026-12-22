@@ -380,6 +380,15 @@
   .notas__opcao:has(:focus-visible) { outline: 3px solid var(--color-foco); outline-offset: 2px; }
   .notas__sem { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
 
+  /* Ajuda da correção: níveis de cada competência e motivos de nota zero (ADR 0054). */
+  .ajuda summary { display: flex; align-items: center; gap: 8px; min-height: 44px; font: 600 14px/20px var(--font-ui); text-decoration: underline; cursor: pointer; }
+  .ajuda summary::before { content: "\25B8" / ""; }
+  .ajuda[open] summary::before { content: "\25BE" / ""; }
+  .ajuda summary::-webkit-details-marker { display: none; }
+  .ajuda dl { padding: 4px 0 8px 16px; border-left: 2px solid var(--color-linha); font: 400 14px/20px var(--font-ui); }
+  .ajuda dt { font-weight: 700; }
+  .ajuda dd { margin-bottom: 8px; }
+
   /* Nota final e botões de envio, presos embaixo da tela de correção. */
   .rodape-notas {
     position: sticky;
