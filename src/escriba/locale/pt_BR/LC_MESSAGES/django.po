@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 12:20-0300\n"
+"POT-Creation-Date: 2026-12-22 13:43-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -371,6 +371,9 @@ msgstr ""
 msgid "Para criar uma conta de aluno, é preciso ter 12 anos ou mais."
 msgstr ""
 
+msgid "Já existe um campus com este nome."
+msgstr ""
+
 msgid "Código da turma"
 msgstr ""
 
@@ -444,6 +447,15 @@ msgid "usuário"
 msgstr ""
 
 msgid "usuários"
+msgstr ""
+
+msgid "Só o administrador gerencia os campi."
+msgstr ""
+
+msgid "Informe o nome do campus."
+msgstr ""
+
+msgid "O campus tem turmas e não pode ser excluído."
 msgstr ""
 
 msgid "Este professor não está aguardando aprovação."
@@ -533,10 +545,13 @@ msgstr ""
 msgid "Dados de uma conta (acesso e exclusão)"
 msgstr ""
 
+msgid "Campi"
+msgstr ""
+
 msgid "Alunos e troca de turma"
 msgstr ""
 
-msgid "Administração do Django (campi, auditoria e MFA)"
+msgid "Administração do Django (auditoria e MFA)"
 msgstr ""
 
 msgid "Sua turma"
@@ -677,6 +692,44 @@ msgid "Página %(number)s de %(num_pages)s"
 msgstr ""
 
 msgid "Próxima"
+msgstr ""
+
+msgid "Excluir campus"
+msgstr ""
+
+#, python-format
+msgid "Excluir %(nome)s?"
+msgstr ""
+
+msgid "A exclusão não pode ser desfeita. Só é possível excluir um campus sem turmas."
+msgstr ""
+
+msgid "Voltar"
+msgstr ""
+
+msgid "Renomear campus"
+msgstr ""
+
+msgid "Novo campus"
+msgstr ""
+
+#, python-format
+msgid "Renomear %(nome)s"
+msgstr ""
+
+msgid "Criar campus"
+msgstr ""
+
+msgid "Campi cadastrados"
+msgstr ""
+
+msgid "Campus"
+msgstr ""
+
+msgid "Renomear"
+msgstr ""
+
+msgid "Nenhum campus cadastrado. Os professores só conseguem criar turmas depois que houver um campus."
 msgstr ""
 
 msgid "Criar conta"
@@ -986,10 +1039,6 @@ msgstr ""
 msgid "Arquivar %(nome)s?"
 msgstr ""
 
-#, python-format
-msgid "Excluir %(nome)s?"
-msgstr ""
-
 msgid "A turma arquivada não recebe novos alunos e não pode ser editada. Os pedidos de entrada pendentes são recusados. Os alunos aprovados continuam ligados a ela e podem escolher outra turma."
 msgstr ""
 
@@ -997,9 +1046,6 @@ msgid "A exclusão não pode ser desfeita. Só é possível excluir uma turma se
 msgstr ""
 
 msgid "Sim, arquivar"
-msgstr ""
-
-msgid "Campus"
 msgstr ""
 
 #, python-format
@@ -1109,6 +1155,15 @@ msgstr ""
 
 #, python-format
 msgid "O cadastro de %(nome)s foi recusado."
+msgstr ""
+
+msgid "Campus criado."
+msgstr ""
+
+msgid "Campus renomeado."
+msgstr ""
+
+msgid "Campus excluído."
 msgstr ""
 
 msgid "Turma alterada. A entrada aguarda o professor da turma."
@@ -2037,9 +2092,6 @@ msgstr ""
 msgid "Salvar a correção"
 msgstr ""
 
-msgid "Voltar"
-msgstr ""
-
 #, python-format
 msgid "Denúncia %(protocolo)s"
 msgstr ""
@@ -2233,6 +2285,15 @@ msgid "Dados de uma conta exportados a pedido"
 msgstr ""
 
 msgid "Nome ou matrícula de uma conta corrigidos a pedido"
+msgstr ""
+
+msgid "Campus criado"
+msgstr ""
+
+msgid "Campus renomeado"
+msgstr ""
+
+msgid "Campus excluído"
 msgstr ""
 
 msgid "id do ator"

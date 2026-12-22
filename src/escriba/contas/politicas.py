@@ -33,6 +33,12 @@ def e_professor_da_turma(user, turma) -> bool:
     return e_professor_aprovado(user) and turma.professor_id == user.pk
 
 
+# ------------------------------------------------------------------ campus
+def pode_gerenciar_campus(user) -> bool:
+    """Criar, renomear e excluir campus: só o administrador (ADR 0048)."""
+    return e_administrador(user)
+
+
 # ----------------------------------------------------------------- turmas
 def pode_gerenciar_turmas(user) -> bool:
     """Criar e listar as próprias turmas: só professor aprovado."""

@@ -36,6 +36,9 @@ class TipoEvento(models.TextChoices):
     AUDITORIA_EXPURGADA = "auditoria_expurgada", _("Eventos antigos da auditoria expurgados")
     DADOS_EXPORTADOS = "dados_exportados", _("Dados de uma conta exportados a pedido")
     DADOS_CORRIGIDOS = "dados_corrigidos", _("Nome ou matrícula de uma conta corrigidos a pedido")
+    CAMPUS_CRIADO = "campus_criado", _("Campus criado")
+    CAMPUS_RENOMEADO = "campus_renomeado", _("Campus renomeado")
+    CAMPUS_EXCLUIDO = "campus_excluido", _("Campus excluído")
 
 
 class EventoAuditoria(models.Model):

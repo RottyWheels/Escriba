@@ -12,7 +12,7 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_not_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -32,6 +32,7 @@ from django.views.generic import (
 
 from . import politicas, servicos
 from .formularios import (
+    FormularioDeCampus,
     FormularioDeCodigo,
     FormularioDeExclusao,
     FormularioDeTrocaDeTurma,
@@ -317,6 +318,78 @@ class AlunosView(AdministradorMixin, ListView):
 
     def get_context_data(self, **kwargs):
         return {**super().get_context_data(**kwargs), "busca": self.request.GET.get("q", "")}
+
+
+class CampusListaView(AdministradorMixin, ListView):
+    template_name = "contas/campus_lista.html"
+    context_object_name = "campi"
+
+    def get_queryset(self):
+        return Campus.objects.visiveis_para(self.request.user).annotate(
+            total_turmas=Count("turmas")
+        )
+
+
+class CampusFormMixin(AdministradorMixin):
+    form_class = FormularioDeCampus
+    template_name = "contas/campus_form.html"
+    success_url = reverse_lazy("contas:campus_lista")
+
+    def form_valid(self, form):
+        try:
+            self.salvar(form)
+        except ErroDeRegra as erro:
+            form.add_error("nome", forms.ValidationError(erro.mensagem, code=erro.codigo))
+            return self.form_invalid(form)
+        return redirect(self.success_url)
+
+
+class CampusCriarView(CampusFormMixin, FormView):
+    def salvar(self, form):
+        servicos.criar_campus(self.request.user, form.cleaned_data["nome"])
+        messages.success(self.request, _("Campus criado."))
+
+
+class CampusDoAdminMixin(CampusFormMixin):
+    @cached_property
+    def campus(self) -> Campus:
+        return get_object_or_404(
+            Campus.objects.visiveis_para(self.request.user), pk=self.kwargs["pk"]
+        )
+
+    def checar_objeto(self) -> None:
+        self.campus  # noqa: B018  (404 se não existir)
+
+
+class CampusEditarView(CampusDoAdminMixin, UpdateView):
+    def get_object(self, queryset=None):
+        return self.campus
+
+    def salvar(self, form):
+        servicos.renomear_campus(self.request.user, self.campus, form.cleaned_data["nome"])
+        messages.success(self.request, _("Campus renomeado."))
+
+
+class CampusExcluirView(CampusDoAdminMixin, TemplateView):
+    """Confirmação (GET) e exclusão (POST) do campus."""
+
+    template_name = "contas/campus_confirmar.html"
+
+    def get_context_data(self, **kwargs):
+        return {
+            **super().get_context_data(**kwargs),
+            "campus": self.campus,
+            "total_turmas": self.campus.turmas.count(),
+        }
+
+    def post(self, request, *args, **kwargs):
+        try:
+            servicos.excluir_campus(request.user, self.campus)
+        except ErroDeRegra as erro:
+            messages.error(request, str(erro))
+        else:
+            messages.success(request, _("Campus excluído."))
+        return redirect("contas:campus_lista")
 
 
 class AlterarTurmaDoAlunoView(AdministradorMixin, FormView):

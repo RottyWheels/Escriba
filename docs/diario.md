@@ -538,6 +538,14 @@ Registrado no ADR 0046.
   com email sem conta). Os demais emails do allauth (avisos de troca de senha, email e MFA)
   não são enviados pelo sistema hoje.
 
+## 22/12/2026 — Gestão de campus pelo administrador
+
+- **13h40.** Primeira fase do painel de administração próprio (ADR 0048): o administrador
+  cria, renomeia e exclui campus em `/administracao/campus/`, sem o `/admin/` do Django. A
+  exclusão só vale para campus sem turmas, arquivadas inclusive, e nomes repetidos são
+  recusados sem diferenciar maiúsculas. Cada ação grava um evento na auditoria (migração
+  `nucleo` 0012). O `/admin/` segue ligado até as demais fases.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
