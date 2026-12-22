@@ -8,14 +8,17 @@
   <dl class="ficha mt-6">
     <dt>{% translate "Situação" %}</dt><dd>{% include "atividades/_situacao.html" %}</dd>
     <dt>{% translate "Início" %}</dt><dd>{{ atividade.inicio_em|date:"d/m/Y H:i" }}</dd>
-    <dt>{% translate "Prazo" %}</dt><dd>{{ atividade.prazo_em|date:"d/m/Y H:i" }}</dd>
+    <dt>{% translate "Prazo" %}</dt><dd>{{ prazo|date:"d/m/Y H:i" }}{% if prazo_estendido %} {% translate "(estendido para você)" %}{% endif %}</dd>
     {% if turmas %}
       <dt>{% translate "Turmas" %}</dt>
       <dd>{% for turma in turmas %}{{ turma.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
     {% endif %}
   </dl>
-  {% if pode_editar %}
-    <p class="mt-4">{% url 'atividades:atividade_editar' atividade.pk as url_editar %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar") href=url_editar %}</p>
+  {% if pode_editar or pode_estender %}
+    <p class="mt-4 flex flex-wrap gap-4">
+      {% if pode_editar %}{% url 'atividades:atividade_editar' atividade.pk as url_editar %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar") href=url_editar %}{% endif %}
+      {% if pode_estender %}{% url 'redacoes:prazos' atividade.pk as url_prazos %}{% include "componentes/botao.html" with variante="secundario" texto=_("Prazo por aluno") href=url_prazos %}{% endif %}
+    </p>
   {% endif %}
 
   <section class="mt-8" aria-labelledby="titulo-textos">

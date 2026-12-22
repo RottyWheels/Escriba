@@ -180,11 +180,12 @@ class Atividade(models.Model):
     def __str__(self) -> str:
         return self.tema
 
-    def situacao(self, agora=None) -> str:
+    def situacao(self, agora=None, *, prazo=None) -> str:
+        """`prazo` é o que vale para quem olha, se o dele foi estendido (ADR 0058)."""
         agora = agora or timezone.now()
         if agora < self.inicio_em:
             return "agendada"
-        if agora < self.prazo_em:
+        if agora < (prazo or self.prazo_em):
             return "aberta"
         return "encerrada"
 
@@ -232,3 +233,36 @@ class AtividadeTextoMotivador(models.Model):
 
     def __str__(self) -> str:
         return f"atividade {self.atividade_id}, texto {self.texto_id}, ordem {self.ordem}"
+
+
+class PrazoIndividual(models.Model):
+    """O prazo que o professor estendeu para um aluno numa atividade (ADR 0058). Só
+    vale enquanto for depois do prazo da atividade."""
+
+    atividade = models.ForeignKey(
+        Atividade,
+        verbose_name=_("atividade"),
+        on_delete=models.CASCADE,
+        related_name="prazos_individuais",
+    )
+    aluno = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("aluno"),
+        on_delete=models.CASCADE,
+        related_name="prazos_individuais",
+    )
+    prazo_em = models.DateTimeField(_("prazo"))
+    atualizado_em = models.DateTimeField(_("atualizado em"), auto_now=True)
+
+    class Meta:
+        db_table = "atividades_prazo_individual"
+        verbose_name = _("prazo individual")
+        verbose_name_plural = _("prazos individuais")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["atividade", "aluno"], name="atividades_prazo_individual_unico"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"atividade {self.atividade_id}, aluno {self.aluno_id}"

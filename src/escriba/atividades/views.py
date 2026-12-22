@@ -278,12 +278,17 @@ class AtividadeDetalheView(AtividadeMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         user, atividade = self.request.user, self.atividade
+        prazo = servicos.prazo_do_aluno(atividade, user.pk)
         return {
             **super().get_context_data(**kwargs),
             "atividade": atividade,
             "textos": atividade.textos_em_ordem(),
             "turmas": atividade.turmas.all() if politicas.pode_gerenciar_atividades(user) else (),
             "pode_editar": politicas.pode_editar_atividade(user, atividade),
+            "pode_estender": politicas.pode_gerenciar_atividades(user),
+            "prazo": prazo,
+            "prazo_estendido": prazo > atividade.prazo_em,
+            "situacao": atividade.situacao(prazo=prazo),
         }
 
 

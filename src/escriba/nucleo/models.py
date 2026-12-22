@@ -43,6 +43,8 @@ class TipoEvento(models.TextChoices):
     CONTA_CONSULTADA = "conta_consultada", _("Cadastro de conta consultado")
     EMAIL_VERIFICADO = "email_verificado", _("Email marcado como verificado")
     NOTAS_EXPORTADAS = "notas_exportadas", _("Notas exportadas em planilha")
+    PRAZO_INDIVIDUAL_ALTERADO = "prazo_individual_alterado", _("Prazo de um aluno estendido")
+    PRAZO_INDIVIDUAL_REMOVIDO = "prazo_individual_removido", _("Prazo de um aluno restaurado")
 
 
 class EventoAuditoria(models.Model):
@@ -95,6 +97,7 @@ class TipoAviso(models.TextChoices):
     ENTRADA_PEDIDA = "entrada_pedida", _("Pedido de entrada na turma")
     REDACAO_ENVIADA = "redacao_enviada", _("Redação nova")
     PRAZO_ENCERRADO = "prazo_encerrado", _("Prazo da atividade encerrado")
+    PRAZO_INDIVIDUAL = "prazo_individual", _("Prazo individual")
     PROFESSOR_PENDENTE = "professor_pendente", _("Professor aguardando aprovação")
 
 
