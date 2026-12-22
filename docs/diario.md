@@ -576,6 +576,13 @@ Registrado no ADR 0046.
   reaproveitaria na ativação seguinte) e as sessões abertas; a pessoa recebe um email; o evento `mfa_desativado` leva o
   administrador como ator. A própria conta fica de fora.
 
+## 22/12/2026 — Painel de situação do administrador
+
+- **14h55.** Fase 5 do ADR 0048: o administrador vê num só lugar o que está pendente, quem está
+  sem MFA e quando cada expurgo rodou. Como um expurgo sem nada a apagar não deixava rastro,
+  cada execução passou a ser registrada numa tabela própria, fora da auditoria. Os testes
+  locais passaram, menos o que exige PostgreSQL 18 (o ambiente tinha o 16); o CI confere com o 18.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

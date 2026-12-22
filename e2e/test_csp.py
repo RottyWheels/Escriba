@@ -26,6 +26,7 @@ def test_admin_do_django_e_telas_de_conta_sem_violacoes(site):
     admin, segredo = criar_com_totp(criar_administrador)
     entrar(site, admin.email, SENHA, segredo)
     for caminho in (
+        "/administracao/situacao/",
         "/administracao/auditoria/",
         "/administracao/professores/todos/",
         "/administracao/turmas/",

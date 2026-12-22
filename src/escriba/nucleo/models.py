@@ -131,3 +131,36 @@ class Aviso(models.Model):
 
     def __str__(self) -> str:
         return f"{self.tipo} #{self.pk}"
+
+
+class Expurgo(models.TextChoices):
+    """Os comandos de exclusão por prazo, agendados no servidor."""
+
+    AUDITORIA = "auditoria", _("Auditoria")
+    DENUNCIAS = "denuncias", _("Denúncias")
+    AVISOS = "avisos", _("Avisos")
+
+
+class ExecucaoDeExpurgo(models.Model):
+    """Quando cada expurgo rodou pela última vez, mesmo sem apagar nada (ADR 0048).
+
+    Fica fora da auditoria: é estado de operação, uma linha por expurgo, regravada a
+    cada execução.
+    """
+
+    expurgo = models.CharField(_("expurgo"), max_length=20, choices=Expurgo.choices, unique=True)
+    executado_em = models.DateTimeField(_("executado em"))
+
+    class Meta:
+        db_table = "nucleo_execucao_de_expurgo"
+        verbose_name = _("execução de expurgo")
+        verbose_name_plural = _("execuções de expurgo")
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(expurgo__in=Expurgo.values),
+                name="nucleo_execucao_de_expurgo_valido",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.expurgo} em {self.executado_em:%d/%m/%Y %H:%M}"

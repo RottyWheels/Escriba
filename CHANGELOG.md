@@ -9,6 +9,15 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — painel de situação do administrador
+
+#### Adicionado
+- Tela `/administracao/situacao/` com contadores sem dados pessoais: professores aguardando
+  aprovação, denúncias vencidas ou perto do prazo, professores e administradores sem MFA e a
+  última execução de cada expurgo (ADR 0048, fase 5).
+- Os comandos de expurgo passam a registrar que rodaram, mesmo sem apagar nada (migração
+  `nucleo` 0014).
+
 ### 22/12/2026 — redefinição de MFA pelo administrador
 
 #### Adicionado

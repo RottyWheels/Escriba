@@ -13,19 +13,21 @@ from django.db import connection, models, transaction
 from django.template.loader import render_to_string
 from django.utils import timezone
 
-from .models import Aviso, EventoAuditoria, TipoAviso, TipoEvento
+from .models import Aviso, EventoAuditoria, ExecucaoDeExpurgo, Expurgo, TipoAviso, TipoEvento
 
 __all__ = [
     "PRAZO_AVISO_LIDO",
     "PRAZO_AVISO_QUALQUER",
     "PRAZO_MINIMO_AUDITORIA",
     "TIPOS_DE_ACESSO",
+    "Expurgo",
     "TipoAviso",
     "TipoEvento",
     "anos_antes",
     "avisar",
     "avisos_do_usuario",
     "consultar_eventos",
+    "consultar_indicadores",
     "contar_avisos_novos",
     "dados_dos_avisos",
     "eventos_sobre",
@@ -36,7 +38,10 @@ __all__ = [
     "marcar_aviso_lido",
     "marcar_avisos_lidos",
     "registrar_evento",
+    "registrar_expurgo",
     "registrar_gancho_exclusao",
+    "registrar_indicadores",
+    "ultimos_expurgos",
 ]
 
 
@@ -141,6 +146,40 @@ def executar_ganchos_exclusao(usuario_id: int) -> None:
         gancho(usuario_id)
 
 
+# ------------------------------------------------------- painel de situação
+# Os contadores de um módulo de cima (denúncias) chegam ao painel do administrador,
+# que fica em contas, do mesmo jeito que os ganchos de exclusão (ADR 0048).
+_INDICADORES: dict[str, Callable[[], dict[str, int]]] = {}
+
+
+def registrar_indicadores(nome: str) -> Callable:
+    """Decorador: registra a função que devolve os contadores de `nome`, só números."""
+
+    def registrar(funcao: Callable[[], dict[str, int]]) -> Callable[[], dict[str, int]]:
+        _INDICADORES[nome] = funcao
+        return funcao
+
+    return registrar
+
+
+def consultar_indicadores(nome: str) -> dict[str, int]:
+    """Os contadores registrados em `nome`. Quem chama checa a permissão."""
+    return _INDICADORES[nome]()
+
+
+def registrar_expurgo(expurgo: Expurgo, *, agora: datetime | None = None) -> None:
+    """Marca que o expurgo rodou, mesmo sem ter apagado nada."""
+    ExecucaoDeExpurgo.objects.update_or_create(
+        expurgo=Expurgo(expurgo), defaults={"executado_em": agora or timezone.now()}
+    )
+
+
+def ultimos_expurgos() -> list[dict]:
+    """A última execução de cada expurgo; `executado_em` é None para o que nunca rodou."""
+    datas = dict(ExecucaoDeExpurgo.objects.values_list("expurgo", "executado_em"))
+    return [{"nome": expurgo.label, "executado_em": datas.get(expurgo)} for expurgo in Expurgo]
+
+
 # ------------------------------------------------------------------ retenção
 # Prazo mínimo de guarda de toda a trilha: 6 meses, o do Marco Civil da Internet
 # (art. 15) para os registros de acesso (ADR 0026). O gatilho do banco recusa apagar
@@ -206,6 +245,8 @@ def expurgar_auditoria_vencida(*, agora: datetime | None = None, simular: bool =
         tipos=[tipo for tipo in TipoEvento.values if tipo not in TIPOS_DE_ACESSO],
         simular=simular,
     )
+    if not simular:
+        registrar_expurgo(Expurgo.AUDITORIA)
     return acesso + demais
 
 
@@ -292,7 +333,9 @@ def expurgar_avisos(*, agora: datetime | None = None, simular: bool = False) -> 
     )
     if simular:
         return vencidos.count()
-    return vencidos.delete()[0]
+    quantidade = vencidos.delete()[0]
+    registrar_expurgo(Expurgo.AVISOS)
+    return quantidade
 
 
 @registrar_gancho_exclusao

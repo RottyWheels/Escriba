@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 14:23-0300\n"
+"POT-Creation-Date: 2026-12-22 14:51-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -594,6 +594,9 @@ msgstr ""
 msgid "Administração"
 msgstr ""
 
+msgid "Situação do sistema"
+msgstr ""
+
 #, python-format
 msgid "%(n)s professor aguardando aprovação"
 msgid_plural "%(n)s professores aguardando aprovação"
@@ -1153,6 +1156,39 @@ msgstr ""
 
 #, python-format
 msgid "Conte pelo <a href=\"%(url_denuncia)s\" class=\"underline\">canal de denúncia e contato</a>. Toda mensagem recebe um protocolo e uma resposta em até 15 dias."
+msgstr ""
+
+msgid "Pendências"
+msgstr ""
+
+#, python-format
+msgid "%(n)s: ver os professores aguardando aprovação"
+msgstr ""
+
+msgid "Denúncias com o prazo vencido"
+msgstr ""
+
+#, python-format
+msgid "%(n)s: ver a fila de denúncias com o prazo vencido"
+msgstr ""
+
+msgid "Denúncias perto do prazo de resposta"
+msgstr ""
+
+#, python-format
+msgid "%(n)s: ver a fila de denúncias perto do prazo"
+msgstr ""
+
+msgid "Contas ativas sem verificação em duas etapas"
+msgstr ""
+
+msgid "Administradores"
+msgstr ""
+
+msgid "Último expurgo"
+msgstr ""
+
+msgid "Nunca registrado"
 msgstr ""
 
 msgid "O que é o Escriba"
@@ -2541,7 +2577,22 @@ msgstr ""
 msgid "avisos"
 msgstr ""
 
+msgid "Auditoria"
+msgstr ""
+
 msgid "Avisos"
+msgstr ""
+
+msgid "expurgo"
+msgstr ""
+
+msgid "executado em"
+msgstr ""
+
+msgid "execução de expurgo"
+msgstr ""
+
+msgid "execuções de expurgo"
 msgstr ""
 
 msgid "Marcar todos como lidos"

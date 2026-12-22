@@ -45,6 +45,12 @@ def pode_consultar_auditoria(user) -> bool:
     return e_administrador(user)
 
 
+# ------------------------------------------------------- painel de situação
+def pode_ver_situacao(user) -> bool:
+    """Ver os contadores do sistema: só o administrador (ADR 0048)."""
+    return e_administrador(user)
+
+
 # ----------------------------------------------------- usuários e turmas
 def pode_consultar_usuarios(user) -> bool:
     """Ver professores, turmas e o cadastro de uma conta: só o administrador (ADR 0048)."""

@@ -47,3 +47,5 @@ O pedido foi poder fazer isso no próprio Escriba. "Criação de campos" foi ent
   e os códigos de recuperação, e as sessões abertas da conta são encerradas; o administrador se
   reautentica antes (ADR 0017) e nunca redefine o próprio MFA (quem faz é outro administrador); a
   pessoa recebe um email avisando da redefinição.
+- 2026-12-22: para o painel de situação (fase 5), o Edwu escolheu registrar toda execução dos
+  expurgos, mesmo sem apagar nada, numa tabela própria do `nucleo`, fora da auditoria.

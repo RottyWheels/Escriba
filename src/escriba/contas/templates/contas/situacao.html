@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Situação do sistema" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Situação do sistema" %}</h1>
+
+  <section class="mt-6" aria-labelledby="titulo-pendencias">
+    <h2 id="titulo-pendencias" class="titulo-2">{% translate "Pendências" %}</h2>
+    <dl class="ficha mt-3">
+      <dt>{% translate "Professores aguardando aprovação" %}</dt>
+      <dd><a href="{% url 'contas:professores_pendentes' %}" aria-label="{% blocktranslate with n=professores_pendentes %}{{ n }}: ver os professores aguardando aprovação{% endblocktranslate %}">{{ professores_pendentes }}</a></dd>
+      <dt>{% translate "Denúncias com o prazo vencido" %}</dt>
+      <dd><a href="{% url 'denuncias:fila' %}" aria-label="{% blocktranslate with n=denuncias.vencidas %}{{ n }}: ver a fila de denúncias com o prazo vencido{% endblocktranslate %}">{{ denuncias.vencidas }}</a></dd>
+      <dt>{% translate "Denúncias perto do prazo de resposta" %}</dt>
+      <dd><a href="{% url 'denuncias:fila' %}" aria-label="{% blocktranslate with n=denuncias.perto_do_prazo %}{{ n }}: ver a fila de denúncias perto do prazo{% endblocktranslate %}">{{ denuncias.perto_do_prazo }}</a></dd>
+    </dl>
+  </section>
+
+  <section class="mt-8" aria-labelledby="titulo-mfa">
+    <h2 id="titulo-mfa" class="titulo-2">{% translate "Contas ativas sem verificação em duas etapas" %}</h2>
+    <dl class="ficha mt-3">
+      <dt>{% translate "Professores" %}</dt><dd>{{ sem_mfa.professores }}</dd>
+      <dt>{% translate "Administradores" %}</dt><dd>{{ sem_mfa.administradores }}</dd>
+    </dl>
+  </section>
+
+  <section class="mt-8" aria-labelledby="titulo-expurgos">
+    <h2 id="titulo-expurgos" class="titulo-2">{% translate "Último expurgo" %}</h2>
+    <dl class="ficha mt-3">
+      {% for expurgo in expurgos %}
+        <dt>{{ expurgo.nome }}</dt>
+        <dd>{% if expurgo.executado_em %}{{ expurgo.executado_em|date:"d/m/Y H:i" }}{% else %}{% translate "Nunca registrado" %}{% endif %}</dd>
+      {% endfor %}
+    </dl>
+  </section>
+{% endblock %}

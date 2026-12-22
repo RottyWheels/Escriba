@@ -32,6 +32,8 @@ from django.views.generic import (
     View,
 )
 
+from escriba.nucleo.servicos import consultar_indicadores, ultimos_expurgos
+
 from . import politicas, servicos, trilha
 from .formularios import (
     FormularioDeAuditoria,
@@ -480,6 +482,24 @@ class RedefinirMFAView(AdministradorMixin, TemplateView):
         else:
             messages.success(request, _("MFA redefinido. As sessões da conta foram encerradas."))
         return redirect("contas:conta_detalhe", pk=self.conta.pk)
+
+
+class SituacaoView(AdministradorMixin, TemplateView):
+    """Contadores do sistema, sem dados pessoais (ADR 0048)."""
+
+    template_name = "contas/situacao.html"
+
+    def tem_permissao(self) -> bool:
+        return politicas.pode_ver_situacao(self.request.user)
+
+    def get_context_data(self, **kwargs):
+        return {
+            **super().get_context_data(**kwargs),
+            "professores_pendentes": _professores_pendentes(self.request.user).count(),
+            "denuncias": consultar_indicadores("denuncias"),
+            "sem_mfa": servicos.contas_sem_mfa(),
+            "expurgos": ultimos_expurgos(),
+        }
 
 
 class AuditoriaView(AdministradorMixin, ListView):
