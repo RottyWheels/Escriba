@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Turmas do aluno" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% blocktranslate with nome=aluno.nome %}Turmas de {{ nome }}{% endblocktranslate %}</h1>
+  <ul class="lista-itens mt-6">
+    {% for vinculo in aluno.vinculos.all %}
+      <li>
+        <span>{{ vinculo.turma.nome }} <span class="pequeno text-tinta-suave">{{ vinculo.turma.campus.nome }}, {{ vinculo.turma.professor.nome }}</span>{% if vinculo.pendente %} {% translate "(pendente)" %}{% endif %}{% if vinculo.turma.arquivada %} {% translate "(arquivada)" %}{% endif %}</span>
+        <div class="lista-itens__acoes">
+          {% url 'contas:aluno_sair_da_turma' aluno.pk vinculo.turma_id as url_remover %}
+          {% blocktranslate asvar descricao with nome=vinculo.turma.nome %}Remover da turma {{ nome }}{% endblocktranslate %}
+          {% include "contas/_botao_post.html" with url=url_remover rotulo=_("Remover") descricao=descricao variante="perigo" %}
+        </div>
+      </li>
+    {% empty %}
+      <li class="text-tinta-suave">{% translate "Sem turma." %}</li>
+    {% endfor %}
+  </ul>
+  <h2 class="titulo-2 mt-8">{% translate "Incluir em outra turma" %}</h2>
+  <p class="introducao">{% translate "A entrada precisa da aprovação do professor da turma. A mudança é registrada na auditoria." %}</p>
+  {% include "contas/_formulario.html" with botao=_("Incluir na turma") %}
+{% endblock %}

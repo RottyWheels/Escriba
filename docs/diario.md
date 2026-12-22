@@ -607,9 +607,17 @@ Registrado no ADR 0046.
   Escriba, sem menu (o Django a renderiza sem saber quem está conectado), que pede para conferir
   o envio antes de repetir (ADR 0053).
 
+## 22/12/2026 — Aluno em várias turmas
+
+- **15h25.** O aluno deixou de ter uma turma só (ADR 0049), dentro das melhorias do aluno que o
+  Edwu pediu sem precisar decidir cada escolha. A turma virou uma tabela de vínculo, com os dados
+  copiados nas migrações, e a ida e a volta foram conferidas com dados antigos. A escolha menos
+  óbvia: quando a mesma atividade vale para duas turmas do aluno, a redação é uma só e fica na
+  que o aprovou primeiro. Os testes passaram com o PostgreSQL 18.
+
 ## 22/12/2026 — Rascunho automático e contador na redação
 
-- **15h37.** Melhorias pedidas para o aluno: o texto não se perde mais se a aba fechar ou a sessão
+- **15h46.** Melhorias pedidas para o aluno: o texto não se perde mais se a aba fechar ou a sessão
   terminar antes do envio, e a tela mostra palavras e linhas, com o limite do ENEM. O Edwu
   deixou as escolhas com o assistente, registradas no ADR 0050. O teste no navegador mostrou que
   recarregar a página logo depois de digitar podia trazer o texto antigo, porque a página nova

@@ -17,7 +17,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
 from django.db import transaction
-from django.db.models import Count, ProtectedError, Q
+from django.db.models import Count, F, ProtectedError, Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -32,7 +32,14 @@ from escriba.nucleo.servicos import (
 )
 
 from . import mixins, politicas
-from .models import Campus, Perfil, Turma, normalizar_codigo, normalizar_matricula
+from .models import (
+    Campus,
+    Perfil,
+    Turma,
+    VinculoTurma,
+    normalizar_codigo,
+    normalizar_matricula,
+)
 
 Usuario = get_user_model()
 logger = logging.getLogger(__name__)
@@ -62,12 +69,31 @@ e_administrador = politicas.e_administrador
 PoliticaMixin = mixins.PoliticaMixin
 
 
-def turma_aprovada_id(user) -> int | None:
-    """Id da turma em que o aluno está aprovado; nulo para entrada pendente ou recusada,
-    e para quem não é aluno (ADR 0020)."""
-    if politicas.e_aluno(user) and user.turma_aprovada_em is not None:
-        return user.turma_id
-    return None
+def turmas_aprovadas_ids(user):
+    """Ids das turmas em que o aluno está aprovado, como consulta (serve de subconsulta).
+    Vazia para quem não é aluno; pedido pendente ou recusado não conta (ADR 0020)."""
+    if not politicas.e_aluno(user):
+        return VinculoTurma.objects.none().values_list("turma_id", flat=True)
+    return VinculoTurma.objects.aprovados().filter(aluno=user).values_list("turma_id", flat=True)
+
+
+def turma_do_envio_id(aluno, turmas_ids) -> int | None:
+    """A turma que fica gravada na redação (ADR 0049): entre `turmas_ids` (as da
+    atividade), uma em que o aluno está aprovado. Com mais de uma, as ativas vêm
+    antes das arquivadas e, depois, a que o aprovou primeiro. Nulo se não há."""
+    return (
+        turmas_aprovadas_ids(aluno)
+        .filter(turma_id__in=turmas_ids)
+        .order_by(F("turma__arquivada_em").asc(nulls_first=True), "aprovada_em", "pk")
+        .first()
+    )
+
+
+def turmas_do_aluno(user):
+    """As turmas em que o aluno está aprovado; vazio para os demais."""
+    if not politicas.e_aluno(user):
+        return Turma.objects.none()
+    return Turma.objects.visiveis_para(user)
 
 
 def turmas_ativas_do_professor(user):
@@ -240,20 +266,20 @@ def _avisar_professor(professor, *, aprovado: bool) -> None:
 @transaction.atomic
 def arquivar_turma(ator, turma) -> None:
     """Arquiva a turma. Pedidos de entrada ainda pendentes são recusados, porque a
-    turma arquivada não recebe alunos; os alunos aprovados ficam e podem pedir
-    outra turma (ADR 0018, regra 7)."""
+    turma arquivada não recebe alunos; os alunos aprovados continuam nela."""
     turma = Turma.objects.select_for_update().get(pk=turma.pk)
     if turma.arquivada:
         raise ErroDeRegra(_("A turma já está arquivada."), codigo="turma_arquivada")
     turma.arquivada_em = timezone.now()
     turma.save(update_fields=["arquivada_em", "atualizado_em"])
-    pendentes = Usuario.objects.select_for_update().filter(
-        turma=turma, turma_aprovada_em__isnull=True
-    )
-    for aluno in pendentes:
-        _desvincular(aluno)
+    pendentes = VinculoTurma.objects.pendentes().filter(turma=turma).select_related("aluno")
+    for vinculo in pendentes.select_for_update(of=("self",)):
+        vinculo.delete()
         registrar_evento(
-            TipoEvento.ALUNO_TURMA_RECUSADA, ator=ator, alvo=aluno, dados={"turma_id": turma.pk}
+            TipoEvento.ALUNO_TURMA_RECUSADA,
+            ator=ator,
+            alvo=vinculo.aluno,
+            dados={"turma_id": turma.pk},
         )
 
 
@@ -262,7 +288,7 @@ def excluir_turma(turma) -> None:
     """Só turma sem nenhum aluno (nem pedido pendente) pode ser apagada; as outras
     são arquivadas."""
     turma = Turma.objects.select_for_update().get(pk=turma.pk)
-    if Usuario.objects.filter(turma=turma).exists():
+    if turma.vinculos.exists():
         raise ErroDeRegra(
             _("A turma tem alunos. Arquive a turma em vez de excluir."), codigo="turma_com_alunos"
         )
@@ -277,42 +303,11 @@ def excluir_turma(turma) -> None:
 
 
 # ------------------------------------------------------ entrada na turma
-def _desvincular(aluno) -> None:
-    aluno.turma = None
-    aluno.turma_aprovada_em = None
-    aluno.save(update_fields=["turma", "turma_aprovada_em", "atualizado_em"])
-
-
-@transaction.atomic
-def pedir_entrada(aluno, codigo: str) -> Turma:
-    """O aluno pede para entrar na turma pelo código que o professor passou.
-
-    A entrada fica pendente até o professor aprovar (ADR 0020). Se o aluno estava
-    numa turma arquivada, é uma troca de turma e também gera `aluno_turma_alterada`.
-    """
-    aluno = _travar(aluno)
-    turma_atual = aluno.turma
-    if not politicas.pode_pedir_turma(aluno, turma_atual):
-        raise ErroDeRegra(
-            _("Você já tem uma turma. Só o administrador pode trocar."), codigo="aluno_ja_tem_turma"
-        )
-    turma = Turma.objects.ativas().filter(codigo=normalizar_codigo(codigo)).first()
-    if turma is None or not politicas.pode_entrar_na_turma(turma):
-        raise ErroDeRegra(
-            _("Nenhuma turma ativa com esse código."), codigo="codigo_de_turma_invalido"
-        )
-    if turma_atual is not None:
-        registrar_evento(
-            TipoEvento.ALUNO_TURMA_ALTERADA,
-            ator=aluno,
-            alvo=aluno,
-            dados={"turma_anterior_id": turma_atual.pk, "turma_nova_id": turma.pk},
-        )
-    aluno.turma = turma
-    aluno.turma_aprovada_em = None
-    aluno.save(update_fields=["turma", "turma_aprovada_em", "atualizado_em"])
+def _criar_pedido(ator, aluno, turma) -> None:
+    """Grava o pedido pendente, audita e avisa o professor. `aluno` já está travado."""
+    VinculoTurma.objects.create(aluno=aluno, turma=turma)
     registrar_evento(
-        TipoEvento.ALUNO_TURMA_SOLICITADA, ator=aluno, alvo=aluno, dados={"turma_id": turma.pk}
+        TipoEvento.ALUNO_TURMA_SOLICITADA, ator=ator, alvo=aluno, dados={"turma_id": turma.pk}
     )
     avisar(
         [turma.professor_id],
@@ -320,32 +315,60 @@ def pedir_entrada(aluno, codigo: str) -> Turma:
         _("Há um pedido de entrada na turma %(turma)s.") % {"turma": turma.nome},
         url=reverse("contas:turma_detalhe", args=[turma.pk]),
     )
+
+
+@transaction.atomic
+def pedir_entrada(aluno, codigo: str) -> Turma:
+    """O aluno pede para entrar numa turma pelo código que o professor passou, sem
+    sair das que já tem (ADR 0049). A entrada fica pendente até o professor daquela
+    turma aprovar (ADR 0020)."""
+    aluno = _travar(aluno)
+    if not politicas.pode_pedir_turma(aluno):
+        raise ErroDeRegra(_("Só aluno pede entrada em turma."), codigo="sem_permissao")
+    turma = Turma.objects.ativas().filter(codigo=normalizar_codigo(codigo)).first()
+    if turma is None or not politicas.pode_entrar_na_turma(turma):
+        raise ErroDeRegra(
+            _("Nenhuma turma ativa com esse código."), codigo="codigo_de_turma_invalido"
+        )
+    vinculo = VinculoTurma.objects.filter(aluno=aluno, turma=turma).first()
+    if vinculo is not None:
+        if vinculo.pendente:
+            raise ErroDeRegra(
+                _("Seu pedido para esta turma já está aguardando o professor."),
+                codigo="entrada_ja_pedida",
+            )
+        raise ErroDeRegra(_("Você já está nesta turma."), codigo="aluno_ja_na_turma")
+    _criar_pedido(aluno, aluno, turma)
     return turma
 
 
-def _aluno_da_turma(professor, turma, aluno):
-    aluno = _travar(aluno)
-    if not politicas.pode_decidir_entrada(professor, turma, aluno):
+def _vinculo_da_turma(professor, turma, aluno) -> VinculoTurma:
+    _travar(aluno)
+    vinculo = VinculoTurma.objects.filter(aluno=aluno, turma=turma).select_related("aluno").first()
+    if vinculo is None or not politicas.pode_decidir_entrada(professor, turma, vinculo):
         raise ErroDeRegra(
             _("Este aluno não pediu entrada nesta turma."), codigo="entrada_inexistente"
         )
-    return aluno
+    return vinculo
 
 
 @transaction.atomic
 def aprovar_entrada(professor, turma, aluno) -> None:
-    aluno = _aluno_da_turma(professor, turma, aluno)
-    if not aluno.entrada_pendente:
+    vinculo = _vinculo_da_turma(professor, turma, aluno)
+    if not vinculo.pendente:
         raise ErroDeRegra(_("A entrada deste aluno já foi aprovada."), codigo="entrada_ja_aprovada")
     if turma.arquivada:
         raise ErroDeRegra(_("A turma está arquivada."), codigo="turma_arquivada")
-    aluno.turma_aprovada_em = timezone.now()
-    aluno.save(update_fields=["turma_aprovada_em", "atualizado_em"])
+    vinculo.aprovada_em = timezone.now()
+    vinculo.save(update_fields=["aprovada_em"])
     registrar_evento(
-        TipoEvento.ALUNO_TURMA_APROVADA, ator=professor, alvo=aluno, dados={"turma_id": turma.pk}
+        TipoEvento.ALUNO_TURMA_APROVADA,
+        ator=professor,
+        alvo=vinculo.aluno,
+        dados={"turma_id": turma.pk},
     )
     avisar(
-        [aluno],
+        [vinculo.aluno],
         TipoAviso.ENTRADA_APROVADA,
         _("Sua entrada na turma %(turma)s foi aprovada.") % {"turma": turma.nome},
         url=reverse("contas:painel"),
@@ -354,18 +377,21 @@ def aprovar_entrada(professor, turma, aluno) -> None:
 
 @transaction.atomic
 def recusar_entrada(professor, turma, aluno) -> None:
-    """A recusa volta `turma_id` para nulo (ADR 0018); o aluno pode pedir outra turma."""
-    aluno = _aluno_da_turma(professor, turma, aluno)
-    if not aluno.entrada_pendente:
+    """A recusa apaga o pedido; o aluno pode pedir de novo."""
+    vinculo = _vinculo_da_turma(professor, turma, aluno)
+    if not vinculo.pendente:
         raise ErroDeRegra(
             _("A entrada deste aluno já foi aprovada. Use remover."), codigo="entrada_ja_aprovada"
         )
-    _desvincular(aluno)
+    vinculo.delete()
     registrar_evento(
-        TipoEvento.ALUNO_TURMA_RECUSADA, ator=professor, alvo=aluno, dados={"turma_id": turma.pk}
+        TipoEvento.ALUNO_TURMA_RECUSADA,
+        ator=professor,
+        alvo=vinculo.aluno,
+        dados={"turma_id": turma.pk},
     )
     avisar(
-        [aluno],
+        [vinculo.aluno],
         TipoAviso.ENTRADA_RECUSADA,
         _("Sua entrada na turma %(turma)s não foi aprovada.") % {"turma": turma.nome},
         url=reverse("contas:painel"),
@@ -374,38 +400,53 @@ def recusar_entrada(professor, turma, aluno) -> None:
 
 @transaction.atomic
 def remover_aluno(professor, turma, aluno) -> None:
-    """O professor remove um aluno já aprovado da turma (ADR 0017)."""
-    aluno = _aluno_da_turma(professor, turma, aluno)
-    if aluno.entrada_pendente:
+    """O professor remove um aluno já aprovado da turma (ADR 0017). As outras turmas
+    do aluno não mudam."""
+    vinculo = _vinculo_da_turma(professor, turma, aluno)
+    if vinculo.pendente:
         raise ErroDeRegra(
             _("A entrada deste aluno ainda está pendente. Use recusar."), codigo="entrada_pendente"
         )
-    _desvincular(aluno)
+    vinculo.delete()
     registrar_evento(
-        TipoEvento.ALUNO_TURMA_REMOVIDA, ator=professor, alvo=aluno, dados={"turma_id": turma.pk}
+        TipoEvento.ALUNO_TURMA_REMOVIDA,
+        ator=professor,
+        alvo=vinculo.aluno,
+        dados={"turma_id": turma.pk},
     )
+
+
+def _travar_para_o_admin(admin, aluno):
+    aluno = _travar(aluno)
+    if not politicas.pode_gerenciar_turmas_de_aluno(admin, aluno):
+        raise ErroDeRegra(
+            _("Só o administrador muda as turmas de um aluno."), codigo="sem_permissao"
+        )
+    return aluno
 
 
 @transaction.atomic
-def alterar_turma_do_aluno(admin, aluno, turma_nova) -> None:
-    """O administrador muda a turma do aluno a qualquer momento (ADR 0018, regra 7).
-    A turma nova também precisa da aprovação do professor dela."""
-    aluno = _travar(aluno)
-    if not politicas.pode_alterar_turma_de_aluno(admin, aluno):
-        raise ErroDeRegra(_("Só o administrador muda a turma de um aluno."), codigo="sem_permissao")
-    if turma_nova.arquivada:
+def incluir_aluno_na_turma(admin, aluno, turma) -> None:
+    """O administrador põe o aluno em mais uma turma (ADR 0049). A entrada também
+    precisa da aprovação do professor dela (ADR 0020)."""
+    aluno = _travar_para_o_admin(admin, aluno)
+    if turma.arquivada:
         raise ErroDeRegra(_("A turma escolhida está arquivada."), codigo="turma_arquivada")
-    if aluno.turma_id == turma_nova.pk:
+    if VinculoTurma.objects.filter(aluno=aluno, turma=turma).exists():
         raise ErroDeRegra(_("O aluno já está nesta turma."), codigo="aluno_ja_na_turma")
+    _criar_pedido(admin, aluno, turma)
+
+
+@transaction.atomic
+def retirar_aluno_da_turma(admin, aluno, turma) -> None:
+    """O administrador tira o aluno de uma turma, aprovado ou pendente (ADR 0049)."""
+    aluno = _travar_para_o_admin(admin, aluno)
+    apagados, _detalhe = VinculoTurma.objects.filter(aluno=aluno, turma=turma).delete()
+    if not apagados:
+        raise ErroDeRegra(_("O aluno não está nesta turma."), codigo="entrada_inexistente")
     registrar_evento(
-        TipoEvento.ALUNO_TURMA_ALTERADA,
-        ator=admin,
-        alvo=aluno,
-        dados={"turma_anterior_id": aluno.turma_id, "turma_nova_id": turma_nova.pk},
+        TipoEvento.ALUNO_TURMA_REMOVIDA, ator=admin, alvo=aluno, dados={"turma_id": turma.pk}
     )
-    aluno.turma = turma_nova
-    aluno.turma_aprovada_em = None
-    aluno.save(update_fields=["turma", "turma_aprovada_em", "atualizado_em"])
 
 
 # -------------------------------------------------------------------- MFA
@@ -516,7 +557,7 @@ def excluir_conta(usuario) -> None:
 
     Aluno: os ganchos dos outros módulos apagam o que é dele, e a conta é apagada.
     Professor: a conta é anonimizada; turmas, atividades e correções ficam com o
-    autor anonimizado, e as turmas são arquivadas para os alunos poderem trocar.
+    autor anonimizado, e as turmas são arquivadas.
     """
     usuario = _travar(usuario)
     if not politicas.pode_excluir_a_propria_conta(usuario):
@@ -591,10 +632,12 @@ def dados_da_conta(usuario) -> dict:
         }
     }
     if usuario.perfil == Perfil.ALUNO:
-        dados["turma"] = usuario.turma and {
-            "nome": usuario.turma.nome,
-            "entrada_aprovada_em": quando(usuario.turma_aprovada_em),
-        }
+        dados["turmas"] = [
+            {"nome": v.turma.nome, "entrada_aprovada_em": quando(v.aprovada_em)}
+            for v in VinculoTurma.objects.filter(aluno=usuario)
+            .select_related("turma")
+            .order_by("criado_em", "pk")
+        ]
     else:
         dados["professor_aprovado_em"] = quando(usuario.professor_aprovado_em)
         dados["turmas"] = [

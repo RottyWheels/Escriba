@@ -406,7 +406,7 @@ class Command(BaseCommand):
             contas.pedir_entrada(aluno, turma.codigo)
             contas.aprovar_entrada(professor, turma, aluno)
             aluno = Usuario.objects.get(pk=aluno.pk)
-        if contas.turma_aprovada_id(aluno) != turma.pk:
+        if turma.pk not in contas.turmas_aprovadas_ids(aluno):
             self.stdout.write(f"{email} não está mais na turma; deixei como está.")
             return None
         return aluno

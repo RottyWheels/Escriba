@@ -80,23 +80,15 @@ def pode_alterar_turma(user, turma) -> bool:
     return e_professor_da_turma(user, turma) and turma.arquivada_em is None
 
 
-def pode_decidir_entrada(user, turma, aluno) -> bool:
-    """Aprovar, recusar ou remover um aluno: o professor da turma pedida pelo aluno."""
-    return (
-        e_professor_da_turma(user, turma)
-        and aluno.perfil == Perfil.ALUNO
-        and aluno.turma_id == turma.pk
-    )
+def pode_decidir_entrada(user, turma, vinculo) -> bool:
+    """Aprovar, recusar ou remover um aluno: o professor da turma do vínculo."""
+    return e_professor_da_turma(user, turma) and vinculo.turma_id == turma.pk
 
 
-def pode_pedir_turma(user, turma_atual) -> bool:
-    """O aluno pede uma turma quando não tem nenhuma; para trocar, só quando a atual
-    foi arquivada (ADR 0018, regra 7). Fora disso, só o administrador muda."""
-    if not e_aluno(user):
-        return False
-    if user.turma_id is None:
-        return True
-    return turma_atual is not None and turma_atual.arquivada_em is not None
+def pode_pedir_turma(user) -> bool:
+    """O aluno pede entrada em quantas turmas precisar, cada uma pelo seu código;
+    quem libera é o professor de cada turma (ADR 0049 e 0020)."""
+    return e_aluno(user)
 
 
 def pode_entrar_na_turma(turma) -> bool:
@@ -115,7 +107,7 @@ def pode_decidir_professor(user, professor) -> bool:
     )
 
 
-def pode_alterar_turma_de_aluno(user, aluno) -> bool:
+def pode_gerenciar_turmas_de_aluno(user, aluno) -> bool:
     return e_administrador(user) and aluno.perfil == Perfil.ALUNO
 
 

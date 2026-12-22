@@ -155,7 +155,7 @@ def _conteudo(texto: str | None, arquivo) -> dict:
 
 
 def _atividade_do_aluno(aluno, atividade_id: int):
-    """A atividade, se ela for da turma em que o aluno está aprovado e já começou."""
+    """A atividade, se ela for de uma turma em que o aluno está aprovado e já começou."""
     atividade = atividades.atividades_visiveis_para(aluno).filter(pk=atividade_id).first()
     if atividade is None:
         raise ErroDeRegra(
@@ -168,7 +168,8 @@ def enviar(aluno, atividade, *, texto: str | None = None, arquivo=None) -> Redac
     """Primeiro envio ou edição da redação (RF15, RF16 e RF31).
 
     Cada envio é texto OU PDF e substitui o anterior; o PDF antigo sai do disco
-    depois do commit. A turma é gravada no primeiro envio e não muda depois.
+    depois do commit. A turma é gravada no primeiro envio e não muda depois (com o aluno
+    em mais de uma turma da atividade, a regra é a do ADR 0049).
     """
     if not politicas.pode_enviar_redacoes(aluno):
         raise ErroDeRegra(_("Só aluno aprovado numa turma envia redações."), codigo="sem_permissao")
@@ -198,7 +199,9 @@ def _gravar(aluno, atividade_id: int, conteudo: dict) -> Redacao:
                 nova = Redacao.objects.create(
                     aluno=aluno,
                     atividade_id=atividade_id,
-                    turma_id=contas.turma_aprovada_id(aluno),
+                    turma_id=contas.turma_do_envio_id(
+                        aluno, atividade.turmas.values_list("pk", flat=True)
+                    ),
                     primeiro_envio_em=agora,
                     enviado_em=agora,
                     **conteudo,

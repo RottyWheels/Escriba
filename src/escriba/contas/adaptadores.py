@@ -19,7 +19,7 @@ class AdaptadorDeConta(DefaultAccountAdapter):
         user = request.user
         if politicas.e_professor_aprovado(user):
             return reverse("atividades:atividade_lista")
-        if politicas.e_aluno(user) and user.turma_aprovada_em is not None:
+        if servicos.turmas_aprovadas_ids(user).exists():
             return reverse("redacoes:minhas_atividades")
         return super().get_login_redirect_url(request)
 

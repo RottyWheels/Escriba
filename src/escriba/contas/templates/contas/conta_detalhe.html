@@ -29,17 +29,17 @@
 
   {% if conta.perfil == "aluno" %}
     <section class="mt-8" aria-labelledby="titulo-turma">
-      <h2 id="titulo-turma" class="titulo-2">{% translate "Turma" %}</h2>
-      {% if conta.turma %}
+      <h2 id="titulo-turma" class="titulo-2">{% translate "Turmas" %}</h2>
+      {% for vinculo in conta.vinculos.all %}
         <dl class="ficha mt-3">
-          <dt>{% translate "Turma" %}</dt><dd>{{ conta.turma.nome }}{% if conta.turma.arquivada %} {% translate "(arquivada)" %}{% endif %}</dd>
-          <dt>{% translate "Campus" %}</dt><dd>{{ conta.turma.campus.nome }}</dd>
-          <dt>{% translate "Professor" %}</dt><dd><a href="{% url 'contas:conta_detalhe' conta.turma.professor.pk %}">{{ conta.turma.professor.nome }}</a></dd>
-          <dt>{% translate "Entrada" %}</dt><dd>{% if conta.entrada_pendente %}{% translate "Aguardando o professor" %}{% else %}{% blocktranslate with data=conta.turma_aprovada_em|date:"d/m/Y" %}Aprovada em {{ data }}{% endblocktranslate %}{% endif %}</dd>
+          <dt>{% translate "Turma" %}</dt><dd>{{ vinculo.turma.nome }}{% if vinculo.turma.arquivada %} {% translate "(arquivada)" %}{% endif %}</dd>
+          <dt>{% translate "Campus" %}</dt><dd>{{ vinculo.turma.campus.nome }}</dd>
+          <dt>{% translate "Professor" %}</dt><dd><a href="{% url 'contas:conta_detalhe' vinculo.turma.professor.pk %}">{{ vinculo.turma.professor.nome }}</a></dd>
+          <dt>{% translate "Entrada" %}</dt><dd>{% if vinculo.pendente %}{% translate "Aguardando o professor" %}{% else %}{% blocktranslate with data=vinculo.aprovada_em|date:"d/m/Y" %}Aprovada em {{ data }}{% endblocktranslate %}{% endif %}</dd>
         </dl>
-      {% else %}
+      {% empty %}
         <p>{% translate "Sem turma." %}</p>
-      {% endif %}
+      {% endfor %}
     </section>
   {% elif conta.perfil == "professor" %}
     <section class="mt-6" aria-labelledby="titulo-turmas">
@@ -65,7 +65,7 @@
     </section>
   {% endif %}
 
-  {% if pode_decidir or pode_alterar_turma or pode_atender or pode_redefinir_mfa or pode_verificar_email %}
+  {% if pode_decidir or pode_gerenciar_turmas or pode_atender or pode_redefinir_mfa or pode_verificar_email %}
     <section class="cartao mt-6" aria-labelledby="titulo-acoes">
       <h2 id="titulo-acoes">{% translate "Ações" %}</h2>
       {% if pode_decidir %}
@@ -78,7 +78,7 @@
         </div>
       {% endif %}
       <ul class="lista-links">
-        {% if pode_alterar_turma %}<li><a href="{% url 'contas:aluno_alterar_turma' conta.pk %}">{% translate "Alterar turma" %}</a></li>{% endif %}
+        {% if pode_gerenciar_turmas %}<li><a href="{% url 'contas:aluno_turmas' conta.pk %}">{% translate "Gerenciar turmas" %}</a></li>{% endif %}
         {% if pode_redefinir_mfa %}<li><a href="{% url 'contas:conta_redefinir_mfa' conta.pk %}">{% translate "Redefinir MFA" %}</a></li>{% endif %}
         {% if pode_verificar_email %}<li><a href="{% url 'contas:conta_verificar_email' conta.pk %}">{% translate "Marcar email como verificado" %}</a></li>{% endif %}
         {% if pode_atender %}<li><a href="{% url 'denuncias:dados_conta' conta.pk %}">{% translate "Dados da conta (acesso e exclusão)" %}</a></li>{% endif %}

@@ -21,6 +21,7 @@ from .fabricas import (
     criar_campus,
     criar_professor,
     criar_turma,
+    vincular,
 )
 
 pytestmark = pytest.mark.django_db
@@ -34,15 +35,11 @@ def _salvar_sem_validar(**campos):
 
 
 # ------------------------------------------------------------ restrições
-def test_banco_recusa_turma_aprovada_sem_turma():
-    with pytest.raises(IntegrityError):
-        _salvar_sem_validar(email="a@x.com", nome="A", turma_aprovada_em=timezone.now())
-
-
-def test_banco_recusa_turma_para_quem_nao_e_aluno():
+def test_banco_recusa_o_mesmo_aluno_duas_vezes_na_turma():
     turma = criar_turma()
-    with pytest.raises(IntegrityError):
-        _salvar_sem_validar(email="p@x.com", nome="P", perfil="professor", turma=turma)
+    aluno = criar_aluno(turma)
+    with pytest.raises(IntegrityError), transaction.atomic():
+        vincular(aluno, turma, aprovado=False)
 
 
 def test_banco_recusa_aprovacao_de_professor_em_aluno():
@@ -83,8 +80,8 @@ def test_normalizar_codigo():
 def test_estado_do_usuario():
     turma = criar_turma(nome="1º ano A")
     pendente = criar_aluno(turma, aprovado=False)
-    assert pendente.entrada_pendente
-    assert not criar_aluno(turma).entrada_pendente
+    assert pendente.vinculos.get().pendente
+    assert not criar_aluno(turma).vinculos.get().pendente
     assert criar_professor(aprovado=False).professor_pendente
     assert not criar_professor().professor_pendente
     assert str(turma) == "1º ano A"
