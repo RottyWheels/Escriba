@@ -1,10 +1,11 @@
 {% load i18n %}
-{% comment %}RF26: resumo das notas por competência, a nota final e o comentário geral.{% endcomment %}<table class="tabela mt-3 max-w-xl">
+{% comment %}RF26: resumo das notas por competência, a nota final e o comentário geral.{% endcomment %}{% if motivo_zero %}<p class="cartao cartao--compacto mt-3 max-w-xl"><strong>{% translate "Nota zero:" %} {{ motivo_zero.rotulo }}.</strong> {{ motivo_zero.texto }}</p>{% endif %}
+<table class="tabela mt-3 max-w-xl">
   <caption class="sr-only">{% translate "Notas por competência" %}</caption>
   <thead><tr><th scope="col">{% translate "Competência" %}</th><th scope="col" class="text-right">{% translate "Nota" %}</th></tr></thead>
   <tbody>
-    {% for rotulo, nota in notas %}
-      <tr><td>{{ rotulo }}</td><td class="text-right">{{ nota|default_if_none:"—" }}</td></tr>
+    {% for rotulo, nota, descricao in notas %}
+      <tr><td>{{ rotulo }}{% if descricao and not motivo_zero %}<span class="pequeno block text-tinta-suave">{{ descricao }}</span>{% endif %}</td><td class="text-right align-top">{{ nota|default_if_none:"—" }}</td></tr>
     {% endfor %}
   </tbody>
   <tfoot><tr><th scope="row">{% translate "Nota final" %}</th><td class="text-right font-semibold">{{ correcao.nota_final|default_if_none:"—" }} / 1000</td></tr></tfoot>

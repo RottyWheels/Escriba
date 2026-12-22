@@ -656,6 +656,13 @@ Registrado no ADR 0046.
   que o prazo decide algo para aquele aluno, inclusive o momento em que a redação dele pode ser
   corrigida; depois que a correção começa, não muda mais.
 
+## 22/12/2026 — Níveis de desempenho e motivos de nota zero
+
+- **17:45** — Cada competência passou a mostrar o que significa cada nível, e a redação
+  inteira pode receber zero com um motivo registrado (ADR 0054, escolhas delegadas pelo
+  Edwu). Os textos foram copiados da cartilha do Enem 2026, baixada do site do Inep, e não
+  escritos de memória. A escolha que mais pesa: o motivo zera as cinco notas, e o aluno o vê.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

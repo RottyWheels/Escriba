@@ -3,6 +3,7 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
+from .grade import DESCRICOES, MotivoZero
 from .models import (
     COMPETENCIAS,
     NOTAS_VALIDAS,
@@ -27,6 +28,14 @@ NOMES_DAS_COMPETENCIAS = [
     _("Competência 4: coesão"),
     _("Competência 5: proposta de intervenção"),
 ]
+
+
+def descricoes_em_ordem(descricoes: dict) -> list[dict]:
+    """Os seis níveis de uma competência, do maior para o menor."""
+    return [
+        {"nota": nota, "nivel": NIVEIS[nota], "texto": descricoes[nota]}
+        for nota in sorted(descricoes, reverse=True)
+    ]
 
 
 class FormularioDeMarcador(forms.Form):
@@ -102,6 +111,12 @@ class FormularioDeMarcador(forms.Form):
 class FormularioDeNotas(forms.Form):
     """RF25: as cinco competências (vazias até o professor decidir) e o comentário geral."""
 
+    motivo_zero = forms.ChoiceField(
+        label=_("Nota zero na redação inteira"),
+        choices=[("", _("Não se aplica")), *MotivoZero.choices],
+        required=False,
+        help_text=_("Ao escolher um motivo, as cinco competências ficam com 0."),
+    )
     comentario = forms.CharField(
         label=_("Comentário geral"),
         required=False,
@@ -124,7 +139,7 @@ class FormularioDeNotas(forms.Form):
                 required=False,
                 widget=forms.RadioSelect,
             )
-        self.order_fields([*COMPETENCIAS, "comentario"])
+        self.order_fields(["motivo_zero", *COMPETENCIAS, "comentario"])
 
     def notas(self) -> dict:
         return {campo: self.cleaned_data.get(campo) for campo in COMPETENCIAS}
@@ -132,7 +147,7 @@ class FormularioDeNotas(forms.Form):
     def campos_de_nota(self):
         """Cada competência com as opções da escala, para a tela desenhar os botões."""
         grupos = []
-        for nome in COMPETENCIAS:
+        for nome, descricoes in zip(COMPETENCIAS, DESCRICOES, strict=True):
             campo = self[nome]
             atual = "" if campo.value() is None else str(campo.value())
             opcoes = [
@@ -144,7 +159,14 @@ class FormularioDeNotas(forms.Form):
                 }
                 for valor, rotulo in ESCALA
             ]
-            grupos.append({"campo": campo, "sem_nota": opcoes[0], "opcoes": opcoes[1:]})
+            grupos.append(
+                {
+                    "campo": campo,
+                    "sem_nota": opcoes[0],
+                    "opcoes": opcoes[1:],
+                    "descricoes": descricoes_em_ordem(descricoes),
+                }
+            )
         return grupos
 
 
