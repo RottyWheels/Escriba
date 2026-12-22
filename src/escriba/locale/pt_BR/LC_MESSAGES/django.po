@@ -1596,6 +1596,9 @@ msgstr ""
 msgid "concluída em"
 msgstr ""
 
+msgid "email enviado em"
+msgstr ""
+
 msgid "criada em"
 msgstr ""
 
@@ -1680,6 +1683,9 @@ msgid "Dê a nota das cinco competências antes de concluir."
 msgstr ""
 
 msgid "A correção da sua redação ficou pronta."
+msgstr ""
+
+msgid "[Escriba] A correção da sua redação ficou pronta"
 msgstr ""
 
 msgid "O professor reabriu a correção da sua redação para ajustes."
@@ -3013,6 +3019,25 @@ msgstr ""
 msgid "Você recebeu este email porque tem uma conta no Escriba. Se não reconhece essa conta, ignore esta mensagem."
 msgstr ""
 
+msgid "Correção pronta"
+msgstr ""
+
+msgid "Entre no Escriba para ver."
+msgstr ""
+
+msgid "A correção da sua redação ficou pronta"
+msgstr ""
+
+#, python-format
+msgid "Olá, %(nome)s."
+msgstr ""
+
+msgid "Você já pode ver a correção no Escriba."
+msgstr ""
+
+msgid "O Escriba nunca pede a sua senha por email."
+msgstr ""
+
 msgid "Verificação em duas etapas redefinida"
 msgstr ""
 
@@ -3020,10 +3045,6 @@ msgid "Sobre a segurança da sua conta."
 msgstr ""
 
 msgid "Sua verificação em duas etapas foi redefinida"
-msgstr ""
-
-#, python-format
-msgid "Olá, %(nome)s."
 msgstr ""
 
 msgid "Um administrador redefiniu a verificação em duas etapas da sua conta no Escriba. O aplicativo autenticador e os códigos de recuperação antigos não valem mais, e as sessões abertas foram encerradas."
