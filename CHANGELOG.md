@@ -9,6 +9,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — revisão dos textos legais
+
+#### Alterado
+- Termos, privacidade, "Segurança e riscos" e a avaliação de riscos passam a descrever o que o
+  sistema faz hoje: avisos, rascunho, prazo estendido, emails, planilha de notas, painel de
+  administração e o que fica depois de excluir a conta. Os textos seguem como rascunho.
+
 ### 22/12/2026 — revisão visual das telas novas
 
 #### Corrigido
