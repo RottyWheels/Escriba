@@ -9,6 +9,7 @@ from django.utils import timezone
 from escriba.nucleo.models import EventoAuditoria, TipoEvento
 from escriba.redacoes import servicos
 from escriba.redacoes.models import Formato, Redacao, Status
+from escriba.redacoes.views import RedacaoListaView
 
 from . import pdfs
 from .fabricas import (
@@ -271,3 +272,51 @@ def test_menus_levam_as_redacoes(entrar):
     assert f'href="{reverse("redacoes:minhas_atividades")}"' in pagina_aluno
     pagina_professor = entrar(criar_professor()).get(reverse("contas:painel")).content.decode()
     assert f'href="{reverse("redacoes:lista")}"' in pagina_professor
+
+
+def test_professor_filtra_as_redacoes_por_turma_e_situacao(entrar, cenario):
+    """ADR 0055: os filtros se somam; turma de outro professor é ignorada."""
+    turma, professor = cenario["turma"], cenario["turma"].professor
+    antiga = criar_turma(professor, arquivada=True, nome="Turma antiga")
+    corrigida = criar_redacao(cenario["aluno"], cenario["atividade"], status=Status.CONCLUIDA)
+    pendente = criar_redacao(criar_aluno(turma), cenario["atividade"])
+    da_antiga = criar_redacao(criar_aluno(antiga))
+    de_fora = criar_redacao()
+    cliente = entrar(professor)
+
+    def listadas(**filtros):
+        resposta = cliente.get(reverse("redacoes:lista"), filtros)
+        return set(resposta.context["redacoes"])
+
+    todas = {corrigida, pendente, da_antiga}
+    assert listadas() == todas
+    assert listadas(turma=turma.pk) == {corrigida, pendente}
+    assert listadas(turma=antiga.pk) == {da_antiga}
+    assert listadas(situacao=Status.AGUARDANDO) == {pendente, da_antiga}
+    assert listadas(turma=turma.pk, situacao=Status.CONCLUIDA) == {corrigida}
+    for filtros in ({"turma": de_fora.turma_id}, {"turma": "abc"}, {"situacao": "apagada"}):
+        assert listadas(**filtros) == todas
+    assert listadas(turma=antiga.pk, situacao=Status.CONCLUIDA) == set()
+    vazia = cliente.get(
+        reverse("redacoes:lista"), {"turma": antiga.pk, "situacao": Status.CONCLUIDA}
+    ).content.decode()
+    assert "Nenhuma redação com estes filtros." in vazia
+    assert "Limpar filtros" in vazia
+    assert "Turma antiga (arquivada)" in vazia
+    assert de_fora.turma.nome not in vazia
+
+
+def test_lista_de_redacoes_em_paginas_mantem_os_filtros(entrar, cenario, monkeypatch):
+    """ADR 0055."""
+    monkeypatch.setattr(RedacaoListaView, "paginate_by", 2)
+    turma = cenario["turma"]
+    for nome in ("Ana", "Bia", "Caio"):
+        criar_redacao(criar_aluno(turma, nome=nome), cenario["atividade"])
+    cliente = entrar(turma.professor)
+    lista = reverse("redacoes:lista")
+    primeira = cliente.get(lista, {"turma": turma.pk})
+    assert [r.aluno.nome for r in primeira.context["redacoes"]] == ["Ana", "Bia"]
+    assert f'href="?turma={turma.pk}&page=2"' in primeira.content.decode()
+    assert "3 redações" in primeira.content.decode()
+    segunda = cliente.get(lista, {"turma": turma.pk, "page": 2})
+    assert [r.aluno.nome for r in segunda.context["redacoes"]] == ["Caio"]

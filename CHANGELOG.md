@@ -19,6 +19,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 #### Alterado
 - A política de privacidade cita a planilha.
 
+### 22/12/2026 — filtros em "Redações recebidas"
+
+#### Adicionado
+- O professor filtra as redações recebidas também por turma e por situação, vê quantas há e
+  navega em páginas de 50, que mantêm os filtros (ADR 0055).
+
 ### 22/12/2026 — resumo diário ao professor
 
 #### Adicionado
