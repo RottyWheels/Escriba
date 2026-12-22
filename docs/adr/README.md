@@ -76,5 +76,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0047](0047-avisos-no-site.md) | Avisos no site (sininho) para aluno, professor e administrador, sem email, com guarda de 30 dias para lidos e 90 para os demais |
 | [0048](0048-painel-de-administracao-proprio.md) | Painel de administração próprio (campus, auditoria, usuários e turmas, redefinição de MFA, situação) e desligamento do /admin/ do Django, em 6 PRs |
 | [0052](0052-email-da-correcao-pronta.md) | Email ao aluno quando a correção fica pronta: uma vez por redação, só o nome e o link, sem nota nem outros dados |
+| [0053](0053-pagina-de-erro-500.md) | Página própria para o erro 500, no visual do 403 e 404, sem menu, sem detalhes do erro e sem consultar o banco |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".
