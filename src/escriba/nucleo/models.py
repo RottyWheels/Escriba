@@ -141,6 +141,7 @@ class Expurgo(models.TextChoices):
     AUDITORIA = "auditoria", _("Auditoria")
     DENUNCIAS = "denuncias", _("Denúncias")
     AVISOS = "avisos", _("Avisos")
+    RASCUNHOS = "rascunhos", _("Rascunhos")
 
 
 class ExecucaoDeExpurgo(models.Model):

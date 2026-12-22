@@ -6,6 +6,7 @@
       <a class="titulo-3" href="{% url 'atividades:atividade_detalhe' item.atividade.pk %}">{{ item.atividade.tema }}</a>
       <p class="pequeno text-tinta-suave">{% if aberta %}{% translate "Prazo" %}{% else %}{% translate "Encerrada em" %}{% endif %} {{ item.atividade.prazo_em|date:"d/m/Y H:i" }}</p>
       {% if item.redacao %}<p class="pequeno text-tinta-suave">{% blocktranslate with primeiro_envio_em=item.redacao.primeiro_envio_em|date:"d/m/Y H:i" %}Primeiro envio em {{ primeiro_envio_em }}{% endblocktranslate %}</p>{% endif %}
+      {% if item.tem_rascunho and item.pode_enviar %}<p class="pequeno text-tinta-suave">{% translate "Há um rascunho ainda não enviado." %}</p>{% endif %}
     </div>
     {% include "redacoes/_status.html" with redacao=item.redacao %}
   </div>

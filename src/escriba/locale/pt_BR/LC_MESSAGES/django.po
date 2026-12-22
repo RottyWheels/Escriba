@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:14-0300\n"
+"POT-Creation-Date: 2026-12-22 15:34-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -976,7 +976,7 @@ msgstr ""
 msgid "Da sua conta: nome, email, matrícula ou SIAPE, se você é aluno ou professor, e quando aceitou estes termos."
 msgstr ""
 
-msgid "Do aluno: a turma e as redações que ele envia, em texto ou PDF, com as correções."
+msgid "Do aluno: a turma e as redações que ele envia, em texto ou PDF, com as correções. Enquanto ele escreve no site, o rascunho também é guardado."
 msgstr ""
 
 msgid "Do professor: as turmas, as atividades, os textos motivadores e as correções que ele faz."
@@ -1058,6 +1058,9 @@ msgid "Se você é responsável por um aluno, pode pedir pelo mesmo canal, mesmo
 msgstr ""
 
 msgid "Por quanto tempo guardamos"
+msgstr ""
+
+msgid "Rascunhos: até a redação ser enviada ou o rascunho ser descartado. Os que sobram são apagados 30 dias depois do prazo da atividade."
 msgstr ""
 
 msgid "Conta, redações e correções: enquanto a conta existir. Não apagamos contas só por ficarem paradas. Quando você exclui a conta, eles saem do sistema na hora, como explicado acima."
@@ -2627,6 +2630,9 @@ msgstr ""
 msgid "Avisos"
 msgstr ""
 
+msgid "Rascunhos"
+msgstr ""
+
 msgid "expurgo"
 msgstr ""
 
@@ -2727,6 +2733,15 @@ msgstr ""
 msgid "redações"
 msgstr ""
 
+msgid "salvo em"
+msgstr ""
+
+msgid "rascunho"
+msgstr ""
+
+msgid "rascunhos"
+msgstr ""
+
 msgid "O arquivo não é um PDF válido."
 msgstr ""
 
@@ -2772,6 +2787,9 @@ msgstr ""
 msgid "Redação nova na atividade “%(tema)s”."
 msgstr ""
 
+msgid "O prazo desta atividade terminou. O rascunho não foi salvo."
+msgstr ""
+
 msgid "A redação não está no estado esperado para esta ação."
 msgstr ""
 
@@ -2780,6 +2798,9 @@ msgstr ""
 
 #, python-format
 msgid "Primeiro envio em %(primeiro_envio_em)s"
+msgstr ""
+
+msgid "Há um rascunho ainda não enviado."
 msgstr ""
 
 msgid "Editar envio"
@@ -2812,6 +2833,50 @@ msgid ", em PDF"
 msgstr ""
 
 msgid ". O novo envio substitui o anterior."
+msgstr ""
+
+msgid "Rascunho ainda não enviado"
+msgstr ""
+
+#, python-format
+msgid "O texto abaixo foi salvo em %(salvo_em)s. O professor só o recebe quando você enviar."
+msgstr ""
+
+msgid "Descartar e voltar ao texto enviado"
+msgstr ""
+
+msgid "Descartar rascunho"
+msgstr ""
+
+msgid "Salvando rascunho…"
+msgstr ""
+
+#, python-brace-format
+msgid "Rascunho salvo às {hora}. Ainda não enviado."
+msgstr ""
+
+msgid "Nada pendente de envio."
+msgstr ""
+
+msgid "Não foi possível salvar o rascunho. Verifique a conexão; vamos tentar de novo."
+msgstr ""
+
+msgid "Sua sessão terminou e o rascunho parou de ser salvo. Não feche esta aba: entre de novo em outra aba e volte aqui."
+msgstr ""
+
+#, python-brace-format
+msgid "Palavras: {n}."
+msgstr ""
+
+#, python-brace-format
+msgid "Linhas: cerca de {n} de {limite} (estimativa para a folha do ENEM)."
+msgstr ""
+
+#, python-brace-format
+msgid "O texto passou do limite de {limite} linhas do ENEM."
+msgstr ""
+
+msgid "Entrar de novo (abre em outra aba)"
 msgstr ""
 
 msgid "Suas atividades"
@@ -2875,6 +2940,12 @@ msgid "Nenhuma redação recebida."
 msgstr ""
 
 msgid "Redação enviada."
+msgstr ""
+
+msgid "Rascunho salvo. A redação ainda não foi enviada."
+msgstr ""
+
+msgid "Rascunho descartado."
 msgstr ""
 
 msgid "Acesso negado"

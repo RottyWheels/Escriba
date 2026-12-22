@@ -607,12 +607,20 @@ Registrado no ADR 0046.
   Escriba, sem menu (o Django a renderiza sem saber quem está conectado), que pede para conferir
   o envio antes de repetir (ADR 0053).
 
+## 22/12/2026 — Rascunho automático e contador na redação
+
+- **15h37.** Melhorias pedidas para o aluno: o texto não se perde mais se a aba fechar ou a sessão
+  terminar antes do envio, e a tela mostra palavras e linhas, com o limite do ENEM. O Edwu
+  deixou as escolhas com o assistente, registradas no ADR 0050. O teste no navegador mostrou que
+  recarregar a página logo depois de digitar podia trazer o texto antigo, porque a página nova
+  chegava antes do salvamento; a aba passou a guardar esse resto.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
   foram revistos no ADR 0030); passkey, revisão dos textos de termos, privacidade e riscos;
-  agendamento diário de `excluir_denuncias_vencidas`, `expurgar_auditoria` e
-  `expurgar_avisos`, e de hora em hora de `avisar_prazos`, no deploy.
+  agendamento diário de `excluir_denuncias_vencidas`, `expurgar_auditoria`,
+  `expurgar_avisos` e `expurgar_rascunhos`, e de hora em hora de `avisar_prazos`, no deploy.
 - No deploy: rotação dos logs do servidor em 6 meses e descarte de backups e snapshots em 30
   dias, como promete a política de privacidade (ADR 0037).
 - Verificação manual com o NVDA antes de deploys que mudem as telas de marcação (ADR 0016).

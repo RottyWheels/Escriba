@@ -64,6 +64,7 @@ ACAO_DO_ADMIN = _matriz(403, administrador=302)
 DE_ALUNO = _matriz(403, aluno_sem_turma=200, aluno_pendente=200, aluno=200)
 # Aluno sem turma aprovada não vê a atividade: 404.
 ENVIO = _matriz(403, aluno_sem_turma=404, aluno_pendente=404, aluno=200)
+GRAVAR_RASCUNHO = {**ENVIO, "aluno": 302}
 DA_REDACAO = _matriz(
     403, aluno_sem_turma=404, aluno_pendente=404, aluno=200, professor=200, outro_professor=404
 )
@@ -140,6 +141,8 @@ MATRIZ = [
     ("redacoes:minhas_atividades", lambda c: [], "get", DE_ALUNO),
     ("redacoes:minhas_redacoes", lambda c: [], "get", DE_ALUNO),
     ("redacoes:enviar", lambda c: [c["atividade"].pk], "get", ENVIO),
+    ("redacoes:rascunho", lambda c: [c["atividade"].pk], "post", GRAVAR_RASCUNHO),
+    ("redacoes:descartar_rascunho", lambda c: [c["atividade"].pk], "post", GRAVAR_RASCUNHO),
     ("redacoes:lista", lambda c: [], "get", SO_PROFESSOR),
     # A redação segue o escopo: o autor e o professor da turma; o administrador, nunca.
     ("redacoes:detalhe", lambda c: [c["redacao"].pk], "get", DA_REDACAO),
