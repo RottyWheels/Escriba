@@ -15,11 +15,20 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 - Comando `recuperar_administrador`, para o único administrador que perdeu o autenticador e os
   códigos de recuperação (ADR 0048, fase 6).
 - Ação "Marcar email como verificado" no cadastro de uma conta, com reautenticação e registro na
-  auditoria (migração `nucleo` 0015).
+  auditoria (migração `nucleo` 0016).
 
 #### Removido
 - O `/admin/` do Django: URLs, app `django.contrib.admin` e telas. Trocar ou apagar o email de
   uma conta pelo administrador deixa de existir.
+
+### 22/12/2026 — registros da auditoria
+
+#### Adicionado
+- Abrir o cadastro de uma conta fica registrado na trilha de auditoria (evento
+  `conta_consultada`, migração `nucleo` 0015; ADR 0048).
+
+#### Alterado
+- A tela de auditoria registra só a abertura, e não cada filtro ou mudança de página.
 
 ### 22/12/2026 — painel de situação do administrador
 

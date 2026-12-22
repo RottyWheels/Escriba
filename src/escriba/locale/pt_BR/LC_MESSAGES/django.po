@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:03-0300\n"
+"POT-Creation-Date: 2026-12-22 15:05-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2556,6 +2556,9 @@ msgid "Campus excluído"
 msgstr ""
 
 msgid "Trilha de auditoria consultada"
+msgstr ""
+
+msgid "Cadastro de conta consultado"
 msgstr ""
 
 msgid "Email marcado como verificado"

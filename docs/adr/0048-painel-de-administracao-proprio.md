@@ -49,6 +49,14 @@ O pedido foi poder fazer isso no próprio Escriba. "Criação de campos" foi ent
   pessoa recebe um email avisando da redefinição.
 - 2026-12-22: para o painel de situação (fase 5), o Edwu escolheu registrar toda execução dos
   expurgos, mesmo sem apagar nada, numa tabela própria do `nucleo`, fora da auditoria.
+- 2026-12-22: registros da auditoria, aprovados pelo Edwu. No item 4, só a abertura da tela
+  gera evento; filtrar e mudar de página não geram (um link direto a um filtro conta como
+  abertura se a sessão ainda não tiver registro). No item 6, abrir o cadastro de uma conta
+  passa a gerar o evento `conta_consultada`, com o administrador como ator e a conta como alvo.
+- 2026-12-22: as outras escolhas da consulta de usuários e turmas (fase 3) ficam como estão,
+  aprovadas pelo Edwu: o filtro por campus e arquivadas vale só para turmas (professores têm
+  busca); o código de entrada da turma não aparece para o administrador; contas excluídas saem
+  da lista de professores.
 - 2026-12-22: antes de desligar o `/admin/` (fase 6), o Edwu aprovou duas peças que não estavam
   na decisão. O comando `recuperar_administrador` apaga, pelo servidor, o MFA de um
   administrador que perdeu o autenticador e os códigos (na tela ninguém redefine o próprio

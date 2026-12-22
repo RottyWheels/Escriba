@@ -583,6 +583,10 @@ Registrado no ADR 0046.
   cada execução passou a ser registrada numa tabela própria, fora da auditoria. Os testes
   locais passaram, menos o que exige PostgreSQL 18 (o ambiente tinha o 16); o CI confere com o 18.
 
+- **15h05.** Registros da auditoria ajustados: a tela da trilha passou a registrar só a abertura,
+  e não cada filtro ou página, e abrir o cadastro de uma conta passou a ficar registrado. O Edwu
+  também manteve as demais escolhas da consulta de usuários e turmas; tudo está no ADR 0048.
+
 ## 22/12/2026 — Fim do /admin/ do Django
 
 - **15h10.** Fase 6 do ADR 0048, a última: o `/admin/` sai do sistema. Antes, duas coisas que só
