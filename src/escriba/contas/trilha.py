@@ -96,6 +96,11 @@ def registrar_consulta(admin) -> None:
     registrar_evento(TipoEvento.AUDITORIA_CONSULTADA, ator=admin)
 
 
+def registrar_consulta_de_conta(admin, conta) -> None:
+    """Abrir o cadastro de uma conta vai para a trilha (ADR 0048)."""
+    registrar_evento(TipoEvento.CONTA_CONSULTADA, ator=admin, alvo=conta)
+
+
 def apresentar(admin, eventos) -> list[dict]:
     """As linhas da tela, com os ids de uma página trocados por nomes."""
     eventos = list(eventos)

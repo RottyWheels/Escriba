@@ -9,6 +9,15 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — registros da auditoria
+
+#### Adicionado
+- Abrir o cadastro de uma conta fica registrado na trilha de auditoria (evento
+  `conta_consultada`, migração `nucleo` 0015; ADR 0048).
+
+#### Alterado
+- A tela de auditoria registra só a abertura, e não cada filtro ou mudança de página.
+
 ### 22/12/2026 — painel de situação do administrador
 
 #### Adicionado

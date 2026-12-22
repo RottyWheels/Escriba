@@ -3,6 +3,8 @@
 import pytest
 from django.urls import reverse
 
+from escriba.nucleo.models import EventoAuditoria, TipoEvento
+
 from .fabricas import (
     ativar_mfa,
     criar_administrador,
@@ -104,3 +106,25 @@ def test_conta_excluida_nao_tem_acoes(cliente):
     assert "os dados pessoais foram apagados" in pagina
     assert "anonimo.invalid" not in pagina
     assert reverse("denuncias:dados_conta", args=[conta.pk]) not in pagina
+
+
+def test_abrir_o_cadastro_de_uma_conta_vai_para_a_auditoria(entrar):
+    admin = criar_administrador()
+    aluno = criar_aluno()
+    cliente = entrar(admin)
+    _pagina(cliente, "contas:conta_detalhe", aluno.pk)
+    (evento,) = EventoAuditoria.objects.filter(tipo=TipoEvento.CONTA_CONSULTADA)
+    assert (evento.ator_id, evento.alvo_tipo, evento.alvo_id) == (
+        admin.pk,
+        "contas.usuario",
+        aluno.pk,
+    )
+
+
+def test_cadastro_negado_ou_inexistente_nao_registra_consulta(entrar):
+    aluno = criar_aluno()
+    url = reverse("contas:conta_detalhe", args=[aluno.pk])
+    assert entrar(criar_professor()).get(url).status_code == 403
+    admin = entrar(criar_administrador())
+    assert admin.get(reverse("contas:conta_detalhe", args=[999999])).status_code == 404
+    assert not EventoAuditoria.objects.filter(tipo=TipoEvento.CONTA_CONSULTADA).exists()
