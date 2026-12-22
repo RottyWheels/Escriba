@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:37-0300\n"
+"POT-Creation-Date: 2026-12-22 17:41-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -638,19 +638,6 @@ msgstr ""
 msgid "Informe o nome."
 msgstr ""
 
-msgid "Páginas"
-msgstr ""
-
-msgid "Anterior"
-msgstr ""
-
-#, python-format
-msgid "Página %(number)s de %(num_pages)s"
-msgstr ""
-
-msgid "Próxima"
-msgstr ""
-
 msgid "Administração"
 msgstr ""
 
@@ -827,6 +814,19 @@ msgid "de %(nome)s"
 msgstr ""
 
 msgid "Nenhum aluno encontrado."
+msgstr ""
+
+msgid "Páginas"
+msgstr ""
+
+msgid "Anterior"
+msgstr ""
+
+#, python-format
+msgid "Página %(number)s de %(num_pages)s"
+msgstr ""
+
+msgid "Próxima"
 msgstr ""
 
 msgid "Só para leitura, do evento mais novo para o mais antigo. Abrir esta página também fica registrado."
@@ -3157,11 +3157,24 @@ msgid_plural "Enviada em PDF, com %(n)s páginas (%(tamanho)s)."
 msgstr[0] ""
 msgstr[1] ""
 
+#, python-format
+msgid "%(total)s redação"
+msgid_plural "%(total)s redações"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Redações das suas turmas"
 msgstr ""
 
 #, python-format
 msgid "na atividade %(tema)s"
+msgstr ""
+
+#, python-format
+msgid "turma %(nome)s"
+msgstr ""
+
+msgid "Nenhuma redação com estes filtros."
 msgstr ""
 
 msgid "Nenhuma redação recebida."
@@ -3393,12 +3406,6 @@ msgstr ""
 
 msgid "Redações novas nas suas turmas"
 msgstr ""
-
-#, python-format
-msgid "%(total)s redação"
-msgid_plural "%(total)s redações"
-msgstr[0] ""
-msgstr[1] ""
 
 #, python-format
 msgid "%(total)s reescrita"

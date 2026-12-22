@@ -16,6 +16,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
   na tela "Prazo por aluno" (migrações `atividades` 0002 e `nucleo` 0018; ADR 0058). O aluno é
   avisado, e o envio, o rascunho e o início da correção passam a seguir o prazo dele.
 
+### 22/12/2026 — filtros em "Redações recebidas"
+
+#### Adicionado
+- O professor filtra as redações recebidas também por turma e por situação, vê quantas há e
+  navega em páginas de 50, que mantêm os filtros (ADR 0055).
+
 ### 22/12/2026 — resumo diário ao professor
 
 #### Adicionado

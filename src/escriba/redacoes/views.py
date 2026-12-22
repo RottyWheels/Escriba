@@ -19,6 +19,7 @@ from django.views.generic import FormView, ListView, TemplateView, View
 from escriba.atividades import servicos as atividades
 from escriba.contas import servicos as contas
 from escriba.contas.servicos import PoliticaMixin
+from escriba.nucleo.paginacao import parametros_sem_pagina
 
 from . import politicas, servicos
 from .formularios import FormularioDePrazo, FormularioDeRascunho, FormularioDeRedacao
@@ -335,22 +336,42 @@ class MinhasRedacoesView(AlunoMixin, ListView):
 
 # -------------------------------------------------------------- professor
 class RedacaoListaView(ProfessorMixin, ListView):
-    """RF19: redações das turmas do professor, todas ou de uma atividade, com autor,
-    hora do envio e se já foram corrigidas. Só nomes: abrir a redação é auditado."""
+    """RF19: redações das turmas do professor, com autor, hora do envio e status,
+    filtradas por atividade, turma e situação e em páginas (ADR 0055). Só nomes:
+    abrir a redação é auditado."""
 
     template_name = "redacoes/redacao_lista.html"
     context_object_name = "redacoes"
+    paginate_by = 50
 
     @cached_property
     def atividades(self):
         return atividades.atividades_visiveis_para(self.request.user).order_by("-prazo_em")
 
     @cached_property
-    def atividade_escolhida(self):
-        valor = self.request.GET.get("atividade", "")
-        if not valor.isdigit():
+    def turmas(self):
+        """Todas as do professor, arquivadas incluídas: as redações delas continuam aqui."""
+        return contas.turmas_do_professor(self.request.user)
+
+    def _escolhida_por_id(self, parametro, consulta):
+        """O item de `consulta` pedido na URL; valor de fora dela é ignorado."""
+        valor = self.request.GET.get(parametro, "")
+        if not valor.isdecimal():
             return None
-        return self.atividades.filter(pk=int(valor)).first()
+        return consulta.filter(pk=int(valor)).first()
+
+    @cached_property
+    def atividade_escolhida(self):
+        return self._escolhida_por_id("atividade", self.atividades)
+
+    @cached_property
+    def turma_escolhida(self):
+        return self._escolhida_por_id("turma", self.turmas)
+
+    @cached_property
+    def situacao_escolhida(self) -> str:
+        valor = self.request.GET.get("situacao", "")
+        return valor if valor in servicos.Status.values else ""
 
     def get_queryset(self):
         redacoes = Redacao.objects.visiveis_para(self.request.user).select_related(
@@ -358,13 +379,28 @@ class RedacaoListaView(ProfessorMixin, ListView):
         )
         if self.atividade_escolhida is not None:
             redacoes = redacoes.filter(atividade=self.atividade_escolhida)
-        return redacoes.order_by("-atividade__prazo_em", "aluno__nome", "versao", "id")
+        if self.turma_escolhida is not None:
+            redacoes = redacoes.filter(turma=self.turma_escolhida)
+        if self.situacao_escolhida:
+            redacoes = redacoes.filter(status=self.situacao_escolhida)
+        # A atividade no meio desempata prazos iguais: a ordem entre páginas é estável.
+        return redacoes.order_by(
+            "-atividade__prazo_em", "atividade_id", "aluno__nome", "aluno_id", "versao"
+        )
 
     def get_context_data(self, **kwargs):
         return {
             **super().get_context_data(**kwargs),
             "atividades": self.atividades,
             "atividade_escolhida": self.atividade_escolhida,
+            "turmas": self.turmas,
+            "turma_escolhida": self.turma_escolhida,
+            "situacoes": servicos.Status.choices,
+            "situacao_escolhida": self.situacao_escolhida,
+            "filtrada": bool(
+                self.atividade_escolhida or self.turma_escolhida or self.situacao_escolhida
+            ),
+            "parametros": parametros_sem_pagina(self.request),
         }
 
 
