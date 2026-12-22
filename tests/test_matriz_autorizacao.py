@@ -101,6 +101,10 @@ MATRIZ = [
     ("contas:professor_aprovar", lambda c: [c["professor_pendente"].pk], "post", ACAO_DO_ADMIN),
     ("contas:professor_recusar", lambda c: [c["professor_pendente"].pk], "post", ACAO_DO_ADMIN),
     ("contas:alunos", lambda c: [], "get", SO_ADMIN),
+    ("contas:campus_lista", lambda c: [], "get", SO_ADMIN),
+    ("contas:campus_criar", lambda c: [], "get", SO_ADMIN),
+    ("contas:campus_editar", lambda c: [c["turma"].campus_id], "get", SO_ADMIN),
+    ("contas:campus_excluir", lambda c: [c["turma"].campus_id], "get", SO_ADMIN),
     ("contas:aluno_alterar_turma", lambda c: [c["aluno"].pk], "get", SO_ADMIN),
     # atividades e textos motivadores
     ("atividades:texto_lista", lambda c: [], "get", SO_PROFESSOR),
@@ -185,6 +189,8 @@ FORA_DO_ESCOPO = [
     # o alvo não é professor nem aluno, conforme a rota
     ("contas:professor_aprovar", lambda c: [c["aluno"].pk], "administrador"),
     ("contas:aluno_alterar_turma", lambda c: [c["professor"].pk], "administrador"),
+    ("contas:campus_editar", lambda c: [999_999], "administrador"),
+    ("contas:campus_excluir", lambda c: [999_999], "administrador"),
     # atividade de outra turma, para o aluno; texto que não existe
     ("atividades:atividade_detalhe", lambda c: [c["atividade_de_outra"].pk], "aluno"),
     ("atividades:texto_detalhe", lambda c: [999_999], "professor"),

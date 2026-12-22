@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Campi" %}{% endblock %}
+
+{% block conteudo %}
+  <div class="pagina-topo">
+    <h1 class="titulo-1">{% translate "Campi" %}</h1>
+    {% url 'contas:campus_criar' as url_criar %}{% include "componentes/botao.html" with variante="principal" texto=_("Criar campus") href=url_criar %}
+  </div>
+  <table class="tabela tabela--cartoes mt-6" role="table">
+    <caption class="sr-only">{% translate "Campi cadastrados" %}</caption>
+    <thead role="rowgroup">
+      <tr role="row"><th scope="col" role="columnheader">{% translate "Campus" %}</th><th scope="col" role="columnheader">{% translate "Turmas" %}</th><th scope="col" role="columnheader">{% translate "Ações" %}</th></tr>
+    </thead>
+    <tbody role="rowgroup">
+      {% for campus in campi %}
+        <tr role="row">
+          <td role="cell" data-rotulo="{% translate "Campus" %}">{{ campus.nome }}</td>
+          <td role="cell" data-rotulo="{% translate "Turmas" %}">{{ campus.total_turmas }}</td>
+          <td role="cell" data-rotulo="{% translate "Ações" %}"><div class="lista-itens__acoes">
+            <a href="{% url 'contas:campus_editar' campus.pk %}">{% translate "Renomear" %}<span class="sr-only"> {{ campus.nome }}</span></a>
+            {% if not campus.total_turmas %}<a href="{% url 'contas:campus_excluir' campus.pk %}">{% translate "Excluir" %}<span class="sr-only"> {{ campus.nome }}</span></a>{% endif %}
+          </div></td>
+        </tr>
+      {% empty %}
+        <tr role="row"><td role="cell" colspan="3">{% translate "Nenhum campus cadastrado. Os professores só conseguem criar turmas depois que houver um campus." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

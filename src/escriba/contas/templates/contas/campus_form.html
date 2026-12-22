@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% if object %}{% translate "Renomear campus" %}{% else %}{% translate "Novo campus" %}{% endif %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% if object %}{% blocktranslate with nome=object.nome %}Renomear {{ nome }}{% endblocktranslate %}{% else %}{% translate "Novo campus" %}{% endif %}</h1>
+  {% include "contas/_formulario.html" with botao=_("Salvar") %}
+{% endblock %}

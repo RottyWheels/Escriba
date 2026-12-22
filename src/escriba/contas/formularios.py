@@ -106,6 +106,21 @@ class FormularioDeTurma(forms.ModelForm):
         self.fields["campus"].queryset = campi if campi is not None else Campus.objects.none()
 
 
+class FormularioDeCampus(forms.ModelForm):
+    class Meta:
+        model = Campus
+        fields = ["nome"]
+
+    def clean_nome(self):
+        nome = " ".join(self.cleaned_data["nome"].split())
+        existente = Campus.objects.filter(nome__iexact=nome).exclude(pk=self.instance.pk)
+        if existente.exists():
+            raise forms.ValidationError(
+                _("Já existe um campus com este nome."), code="campus_repetido"
+            )
+        return nome
+
+
 class FormularioDeCodigo(forms.Form):
     codigo = forms.CharField(
         label=_("Código da turma"),
