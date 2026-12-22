@@ -82,6 +82,7 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0053](0053-pagina-de-erro-500.md) | Página própria para o erro 500, no visual do 403 e 404, sem menu, sem detalhes do erro e sem consultar o banco |
 | [0054](0054-niveis-de-desempenho-e-motivos-de-nota-zero.md) | Níveis de desempenho de cada competência e motivos de nota zero, com os textos da cartilha do Enem 2026; o motivo zera as cinco notas e o aluno o vê |
 | [0055](0055-filtros-das-redacoes-recebidas.md) | Filtros por turma e situação (além de atividade) e 50 por página em "Redações recebidas" |
+| [0056](0056-exportar-notas-em-planilha.md) | Professor exporta as notas das turmas em .xlsx: nome, matrícula e notas, sem texto nem email, sem fórmulas e com registro na auditoria |
 | [0057](0057-resumo-diario-ao-professor.md) | Resumo diário ao professor: um email por dia, só quando há redações novas, com contagens por atividade e turma, sem nome de aluno |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".

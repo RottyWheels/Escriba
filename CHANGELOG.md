@@ -18,6 +18,16 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
   (migração `correcao` 0004).
 - No resultado, o aluno vê a descrição do nível recebido ou o motivo da nota zero.
 
+### 22/12/2026 — notas em planilha
+
+#### Adicionado
+- O professor baixa em .xlsx as notas do recorte das telas de notas, com nome e matrícula do
+  aluno (ADR 0056). Cada exportação fica na auditoria (migração `nucleo` 0018).
+- Dependência `openpyxl`.
+
+#### Alterado
+- A política de privacidade cita a planilha.
+
 ### 22/12/2026 — filtros em "Redações recebidas"
 
 #### Adicionado

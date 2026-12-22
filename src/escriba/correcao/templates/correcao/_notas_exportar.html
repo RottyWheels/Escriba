@@ -1,0 +1,6 @@
+{% load i18n %}
+<form method="post" action="{{ request.get_full_path }}" class="mt-6">
+  {% csrf_token %}
+  <button type="submit" class="botao botao--secundario" aria-describedby="dica-exportar">{% translate "Exportar notas em planilha (.xlsx)" %}</button>
+  <p id="dica-exportar" class="pequeno mt-2 max-w-prose text-tinta-suave">{% translate "Saem as notas corrigidas dos filtros aplicados, com o nome e a matrícula de cada aluno. Guarde o arquivo em local seguro e apague quando não precisar mais." %}</p>
+</form>

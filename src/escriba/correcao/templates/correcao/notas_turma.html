@@ -11,5 +11,6 @@
   </p>
   <p class="pequeno mt-2 text-tinta-suave">{% translate "As reescritas não entram nas médias." %}</p>
   {% include "correcao/_notas_filtro.html" %}
+  {% if not invalido and not sem_dados %}{% include "correcao/_notas_exportar.html" %}{% endif %}
   {% include "correcao/_notas_conteudo.html" with mostra_alunos=True %}
 {% endblock %}

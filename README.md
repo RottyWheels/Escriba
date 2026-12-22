@@ -15,7 +15,8 @@ Hoje o projeto pessoal tem os módulos principais prontos:
 - **Redações:** envio em texto ou PDF, com o PDF limpo num processo isolado, rascunho
   automático e reescrita depois da correção, com comparação das versões.
 - **Correção:** marcadores, comentários e notas das cinco competências, sobre o texto ou
-  sobre o PDF (PDF.js), só depois do prazo da atividade.
+  sobre o PDF (PDF.js), só depois do prazo da atividade. O professor acompanha as notas por
+  turma e pode baixá-las em planilha.
 - **Mensagens:** todos os textos passam pelo i18n do Django, com o catálogo `pt_BR`.
 - **Denúncia e páginas públicas:** canal de denúncia e contato, também para quem não tem
   conta, e páginas de termos, privacidade e segurança e riscos (ECA Digital), ainda em
