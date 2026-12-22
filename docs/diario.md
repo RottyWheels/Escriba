@@ -663,6 +663,13 @@ Registrado no ADR 0046.
   Edwu). Os textos foram copiados da cartilha do Enem 2026, baixada do site do Inep, e não
   escritos de memória. A escolha que mais pesa: o motivo zera as cinco notas, e o aluno o vê.
 
+## 22/12/2026 — Revisão visual das telas novas
+
+- **19:50** — As telas que entraram no dia (administração, aluno e professor) foram capturadas
+  no computador e no celular, com dados de teste, e os defeitos de layout corrigidos. Nenhuma
+  regra nem identidade visual mudou. As tabelas com muitas colunas continuam com rolagem
+  lateral no celular. A verificação com o NVDA segue pendente.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

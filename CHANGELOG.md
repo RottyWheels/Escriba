@@ -9,6 +9,19 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — revisão visual das telas novas
+
+#### Corrigido
+- No celular, os cartões das listas deixam de ter um traço sobrando embaixo e crescem quando o
+  rótulo ocupa duas linhas.
+- No celular, as tabelas de comparação e de notas usam menos espaço nas células, e o rodapé da
+  correção ocupa menos altura.
+- Caixas de seleção do filtro de notas alinhadas com o rótulo; número de avisos separado do
+  texto no menu; cartões do painel sem vão entre o título e os links.
+- Aviso da exclusão de campus, largura das ações da conta, botões das opções de confirmar o
+  acesso e palavra trocada na comparação de versões com o espaçamento certo.
+- A lista de turmas do administrador mostra "Escolha a turma" no lugar de um texto em inglês.
+
 ### 22/12/2026 — níveis de desempenho e motivos de nota zero
 
 #### Adicionado
