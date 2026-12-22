@@ -1,0 +1,13 @@
+{% extends "email/base.html" %}
+{% block titulo_pagina %}{% if aprovado %}Cadastro aprovado{% else %}Cadastro não aprovado{% endif %}{% endblock %}
+{% block preheader %}{% if aprovado %}Você já pode criar turmas e atividades.{% else %}Sobre o seu cadastro de professor.{% endif %}{% endblock %}
+{% block titulo %}{% if aprovado %}Seu cadastro foi aprovado{% else %}Seu cadastro não foi aprovado{% endif %}{% endblock %}
+{% block conteudo %}
+<p style="margin:0 0 16px 0;">Olá, {{ nome }}.</p>
+{% if aprovado %}
+<p style="margin:0 0 16px 0;">Seu cadastro de professor no Escriba foi aprovado. Entre na sua conta para criar turmas e atividades.</p>
+{% include "email/_botao.html" with url=url_entrar texto="Entrar no Escriba" %}
+{% else %}
+<p style="margin:0 0 16px 0;">Seu cadastro de professor no Escriba não foi aprovado, e a conta foi desativada. Se achar que houve um engano, use a página de denúncia e contato do Escriba.</p>
+{% endif %}
+{% endblock %}

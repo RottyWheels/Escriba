@@ -1,0 +1,41 @@
+{% load i18n %}{% comment %}
+Base dos emails HTML do Escriba. Layout em tabelas e estilos inline (clientes de
+email ignoram CSS externo), 600px, só tema claro, fontes do sistema com fallback
+(Georgia nos títulos, como a Literata do site). Contraste conferido contra WCAG AA.
+Contexto: url_base (https://dominio, sem barra final). Blocos: preheader, titulo,
+conteudo, rodape. Toda mensagem também precisa de versão .txt (email/base.txt).
+{% endcomment %}<!DOCTYPE html>
+<html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>{% block titulo_pagina %}Escriba{% endblock %}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f6efdf;color:#211b14;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f6efdf;">{% block preheader %}{% endblock %}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f6efdf;">
+<tr><td align="center" style="padding:24px 12px;">
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+    <tr><td style="padding:0 0 16px 0;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td style="padding-right:10px;vertical-align:middle;"><img src="{{ url_base }}/static/img/email-simbolo.png" width="40" height="40" alt="" style="display:block;border:0;"></td>
+        <td style="vertical-align:middle;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:bold;color:#211b14;">Escriba</td>
+      </tr></table>
+    </td></tr>
+    <tr><td style="background-color:#fffaf0;border:2px solid #211b14;border-radius:6px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr><td style="height:6px;line-height:6px;font-size:0;background-color:#1d5c8c;border-bottom:2px solid #211b14;">&nbsp;</td></tr>
+        <tr><td style="padding:28px 28px 8px 28px;font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:1.3;font-weight:bold;color:#211b14;">{% block titulo %}{% endblock %}</td></tr>
+        <tr><td style="padding:8px 28px 28px 28px;font-family:'Atkinson Hyperlegible Next',Verdana,Arial,sans-serif;font-size:16px;line-height:1.6;color:#211b14;">{% block conteudo %}{% endblock %}</td></tr>
+      </table>
+    </td></tr>
+    <tr><td style="padding:16px 4px 0 4px;font-family:'Atkinson Hyperlegible Next',Verdana,Arial,sans-serif;font-size:13px;line-height:1.5;color:#5d5140;">
+      {% block rodape %}Você recebeu este email porque tem uma conta no Escriba. Se não reconhece essa conta, ignore esta mensagem.{% endblock %}
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>
