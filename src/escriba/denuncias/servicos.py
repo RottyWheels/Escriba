@@ -24,17 +24,22 @@ from escriba.contas import servicos as contas
 from escriba.contas.servicos import ErroDeRegra
 from escriba.correcao import servicos as correcao
 from escriba.nucleo.servicos import (
+    Expurgo,
     TipoEvento,
     anos_antes,
     dados_dos_avisos,
     eventos_sobre,
     registrar_evento,
+    registrar_expurgo,
+    registrar_indicadores,
 )
 from escriba.redacoes import servicos as redacoes
 
 from . import politicas
 from .models import (
     ANOS_DE_GUARDA,
+    AVISO_ANTES_DO_PRAZO,
+    PRAZO_DE_RESPOSTA,
     TAMANHO_MAXIMO_RESPOSTA,
     TAMANHO_MAXIMO_TEXTO,
     Denuncia,
@@ -202,7 +207,24 @@ def excluir_vencidas(*, agora=None, simular: bool = False) -> int:
         quantidade, _por_tabela = vencidas.delete()
         if quantidade:
             registrar_evento(TipoEvento.DENUNCIAS_EXCLUIDAS, dados={"quantidade": quantidade})
+        registrar_expurgo(Expurgo.DENUNCIAS)
     return quantidade
+
+
+@registrar_indicadores("denuncias")
+def indicadores_do_prazo(*, agora=None) -> dict[str, int]:
+    """Denúncias sem resposta com o prazo de 15 dias vencido ou perto de vencer (os
+    mesmos cortes da fila), para o painel de situação (ADR 0048)."""
+    agora = agora or timezone.now()
+    abertas = Denuncia.objects.exclude(status=Status.RESPONDIDA)
+    limite_vencido = agora - PRAZO_DE_RESPOSTA
+    return {
+        "vencidas": abertas.filter(criado_em__lte=limite_vencido).count(),
+        "perto_do_prazo": abertas.filter(
+            criado_em__gt=limite_vencido,
+            criado_em__lte=limite_vencido + AVISO_ANTES_DO_PRAZO,
+        ).count(),
+    }
 
 
 # ------------------------------------- pedidos de acesso e exclusão (RF36)
