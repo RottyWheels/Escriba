@@ -66,7 +66,7 @@
   {% endif %}
 
   {% if pode_decidir or pode_gerenciar_turmas or pode_atender or pode_redefinir_mfa or pode_verificar_email %}
-    <section class="cartao mt-6" aria-labelledby="titulo-acoes">
+    <section class="cartao mt-6 max-w-3xl" aria-labelledby="titulo-acoes">
       <h2 id="titulo-acoes">{% translate "Ações" %}</h2>
       {% if pode_decidir %}
         <p>{% translate "Confirme pelo SIAPE ou por outro canal que a pessoa é professora antes de aprovar. A recusa desativa a conta e encerra as sessões dela." %}</p>

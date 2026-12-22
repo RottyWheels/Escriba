@@ -208,6 +208,7 @@
   .navegacao summary {
     display: inline-flex;
     align-items: center;
+    gap: 6px;
     min-height: 44px;
     padding: 0 8px;
     border-radius: var(--radius-md);
@@ -406,6 +407,10 @@
   }
   .rodape-notas__total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
   .rodape-notas__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 29.999rem) {
+    .rodape-notas { padding-inline: 8px; }
+    .rodape-notas .botao { padding-inline: 12px; }
+  }
   /* O que recebe o foco não fica escondido atrás do rodapé (WCAG 2.4.11). */
   html:has(.rodape-notas) { scroll-padding-bottom: 9rem; }
 
@@ -442,6 +447,15 @@
   .tabela tbody tr + tr th { border-top: 1px solid var(--color-linha); }
   .tabela tfoot th,
   .tabela tfoot td { border-top: 2px solid var(--color-linha); font-weight: 700; }
+  /* A rolagem lateral não corta a sombra de relevo da tabela. */
+  .overflow-x-auto:has(> .tabela) { padding-bottom: 4px; }
+  /* No celular, menos respiro nas células para as colunas caberem na tela. */
+  @media (max-width: 47.999rem) {
+    .tabela:not(.tabela--cartoes) th,
+    .tabela:not(.tabela--cartoes) td { padding: 10px 6px; }
+    .tabela:not(.tabela--cartoes) tbody th[scope="row"] { min-width: 7rem; }
+    .grafico-celula { min-width: 3rem; }
+  }
 
   /*
    * Gráfico de barras do painel de notas (ADR 0044): a barra só reforça o número escrito na
@@ -457,7 +471,7 @@
    * porque alguns navegadores tiram a semântica quando o display muda.
    */
   @media (max-width: 47.999rem) {
-    .tabela--cartoes { display: block; background: transparent; border: 0; border-radius: 0; }
+    .tabela--cartoes { display: block; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
     .tabela--cartoes thead {
       position: absolute;
       width: 1px;
@@ -479,21 +493,24 @@
     }
     .tabela--cartoes tbody td { display: block; padding: 0; }
     /* Nome da coluna ao lado do valor: o cartão fica com uma linha por campo. */
-    .tabela--cartoes tbody td[data-rotulo] { position: relative; min-height: 20px; padding-left: 6.5rem; }
+    .tabela--cartoes tbody td[data-rotulo] { display: flow-root; min-height: 20px; padding-left: 6.5rem; }
     .tabela--cartoes tbody tr + tr td { border-top: 0; }
     .tabela--cartoes td[data-rotulo]::before {
       content: attr(data-rotulo);
       content: attr(data-rotulo) / "";
-      position: absolute;
-      left: 0;
-      top: 3px;
+      float: left;
+      margin-left: -6.5rem;
+      padding-top: 3px;
       width: 6rem;
       font: 600 13px/18px var(--font-ui);
       color: var(--color-tinta-suave);
     }
     .tabela--cartoes td > a:only-child:not(.botao) { display: inline-block; padding: 10px 0; }
-    .tabela--cartoes td[data-rotulo]:has(> a:only-child:not(.botao))::before { top: 13px; }
+    .tabela--cartoes td[data-rotulo]:has(> a:only-child:not(.botao))::before { padding-top: 13px; }
   }
+
+  /* Comparação de versões: a palavra que saiu não gruda na que entrou. */
+  .folha del + ins { margin-left: 0.25em; }
 
   /* Lista de itens com ações (pedidos, alunos, textos). */
   .lista-itens {
@@ -598,6 +615,8 @@
   .allauth form div[id] { margin-top: -8px; }
   .allauth form div[id] > div > label { display: flex; align-items: center; gap: 8px; min-height: 44px; font: 400 16px/24px var(--font-ui); }
   .allauth form .botao { justify-self: start; }
+  /* Grupo de botões fora de formulário ("Opções alternativas"): a sombra de um não cobre o outro. */
+  .allauth div:has(> .botao) { display: flex; flex-wrap: wrap; gap: 12px; }
   /* Painéis do allauth (verificação em duas etapas): seção, título, texto e ação. */
   .allauth section + section { margin-top: 32px; }
   .allauth section > * + * { margin-top: 12px; }
@@ -697,6 +716,7 @@
   /* Cartão de redação: componentes/cartao_redacao.html */
   .cartao {
     display: grid;
+    align-content: start;
     gap: 12px;
     padding: 24px;
     background: var(--color-folha);

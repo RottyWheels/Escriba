@@ -6,10 +6,10 @@
       <legend class="campo__rotulo">{{ form.turmas.label }}</legend>
       <p class="campo__dica">{% translate "Sem nenhuma marcada, entram todas as turmas." %}</p>
       <ul class="lista-links">
-        {% for caixa in form.turmas %}<li>{{ caixa }}</li>{% endfor %}
+        {% for caixa in form.turmas %}<li class="opcao">{{ caixa.tag }} <label for="{{ caixa.id_for_label }}">{{ caixa.choice_label }}</label></li>{% endfor %}
       </ul>
     </fieldset>
-    <div class="campo">{{ form.arquivadas }} <label for="{{ form.arquivadas.id_for_label }}">{{ form.arquivadas.label }}</label></div>
+    <div class="opcao">{{ form.arquivadas }} <label for="{{ form.arquivadas.id_for_label }}">{{ form.arquivadas.label }}</label></div>
   {% endif %}
   {% include "componentes/campo.html" with campo=form.atividade %}
   <div class="grid gap-4 sm:grid-cols-2">
