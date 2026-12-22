@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 00:16-0300\n"
+"POT-Creation-Date: 2026-12-22 12:20-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2551,6 +2551,22 @@ msgstr ""
 msgid "Voltar ao início"
 msgstr ""
 
+msgid "Conta já existente"
+msgstr ""
+
+msgid "Já existe uma conta com este endereço de email."
+msgstr ""
+
+#, python-format
+msgid "Você, ou outra pessoa, tentou criar uma conta no Escriba com o endereço %(email)s."
+msgstr ""
+
+msgid "Esse endereço já tem uma conta. Se você esqueceu a senha, use o botão abaixo para escolher uma nova. Se não foi você, pode ignorar este email."
+msgstr ""
+
+msgid "Redefinir senha"
+msgstr ""
+
 msgid "Confirme seu email"
 msgstr ""
 
@@ -2586,7 +2602,17 @@ msgstr ""
 msgid "Para escolher uma nova senha, clique no botão abaixo."
 msgstr ""
 
-msgid "Redefinir senha"
+msgid "Não encontramos sua conta"
+msgstr ""
+
+msgid "Não existe conta com este endereço de email."
+msgstr ""
+
+#, python-format
+msgid "Você, ou outra pessoa, tentou acessar uma conta do Escriba com o endereço %(email)s, mas não há nenhuma conta com ele."
+msgstr ""
+
+msgid "Se foi você, crie sua conta pelo botão abaixo. Se não foi, pode ignorar este email."
 msgstr ""
 
 msgid "Conta de professor."
