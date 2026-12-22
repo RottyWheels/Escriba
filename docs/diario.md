@@ -642,6 +642,13 @@ Registrado no ADR 0046.
   ganhou filtros por turma e situação e passou a ter páginas (ADR 0055, escolhas delegadas pelo
   Edwu). Cada versão reescrita continua numa linha própria, para que a situação dela apareça.
 
+## 22/12/2026 — Notas em planilha
+
+- **17h36.** O professor passa a baixar as notas das turmas (ADR 0056, escolhas delegadas pelo
+  Edwu). O que pesou: o arquivo leva dados de adolescentes para fora do sistema, então saem só
+  nome, matrícula e notas, cada exportação vai para a auditoria e nenhum texto digitado vira
+  fórmula na planilha.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
