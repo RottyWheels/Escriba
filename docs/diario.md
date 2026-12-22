@@ -553,6 +553,15 @@ Registrado no ADR 0046.
   recusados sem diferenciar maiúsculas. Cada ação grava um evento na auditoria (migração
   `nucleo` 0012). O `/admin/` segue ligado até as demais fases.
 
+## 22/12/2026 — Tela da trilha de auditoria
+
+- **14h00.** Segunda fase do painel de administração próprio (ADR 0048): o administrador
+  lê a trilha em `/administracao/auditoria/`, com filtros por evento, período, quem fez e alvo,
+  50 por página. Os nomes de contas, campi e turmas são resolvidos na hora; conta excluída
+  aparece só pelo número, assim como redações, correções, atividades e denúncias. Abrir a tela
+  grava um evento (migração `nucleo` 0013). Os testes locais passaram, menos o que exige
+  PostgreSQL 18 (o ambiente tinha o 16); o CI confere com o 18.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

@@ -39,6 +39,12 @@ def pode_gerenciar_campus(user) -> bool:
     return e_administrador(user)
 
 
+# --------------------------------------------------------------- auditoria
+def pode_consultar_auditoria(user) -> bool:
+    """Ler a trilha de auditoria: só o administrador (ADR 0048)."""
+    return e_administrador(user)
+
+
 # ----------------------------------------------------------------- turmas
 def pode_gerenciar_turmas(user) -> bool:
     """Criar e listar as próprias turmas: só professor aprovado."""

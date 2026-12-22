@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Trilha de auditoria" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Trilha de auditoria" %}</h1>
+  <p class="introducao">{% translate "Só para leitura, do evento mais novo para o mais antigo. Abrir esta página também fica registrado." %}</p>
+  <form method="get" role="search" class="filtros mt-6 items-start">
+    {% include "componentes/campo.html" with campo=filtro.tipo %}
+    {% include "componentes/campo.html" with campo=filtro.de %}
+    {% include "componentes/campo.html" with campo=filtro.ate %}
+    {% include "componentes/campo.html" with campo=filtro.ator %}
+    {% include "componentes/campo.html" with campo=filtro.alvo_tipo %}
+    {% include "componentes/campo.html" with campo=filtro.alvo %}
+    <div class="flex basis-full flex-wrap items-center gap-4">
+      {% include "componentes/botao.html" with variante="secundario" texto=_("Filtrar") %}
+      <a href="{% url 'contas:auditoria' %}">{% translate "Limpar filtros" %}</a>
+    </div>
+  </form>
+  <table class="tabela tabela--cartoes mt-6" role="table">
+    <caption class="sr-only">{% translate "Eventos da trilha de auditoria" %}</caption>
+    <thead role="rowgroup">
+      <tr role="row"><th scope="col" role="columnheader">{% translate "Quando" %}</th><th scope="col" role="columnheader">{% translate "Evento" %}</th><th scope="col" role="columnheader">{% translate "Quem fez" %}</th><th scope="col" role="columnheader">{% translate "Alvo" %}</th><th scope="col" role="columnheader">{% translate "Detalhes" %}</th></tr>
+    </thead>
+    <tbody role="rowgroup">
+      {% for linha in linhas %}
+        <tr role="row">
+          <td role="cell" data-rotulo="{% translate "Quando" %}">{{ linha.quando|date:"d/m/Y H:i:s" }}</td>
+          <td role="cell" data-rotulo="{% translate "Evento" %}">{{ linha.evento }}</td>
+          <td role="cell" data-rotulo="{% translate "Quem fez" %}">{{ linha.ator|default:"—" }}</td>
+          <td role="cell" data-rotulo="{% translate "Alvo" %}">{{ linha.alvo|default:"—" }}</td>
+          <td role="cell" data-rotulo="{% translate "Detalhes" %}">{% for detalhe in linha.detalhes %}<span class="block">{{ detalhe }}</span>{% empty %}—{% endfor %}</td>
+        </tr>
+      {% empty %}
+        <tr role="row"><td role="cell" colspan="5">{% translate "Nenhum evento encontrado." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if page_obj.has_other_pages %}
+    <nav aria-label="{% translate "Páginas" %}" class="paginacao mt-6">
+      {% if page_obj.has_previous %}<a href="?{% if parametros %}{{ parametros }}&{% endif %}page={{ page_obj.previous_page_number }}">{% translate "Anterior" %}</a>{% endif %}
+      <span>{% blocktranslate with number=page_obj.number num_pages=page_obj.paginator.num_pages %}Página {{ number }} de {{ num_pages }}{% endblocktranslate %}</span>
+      {% if page_obj.has_next %}<a href="?{% if parametros %}{{ parametros }}&{% endif %}page={{ page_obj.next_page_number }}">{% translate "Próxima" %}</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

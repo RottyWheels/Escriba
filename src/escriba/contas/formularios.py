@@ -5,7 +5,10 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
 
+from escriba.nucleo.servicos import TipoEvento
+
 from .models import Campus, Perfil, Turma, normalizar_matricula
+from .trilha import TIPOS_DE_ALVO
 
 Usuario = get_user_model()
 
@@ -119,6 +122,35 @@ class FormularioDeCampus(forms.ModelForm):
                 _("Já existe um campus com este nome."), code="campus_repetido"
             )
         return nome
+
+
+class FormularioDeAuditoria(forms.Form):
+    """Filtros da trilha de auditoria; todos opcionais (ADR 0048)."""
+
+    tipo = forms.ChoiceField(
+        label=_("Evento"), required=False, choices=[("", _("Todos")), *TipoEvento.choices]
+    )
+    de = forms.DateField(
+        label=_("De"), required=False, widget=forms.DateInput(attrs={"type": "date"})
+    )
+    ate = forms.DateField(
+        label=_("Até"), required=False, widget=forms.DateInput(attrs={"type": "date"})
+    )
+    ator = forms.CharField(
+        label=_("Quem fez"),
+        required=False,
+        max_length=254,
+        help_text=_("Nome, email, matrícula ou #número da conta."),
+    )
+    alvo_tipo = forms.ChoiceField(
+        label=_("Tipo de alvo"), required=False, choices=[("", _("Todos")), *TIPOS_DE_ALVO]
+    )
+    alvo = forms.CharField(
+        label=_("Alvo"),
+        required=False,
+        max_length=254,
+        help_text=_("Conta, nome de campus ou de turma (escolha o tipo) ou #número."),
+    )
 
 
 class FormularioDeCodigo(forms.Form):
