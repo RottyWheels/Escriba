@@ -9,6 +9,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — ADR 0048, painel de administração próprio
+
+#### Adicionado
+- ADR 0048: plano do painel de administração do Escriba (campus, auditoria, usuários e
+  turmas, redefinição de MFA, situação) e desligamento do `/admin/` do Django, em 6 PRs.
+
 ### 22/12/2026 — template nos emails restantes
 
 #### Adicionado

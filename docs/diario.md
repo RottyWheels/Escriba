@@ -538,6 +538,13 @@ Registrado no ADR 0046.
   com email sem conta). Os demais emails do allauth (avisos de troca de senha, email e MFA)
   não são enviados pelo sistema hoje.
 
+- **13h40.** O Edwu pediu um painel de administração no próprio Escriba, para criar
+  cadastros, ver a auditoria e outras informações sem o `/admin/` do Django. Li "campos"
+  como cadastros (principalmente o campus). Saiu um plano em 6 fases (campus, auditoria,
+  usuários e turmas, redefinição de MFA, painel de situação e desligar o `/admin/`) com 9
+  decisões, que ele aprovou como recomendadas. Registrado no ADR 0048; a implementação vai
+  em PRs separados.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
