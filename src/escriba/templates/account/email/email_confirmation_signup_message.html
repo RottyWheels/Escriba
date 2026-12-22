@@ -1,0 +1,16 @@
+{% extends "email/base.html" %}
+{% load account i18n %}
+{% block titulo_pagina %}{% translate "Confirme seu email" %}{% endblock %}
+{% block preheader %}{% if code %}{% blocktranslate %}Seu código: {{ code }}{% endblocktranslate %}{% else %}{% translate "Falta só confirmar seu endereço de email." %}{% endif %}{% endblock %}
+{% block titulo %}{% translate "Confirme seu email" %}{% endblock %}
+{% block conteudo %}
+{% user_display user as nome_exibido %}
+<p style="margin:0 0 16px 0;">{% blocktranslate %}Você recebeu este email porque {{ nome_exibido }} informou este endereço para criar uma conta no Escriba.{% endblocktranslate %}</p>
+{% if code %}
+<p style="margin:0 0 16px 0;">{% translate "Digite o código abaixo na janela do navegador que você deixou aberta:" %}</p>
+<p style="margin:0 0 16px 0;font-family:'Courier New',monospace;font-size:28px;font-weight:bold;letter-spacing:4px;">{{ code }}</p>
+{% else %}
+<p style="margin:0;">{% translate "Para confirmar que o endereço está certo, clique no botão abaixo." %}</p>
+{% include "email/_botao.html" with url=activate_url texto=_("Confirmar email") %}
+{% endif %}
+{% endblock %}

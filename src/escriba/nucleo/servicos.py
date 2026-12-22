@@ -7,7 +7,10 @@ Os modelos deste módulo são detalhe interno.
 from collections.abc import Callable, Iterable
 from datetime import datetime, timedelta
 
+from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
 from django.db import connection, models, transaction
+from django.template.loader import render_to_string
 from django.utils import timezone
 
 from .models import Aviso, EventoAuditoria, TipoAviso, TipoEvento
@@ -263,3 +266,14 @@ def expurgar_avisos(*, agora: datetime | None = None, simular: bool = False) -> 
 def _apagar_avisos_da_conta(usuario_id: int) -> None:
     """Gancho de exclusão (ADR 0018): os avisos saem junto com a conta."""
     Aviso.objects.filter(usuario_id=usuario_id).delete()
+
+
+def enviar_email(template: str, destinatario: str, assunto: str, contexto: dict) -> None:
+    """Envia um email com versão texto e HTML (templates `email/<template>.txt` e `.html`).
+    O endereço do site vai em `url_base`."""
+    contexto = {"url_base": settings.SITE_URL, **contexto}
+    mensagem = EmailMultiAlternatives(
+        assunto, render_to_string(f"email/{template}.txt", contexto), None, [destinatario]
+    )
+    mensagem.attach_alternative(render_to_string(f"email/{template}.html", contexto), "text/html")
+    mensagem.send()

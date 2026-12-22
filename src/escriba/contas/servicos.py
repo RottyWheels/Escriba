@@ -12,9 +12,9 @@ checam de novo o estado da linha, travada com `select_for_update()`, e levantam
 import logging
 
 from allauth.account.models import EmailAddress
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
-from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import ProtectedError, Q
 from django.urls import reverse
@@ -25,6 +25,7 @@ from escriba.nucleo.servicos import (
     TipoAviso,
     TipoEvento,
     avisar,
+    enviar_email,
     executar_ganchos_exclusao,
     registrar_evento,
 )
@@ -154,21 +155,19 @@ def _avisar_professor(professor, *, aprovado: bool) -> None:
     falhar, fica no log (só com o id) e a tela do administrador segue normal."""
     if aprovado:
         assunto = _("[Escriba] Seu cadastro de professor foi aprovado")
-        corpo = _(
-            "Olá, %(nome)s.\n\n"
-            "Seu cadastro de professor no Escriba foi aprovado. Entre na sua conta para "
-            "criar turmas e atividades."
-        )
     else:
         assunto = _("[Escriba] Seu cadastro de professor não foi aprovado")
-        corpo = _(
-            "Olá, %(nome)s.\n\n"
-            "Seu cadastro de professor no Escriba não foi aprovado, e a conta foi "
-            "desativada. Se achar que houve um engano, use a página de denúncia e contato "
-            "do Escriba."
-        )
     try:
-        send_mail(assunto, corpo % {"nome": professor.nome}, None, [professor.email])
+        enviar_email(
+            "professor_decisao",
+            professor.email,
+            assunto,
+            {
+                "nome": professor.nome,
+                "aprovado": aprovado,
+                "url_entrar": f"{settings.SITE_URL}{reverse('account_login')}",
+            },
+        )
     except Exception:
         logger.exception("Falha no email da decisão sobre o professor %s", professor.pk)
 

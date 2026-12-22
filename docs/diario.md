@@ -524,6 +524,15 @@ Registrado no ADR 0046.
   aviso. Lidos saem em 30 dias e os demais em 90, e os avisos entram no pacote de dados.
   Registrado no ADR 0047, com os eventos e prazos pendentes de revisão do Edwu.
 
+## 22/12/2026 — Template de email
+
+- **00h04.** O Edwu pediu o design de um template de email. Fiz uma base em tabelas com
+  estilos inline (600px, só tema claro, fontes do sistema como alternativa) no estilo do
+  site, com versão em texto. O logo vai em PNG, porque clientes de email não leem SVG.
+- **00h12.** Ele dispensou o ADR (é só layout) e pediu para ligar o template. Ligados o
+  aviso ao professor, a confirmação de email e a redefinição de senha; o envio passou a
+  ser `nucleo.servicos.enviar_email`. Os outros emails do allauth seguem em texto.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
