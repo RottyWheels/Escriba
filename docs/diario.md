@@ -630,6 +630,12 @@ Registrado no ADR 0046.
   linha com a própria correção, então nada da anterior se perde. A escolha que mais pesa: só a
   primeira versão conta nas notas dos painéis.
 
+## 22/12/2026 — Filtros em "Redações recebidas"
+
+- **17h30.** Melhoria pedida para o professor: a lista de redações
+  ganhou filtros por turma e situação e passou a ter páginas (ADR 0055, escolhas delegadas pelo
+  Edwu). Cada versão reescrita continua numa linha própria, para que a situação dela apareça.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
