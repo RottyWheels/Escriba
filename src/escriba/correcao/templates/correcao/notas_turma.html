@@ -9,6 +9,7 @@
     <a href="{% url 'contas:turma_detalhe' turma.pk %}">{% translate "Voltar para a turma" %}</a> ·
     <a href="{% url 'correcao:notas_geral' %}">{% translate "Notas de todas as turmas" %}</a>
   </p>
+  <p class="pequeno mt-2 text-tinta-suave">{% translate "As reescritas não entram nas médias." %}</p>
   {% include "correcao/_notas_filtro.html" %}
   {% include "correcao/_notas_conteudo.html" with mostra_alunos=True %}
 {% endblock %}

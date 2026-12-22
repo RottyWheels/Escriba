@@ -1,0 +1,32 @@
+{% load i18n %}
+{% comment %}
+  Uma versão na comparação: o texto com as marcações (ou o PDF para baixar), o comentário
+  geral e os marcadores. Sem ids por marcador, porque as duas versões estão na mesma página.
+{% endcomment %}<section class="min-w-0" aria-labelledby="titulo-versao-{{ redacao.versao }}">
+  <h2 id="titulo-versao-{{ redacao.versao }}" class="titulo-2">{% blocktranslate with versao=redacao.versao %}Versão {{ versao }}{% endblocktranslate %}</h2>
+  <p class="pequeno mt-1 text-tinta-suave">{% blocktranslate with enviado_em=redacao.enviado_em|date:"d/m/Y H:i" %}Enviada em {{ enviado_em }}{% endblocktranslate %}</p>
+  {% if not correcao %}<p class="mt-2">{% translate "Sem correção para mostrar ainda." %}</p>{% endif %}
+  {% if redacao.formato == "pdf" %}
+    <p class="mt-3"><a href="{% url 'redacoes:pdf' redacao.pk %}">{% blocktranslate with versao=redacao.versao %}Baixar o PDF da versão {{ versao }}{% endblocktranslate %}</a></p>
+    {% if correcao %}<p class="mt-2"><a href="{% url 'correcao:resultado_pdf' redacao.pk %}">{% blocktranslate with versao=redacao.versao %}Baixar o PDF com as marcações da versão {{ versao }}{% endblocktranslate %}</a></p>{% endif %}
+  {% else %}
+    <div class="folha mt-3 whitespace-pre-wrap">{% for pedaco in pedacos %}{% if pedaco.principal %}<mark class="marca marca--{{ pedaco.principal.tipo.codigo }}">{{ pedaco.texto }}{% for marcador in pedaco.fecham %}<span class="selo-c marca--{{ marcador.tipo.codigo }}" aria-hidden="true">{{ marcador.numero }} {{ marcador.tipo.sigla }}</span><span class="sr-only"> {% blocktranslate with numero=marcador.numero nome=marcador.tipo.nome %}(marcador {{ numero }}: {{ nome }}){% endblocktranslate %}</span>{% endfor %}</mark>{% else %}{{ pedaco.texto }}{% endif %}{% endfor %}</div>
+  {% endif %}
+  {% if correcao.comentario %}
+    <h3 class="titulo-3 mt-4">{% translate "Comentário geral" %}</h3>
+    <p class="cartao cartao--compacto mt-2 whitespace-pre-wrap">{{ correcao.comentario }}</p>
+  {% endif %}
+  {% if marcadores %}
+    <h3 class="titulo-3 mt-4">{% blocktranslate with marcadores=marcadores|length %}Marcadores ({{ marcadores }}){% endblocktranslate %}</h3>
+    <ol class="mt-2 grid gap-2">
+      {% for marcador in marcadores %}
+        <li class="cartao cartao--compacto">
+          <p><span class="selo-c marca--{{ marcador.tipo.codigo }} ml-0 mr-1" aria-hidden="true">{{ marcador.numero }} {{ marcador.tipo.sigla }}</span><strong>{{ marcador.tipo.nome }}</strong>
+            {% if marcador.no_texto %}<span class="text-tinta-suave">{% translate "no trecho" %}</span> “{{ marcador.trecho }}”{% else %}<span class="text-tinta-suave">{% blocktranslate with pagina=marcador.pagina %}na página {{ pagina }}{% endblocktranslate %}</span>{% endif %}
+          </p>
+          {% if marcador.comentario %}<p class="whitespace-pre-wrap">{{ marcador.comentario }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+</section>

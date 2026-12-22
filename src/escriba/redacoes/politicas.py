@@ -30,6 +30,17 @@ def pode_enviar(user, atividade, redacao, agora) -> bool:
     )
 
 
+def pode_reescrever(user, base, seguinte) -> bool:
+    """ADR 0051: o autor, aprovado na turma da redação e com ela não arquivada. A versão
+    nova nasce de uma já corrigida e pode ser trocada até a correção dela começar. Não
+    depende do prazo da atividade, que já passou quando a correção saiu."""
+    if base.aluno_id != user.pk or base.turma.arquivada_em is not None:
+        return False
+    if not contas.turmas_aprovadas_ids(user).filter(turma_id=base.turma_id).exists():
+        return False
+    return base.status == "concluida" if seguinte is None else seguinte.aguardando
+
+
 def pode_ver_redacoes_recebidas(user) -> bool:
     """RF19: lista das redações das turmas do professor."""
     return contas.e_professor_aprovado(user)

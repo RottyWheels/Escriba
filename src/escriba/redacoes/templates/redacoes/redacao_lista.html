@@ -26,7 +26,7 @@
       {% for redacao in redacoes %}
         <tr role="row">
           <td role="cell" data-rotulo="{% translate "Aluno" %}"><a href="{% url 'redacoes:detalhe' redacao.pk %}">{{ redacao.aluno.nome }}</a></td>
-          <td role="cell" data-rotulo="{% translate "Atividade" %}">{{ redacao.atividade.tema }}</td>
+          <td role="cell" data-rotulo="{% translate "Atividade" %}">{{ redacao.atividade.tema }}{% if redacao.reescrita %} <span class="pequeno text-tinta-suave">{% blocktranslate with versao=redacao.versao %}(versão {{ versao }}){% endblocktranslate %}</span>{% endif %}</td>
           <td role="cell" data-rotulo="{% translate "Turma" %}">{{ redacao.turma.nome }}</td>
           <td role="cell" data-rotulo="{% translate "Último envio" %}">{{ redacao.enviado_em|date:"d/m/Y H:i" }}</td>
           <td role="cell" data-rotulo="{% translate "Primeiro envio" %}">{{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</td>

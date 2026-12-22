@@ -146,6 +146,7 @@ def test_expurgo_apaga_so_os_vencidos_ha_mais_de_30_dias(cenario):
         Atividade.objects.filter(pk=cenario["atividade"].pk).update(
             inicio_em=agora - timedelta(days=dias + 10), prazo_em=agora - timedelta(days=dias)
         )
+        Rascunho.objects.update(salvo_em=agora - timedelta(days=dias + 1))
 
     encerrada_ha(29)
     call_command("expurgar_rascunhos")

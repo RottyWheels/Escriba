@@ -14,6 +14,18 @@ urlpatterns = [
         views.DescartarRascunhoView.as_view(),
         name="descartar_rascunho",
     ),
+    # reescrita da redação corrigida (ADR 0051)
+    path("redacoes/<int:pk>/reescrever/", views.ReescreverView.as_view(), name="reescrever"),
+    path(
+        "redacoes/<int:pk>/reescrever/rascunho/",
+        views.RascunhoDaReescritaView.as_view(),
+        name="rascunho_reescrita",
+    ),
+    path(
+        "redacoes/<int:pk>/reescrever/rascunho/descartar/",
+        views.DescartarRascunhoDaReescritaView.as_view(),
+        name="descartar_rascunho_reescrita",
+    ),
     path("minhas-redacoes/", views.MinhasRedacoesView.as_view(), name="minhas_redacoes"),
     # professor (RF19)
     path("redacoes/", views.RedacaoListaView.as_view(), name="lista"),

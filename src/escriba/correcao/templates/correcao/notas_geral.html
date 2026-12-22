@@ -5,7 +5,7 @@
 
 {% block conteudo %}
   <h1 class="titulo-1">{% translate "Notas das turmas" %}</h1>
-  <p class="mt-2 max-w-prose">{% translate "Acompanhe as notas de todas as turmas que você leciona. Só as correções concluídas entram nas médias." %}</p>
+  <p class="mt-2 max-w-prose">{% translate "Acompanhe as notas de todas as turmas que você leciona. Só as correções concluídas entram nas médias, e as reescritas ficam de fora." %}</p>
   {% if not total_de_turmas %}
     <div class="mt-6">{% include "componentes/aviso.html" with tipo="info" texto=_("Você ainda não tem turmas.") %}</div>
   {% else %}

@@ -18,6 +18,16 @@
     <div class="mt-4">{% include "componentes/aviso.html" with tipo="alerta" titulo=_("Rascunho") texto=_("O aluno ainda não vê esta correção.") %}</div>
   {% endif %}
 
+  {% if pode_reescrever or redacao.reescrita %}
+    <p class="mt-4 flex flex-wrap items-center gap-4">
+      {% if pode_reescrever %}
+        {% url 'redacoes:reescrever' redacao.pk as url_reescrever %}
+        {% if editando_reescrita %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar reescrita") href=url_reescrever %}{% else %}{% include "componentes/botao.html" with variante="principal" texto=_("Reescrever") href=url_reescrever %}{% endif %}
+      {% endif %}
+      {% if redacao.reescrita %}<a href="{% url 'correcao:comparar' redacao.pk %}">{% translate "Comparar com a versão anterior" %}</a>{% endif %}
+    </p>
+  {% endif %}
+
   <section class="mt-8" aria-labelledby="titulo-notas">
     <h2 id="titulo-notas" class="titulo-2">{% translate "Notas" %}</h2>
     {% include "correcao/_resumo_notas.html" %}
