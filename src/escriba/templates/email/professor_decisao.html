@@ -1,0 +1,14 @@
+{% extends "email/base.html" %}
+{% load i18n %}
+{% block titulo_pagina %}{% if aprovado %}{% translate "Cadastro aprovado" %}{% else %}{% translate "Cadastro não aprovado" %}{% endif %}{% endblock %}
+{% block preheader %}{% if aprovado %}{% translate "Você já pode criar turmas e atividades." %}{% else %}{% translate "Sobre o seu cadastro de professor." %}{% endif %}{% endblock %}
+{% block titulo %}{% if aprovado %}{% translate "Seu cadastro foi aprovado" %}{% else %}{% translate "Seu cadastro não foi aprovado" %}{% endif %}{% endblock %}
+{% block conteudo %}
+<p style="margin:0 0 16px 0;">{% blocktranslate %}Olá, {{ nome }}.{% endblocktranslate %}</p>
+{% if aprovado %}
+<p style="margin:0 0 16px 0;">{% translate "Seu cadastro de professor no Escriba foi aprovado. Entre na sua conta para criar turmas e atividades." %}</p>
+{% include "email/_botao.html" with url=url_entrar texto=_("Entrar no Escriba") %}
+{% else %}
+<p style="margin:0 0 16px 0;">{% translate "Seu cadastro de professor no Escriba não foi aprovado, e a conta foi desativada. Se achar que houve um engano, use a página de denúncia e contato do Escriba." %}</p>
+{% endif %}
+{% endblock %}

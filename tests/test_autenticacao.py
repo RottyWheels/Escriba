@@ -349,3 +349,13 @@ def test_login_leva_as_atividades_do_perfil(client, fabrica, com_turma, destino)
     usuario = fabrica(**campos)
     resposta = client.post(reverse("account_login"), {"login": usuario.email, "password": SENHA})
     assert resposta["Location"] == reverse(destino)
+
+
+def test_email_de_confirmacao_tem_versao_html_com_o_template(client):
+    client.post(reverse("account_signup"), _cadastro())
+    (email,) = mail.outbox
+    (html, tipo) = email.alternatives[0]
+    assert tipo == "text/html"
+    assert "Confirme seu email" in html
+    assert "Confirmar email" in html
+    assert "/static/img/email-simbolo.png" in html

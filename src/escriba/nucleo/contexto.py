@@ -1,5 +1,6 @@
 """Variáveis de template do núcleo."""
 
+from django.conf import settings
 from django.http import HttpRequest
 
 from .servicos import contar_avisos_novos
@@ -11,3 +12,8 @@ def avisos(request: HttpRequest) -> dict:
     if user is None or not user.is_authenticated:
         return {}
     return {"avisos_novos": contar_avisos_novos(user)}
+
+
+def url_base(request: HttpRequest) -> dict:
+    """`url_base`: endereço público do site, para links e imagens dos emails."""
+    return {"url_base": settings.SITE_URL}

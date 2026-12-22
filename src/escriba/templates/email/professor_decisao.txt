@@ -1,0 +1,4 @@
+{% extends "email/base.txt" %}{% load i18n %}{% block conteudo %}{% blocktranslate %}Olá, {{ nome }}.{% endblocktranslate %}
+
+{% if aprovado %}{% translate "Seu cadastro de professor no Escriba foi aprovado. Entre na sua conta para criar turmas e atividades." %}
+{{ url_entrar }}{% else %}{% translate "Seu cadastro de professor no Escriba não foi aprovado, e a conta foi desativada. Se achar que houve um engano, use a página de denúncia e contato do Escriba." %}{% endif %}{% endblock %}

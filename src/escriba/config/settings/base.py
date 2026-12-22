@@ -20,6 +20,8 @@ env = environ.Env()
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env.bool("DEBUG", default=False)
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
+# Endereço público do site, sem barra final: links e logo dos emails.
+SITE_URL = env("SITE_URL", default="http://localhost:8000").rstrip("/")
 
 # ------------------------------------------------------------------ apps
 INSTALLED_APPS = [
@@ -75,6 +77,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "escriba.nucleo.contexto.avisos",
+                "escriba.nucleo.contexto.url_base",
             ],
         },
     },
