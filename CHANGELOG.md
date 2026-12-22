@@ -9,6 +9,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — redefinição de MFA pelo administrador
+
+#### Adicionado
+- Ação "Redefinir MFA" no cadastro de uma conta, para quando a pessoa perde o segundo fator
+  (ADR 0048, fase 4). O administrador confirma a própria senha ou código, e a tela pede que
+  confirme a pessoa por outro canal. Apaga o autenticador e os códigos de recuperação, encerra
+  as sessões da conta e grava `mfa_desativado` na auditoria. Ninguém redefine o próprio MFA.
+
 ### 22/12/2026 — consulta de professores, turmas e contas
 
 #### Adicionado

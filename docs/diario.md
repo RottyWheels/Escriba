@@ -569,6 +569,13 @@ Registrado no ADR 0046.
   turma e atender pedidos de dados. Sem conteúdo de redações ou atividades. Os testes locais
   passaram, menos o que exige PostgreSQL 18 (o ambiente tinha o 16); o CI confere com o 18.
 
+## 22/12/2026 — Redefinição de MFA pelo administrador
+
+- **14h30.** Fase 4 do ADR 0048: o administrador redefine o MFA de outra conta pelo próprio
+  Escriba, com reautenticação. Saem o autenticador, os códigos de recuperação (o allauth os
+  reaproveitaria na ativação seguinte) e as sessões abertas; o evento `mfa_desativado` leva o
+  administrador como ator. A própria conta fica de fora.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

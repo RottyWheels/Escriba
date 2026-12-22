@@ -441,11 +441,45 @@ class ContaView(ConsultaDeUsuariosMixin, DetailView):
         contexto["pode_decidir"] = politicas.pode_decidir_professor(user, conta)
         contexto["pode_alterar_turma"] = politicas.pode_alterar_turma_de_aluno(user, conta)
         contexto["pode_atender"] = politicas.pode_atender_pedido(user, conta)
+        tem_mfa = Authenticator.objects.filter(user=conta).exists()
+        contexto["pode_redefinir_mfa"] = tem_mfa and politicas.pode_redefinir_mfa(user, conta)
         if conta.perfil == Perfil.PROFESSOR:
             contexto["turmas"] = _turmas_com_total_de_alunos(
                 Turma.objects.visiveis_para(user).filter(professor=conta)
             ).order_by("nome", "id")
         return contexto
+
+
+@method_decorator(reauthentication_required, name="get")
+@method_decorator(reauthentication_required, name="post")
+class RedefinirMFAView(AdministradorMixin, TemplateView):
+    """Confirmação (GET) e redefinição (POST) do MFA de outra conta, com
+    reautenticação do administrador (ADR 0017 e 0048)."""
+
+    politica_autorizacao = "administrador, sobre outra conta, depois de reautenticar"
+    template_name = "contas/redefinir_mfa_confirmar.html"
+
+    @cached_property
+    def conta(self) -> Usuario:
+        return get_object_or_404(
+            Usuario.objects.visiveis_para(self.request.user), pk=self.kwargs["pk"]
+        )
+
+    def checar_objeto(self) -> None:
+        if not politicas.pode_redefinir_mfa(self.request.user, self.conta):
+            raise PermissionDenied
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), "conta": self.conta}
+
+    def post(self, request, *args, **kwargs):
+        try:
+            servicos.redefinir_mfa(request.user, self.conta)
+        except ErroDeRegra as erro:
+            messages.error(request, str(erro))
+        else:
+            messages.success(request, _("MFA redefinido. As sessões da conta foram encerradas."))
+        return redirect("contas:conta_detalhe", pk=self.conta.pk)
 
 
 class AuditoriaView(AdministradorMixin, ListView):
