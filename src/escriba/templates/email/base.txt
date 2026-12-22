@@ -1,5 +1,5 @@
-{% block conteudo %}{% endblock %}
+{% load i18n %}{% block conteudo %}{% endblock %}
 
 --
 Escriba
-{% block rodape %}Você recebeu este email porque tem uma conta no Escriba. Se não reconhece essa conta, ignore esta mensagem.{% endblock %}
+{% block rodape %}{% translate "Você recebeu este email porque tem uma conta no Escriba. Se não reconhece essa conta, ignore esta mensagem." %}{% endblock %}

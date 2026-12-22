@@ -9,6 +9,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — template de email
+
+#### Adicionado
+- Emails em HTML e texto no estilo do site (papiro, moldura de tinta, símbolo do íbis):
+  aviso de decisão sobre o cadastro do professor, confirmação de email e redefinição de
+  senha. Os demais emails do allauth continuam em texto simples.
+- Variável `SITE_URL` (endereço público, sem barra final) para links e logo dos emails.
+
 ### 21/12/2026 — avisos no site (sininho)
 
 #### Adicionado

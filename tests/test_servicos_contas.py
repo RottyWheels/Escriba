@@ -317,6 +317,9 @@ def test_professor_recebe_a_decisao_por_email(
     assert email.to == [professor.email]
     assert trecho in email.subject
     assert "Paula" in email.body
+    html, tipo = email.alternatives[0]
+    assert tipo == "text/html"
+    assert "Paula" in html
 
 
 def test_falha_no_email_nao_desfaz_a_aprovacao(
@@ -325,7 +328,7 @@ def test_falha_no_email_nao_desfaz_a_aprovacao(
     def falhar(*args, **kwargs):
         raise OSError("sem servidor de email")
 
-    monkeypatch.setattr(servicos, "send_mail", falhar)
+    monkeypatch.setattr(servicos, "enviar_email", falhar)
     professor = criar_professor(aprovado=False)
     with django_capture_on_commit_callbacks(execute=True):
         servicos.aprovar_professor(criar_administrador(), professor)
