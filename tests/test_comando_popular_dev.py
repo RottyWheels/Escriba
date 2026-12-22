@@ -26,7 +26,7 @@ def test_popula_a_turma_e_pode_rodar_de_novo(settings):
     turma = criar_turma()
     _popular(turma.professor)
     _popular(turma.professor)
-    assert turma.alunos.filter(turma_aprovada_em__isnull=False).count() == 6
+    assert turma.vinculos.aprovados().count() == 6
     assert sorted(a.situacao() for a in Atividade.objects.all()) == ["aberta", "encerrada"]
     assert TextoMotivador.objects.count() == 5
     assert Redacao.objects.filter(turma=turma).count() == 12
@@ -58,7 +58,7 @@ def test_so_roda_com_debug(settings):
     turma = criar_turma()
     with pytest.raises(CommandError, match="desenvolvimento"):
         _popular(turma.professor)
-    assert not turma.alunos.exists()
+    assert not turma.vinculos.exists()
 
 
 def test_pede_o_nome_quando_ha_mais_de_uma_turma(settings):
@@ -85,5 +85,5 @@ def test_ambiente_de_teste_online_aprova_professor_e_cria_a_turma(settings):
     turma = professor.turmas_lecionadas.get()
     assert professor.professor_aprovado_em is not None
     assert turma.nome == "Turma de teste"
-    assert turma.alunos.filter(turma_aprovada_em__isnull=False).count() == 6
-    assert turma.alunos.first().check_password("outra-senha-de-teste-9")
+    assert turma.vinculos.aprovados().count() == 6
+    assert turma.vinculos.first().aluno.check_password("outra-senha-de-teste-9")

@@ -71,7 +71,7 @@ def test_detalhe_do_aluno_mostra_turma_mfa_e_atalhos(cliente):
     pagina = _pagina(cliente, "contas:conta_detalhe", aluno.pk)
     for texto in (aluno.email, "MAT1", "Turma Azul", "Aguardando o professor", "Não ativada"):
         assert texto in pagina
-    assert reverse("contas:aluno_alterar_turma", args=[aluno.pk]) in pagina
+    assert reverse("contas:aluno_turmas", args=[aluno.pk]) in pagina
     assert reverse("denuncias:dados_conta", args=[aluno.pk]) in pagina
 
 

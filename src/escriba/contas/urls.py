@@ -91,8 +91,13 @@ urlpatterns = [
     ),
     path("administracao/alunos/", views.AlunosView.as_view(), name="alunos"),
     path(
-        "administracao/alunos/<int:pk>/turma/",
-        views.AlterarTurmaDoAlunoView.as_view(),
-        name="aluno_alterar_turma",
+        "administracao/alunos/<int:pk>/turmas/",
+        views.TurmasDoAlunoView.as_view(),
+        name="aluno_turmas",
+    ),
+    path(
+        "administracao/alunos/<int:pk>/turmas/<int:turma_pk>/remover/",
+        views.RetirarDaTurmaView.as_view(),
+        name="aluno_sair_da_turma",
     ),
 ]

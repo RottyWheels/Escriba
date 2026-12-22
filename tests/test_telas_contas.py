@@ -12,9 +12,11 @@ from .fabricas import (
     SENHA,
     criar_administrador,
     criar_aluno,
+    criar_atividade,
     criar_campus,
     criar_professor,
     criar_turma,
+    vincular,
 )
 
 pytestmark = pytest.mark.django_db
@@ -104,15 +106,14 @@ def test_aluno_pede_entrada_e_professor_aprova(client, entrar):
     assert "aguardando a aprovação do professor" in painel
     # Entrada pendente não mostra nada da turma (ADR 0020).
     assert "Turma Secreta" not in painel
-    # Com pedido pendente, não pede outra.
-    assert client.get(reverse("contas:pedir_turma")).status_code == 403
+    # Com pedido pendente, pode pedir outra turma (ADR 0049).
+    assert client.get(reverse("contas:pedir_turma")).status_code == 200
 
     entrar(turma.professor)
     detalhe = client.get(reverse("contas:turma_detalhe", args=[turma.pk])).content.decode()
     assert aluno.nome in detalhe
     client.post(reverse("contas:turma_aprovar_aluno", args=[turma.pk, aluno.pk]))
-    aluno.refresh_from_db()
-    assert aluno.turma_aprovada_em is not None
+    assert aluno.vinculos.get().aprovada_em is not None
 
     entrar(aluno)
     assert "Turma Secreta" in client.get(reverse("contas:painel")).content.decode()
@@ -135,8 +136,7 @@ def test_limite_de_tentativas_do_codigo_da_turma_por_aluno(entrar):
     # O código certo também espera: o limite conta as tentativas, não os erros.
     turma = criar_turma()
     cliente.post(reverse("contas:pedir_turma"), {"codigo": turma.codigo})
-    aluno.refresh_from_db()
-    assert aluno.turma is None
+    assert not aluno.vinculos.exists()
 
 
 def test_outro_aluno_nao_paga_pelo_limite_do_colega(entrar):
@@ -147,8 +147,7 @@ def test_outro_aluno_nao_paga_pelo_limite_do_colega(entrar):
     outro = criar_aluno()
     cliente = entrar(outro)
     cliente.post(reverse("contas:pedir_turma"), {"codigo": turma.codigo})
-    outro.refresh_from_db()
-    assert outro.turma == turma
+    assert outro.vinculos.get().turma == turma
 
 
 def test_professor_recusa_e_remove(entrar):
@@ -157,10 +156,8 @@ def test_professor_recusa_e_remove(entrar):
     cliente = entrar(turma.professor)
     cliente.post(reverse("contas:turma_recusar_aluno", args=[turma.pk, pendente.pk]))
     cliente.post(reverse("contas:turma_remover_aluno", args=[turma.pk, aprovado.pk]))
-    pendente.refresh_from_db()
-    aprovado.refresh_from_db()
-    assert pendente.turma is None
-    assert aprovado.turma is None
+    assert not pendente.vinculos.exists()
+    assert not aprovado.vinculos.exists()
     tipos = EventoAuditoria.objects.exclude(tipo="login").order_by("id")
     assert list(tipos.values_list("tipo", flat=True)) == [
         "aluno_turma_recusada",
@@ -178,15 +175,40 @@ def test_decisao_invalida_vira_mensagem(entrar):
     assert any("já foi aprovada" in m for m in _mensagens(resposta))
 
 
-def test_aluno_troca_de_turma_quando_a_atual_e_arquivada(entrar):
-    antiga = criar_turma(arquivada=True)
+def test_aluno_com_turma_entra_em_outra(entrar):
+    antiga = criar_turma(nome="Turma Antiga")
     aluno = criar_aluno(antiga)
-    nova = criar_turma()
+    nova = criar_turma(nome="Turma Nova")
     cliente = entrar(aluno)
-    assert "Escolher outra turma" in cliente.get(reverse("contas:painel")).content.decode()
+    assert "Entrar em outra turma" in cliente.get(reverse("contas:painel")).content.decode()
     cliente.post(reverse("contas:pedir_turma"), {"codigo": nova.codigo})
-    aluno.refresh_from_db()
-    assert aluno.turma == nova
+    painel = cliente.get(reverse("contas:painel")).content.decode()
+    assert "Turma Antiga" in painel
+    assert "Turma Nova" not in painel  # pendente (ADR 0020)
+    assert "aguardando a aprovação do professor" in painel
+
+
+def test_atividades_dizem_a_turma_de_quem_tem_mais_de_uma(entrar):
+    um, outra = criar_turma(nome="Turma Um"), criar_turma(nome="Turma Dois")
+    criar_atividade(um.professor, turmas=[um], tema="Tema da um")
+    criar_atividade(outra.professor, turmas=[outra], tema="Tema da dois")
+    aluno = criar_aluno(um)
+    cliente = entrar(aluno)
+    url = reverse("redacoes:minhas_atividades")
+    assert "Turma: " not in cliente.get(url).content.decode()
+    vincular(aluno, outra)
+    html = cliente.get(url).content.decode()
+    for esperado in ("Tema da um", "Tema da dois", "Turma: Turma Um", "Turma: Turma Dois"):
+        assert esperado in html
+
+
+def test_professor_nao_ve_as_outras_turmas_do_aluno(entrar):
+    turma, alheia = criar_turma(), criar_turma(nome="Turma Alheia")
+    aluno = criar_aluno(turma)
+    vincular(aluno, alheia)
+    cliente = entrar(turma.professor)
+    for url in (reverse("contas:turma_detalhe", args=[turma.pk]), reverse("contas:painel")):
+        assert "Turma Alheia" not in cliente.get(url).content.decode()
 
 
 # ---------------------------------------------------------- administração
@@ -208,7 +230,7 @@ def test_admin_aprova_e_recusa_professores(entrar):
     assert any("não está aguardando" in m for m in _mensagens(resposta))
 
 
-def test_admin_busca_alunos_e_altera_turma(entrar):
+def test_admin_busca_alunos_e_gerencia_turmas(entrar):
     admin = criar_administrador()
     antiga, nova = criar_turma(), criar_turma()
     aluno = criar_aluno(antiga, nome="Beatriz Lima")
@@ -217,30 +239,33 @@ def test_admin_busca_alunos_e_altera_turma(entrar):
     lista = cliente.get(reverse("contas:alunos"), {"q": "beatriz"}).content.decode()
     assert "Beatriz Lima" in lista
     assert "Carlos" not in lista
-    url = reverse("contas:aluno_alterar_turma", args=[aluno.pk])
+    url = reverse("contas:aluno_turmas", args=[aluno.pk])
     formulario = cliente.get(url).context["form"]
     assert list(formulario.fields["turma"].queryset) == [nova]
     resposta = cliente.post(url, {"turma": nova.pk})
-    assert resposta["Location"] == reverse("contas:alunos")
-    aluno.refresh_from_db()
-    assert aluno.turma == nova
-    assert aluno.entrada_pendente
+    assert resposta["Location"] == url
+    assert aluno.vinculos.get(turma=nova).pendente
+    cliente.post(reverse("contas:aluno_sair_da_turma", args=[aluno.pk, antiga.pk]))
+    assert [v.turma for v in aluno.vinculos.all()] == [nova]
+    # Retirar de novo não muda nada e avisa.
+    resposta = cliente.post(
+        reverse("contas:aluno_sair_da_turma", args=[aluno.pk, antiga.pk]), follow=True
+    )
+    assert any("não está nesta turma" in m for m in _mensagens(resposta))
 
 
-def test_admin_nao_altera_para_a_mesma_turma(entrar, monkeypatch):
+def test_admin_nao_inclui_na_mesma_turma(entrar, monkeypatch):
     from escriba.contas import servicos
     from escriba.contas.servicos import ErroDeRegra
 
     def falha(*args):
         raise ErroDeRegra("O aluno já está nesta turma.", codigo="aluno_ja_na_turma")
 
-    monkeypatch.setattr(servicos, "alterar_turma_do_aluno", falha)
+    monkeypatch.setattr(servicos, "incluir_aluno_na_turma", falha)
     aluno = criar_aluno(criar_turma())
     outra = criar_turma()
     cliente = entrar(criar_administrador())
-    resposta = cliente.post(
-        reverse("contas:aluno_alterar_turma", args=[aluno.pk]), {"turma": outra.pk}
-    )
+    resposta = cliente.post(reverse("contas:aluno_turmas", args=[aluno.pk]), {"turma": outra.pk})
     assert resposta.status_code == 200
     assert "já está" in str(resposta.context["form"].errors["turma"])
 

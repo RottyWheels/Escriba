@@ -12,7 +12,7 @@ from escriba.contas import servicos as contas
 
 def pode_enviar_redacoes(user) -> bool:
     """Só o aluno aprovado numa turma envia (RN04 e ADR 0020)."""
-    return contas.turma_aprovada_id(user) is not None
+    return contas.turmas_aprovadas_ids(user).exists()
 
 
 def atividade_aberta(atividade, agora) -> bool:

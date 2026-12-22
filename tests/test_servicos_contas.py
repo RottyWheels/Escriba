@@ -16,6 +16,7 @@ from .fabricas import (
     criar_aluno,
     criar_professor,
     criar_turma,
+    vincular,
 )
 from .regras import erro_de_regra
 
@@ -76,13 +77,19 @@ def test_so_admin_decide_professor():
 
 
 # ------------------------------------------------------ entrada na turma
+def _vinculos(aluno) -> dict[int, bool]:
+    """Turma -> aprovado ou não."""
+    return {
+        turma: data is not None
+        for turma, data in aluno.vinculos.values_list("turma_id", "aprovada_em")
+    }
+
+
 def test_pedir_entrada_fica_pendente_e_e_auditado():
     turma = criar_turma()
     aluno = criar_aluno()
     assert servicos.pedir_entrada(aluno, f" {turma.codigo.lower()} ") == turma
-    aluno.refresh_from_db()
-    assert aluno.turma == turma
-    assert aluno.entrada_pendente
+    assert _vinculos(aluno) == {turma.pk: False}
     assert _eventos() == [("aluno_turma_solicitada", aluno.pk, aluno.pk, {"turma_id": turma.pk})]
 
 
@@ -95,38 +102,49 @@ def test_pedir_entrada_com_codigo_invalido_ou_turma_arquivada():
     assert not EventoAuditoria.objects.exists()
 
 
-def test_aluno_com_turma_ativa_nao_troca_sozinho():
-    aluno = criar_aluno(criar_turma(), aprovado=False)
-    with pytest.raises(ErroDeRegra, match="administrador"):
-        servicos.pedir_entrada(aluno, criar_turma().codigo)
+def test_aluno_pede_outra_turma_sem_sair_da_primeira():
+    primeira, segunda = criar_turma(), criar_turma()
+    aluno = criar_aluno(primeira)
+    servicos.pedir_entrada(aluno, segunda.codigo)
+    assert _vinculos(aluno) == {primeira.pk: True, segunda.pk: False}
+    assert _eventos() == [("aluno_turma_solicitada", aluno.pk, aluno.pk, {"turma_id": segunda.pk})]
 
 
-def test_aluno_troca_quando_a_turma_atual_e_arquivada():
-    antiga = criar_turma()
-    aluno = criar_aluno(antiga)
-    servicos.arquivar_turma(antiga.professor, antiga)
-    nova = criar_turma()
-    servicos.pedir_entrada(aluno, nova.codigo)
-    aluno.refresh_from_db()
-    assert aluno.turma == nova
-    assert aluno.entrada_pendente
-    assert _eventos() == [
-        (
-            "aluno_turma_alterada",
-            aluno.pk,
-            aluno.pk,
-            {"turma_anterior_id": antiga.pk, "turma_nova_id": nova.pk},
-        ),
-        ("aluno_turma_solicitada", aluno.pk, aluno.pk, {"turma_id": nova.pk}),
-    ]
+def test_nao_pede_a_mesma_turma_duas_vezes():
+    aprovada, pendente = criar_turma(), criar_turma()
+    aluno = criar_aluno(aprovada)
+    vincular(aluno, pendente, aprovado=False)
+    with erro_de_regra("aluno_ja_na_turma"):
+        servicos.pedir_entrada(aluno, aprovada.codigo)
+    with erro_de_regra("entrada_ja_pedida"):
+        servicos.pedir_entrada(aluno, pendente.codigo)
+    with erro_de_regra("sem_permissao"):
+        servicos.pedir_entrada(criar_professor(), aprovada.codigo)
+
+
+def test_aprovacao_vale_so_para_a_turma_que_aprovou():
+    primeira, segunda = criar_turma(), criar_turma()
+    aluno = criar_aluno(primeira, aprovado=False)
+    vincular(aluno, segunda, aprovado=False)
+    servicos.aprovar_entrada(primeira.professor, primeira, aluno)
+    assert _vinculos(aluno) == {primeira.pk: True, segunda.pk: False}
+    with pytest.raises(ErroDeRegra):
+        servicos.aprovar_entrada(primeira.professor, segunda, aluno)
+
+
+def test_remover_de_uma_turma_nao_tira_das_outras():
+    primeira, segunda = criar_turma(), criar_turma()
+    aluno = criar_aluno(primeira)
+    vincular(aluno, segunda)
+    servicos.remover_aluno(primeira.professor, primeira, aluno)
+    assert _vinculos(aluno) == {segunda.pk: True}
 
 
 def test_professor_aprova_entrada():
     turma = criar_turma()
     aluno = criar_aluno(turma, aprovado=False)
     servicos.aprovar_entrada(turma.professor, turma, aluno)
-    aluno.refresh_from_db()
-    assert aluno.turma_aprovada_em is not None
+    assert _vinculos(aluno) == {turma.pk: True}
     assert _eventos() == [
         ("aluno_turma_aprovada", turma.professor.pk, aluno.pk, {"turma_id": turma.pk})
     ]
@@ -134,13 +152,11 @@ def test_professor_aprova_entrada():
         servicos.aprovar_entrada(turma.professor, turma, aluno)
 
 
-def test_recusa_zera_a_turma():
+def test_recusa_apaga_o_pedido():
     turma = criar_turma()
     aluno = criar_aluno(turma, aprovado=False)
     servicos.recusar_entrada(turma.professor, turma, aluno)
-    aluno.refresh_from_db()
-    assert aluno.turma is None
-    assert aluno.turma_aprovada_em is None
+    assert _vinculos(aluno) == {}
     assert _eventos() == [
         ("aluno_turma_recusada", turma.professor.pk, aluno.pk, {"turma_id": turma.pk})
     ]
@@ -152,8 +168,7 @@ def test_recusar_aluno_aprovado_exige_remover():
     with erro_de_regra("entrada_ja_aprovada"):
         servicos.recusar_entrada(turma.professor, turma, aluno)
     servicos.remover_aluno(turma.professor, turma, aluno)
-    aluno.refresh_from_db()
-    assert aluno.turma is None
+    assert _vinculos(aluno) == {}
     assert _eventos()[-1][0] == "aluno_turma_removida"
 
 
@@ -187,11 +202,9 @@ def test_arquivar_recusa_pedidos_pendentes_e_mantem_aprovados():
     pendente = criar_aluno(turma, aprovado=False)
     servicos.arquivar_turma(turma.professor, turma)
     turma.refresh_from_db()
-    aprovado.refresh_from_db()
-    pendente.refresh_from_db()
     assert turma.arquivada
-    assert aprovado.turma == turma
-    assert pendente.turma is None
+    assert _vinculos(aprovado) == {turma.pk: True}
+    assert _vinculos(pendente) == {}
     assert _eventos() == [
         ("aluno_turma_recusada", turma.professor.pk, pendente.pk, {"turma_id": turma.pk})
     ]
@@ -209,35 +222,40 @@ def test_excluir_turma_so_sem_alunos():
     assert not Turma.objects.filter(pk=vazia.pk).exists()
 
 
-# ------------------------------------------------ troca pelo administrador
-def test_admin_altera_turma_e_a_nova_precisa_de_aprovacao():
+# ------------------------------------------------ turmas pelo administrador
+def test_admin_inclui_em_outra_turma_e_ela_precisa_de_aprovacao():
     admin = criar_administrador()
     antiga, nova = criar_turma(), criar_turma()
     aluno = criar_aluno(antiga)
-    servicos.alterar_turma_do_aluno(admin, aluno, nova)
-    aluno.refresh_from_db()
-    assert aluno.turma == nova
-    assert aluno.entrada_pendente
-    assert _eventos() == [
-        (
-            "aluno_turma_alterada",
-            admin.pk,
-            aluno.pk,
-            {"turma_anterior_id": antiga.pk, "turma_nova_id": nova.pk},
-        )
-    ]
+    servicos.incluir_aluno_na_turma(admin, aluno, nova)
+    assert _vinculos(aluno) == {antiga.pk: True, nova.pk: False}
+    assert _eventos() == [("aluno_turma_solicitada", admin.pk, aluno.pk, {"turma_id": nova.pk})]
 
 
-def test_admin_nao_altera_para_turma_arquivada_ou_igual():
+def test_admin_retira_de_uma_turma():
+    admin = criar_administrador()
+    fica, sai = criar_turma(), criar_turma()
+    aluno = criar_aluno(fica)
+    vincular(aluno, sai, aprovado=False)
+    servicos.retirar_aluno_da_turma(admin, aluno, sai)
+    assert _vinculos(aluno) == {fica.pk: True}
+    assert _eventos() == [("aluno_turma_removida", admin.pk, aluno.pk, {"turma_id": sai.pk})]
+    with erro_de_regra("entrada_inexistente"):
+        servicos.retirar_aluno_da_turma(admin, aluno, sai)
+
+
+def test_admin_nao_inclui_em_turma_arquivada_ou_repetida():
     admin = criar_administrador()
     turma = criar_turma()
     aluno = criar_aluno(turma)
     with pytest.raises(ErroDeRegra, match="arquivada"):
-        servicos.alterar_turma_do_aluno(admin, aluno, criar_turma(arquivada=True))
+        servicos.incluir_aluno_na_turma(admin, aluno, criar_turma(arquivada=True))
     with pytest.raises(ErroDeRegra, match="já está"):
-        servicos.alterar_turma_do_aluno(admin, aluno, turma)
+        servicos.incluir_aluno_na_turma(admin, aluno, turma)
     with pytest.raises(ErroDeRegra, match="Só o administrador"):
-        servicos.alterar_turma_do_aluno(criar_professor(), aluno, criar_turma())
+        servicos.incluir_aluno_na_turma(criar_professor(), aluno, criar_turma())
+    with pytest.raises(ErroDeRegra, match="Só o administrador"):
+        servicos.retirar_aluno_da_turma(criar_professor(), aluno, turma)
 
 
 # ------------------------------------------------------ exclusão de conta
@@ -262,7 +280,6 @@ def test_excluir_professor_anonimiza_e_arquiva_as_turmas():
     servicos.excluir_conta(professor)
     professor.refresh_from_db()
     turma.refresh_from_db()
-    pendente.refresh_from_db()
     assert professor.email == f"anonimo-{professor.pk}@anonimo.invalid"
     assert professor.nome == "Conta excluída"
     assert professor.matricula is None
@@ -270,7 +287,7 @@ def test_excluir_professor_anonimiza_e_arquiva_as_turmas():
     assert not professor.has_usable_password()
     assert turma.professor == professor
     assert turma.arquivada
-    assert pendente.turma is None
+    assert _vinculos(pendente) == {}
     tipos = [tipo for tipo, *_ in _eventos()]
     assert tipos == ["conta_excluida", "aluno_turma_recusada"]
 
@@ -281,12 +298,27 @@ def test_administrador_nao_exclui_a_propria_conta():
 
 
 # ------------------------------------------- interface para os outros módulos
-def test_turma_aprovada_id():
-    turma = criar_turma()
-    assert servicos.turma_aprovada_id(criar_aluno(turma)) == turma.pk
-    assert servicos.turma_aprovada_id(criar_aluno(turma, aprovado=False)) is None
-    assert servicos.turma_aprovada_id(criar_aluno()) is None
-    assert servicos.turma_aprovada_id(turma.professor) is None
+def test_turmas_aprovadas_ids():
+    turma, outra = criar_turma(), criar_turma()
+    aluno = criar_aluno(turma)
+    vincular(aluno, outra, aprovado=False)
+    assert list(servicos.turmas_aprovadas_ids(aluno)) == [turma.pk]
+    for usuario in (criar_aluno(turma, aprovado=False), criar_aluno(), turma.professor):
+        assert not servicos.turmas_aprovadas_ids(usuario).exists()
+
+
+def test_turma_do_envio_prefere_a_ativa_e_depois_a_mais_antiga():
+    arquivada, primeira, segunda, fora = (criar_turma() for _vez in range(4))
+    aluno = criar_aluno(arquivada)
+    vincular(aluno, primeira)
+    vincular(aluno, segunda)
+    vincular(aluno, fora, aprovado=False)
+    Turma.objects.filter(pk=arquivada.pk).update(arquivada_em="2026-01-01T00:00Z")
+    todas = [arquivada.pk, primeira.pk, segunda.pk, fora.pk]
+    assert servicos.turma_do_envio_id(aluno, todas) == primeira.pk
+    assert servicos.turma_do_envio_id(aluno, [arquivada.pk, segunda.pk]) == segunda.pk
+    assert servicos.turma_do_envio_id(aluno, [arquivada.pk]) == arquivada.pk
+    assert servicos.turma_do_envio_id(aluno, [fora.pk]) is None
 
 
 def test_turmas_ativas_do_professor():

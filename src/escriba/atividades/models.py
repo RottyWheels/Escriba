@@ -24,13 +24,13 @@ TIPOS_DE_IMAGEM = ["image/png", "image/jpeg", "image/webp"]
 class TextoMotivadorQuerySet(models.QuerySet):
     def visiveis_para(self, user) -> "TextoMotivadorQuerySet":
         """Professor: os seus e os das atividades das turmas dele. Aluno: os das
-        atividades já iniciadas da turma em que está aprovado. Administrador: nada."""
+        atividades já iniciadas das turmas em que está aprovado. Administrador: nada."""
         atividades = Atividade.objects.visiveis_para(user)
         if contas.e_professor_aprovado(user):
             return self.filter(
                 models.Q(autor=user) | models.Q(atividades__in=atividades)
             ).distinct()
-        if contas.turma_aprovada_id(user) is not None:
+        if contas.turmas_aprovadas_ids(user).exists():
             return self.filter(atividades__in=atividades).distinct()
         return self.none()
 
@@ -133,10 +133,8 @@ class AtividadeQuerySet(models.QuerySet):
         aprovado (RN04 e ADR 0020). Administrador e os demais: nada."""
         if contas.e_professor_aprovado(user):
             return self.filter(models.Q(autor=user) | models.Q(turmas__professor=user)).distinct()
-        turma_id = contas.turma_aprovada_id(user)
-        if turma_id is not None:
-            return self.filter(turmas=turma_id, inicio_em__lte=timezone.now()).distinct()
-        return self.none()
+        turmas = contas.turmas_aprovadas_ids(user)
+        return self.filter(turmas__in=turmas, inicio_em__lte=timezone.now()).distinct()
 
 
 class Atividade(models.Model):

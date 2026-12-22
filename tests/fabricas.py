@@ -16,7 +16,7 @@ from escriba.atividades.models import (
     AtividadeTurma,
     TextoMotivador,
 )
-from escriba.contas.models import Campus, Perfil, Turma
+from escriba.contas.models import Campus, Perfil, Turma, VinculoTurma
 from escriba.correcao.models import Correcao, MarcadorTipo
 from escriba.redacoes.models import Formato, Redacao
 
@@ -49,10 +49,17 @@ def criar_usuario(perfil: str = Perfil.ALUNO, **campos):
 
 
 def criar_aluno(turma: Turma | None = None, *, aprovado: bool = True, **campos):
+    aluno = criar_usuario(Perfil.ALUNO, **campos)
     if turma is not None:
-        campos["turma"] = turma
-        campos["turma_aprovada_em"] = timezone.now() if aprovado else None
-    return criar_usuario(Perfil.ALUNO, **campos)
+        vincular(aluno, turma, aprovado=aprovado)
+    return aluno
+
+
+def vincular(aluno, turma: Turma, *, aprovado: bool = True) -> VinculoTurma:
+    """Põe o aluno na turma, direto no banco (pedido pendente com `aprovado=False`)."""
+    return VinculoTurma.objects.create(
+        aluno=aluno, turma=turma, aprovada_em=timezone.now() if aprovado else None
+    )
 
 
 def criar_professor(*, aprovado: bool = True, **campos):
@@ -110,7 +117,8 @@ def criar_redacao(aluno=None, atividade=None, **campos) -> Redacao:
     if aluno is None:
         turma = atividade.turmas.first() if atividade is not None else criar_turma()
         aluno = criar_aluno(turma)
-    atividade = atividade or criar_atividade(aluno.turma.professor, turmas=[aluno.turma])
+    turma = campos.get("turma") or aluno.vinculos.get().turma
+    atividade = atividade or criar_atividade(turma.professor, turmas=[turma])
     agora = timezone.now()
     campos.setdefault("formato", Formato.TEXTO)
     if campos["formato"] == Formato.TEXTO:
@@ -118,7 +126,7 @@ def criar_redacao(aluno=None, atividade=None, **campos) -> Redacao:
     campos.setdefault("hash_conteudo", "0" * 64)
     campos.setdefault("primeiro_envio_em", agora)
     campos.setdefault("enviado_em", agora)
-    campos.setdefault("turma", aluno.turma)
+    campos.setdefault("turma", turma)
     return Redacao.objects.create(aluno=aluno, atividade=atividade, **campos)
 
 

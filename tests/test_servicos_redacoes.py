@@ -7,6 +7,7 @@ import pytest
 from django.db import IntegrityError
 from django.utils import timezone
 
+from escriba.atividades import servicos as atividades
 from escriba.contas.servicos import excluir_conta, excluir_turma
 from escriba.nucleo.models import EventoAuditoria, TipoEvento
 from escriba.redacoes import servicos
@@ -21,6 +22,7 @@ from .fabricas import (
     criar_redacao,
     criar_redacao_vencida,
     criar_turma,
+    vincular,
 )
 from .regras import erro_de_regra
 
@@ -150,8 +152,8 @@ def test_turma_gravada_nao_muda_quando_o_aluno_troca_de_turma(cenario):
     servicos.enviar(aluno, atividade, texto="Primeira turma")
     nova = criar_turma()
     atividade.turmas.add(nova)
-    aluno.turma = nova
-    aluno.save()
+    aluno.vinculos.all().delete()
+    vincular(aluno, nova)
     redacao = servicos.enviar(aluno, atividade, texto="Editada na turma nova")
     assert redacao.turma == cenario["turma"]
 
@@ -340,8 +342,26 @@ def test_turma_com_redacoes_nao_e_excluida():
     """Os alunos saíram, mas as redações guardam a turma do envio."""
     redacao = criar_redacao()
     aluno = redacao.aluno
-    aluno.turma = None
-    aluno.turma_aprovada_em = None
-    aluno.save()
+    aluno.vinculos.all().delete()
     with erro_de_regra("turma_com_redacoes"):
         excluir_turma(redacao.turma)
+
+
+def test_aluno_em_duas_turmas_envia_uma_vez_e_a_primeira_fica_gravada(cenario):
+    """ADR 0049: a mesma atividade nas duas turmas; a redação fica na que o aprovou antes."""
+    aluno, atividade = cenario["aluno"], cenario["atividade"]
+    outra = criar_turma(cenario["turma"].professor)
+    atividade.turmas.add(outra)
+    vincular(aluno, outra)
+    redacao = servicos.enviar(aluno, atividade, texto="Uma só")
+    assert redacao.turma == cenario["turma"]
+    assert list(atividades.atividades_visiveis_para(aluno)) == [atividade]
+
+
+def test_aluno_envia_nas_atividades_de_cada_turma(cenario):
+    aluno = cenario["aluno"]
+    outra = criar_turma()
+    vincular(aluno, outra)
+    atividade = criar_atividade(outra.professor, turmas=[outra])
+    redacao = servicos.enviar(aluno, atividade, texto="Na segunda turma")
+    assert redacao.turma == outra

@@ -7,7 +7,7 @@
   <h1 class="titulo-1">{% if acao == "arquivar" %}{% blocktranslate with nome=turma.nome %}Arquivar {{ nome }}?{% endblocktranslate %}{% else %}{% blocktranslate with nome=turma.nome %}Excluir {{ nome }}?{% endblocktranslate %}{% endif %}</h1>
   {% if acao == "arquivar" %}
     <p class="introducao">
-      {% translate "A turma arquivada não recebe novos alunos e não pode ser editada. Os pedidos de entrada pendentes são recusados. Os alunos aprovados continuam ligados a ela e podem escolher outra turma." %}
+      {% translate "A turma arquivada não recebe novos alunos e não pode ser editada. Os pedidos de entrada pendentes são recusados. Os alunos aprovados continuam nela." %}
     </p>
   {% else %}
     <p class="introducao">
