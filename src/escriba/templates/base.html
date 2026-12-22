@@ -17,6 +17,7 @@
       <a href="{% if user.is_authenticated %}{% url 'contas:painel' %}{% else %}{% url 'inicio' %}{% endif %}" class="topo__marca">
         <img src="{% static 'img/escriba-assinatura.svg' %}" alt="{% translate "Escriba" %}" width="141" height="40">
       </a>
+      {% block menu %}
       <nav aria-label="{% translate "Navegação principal" %}">
         {# No celular, a navegação de quem está logado fica atrás do botão "Menu" (ADR 0033). É um popover do navegador, sem JavaScript. #}
         {% if user.is_authenticated %}
@@ -68,6 +69,7 @@
         {% endblock %}
         </div>
       </nav>
+      {% endblock %}
     </div>
   </header>
 

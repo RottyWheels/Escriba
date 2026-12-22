@@ -2,6 +2,7 @@
 
 import pytest
 from django.db import connection
+from django.test import Client
 
 pytestmark = pytest.mark.django_db
 
@@ -61,3 +62,21 @@ def test_pagina_nao_encontrada_em_portugues(client):
     assert resposta.status_code == 404
     assert 'lang="pt-BR"' in resposta.text
     assert "Página não encontrada" in resposta.text
+
+
+def test_erro_interno_em_portugues(monkeypatch):
+    """O 500 usa o layout do Escriba, sem menu e sem revelar o erro."""
+    from escriba.nucleo import views
+
+    def quebrar(*args, **kwargs):
+        raise RuntimeError("detalhe interno")
+
+    monkeypatch.setattr(views, "render", quebrar)
+    resposta = Client(raise_request_exception=False).get("/")
+    assert resposta.status_code == 500
+    assert 'lang="pt-BR"' in resposta.text
+    assert "Algo deu errado" in resposta.text
+    assert 'href="/"' in resposta.text
+    assert "<nav" not in resposta.text
+    assert "detalhe interno" not in resposta.text
+    assert "Content-Security-Policy" in resposta.headers

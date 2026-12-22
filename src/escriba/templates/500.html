@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# O Django renderiza esta página sem request, usuário nem context processors (ADR 0053). #}
+
+{% block titulo %}{% translate "Algo deu errado" %}{% endblock %}
+
+{# Sem menu: aqui não dá para saber se há alguém conectado. #}
+{% block menu %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Algo deu errado" %}</h1>
+  <p class="mt-4">{% translate "O Escriba teve um problema e não conseguiu concluir o que você pediu. A falha não foi sua." %}</p>
+  <p class="mt-4">{% translate "Tente de novo em alguns minutos. Se você estava enviando ou salvando algo, confira se chegou antes de repetir." %}</p>
+  <p class="mt-4"><a href="{% url 'inicio' %}">{% translate "Voltar ao início" %}</a></p>
+{% endblock %}
