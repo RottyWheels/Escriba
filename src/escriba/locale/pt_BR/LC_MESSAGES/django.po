@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:34-0300\n"
+"POT-Creation-Date: 2026-12-22 17:37-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2832,6 +2832,9 @@ msgstr ""
 msgid "enviado em"
 msgstr ""
 
+msgid "no resumo diário em"
+msgstr ""
+
 msgid "redações"
 msgstr ""
 
@@ -2892,6 +2895,18 @@ msgstr ""
 #, python-format
 msgid "Redação nova na atividade “%(tema)s”."
 msgstr ""
+
+#, python-format
+msgid "%(total)s redação nova aguarda correção."
+msgid_plural "%(total)s redações novas aguardam correção."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "[Escriba] %(total)s redação nova"
+msgid_plural "[Escriba] %(total)s redações novas"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Esta redação não pode ser reescrita agora."
 msgstr ""
@@ -3301,4 +3316,32 @@ msgid "Seu cadastro de professor no Escriba foi aprovado. Entre na sua conta par
 msgstr ""
 
 msgid "Seu cadastro de professor no Escriba não foi aprovado, e a conta foi desativada. Se achar que houve um engano, use a página de denúncia e contato do Escriba."
+msgstr ""
+
+msgid "Redações novas"
+msgstr ""
+
+msgid "Redações novas nas suas turmas"
+msgstr ""
+
+#, python-format
+msgid "%(total)s redação"
+msgid_plural "%(total)s redações"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(total)s reescrita"
+msgid_plural "%(total)s reescritas"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Prazo encerrado: já dá para corrigir."
+msgstr ""
+
+#, python-format
+msgid "A correção abre quando o prazo terminar, em %(prazo)s."
+msgstr ""
+
+msgid "Ver as redações"
 msgstr ""
