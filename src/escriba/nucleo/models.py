@@ -39,6 +39,7 @@ class TipoEvento(models.TextChoices):
     CAMPUS_CRIADO = "campus_criado", _("Campus criado")
     CAMPUS_RENOMEADO = "campus_renomeado", _("Campus renomeado")
     CAMPUS_EXCLUIDO = "campus_excluido", _("Campus excluído")
+    AUDITORIA_CONSULTADA = "auditoria_consultada", _("Trilha de auditoria consultada")
 
 
 class EventoAuditoria(models.Model):
