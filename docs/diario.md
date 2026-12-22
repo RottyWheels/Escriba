@@ -533,6 +533,11 @@ Registrado no ADR 0046.
   aviso ao professor, a confirmação de email e a redefinição de senha; o envio passou a
   ser `nucleo.servicos.enviar_email`. Os outros emails do allauth seguem em texto.
 
+- **12h15.** O Edwu viu que o email "Conta já existente" ainda chegava em texto simples.
+  Ligado o template também a ele e ao "Não encontramos sua conta" (redefinição de senha
+  com email sem conta). Os demais emails do allauth (avisos de troca de senha, email e MFA)
+  não são enviados pelo sistema hoje.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
