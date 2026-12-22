@@ -109,6 +109,10 @@ class Correcao(models.Model):
     )
     comentario = models.TextField(_("comentário geral"), blank=True)
     concluida_em = models.DateTimeField(_("concluída em"), null=True, blank=True)
+    # Preenchido quando o email ao aluno sai, para não repetir ao reabrir (ADR 0052).
+    email_enviado_em = models.DateTimeField(
+        _("email enviado em"), null=True, blank=True, editable=False
+    )
     criado_em = models.DateTimeField(_("criada em"), auto_now_add=True)
     atualizado_em = models.DateTimeField(_("atualizada em"), auto_now=True)
 

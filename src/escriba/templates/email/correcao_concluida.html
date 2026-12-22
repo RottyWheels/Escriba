@@ -1,0 +1,11 @@
+{% extends "email/base.html" %}
+{% load i18n %}
+{% block titulo_pagina %}{% translate "Correção pronta" %}{% endblock %}
+{% block preheader %}{% translate "Entre no Escriba para ver." %}{% endblock %}
+{% block titulo %}{% translate "A correção da sua redação ficou pronta" %}{% endblock %}
+{% block conteudo %}
+<p style="margin:0 0 16px 0;">{% blocktranslate %}Olá, {{ nome }}.{% endblocktranslate %}</p>
+<p style="margin:0 0 16px 0;">{% translate "Você já pode ver a correção no Escriba." %}</p>
+{% include "email/_botao.html" with url=url_correcao texto=_("Ver a correção") %}
+<p style="margin:0 0 16px 0;">{% translate "O Escriba nunca pede a sua senha por email." %}</p>
+{% endblock %}

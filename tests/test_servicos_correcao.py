@@ -1,11 +1,13 @@
 """Serviços do módulo correcao: marcadores, notas, conclusão, auditoria e PDF marcado."""
 
 import io
+import re
 
 import pikepdf
 import pytest
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
+from django.urls import reverse
 
 from escriba.contas.servicos import excluir_conta
 from escriba.correcao import marcacao, servicos
@@ -259,6 +261,68 @@ def test_reabrir_volta_ao_rascunho(redacao, professor):
     assert not Correcao.objects.visiveis_para(redacao.aluno).exists()
     servicos.salvar_notas(professor, redacao, notas={**NOTAS, "nota_c5": 200})
     servicos.concluir(professor, redacao)
+
+
+def test_concluir_envia_um_email_ao_aluno_sem_dados_da_correcao(
+    redacao, professor, settings, mailoutbox, django_capture_on_commit_callbacks
+):
+    """ADR 0052: só o aviso e o link, que pede login."""
+    servicos.salvar_notas(professor, redacao, notas=NOTAS, comentario="Segredo do comentário")
+    with django_capture_on_commit_callbacks(execute=True):
+        servicos.concluir(professor, redacao)
+    [email] = mailoutbox
+    assert email.to == [redacao.aluno.email]
+    [(html, _tipo)] = email.alternatives
+    link = reverse("correcao:resultado", args=[redacao.pk])
+    privados = [
+        "Segredo",
+        "800",
+        professor.nome,
+        redacao.turma.nome,
+        redacao.atividade.tema,
+        "O carro andou",
+    ]
+    for corpo in (email.body, html):
+        assert link in corpo
+        sem_link = corpo.replace(f"{settings.SITE_URL}{link}", "")
+        if corpo == html:
+            sem_link = re.sub(r"<[^>]+>", " ", sem_link)  # estilos inline têm números
+        for privado in privados:
+            assert privado not in sem_link
+    assert Correcao.objects.get().email_enviado_em is not None
+
+
+def test_reabrir_e_concluir_de_novo_nao_repete_o_email(
+    redacao, professor, mailoutbox, django_capture_on_commit_callbacks
+):
+    servicos.salvar_notas(professor, redacao, notas=NOTAS)
+    with django_capture_on_commit_callbacks(execute=True):
+        servicos.concluir(professor, redacao)
+        servicos.reabrir(professor, redacao)
+    with django_capture_on_commit_callbacks(execute=True):
+        servicos.concluir(professor, redacao)
+    assert len(mailoutbox) == 1
+
+
+def test_falha_no_email_nao_desfaz_a_conclusao_e_tenta_de_novo(
+    redacao, professor, mailoutbox, django_capture_on_commit_callbacks, monkeypatch, caplog
+):
+    def falhar(*args, **kwargs):
+        raise OSError("sem servidor")
+
+    servicos.salvar_notas(professor, redacao, notas=NOTAS)
+    with monkeypatch.context() as remendo:
+        remendo.setattr(servicos, "enviar_email", falhar)
+        with django_capture_on_commit_callbacks(execute=True):
+            servicos.concluir(professor, redacao)
+    redacao.refresh_from_db()
+    assert redacao.status == Status.CONCLUIDA
+    assert Correcao.objects.get().email_enviado_em is None
+    assert redacao.aluno.email not in caplog.text
+    servicos.reabrir(professor, redacao)
+    with django_capture_on_commit_callbacks(execute=True):
+        servicos.concluir(professor, redacao)
+    assert len(mailoutbox) == 1
 
 
 def test_reabrir_o_que_nao_foi_concluido_e_recusado(redacao, professor):

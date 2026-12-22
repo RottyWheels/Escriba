@@ -9,6 +9,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — email da correção pronta
+
+#### Adicionado
+- O aluno recebe um email quando a correção fica pronta, uma vez por redação, só com o nome e o
+  link do resultado (migração `correcao` 0003; ADR 0052).
+
 ### 22/12/2026 — fim do /admin/ do Django
 
 #### Adicionado
