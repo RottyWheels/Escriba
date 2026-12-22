@@ -235,6 +235,26 @@ def avisar_professor_pendente(professor) -> None:
     )
 
 
+def alunos_do_professor(professor, turmas):
+    """Os alunos aprovados, entre `turmas`, nas turmas não arquivadas de que
+    `professor` é o professor atual."""
+    vinculos = VinculoTurma.objects.aprovados().filter(
+        turma__in=turmas, turma__professor=professor, turma__arquivada_em__isnull=True
+    )
+    return Usuario.objects.filter(pk__in=vinculos.values("aluno_id")).order_by("nome", "pk")
+
+
+def professor_do_aluno_id(aluno_id: int, turmas) -> int | None:
+    """O professor da turma, entre `turmas`, em que o aluno foi aprovado primeiro."""
+    return (
+        VinculoTurma.objects.aprovados()
+        .filter(aluno_id=aluno_id, turma__in=turmas, turma__arquivada_em__isnull=True)
+        .order_by("aprovada_em", "pk")
+        .values_list("turma__professor_id", flat=True)
+        .first()
+    )
+
+
 def professor_da_turma_id(turma_id: int) -> int | None:
     """O id do professor dono da turma, para os outros módulos avisarem sem importar o modelo."""
     return Turma.objects.filter(pk=turma_id).values_list("professor_id", flat=True).first()

@@ -24,9 +24,9 @@ from datetime import datetime, timedelta
 from django.core.files import File
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
-from django.db import transaction
+from django.db import models, transaction
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import formats, timezone
 from django.utils.translation import gettext as _
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -40,6 +40,7 @@ from .models import (
     Atividade,
     AtividadeTextoMotivador,
     AtividadeTurma,
+    PrazoIndividual,
     TextoMotivador,
 )
 
@@ -56,7 +57,13 @@ __all__ = [
     "duplicar_texto",
     "editar_atividade",
     "editar_texto",
+    "estender_prazo",
     "excluir_texto",
+    "prazo_do_aluno",
+    "prazos_do_aluno",
+    "prazos_estendidos",
+    "prazos_estendidos_depois_de",
+    "remover_prazo_estendido",
     "tipo_da_imagem",
 ]
 
@@ -164,7 +171,18 @@ def dados_do_usuario(usuario_id: int) -> tuple[dict, dict[str, str]]:
         }
         for atividade in Atividade.objects.filter(autor_id=usuario_id).order_by("criado_em", "id")
     ]
-    return {"atividades_criadas": criadas, "textos_motivadores": textos}, arquivos
+    prazos = [
+        {"tema": linha.atividade.tema, "prazo_em": linha.prazo_em.isoformat()}
+        for linha in PrazoIndividual.objects.filter(aluno_id=usuario_id)
+        .select_related("atividade")
+        .order_by("prazo_em", "id")
+    ]
+    dados = {
+        "atividades_criadas": criadas,
+        "textos_motivadores": textos,
+        "prazos_estendidos": prazos,
+    }
+    return dados, arquivos
 
 
 # ------------------------------------------------------ textos motivadores
@@ -442,6 +460,115 @@ def editar_atividade(
     return atual
 
 
+# -------------------------------------------------- prazo individual (ADR 0058)
+def prazos_do_aluno(aluno_id: int, atividades: Iterable[Atividade]) -> dict[int, datetime]:
+    """O prazo que vale para o aluno em cada atividade: o da atividade ou, se for
+    depois, o que o professor estendeu para ele."""
+    prazos = {atividade.pk: atividade.prazo_em for atividade in atividades}
+    estendidos = PrazoIndividual.objects.filter(aluno_id=aluno_id, atividade_id__in=prazos)
+    for atividade_id, prazo_em in estendidos.values_list("atividade_id", "prazo_em"):
+        prazos[atividade_id] = max(prazos[atividade_id], prazo_em)
+    return prazos
+
+
+def prazos_estendidos_depois_de(limite: datetime) -> list[tuple[int, int]]:
+    """Os pares (aluno, atividade) com prazo estendido ainda depois de `limite`."""
+    return list(
+        PrazoIndividual.objects.filter(prazo_em__gte=limite).values_list("aluno_id", "atividade_id")
+    )
+
+
+def prazo_do_aluno(atividade: Atividade, aluno_id: int) -> datetime:
+    return prazos_do_aluno(aluno_id, [atividade])[atividade.pk]
+
+
+def prazos_estendidos(atividade: Atividade, aluno_ids: Iterable[int]) -> dict[int, datetime]:
+    """Os prazos estendidos que ainda valem (depois do prazo da atividade), por aluno."""
+    return dict(
+        PrazoIndividual.objects.filter(
+            atividade=atividade, aluno_id__in=aluno_ids, prazo_em__gt=atividade.prazo_em
+        ).values_list("aluno_id", "prazo_em")
+    )
+
+
+def _travar_para_o_prazo(professor, atividade: Atividade, aluno_id: int) -> Atividade:
+    """Quem muda o prazo de um aluno é o professor atual da turma dele, entre as
+    turmas da atividade."""
+    atual = Atividade.objects.select_for_update().get(pk=atividade.pk)
+    if not contas.alunos_do_professor(professor, atual.turmas.all()).filter(pk=aluno_id).exists():
+        raise ErroDeRegra(
+            _("Só o professor da turma do aluno muda o prazo dele."), codigo="sem_permissao"
+        )
+    return atual
+
+
+def _avisar_o_aluno(atividade: Atividade, aluno_id: int, texto: str) -> None:
+    # Antes do início o aluno não vê a atividade, e o aviso citaria o tema.
+    if atividade.inicio_em > timezone.now():
+        return
+    avisar(
+        [aluno_id],
+        TipoAviso.PRAZO_INDIVIDUAL,
+        texto,
+        url=reverse("atividades:atividade_detalhe", args=[atividade.pk]),
+    )
+
+
+@transaction.atomic
+def estender_prazo(professor, atividade: Atividade, aluno_id: int, prazo_em: datetime) -> None:
+    """Dá a um aluno um prazo depois do da atividade (ADR 0058). Quem chama confere
+    antes se a correção da redação dele já começou (`redacoes.estender_prazo`)."""
+    atual = _travar_para_o_prazo(professor, atividade, aluno_id)
+    if prazo_em <= timezone.now():
+        raise ErroDeRegra(_("O prazo precisa ser depois de agora."), codigo="prazo_no_passado")
+    if prazo_em <= atual.prazo_em:
+        raise ErroDeRegra(
+            _("O novo prazo precisa ser depois do prazo da atividade."),
+            codigo="prazo_antes_do_da_atividade",
+        )
+    anterior = PrazoIndividual.objects.filter(atividade=atual, aluno_id=aluno_id).first()
+    if anterior is not None and anterior.prazo_em == prazo_em:
+        return
+    PrazoIndividual.objects.update_or_create(
+        atividade=atual, aluno_id=aluno_id, defaults={"prazo_em": prazo_em}
+    )
+    registrar_evento(
+        TipoEvento.PRAZO_INDIVIDUAL_ALTERADO,
+        ator=professor,
+        alvo=atual,
+        dados={"aluno_id": aluno_id},
+    )
+    _avisar_o_aluno(
+        atual,
+        aluno_id,
+        _("Seu prazo na atividade “%(tema)s” foi estendido até %(prazo)s.")
+        % {
+            "tema": atual.tema[:100],
+            "prazo": formats.date_format(timezone.localtime(prazo_em), "d/m/Y H:i"),
+        },
+    )
+
+
+@transaction.atomic
+def remover_prazo_estendido(professor, atividade: Atividade, aluno_id: int) -> None:
+    """O aluno volta a ter o prazo da atividade. O que ele já enviou fica."""
+    atual = _travar_para_o_prazo(professor, atividade, aluno_id)
+    if not PrazoIndividual.objects.filter(atividade=atual, aluno_id=aluno_id).delete()[0]:
+        raise ErroDeRegra(_("Este aluno não tem prazo estendido."), codigo="sem_prazo_estendido")
+    registrar_evento(
+        TipoEvento.PRAZO_INDIVIDUAL_REMOVIDO,
+        ator=professor,
+        alvo=atual,
+        dados={"aluno_id": aluno_id},
+    )
+    _avisar_o_aluno(
+        atual,
+        aluno_id,
+        _("Seu prazo estendido na atividade “%(tema)s” foi cancelado.")
+        % {"tema": atual.tema[:100]},
+    )
+
+
 # ------------------------------------------------------- prazo encerrado (ADR 0047)
 JANELA_DO_AVISO_DE_PRAZO = timedelta(days=7)
 
@@ -466,4 +593,31 @@ def avisar_prazos_encerrados(*, agora: datetime | None = None) -> int:
             chave=f"prazo:{atividade.pk}:{int(atividade.prazo_em.timestamp())}",
         )
         quantidade += 1
+    _avisar_prazos_individuais_encerrados(agora)
     return quantidade
+
+
+def _avisar_prazos_individuais_encerrados(agora: datetime) -> None:
+    """Avisa o professor da turma quando acaba o prazo estendido de um aluno: só então
+    a redação dele pode ser corrigida (ADR 0058). Sem o nome do aluno (ADR 0047)."""
+    encerrados = (
+        PrazoIndividual.objects.filter(
+            prazo_em__lte=agora,
+            prazo_em__gt=agora - JANELA_DO_AVISO_DE_PRAZO,
+        )
+        .filter(prazo_em__gt=models.F("atividade__prazo_em"))
+        .select_related("atividade")
+    )
+    for linha in encerrados:
+        atividade = linha.atividade
+        professor_id = contas.professor_do_aluno_id(linha.aluno_id, atividade.turmas.all())
+        if professor_id is None:
+            continue
+        avisar(
+            [professor_id],
+            TipoAviso.PRAZO_ENCERRADO,
+            _("Terminou o prazo estendido de um aluno na atividade “%(tema)s”.")
+            % {"tema": atividade.tema[:100]},
+            url=reverse("atividades:atividade_detalhe", args=[atividade.pk]),
+            chave=f"prazo-aluno:{linha.pk}:{int(linha.prazo_em.timestamp())}",
+        )

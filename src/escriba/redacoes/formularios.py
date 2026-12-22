@@ -63,3 +63,19 @@ class FormularioDeRascunho(forms.Form):
 
     # A sobra cobre o CRLF do navegador, que o serviço desfaz antes de medir.
     texto = forms.CharField(required=False, strip=False, max_length=TAMANHO_MAXIMO_TEXTO * 2)
+
+
+class FormularioDePrazo(forms.Form):
+    """O aluno e o novo prazo dele (ADR 0058)."""
+
+    aluno = forms.ChoiceField(label=_("Aluno"))
+    prazo_em = forms.DateTimeField(
+        label=_("Novo prazo"),
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+    )
+
+    def __init__(self, *args, alunos, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["aluno"].choices = [("", _("Escolha o aluno"))] + [
+            (str(aluno.pk), f"{aluno.nome} ({aluno.email})") for aluno in alunos
+        ]
