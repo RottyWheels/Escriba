@@ -1,0 +1,16 @@
+{% extends "email/base.html" %}
+{% load i18n %}
+{% block titulo_pagina %}{% translate "Redações novas" %}{% endblock %}
+{% block preheader %}{{ frase }}{% endblock %}
+{% block titulo %}{% translate "Redações novas nas suas turmas" %}{% endblock %}
+{% block conteudo %}
+<p style="margin:0 0 16px 0;">{% blocktranslate %}Olá, {{ nome }}.{% endblocktranslate %}</p>
+<p style="margin:0 0 16px 0;">{{ frase }}</p>
+<ul style="margin:0 0 16px 0;padding-left:20px;">
+{% for grupo in grupos %}<li style="margin:0 0 12px 0;"><strong>{{ grupo.tema }}</strong> ({{ grupo.turma }})<br>
+{% if grupo.envios %}{% blocktranslate count total=grupo.envios %}{{ total }} redação{% plural %}{{ total }} redações{% endblocktranslate %}{% if grupo.reescritas %}, {% endif %}{% endif %}{% if grupo.reescritas %}{% blocktranslate count total=grupo.reescritas %}{{ total }} reescrita{% plural %}{{ total }} reescritas{% endblocktranslate %}{% endif %}<br>
+{% if grupo.encerrada %}{% translate "Prazo encerrado: já dá para corrigir." %}{% else %}{% blocktranslate with prazo=grupo.prazo_em|date:"d/m/Y H:i" %}A correção abre quando o prazo terminar, em {{ prazo }}.{% endblocktranslate %}{% endif %}</li>
+{% endfor %}</ul>
+{% include "email/_botao.html" with url=url_redacoes texto=_("Ver as redações") %}
+<p style="margin:0 0 16px 0;">{% translate "O Escriba nunca pede a sua senha por email." %}</p>
+{% endblock %}

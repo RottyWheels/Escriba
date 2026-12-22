@@ -630,12 +630,19 @@ Registrado no ADR 0046.
   linha com a própria correção, então nada da anterior se perde. A escolha que mais pesa: só a
   primeira versão conta nas notas dos painéis.
 
+## 22/12/2026 — Resumo diário ao professor
+
+- **17h35.** Primeira das melhorias do professor feita nesta etapa: um email por dia com as
+  redações novas, só quando há alguma (ADR 0057, escolhas delegadas pelo Edwu). A marca fica em
+  cada redação, para uma falha de envio não perder nada. O agendamento fica para o deploy.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
   foram revistos no ADR 0030); passkey, revisão dos textos de termos, privacidade e riscos;
   agendamento diário de `excluir_denuncias_vencidas`, `expurgar_auditoria`,
-  `expurgar_avisos` e `expurgar_rascunhos`, e de hora em hora de `avisar_prazos`, no deploy.
+  `expurgar_avisos`, `expurgar_rascunhos` e `enviar_resumo_diario` (de manhã), e de hora em
+  hora de `avisar_prazos`, no deploy.
 - No deploy: rotação dos logs do servidor em 6 meses e descarte de backups e snapshots em 30
   dias, como promete a política de privacidade (ADR 0037).
 - Verificação manual com o NVDA antes de deploys que mudem as telas de marcação (ADR 0016).
