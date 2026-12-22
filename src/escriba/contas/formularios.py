@@ -183,7 +183,9 @@ class FormularioDeCodigo(forms.Form):
 
 
 class FormularioDeInclusaoEmTurma(forms.Form):
-    turma = forms.ModelChoiceField(label=_("Turma"), queryset=Turma.objects.none())
+    turma = forms.ModelChoiceField(
+        label=_("Turma"), empty_label=_("Escolha a turma"), queryset=Turma.objects.none()
+    )
 
     def __init__(self, *args, turmas=None, **kwargs):
         super().__init__(*args, **kwargs)

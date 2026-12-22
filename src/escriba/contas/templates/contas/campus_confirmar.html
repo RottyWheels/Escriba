@@ -6,7 +6,7 @@
 {% block conteudo %}
   <h1 class="titulo-1">{% blocktranslate with nome=campus.nome %}Excluir {{ nome }}?{% endblocktranslate %}</h1>
   {% if total_turmas %}
-    {% include "componentes/aviso.html" with tipo="erro" texto=_("O campus tem turmas e não pode ser excluído.") %}
+    <div class="mt-4">{% include "componentes/aviso.html" with tipo="erro" texto=_("O campus tem turmas e não pode ser excluído.") %}</div>
   {% else %}
     <p class="introducao">{% translate "A exclusão não pode ser desfeita. Só é possível excluir um campus sem turmas." %}</p>
   {% endif %}
