@@ -1,0 +1,7 @@
+{% load i18n %}{% if page_obj.has_other_pages %}
+  <nav aria-label="{% translate "Páginas" %}" class="paginacao mt-6">
+    {% if page_obj.has_previous %}<a href="?{% if parametros %}{{ parametros }}&{% endif %}page={{ page_obj.previous_page_number }}">{% translate "Anterior" %}</a>{% endif %}
+    <span>{% blocktranslate with number=page_obj.number num_pages=page_obj.paginator.num_pages %}Página {{ number }} de {{ num_pages }}{% endblocktranslate %}</span>
+    {% if page_obj.has_next %}<a href="?{% if parametros %}{{ parametros }}&{% endif %}page={{ page_obj.next_page_number }}">{% translate "Próxima" %}</a>{% endif %}
+  </nav>
+{% endif %}

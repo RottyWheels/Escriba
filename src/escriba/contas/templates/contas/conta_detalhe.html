@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{{ conta.nome }}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{{ conta.nome }}</h1>
+  {% if excluida %}<p class="introducao">{% translate "Esta conta foi excluída e os dados pessoais foram apagados." %}</p>{% endif %}
+
+  <section class="mt-6" aria-labelledby="titulo-cadastro">
+    <h2 id="titulo-cadastro" class="titulo-2">{% translate "Cadastro" %}</h2>
+    <dl class="ficha mt-3">
+      <dt>{% translate "Perfil" %}</dt><dd>{{ conta.get_perfil_display }}</dd>
+      {% if not excluida %}
+        <dt>{% translate "Email" %}</dt><dd>{{ conta.email }}</dd>
+        <dt>{% translate "Matrícula ou SIAPE" %}</dt><dd>{{ conta.matricula|default:"—" }}</dd>
+      {% endif %}
+      <dt>{% translate "Conta ativa" %}</dt><dd>{{ conta.is_active|yesno:_("Sim,Não") }}</dd>
+      <dt>{% translate "Verificação em duas etapas (MFA)" %}</dt><dd>{{ mfa_ativo|yesno:_("Ativa,Não ativada") }}</dd>
+      <dt>{% translate "Cadastro feito em" %}</dt><dd>{{ conta.criado_em|date:"d/m/Y H:i" }}</dd>
+      <dt>{% translate "Último acesso" %}</dt><dd>{{ conta.last_login|date:"d/m/Y H:i"|default:"—" }}</dd>
+      <dt>{% translate "Termos aceitos" %}</dt><dd>{% if conta.aceitou_termos_em %}{% blocktranslate with versao=conta.versao_termos data=conta.aceitou_termos_em|date:"d/m/Y" %}Versão {{ versao }}, em {{ data }}{% endblocktranslate %}{% else %}—{% endif %}</dd>
+      {% if conta.perfil == "professor" and not excluida %}
+        <dt>{% translate "Aprovação" %}</dt><dd>{% include "contas/_situacao_professor.html" with professor=conta %}{% if conta.professor_aprovado_em %} {{ conta.professor_aprovado_em|date:"d/m/Y" }}{% endif %}</dd>
+      {% endif %}
+    </dl>
+  </section>
+
+  {% if conta.perfil == "aluno" %}
+    <section class="mt-8" aria-labelledby="titulo-turma">
+      <h2 id="titulo-turma" class="titulo-2">{% translate "Turma" %}</h2>
+      {% if conta.turma %}
+        <dl class="ficha mt-3">
+          <dt>{% translate "Turma" %}</dt><dd>{{ conta.turma.nome }}{% if conta.turma.arquivada %} {% translate "(arquivada)" %}{% endif %}</dd>
+          <dt>{% translate "Campus" %}</dt><dd>{{ conta.turma.campus.nome }}</dd>
+          <dt>{% translate "Professor" %}</dt><dd><a href="{% url 'contas:conta_detalhe' conta.turma.professor.pk %}">{{ conta.turma.professor.nome }}</a></dd>
+          <dt>{% translate "Entrada" %}</dt><dd>{% if conta.entrada_pendente %}{% translate "Aguardando o professor" %}{% else %}{% blocktranslate with data=conta.turma_aprovada_em|date:"d/m/Y" %}Aprovada em {{ data }}{% endblocktranslate %}{% endif %}</dd>
+        </dl>
+      {% else %}
+        <p>{% translate "Sem turma." %}</p>
+      {% endif %}
+    </section>
+  {% elif conta.perfil == "professor" %}
+    <section class="mt-6" aria-labelledby="titulo-turmas">
+      <h2 id="titulo-turmas" class="titulo-2">{% translate "Turmas" %}</h2>
+      <table class="tabela tabela--cartoes mt-3" role="table">
+        <caption class="sr-only">{% translate "Turmas do professor" %}</caption>
+        <thead role="rowgroup">
+          <tr role="row"><th scope="col" role="columnheader">{% translate "Turma" %}</th><th scope="col" role="columnheader">{% translate "Campus" %}</th><th scope="col" role="columnheader">{% translate "Alunos" %}</th><th scope="col" role="columnheader">{% translate "Situação" %}</th></tr>
+        </thead>
+        <tbody role="rowgroup">
+          {% for turma in turmas %}
+            <tr role="row">
+              <td role="cell" data-rotulo="{% translate "Turma" %}">{{ turma.nome }}</td>
+              <td role="cell" data-rotulo="{% translate "Campus" %}">{{ turma.campus.nome }}</td>
+              <td role="cell" data-rotulo="{% translate "Alunos" %}">{{ turma.total_alunos }}</td>
+              <td role="cell" data-rotulo="{% translate "Situação" %}">{% if turma.arquivada %}{% translate "Arquivada" %}{% else %}{% translate "Ativa" %}{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr role="row"><td role="cell" colspan="4">{% translate "Nenhuma turma." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% endif %}
+
+  {% if pode_decidir or pode_alterar_turma or pode_atender %}
+    <section class="cartao mt-6" aria-labelledby="titulo-acoes">
+      <h2 id="titulo-acoes">{% translate "Ações" %}</h2>
+      {% if pode_decidir %}
+        <p>{% translate "Confirme pelo SIAPE ou por outro canal que a pessoa é professora antes de aprovar. A recusa desativa a conta e encerra as sessões dela." %}</p>
+        <div class="lista-itens__acoes">
+          {% url 'contas:professor_aprovar' conta.pk as url_aprovar %}
+          {% url 'contas:professor_recusar' conta.pk as url_recusar %}
+          {% include "contas/_botao_post.html" with url=url_aprovar rotulo=_("Aprovar") %}
+          {% include "contas/_botao_post.html" with url=url_recusar rotulo=_("Recusar") variante="perigo" %}
+        </div>
+      {% endif %}
+      <ul class="lista-links">
+        {% if pode_alterar_turma %}<li><a href="{% url 'contas:aluno_alterar_turma' conta.pk %}">{% translate "Alterar turma" %}</a></li>{% endif %}
+        {% if pode_atender %}<li><a href="{% url 'denuncias:dados_conta' conta.pk %}">{% translate "Dados da conta (acesso e exclusão)" %}</a></li>{% endif %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

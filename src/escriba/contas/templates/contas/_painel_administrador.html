@@ -3,6 +3,8 @@
   <h2 id="titulo-administracao">{% translate "Administração" %}</h2>
   <ul class="lista-links">
     <li><a href="{% url 'contas:professores_pendentes' %}">{% blocktranslate count n=professores_pendentes %}{{ n }} professor aguardando aprovação{% plural %}{{ n }} professores aguardando aprovação{% endblocktranslate %}</a></li>
+    <li><a href="{% url 'contas:professor_lista' %}">{% translate "Professores" %}</a></li>
+    <li><a href="{% url 'contas:turmas_do_admin' %}">{% translate "Turmas" %}</a></li>
     <li><a href="{% url 'denuncias:fila' %}">{% translate "Denúncias e pedidos" %}</a></li>
     <li><a href="{% url 'denuncias:dados_busca' %}">{% translate "Dados de uma conta (acesso e exclusão)" %}</a></li>
     <li><a href="{% url 'contas:campus_lista' %}">{% translate "Campi" %}</a></li>

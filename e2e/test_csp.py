@@ -27,6 +27,8 @@ def test_admin_do_django_e_telas_de_conta_sem_violacoes(site):
     entrar(site, admin.email, SENHA, segredo)
     for caminho in (
         "/administracao/auditoria/",
+        "/administracao/professores/todos/",
+        "/administracao/turmas/",
         "/admin/",
         "/admin/nucleo/eventoauditoria/",
         "/admin/contas/campus/add/",

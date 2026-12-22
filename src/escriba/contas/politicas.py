@@ -45,6 +45,12 @@ def pode_consultar_auditoria(user) -> bool:
     return e_administrador(user)
 
 
+# ----------------------------------------------------- usuários e turmas
+def pode_consultar_usuarios(user) -> bool:
+    """Ver professores, turmas e o cadastro de uma conta: só o administrador (ADR 0048)."""
+    return e_administrador(user)
+
+
 # ----------------------------------------------------------------- turmas
 def pode_gerenciar_turmas(user) -> bool:
     """Criar e listar as próprias turmas: só professor aprovado."""

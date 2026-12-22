@@ -562,6 +562,13 @@ Registrado no ADR 0046.
   grava um evento (migração `nucleo` 0013). Os testes locais passaram, menos o que exige
   PostgreSQL 18 (o ambiente tinha o 16); o CI confere com o 18.
 
+## 22/12/2026 — Consulta de professores, turmas e contas
+
+- **14h15.** Fase 3 do ADR 0048: o administrador passa a consultar professores, turmas
+  (filtro por campus e arquivadas) e o cadastro de cada conta, com atalhos para aprovar, trocar
+  turma e atender pedidos de dados. Sem conteúdo de redações ou atividades. Os testes locais
+  passaram, menos o que exige PostgreSQL 18 (o ambiente tinha o 16); o CI confere com o 18.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

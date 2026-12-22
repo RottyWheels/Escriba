@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 14:00-0300\n"
+"POT-Creation-Date: 2026-12-22 14:08-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -374,10 +374,22 @@ msgstr ""
 msgid "Já existe um campus com este nome."
 msgstr ""
 
-msgid "Evento"
+msgid "Campus"
 msgstr ""
 
 msgid "Todos"
+msgstr ""
+
+msgid "Ativas"
+msgstr ""
+
+msgid "Arquivadas"
+msgstr ""
+
+msgid "Todas"
+msgstr ""
+
+msgid "Evento"
 msgstr ""
 
 msgid "De"
@@ -557,6 +569,19 @@ msgstr ""
 msgid "Informe o nome."
 msgstr ""
 
+msgid "Páginas"
+msgstr ""
+
+msgid "Anterior"
+msgstr ""
+
+#, python-format
+msgid "Página %(number)s de %(num_pages)s"
+msgstr ""
+
+msgid "Próxima"
+msgstr ""
+
 msgid "Administração"
 msgstr ""
 
@@ -565,6 +590,9 @@ msgid "%(n)s professor aguardando aprovação"
 msgid_plural "%(n)s professores aguardando aprovação"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Professores"
+msgstr ""
 
 msgid "Denúncias e pedidos"
 msgstr ""
@@ -666,6 +694,18 @@ msgstr ""
 msgid "Denúncia e contato"
 msgstr ""
 
+msgid "Aprovado"
+msgstr ""
+
+msgid "Desativado"
+msgstr ""
+
+msgid "Aguardando aprovação"
+msgstr ""
+
+msgid "Recusado"
+msgstr ""
+
 msgid "Alterar turma"
 msgstr ""
 
@@ -709,19 +749,6 @@ msgid "de %(nome)s"
 msgstr ""
 
 msgid "Nenhum aluno encontrado."
-msgstr ""
-
-msgid "Páginas"
-msgstr ""
-
-msgid "Anterior"
-msgstr ""
-
-#, python-format
-msgid "Página %(number)s de %(num_pages)s"
-msgstr ""
-
-msgid "Próxima"
 msgstr ""
 
 msgid "Só para leitura, do evento mais novo para o mais antigo. Abrir esta página também fica registrado."
@@ -774,13 +801,87 @@ msgstr ""
 msgid "Campi cadastrados"
 msgstr ""
 
-msgid "Campus"
-msgstr ""
-
 msgid "Renomear"
 msgstr ""
 
 msgid "Nenhum campus cadastrado. Os professores só conseguem criar turmas depois que houver um campus."
+msgstr ""
+
+msgid "Esta conta foi excluída e os dados pessoais foram apagados."
+msgstr ""
+
+msgid "Cadastro"
+msgstr ""
+
+msgid "Perfil"
+msgstr ""
+
+msgid "Matrícula ou SIAPE"
+msgstr ""
+
+msgid "Conta ativa"
+msgstr ""
+
+msgid "Sim,Não"
+msgstr ""
+
+msgid "Verificação em duas etapas (MFA)"
+msgstr ""
+
+msgid "Ativa,Não ativada"
+msgstr ""
+
+msgid "Cadastro feito em"
+msgstr ""
+
+msgid "Último acesso"
+msgstr ""
+
+msgid "Termos aceitos"
+msgstr ""
+
+#, python-format
+msgid "Versão %(versao)s, em %(data)s"
+msgstr ""
+
+msgid "Aprovação"
+msgstr ""
+
+msgid "Entrada"
+msgstr ""
+
+msgid "Aguardando o professor"
+msgstr ""
+
+#, python-format
+msgid "Aprovada em %(data)s"
+msgstr ""
+
+msgid "Sem turma."
+msgstr ""
+
+msgid "Turmas do professor"
+msgstr ""
+
+msgid "Arquivada"
+msgstr ""
+
+msgid "Ativa"
+msgstr ""
+
+msgid "Nenhuma turma."
+msgstr ""
+
+msgid "Confirme pelo SIAPE ou por outro canal que a pessoa é professora antes de aprovar. A recusa desativa a conta e encerra as sessões dela."
+msgstr ""
+
+msgid "Aprovar"
+msgstr ""
+
+msgid "Recusar"
+msgstr ""
+
+msgid "Dados da conta (acesso e exclusão)"
 msgstr ""
 
 msgid "Criar conta"
@@ -947,30 +1048,27 @@ msgstr ""
 msgid "Registros técnicos do servidor, com o endereço IP: por 6 meses."
 msgstr ""
 
+msgid "Buscar por nome, email ou SIAPE"
+msgstr ""
+
+msgid "Turmas ativas"
+msgstr ""
+
+msgid "Nenhum professor encontrado."
+msgstr ""
+
 msgid "Professores aguardando aprovação"
 msgstr ""
 
-msgid "Confirme pelo SIAPE ou por outro canal que a pessoa é professora antes de aprovar. A recusa desativa a conta e encerra as sessões dela."
-msgstr ""
-
 msgid "Professores pendentes"
-msgstr ""
-
-msgid "Cadastro"
 msgstr ""
 
 #, python-format
 msgid "Aprovar %(nome)s"
 msgstr ""
 
-msgid "Aprovar"
-msgstr ""
-
 #, python-format
 msgid "Recusar %(nome)s"
-msgstr ""
-
-msgid "Recusar"
 msgstr ""
 
 msgid "Nenhum professor aguardando aprovação."
@@ -1103,9 +1201,6 @@ msgstr ""
 msgid "Arquivada em %(arquivada_em)s"
 msgstr ""
 
-msgid "Ativa"
-msgstr ""
-
 msgid "Código de entrada"
 msgstr ""
 
@@ -1160,13 +1255,13 @@ msgstr ""
 msgid "Editar %(nome)s"
 msgstr ""
 
-msgid "Turmas do professor"
-msgstr ""
-
-msgid "Arquivada"
-msgstr ""
-
 msgid "Nenhuma turma ainda."
+msgstr ""
+
+msgid "Todas as turmas"
+msgstr ""
+
+msgid "Nenhuma turma encontrada."
 msgstr ""
 
 #, python-format
@@ -1987,13 +2082,7 @@ msgstr ""
 msgid "Vai por email para quem enviou e aparece para quem tem conta."
 msgstr ""
 
-msgid "Todas"
-msgstr ""
-
 msgid "Email, matrícula ou SIAPE da conta"
-msgstr ""
-
-msgid "Matrícula ou SIAPE"
 msgstr ""
 
 msgid "Digite o email da conta para confirmar"
@@ -2120,9 +2209,6 @@ msgid "Para atender um pedido de acesso aos dados ou de exclusão. Antes, confir
 msgstr ""
 
 msgid "Procurar"
-msgstr ""
-
-msgid "Perfil"
 msgstr ""
 
 msgid "Criada em"
