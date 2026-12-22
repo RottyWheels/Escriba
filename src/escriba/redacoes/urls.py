@@ -29,6 +29,13 @@ urlpatterns = [
     path("minhas-redacoes/", views.MinhasRedacoesView.as_view(), name="minhas_redacoes"),
     # professor (RF19)
     path("redacoes/", views.RedacaoListaView.as_view(), name="lista"),
+    # professor: prazo por aluno (ADR 0058)
+    path("atividades/<int:pk>/prazos/", views.PrazosView.as_view(), name="prazos"),
+    path(
+        "atividades/<int:pk>/prazos/<int:aluno_id>/remover/",
+        views.RemoverPrazoView.as_view(),
+        name="remover_prazo",
+    ),
     # aluno autor e professor da turma, pelo escopo visiveis_para
     path("redacoes/<int:pk>/", views.RedacaoDetalheView.as_view(), name="detalhe"),
     path("redacoes/<int:pk>/pdf/", views.RedacaoPdfView.as_view(), name="pdf"),

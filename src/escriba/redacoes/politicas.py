@@ -15,17 +15,18 @@ def pode_enviar_redacoes(user) -> bool:
     return contas.turmas_aprovadas_ids(user).exists()
 
 
-def atividade_aberta(atividade, agora) -> bool:
-    """RN05 e RS01: o envio vale só entre o início e o prazo."""
-    return atividade.inicio_em <= agora < atividade.prazo_em
+def atividade_aberta(atividade, agora, *, prazo=None) -> bool:
+    """RN05 e RS01: o envio vale só entre o início e o prazo. `prazo` é o do aluno,
+    quando o professor o estendeu (ADR 0058)."""
+    return atividade.inicio_em <= agora < (prazo or atividade.prazo_em)
 
 
-def pode_enviar(user, atividade, redacao, agora) -> bool:
+def pode_enviar(user, atividade, redacao, agora, *, prazo=None) -> bool:
     """Primeiro envio ou edição (RF15, RF16 e RF31): aluno aprovado, atividade aberta e,
     se já houver redação, correção ainda não começada (RS02)."""
     return (
         pode_enviar_redacoes(user)
-        and atividade_aberta(atividade, agora)
+        and atividade_aberta(atividade, agora, prazo=prazo)
         and (redacao is None or redacao.aguardando)
     )
 
@@ -51,12 +52,13 @@ def e_professor_da_redacao(user, redacao) -> bool:
     return contas.e_professor_aprovado(user) and redacao.turma.professor_id == user.pk
 
 
-def prazo_encerrado(redacao, agora) -> bool:
-    """O prazo da atividade da redação já passou (o limite exato já conta como encerrado)."""
-    return agora >= redacao.atividade.prazo_em
+def prazo_encerrado(redacao, agora, *, prazo=None) -> bool:
+    """O prazo da redação já passou (o limite exato já conta como encerrado): o da
+    atividade ou o estendido para o aluno (ADR 0058)."""
+    return agora >= (prazo or redacao.atividade.prazo_em)
 
 
-def pode_corrigir(user, redacao, agora=None) -> bool:
+def pode_corrigir(user, redacao, agora=None, *, prazo=None) -> bool:
     """Exposta ao módulo correcao pelos serviços, para que ele não importe atividades.
 
     RN10: a correção só começa depois do prazo, para o aluno poder editar até o fim.
@@ -64,4 +66,4 @@ def pode_corrigir(user, redacao, agora=None) -> bool:
     """
     if not e_professor_da_redacao(user, redacao):
         return False
-    return not redacao.aguardando or prazo_encerrado(redacao, agora or timezone.now())
+    return not redacao.aguardando or prazo_encerrado(redacao, agora or timezone.now(), prazo=prazo)

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:49-0300\n"
+"POT-Creation-Date: 2026-12-22 17:53-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -120,6 +120,15 @@ msgstr ""
 msgid "ordem"
 msgstr ""
 
+msgid "aluno"
+msgstr ""
+
+msgid "prazo individual"
+msgstr ""
+
+msgid "prazos individuais"
+msgstr ""
+
 msgid "A imagem passa de 5 MB. Envie um arquivo menor."
 msgstr ""
 
@@ -184,8 +193,29 @@ msgstr ""
 msgid "A atividade já começou: só o prazo e os textos motivadores podem mudar."
 msgstr ""
 
+msgid "Só o professor da turma do aluno muda o prazo dele."
+msgstr ""
+
+msgid "O novo prazo precisa ser depois do prazo da atividade."
+msgstr ""
+
+#, python-format
+msgid "Seu prazo na atividade “%(tema)s” foi estendido até %(prazo)s."
+msgstr ""
+
+msgid "Este aluno não tem prazo estendido."
+msgstr ""
+
+#, python-format
+msgid "Seu prazo estendido na atividade “%(tema)s” foi cancelado."
+msgstr ""
+
 #, python-format
 msgid "O prazo da atividade “%(tema)s” terminou. Já dá para corrigir as redações."
+msgstr ""
+
+#, python-format
+msgid "Terminou o prazo estendido de um aluno na atividade “%(tema)s”."
 msgstr ""
 
 msgid "Agendada"
@@ -200,7 +230,13 @@ msgstr ""
 msgid "Situação"
 msgstr ""
 
+msgid "(estendido para você)"
+msgstr ""
+
 msgid "Editar"
+msgstr ""
+
+msgid "Prazo por aluno"
 msgstr ""
 
 msgid "Textos motivadores"
@@ -480,9 +516,6 @@ msgid "usuário"
 msgstr ""
 
 msgid "usuários"
-msgstr ""
-
-msgid "aluno"
 msgstr ""
 
 msgid "entrada na turma aprovada em"
@@ -2846,6 +2879,12 @@ msgstr ""
 msgid "Notas exportadas em planilha"
 msgstr ""
 
+msgid "Prazo de um aluno estendido"
+msgstr ""
+
+msgid "Prazo de um aluno restaurado"
+msgstr ""
+
 msgid "id do ator"
 msgstr ""
 
@@ -2874,6 +2913,9 @@ msgid "Redação nova"
 msgstr ""
 
 msgid "Prazo da atividade encerrado"
+msgstr ""
+
+msgid "Prazo individual"
 msgstr ""
 
 msgid "Professor aguardando aprovação"
@@ -2968,6 +3010,12 @@ msgid "Escolha o arquivo PDF."
 msgstr ""
 
 msgid "Escreva a redação antes de enviar."
+msgstr ""
+
+msgid "Novo prazo"
+msgstr ""
+
+msgid "Escolha o aluno"
 msgstr ""
 
 msgid "PDF"
@@ -3086,6 +3134,9 @@ msgid "A reescrita está igual à versão anterior."
 msgstr ""
 
 msgid "O prazo desta atividade terminou. O rascunho não foi salvo."
+msgstr ""
+
+msgid "A correção da redação deste aluno já começou. O prazo não pode mais mudar."
 msgstr ""
 
 msgid "A redação não está no estado esperado para esta ação."
@@ -3242,10 +3293,41 @@ msgid "Você ainda não enviou nenhuma redação."
 msgstr ""
 
 #, python-format
+msgid "Prazo por aluno: %(tema)s"
+msgstr ""
+
+#, python-format
+msgid "O prazo da atividade é %(prazo_em)s. Aqui você dá mais tempo a um aluno; os outros não mudam."
+msgstr ""
+
+msgid "Estender prazo"
+msgstr ""
+
+msgid "Não há alunos das suas turmas ativas nesta atividade."
+msgstr ""
+
+msgid "Prazos estendidos"
+msgstr ""
+
+#, python-format
+msgid "Até %(prazo_em)s"
+msgstr ""
+
+msgid "Cancelar extensão"
+msgstr ""
+
+#, python-format
+msgid " de %(nome)s"
+msgstr ""
+
+#, python-format
 msgid "Redação: %(tema)s"
 msgstr ""
 
 msgid "Versão"
+msgstr ""
+
+msgid "(estendido)"
 msgstr ""
 
 #, python-format
@@ -3294,6 +3376,12 @@ msgid "Rascunho salvo. A redação ainda não foi enviada."
 msgstr ""
 
 msgid "Rascunho descartado."
+msgstr ""
+
+msgid "Prazo estendido."
+msgstr ""
+
+msgid "Extensão cancelada."
 msgstr ""
 
 msgid "Acesso negado"

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% blocktranslate with tema=atividade.tema %}Prazo por aluno: {{ tema }}{% endblocktranslate %}{% endblock %}
+
+{% block conteudo %}
+  <p class="pequeno"><a href="{% url 'atividades:atividade_detalhe' atividade.pk %}">{{ atividade.tema }}</a></p>
+  <h1 class="titulo-1">{% translate "Prazo por aluno" %}</h1>
+  <p class="mt-3 max-w-prose">{% blocktranslate with prazo_em=atividade.prazo_em|date:"d/m/Y H:i" %}O prazo da atividade é {{ prazo_em }}. Aqui você dá mais tempo a um aluno; os outros não mudam.{% endblocktranslate %}</p>
+
+  {% if tem_alunos %}
+    <form method="post" novalidate class="mt-6 max-w-prose space-y-6">
+      {% csrf_token %}
+      {% for erro in form.non_field_errors %}
+        {% include "componentes/aviso.html" with tipo="erro" texto=erro %}
+      {% endfor %}
+      {% include "componentes/campo.html" with campo=form.aluno %}
+      {% include "componentes/campo.html" with campo=form.prazo_em %}
+      {% include "componentes/botao.html" with variante="principal" texto=_("Estender prazo") %}
+    </form>
+  {% else %}
+    <p class="mt-6">{% translate "Não há alunos das suas turmas ativas nesta atividade." %}</p>
+  {% endif %}
+
+  {% if estendidos %}
+    <section class="mt-8" aria-labelledby="titulo-estendidos">
+      <h2 id="titulo-estendidos" class="titulo-2">{% translate "Prazos estendidos" %}</h2>
+      <ul class="mt-4 grid gap-3">
+        {% for aluno, prazo in estendidos %}
+          <li class="cartao cartao--compacto flex flex-wrap items-center justify-between gap-2">
+            <p><span class="font-semibold">{{ aluno.nome }}</span><br><span class="pequeno text-tinta-suave">{% blocktranslate with prazo_em=prazo|date:"d/m/Y H:i" %}Até {{ prazo_em }}{% endblocktranslate %}</span></p>
+            <form method="post" action="{% url 'redacoes:remover_prazo' atividade.pk aluno.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="botao botao--secundario">{% translate "Cancelar extensão" %}<span class="sr-only">{% blocktranslate with nome=aluno.nome %} de {{ nome }}{% endblocktranslate %}</span></button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}
