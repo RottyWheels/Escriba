@@ -57,3 +57,11 @@ O pedido foi poder fazer isso no próprio Escriba. "Criação de campos" foi ent
   aprovadas pelo Edwu: o filtro por campus e arquivadas vale só para turmas (professores têm
   busca); o código de entrada da turma não aparece para o administrador; contas excluídas saem
   da lista de professores.
+- 2026-12-22: antes de desligar o `/admin/` (fase 6), o Edwu aprovou duas peças que não estavam
+  na decisão. O comando `recuperar_administrador` apaga, pelo servidor, o MFA de um
+  administrador que perdeu o autenticador e os códigos (na tela ninguém redefine o próprio
+  MFA); ele encerra as sessões, avisa por email e grava `mfa_desativado` sem ator. A ação
+  "marcar email como verificado", no cadastro da conta, cobre o que só o `/admin/` fazia com
+  emails quando a confirmação não chega; pede reautenticação, vale só para o email do cadastro
+  e grava `email_verificado`. Trocar ou apagar endereço pelo administrador deixa de existir.
+  A coluna `is_staff` e o CHECK dela ficam no banco, sem uso.

@@ -422,13 +422,33 @@ def redefinir_mfa(admin, conta) -> None:
         raise ErroDeRegra(
             _("Só outro administrador redefine o MFA desta conta."), codigo="sem_permissao"
         )
+    _apagar_mfa(conta, ator=admin)
+
+
+@transaction.atomic
+def recuperar_mfa_de_administrador(conta) -> None:
+    """Redefinição do MFA pelo servidor (ADR 0048), para o único administrador que
+    perdeu o autenticador e os códigos: na tela, ninguém redefine o próprio MFA.
+
+    Não há ator na auditoria, porque quem roda o comando não está logado no Escriba.
+    """
+    conta = _travar(conta)
+    if conta.perfil != Perfil.ADMINISTRADOR or not conta.is_active:
+        raise ErroDeRegra(
+            _("A recuperação pelo servidor vale só para um administrador ativo."),
+            codigo="sem_permissao",
+        )
+    _apagar_mfa(conta, ator=None)
+
+
+def _apagar_mfa(conta, *, ator) -> None:
     autenticadores = Authenticator.objects.filter(user=conta)
     ids_por_tipo = dict(autenticadores.values_list("type", "pk"))
     if not ids_por_tipo:
         raise ErroDeRegra(_("Esta conta não tem MFA para redefinir."), codigo="sem_mfa")
     registrar_evento(
         TipoEvento.MFA_DESATIVADO,
-        ator=admin,
+        ator=ator,
         alvo=conta,
         dados={"autenticador_id": ids_por_tipo.get(Authenticator.Type.TOTP)},
     )
@@ -453,6 +473,40 @@ def _avisar_mfa_redefinido(conta) -> None:
         )
     except Exception:
         logger.exception("Falha no email da redefinição de MFA da conta %s", conta.pk)
+
+
+# ------------------------------------------------------------------ email
+def email_verificado(conta) -> bool:
+    return EmailAddress.objects.filter(
+        user=conta, email__iexact=conta.email, verified=True
+    ).exists()
+
+
+@transaction.atomic
+def verificar_email(admin, conta) -> None:
+    """O administrador marca o email da conta como verificado, quando a confirmação
+    não chega à pessoa (ADR 0048). Vale só para o email do cadastro: não troca nem
+    apaga endereço."""
+    conta = _travar(conta)
+    if not politicas.pode_verificar_email(admin, conta):
+        raise ErroDeRegra(
+            _("Só o administrador verifica o email de outra conta."), codigo="sem_permissao"
+        )
+    if email_verificado(conta):
+        raise ErroDeRegra(_("Este email já está verificado."), codigo="email_ja_verificado")
+    de_outra_conta = EmailAddress.objects.filter(email__iexact=conta.email, verified=True)
+    if de_outra_conta.exclude(user=conta).exists():
+        raise ErroDeRegra(
+            _("Este email já está verificado em outra conta."), codigo="email_em_outra_conta"
+        )
+    endereco = EmailAddress.objects.filter(user=conta, email__iexact=conta.email).first()
+    if endereco is None:
+        endereco = EmailAddress(user=conta, email=conta.email)
+    endereco.verified = True
+    if not EmailAddress.objects.filter(user=conta, primary=True).exists():
+        endereco.primary = True
+    endereco.save()
+    registrar_evento(TipoEvento.EMAIL_VERIFICADO, ator=admin, alvo=conta)
 
 
 # --------------------------------------------------- exclusão de conta (LGPD)

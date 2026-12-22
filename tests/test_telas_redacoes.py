@@ -3,7 +3,6 @@
 from datetime import timedelta
 
 import pytest
-from django.contrib import admin
 from django.urls import reverse
 from django.utils import timezone
 
@@ -265,15 +264,10 @@ def test_redacao_em_texto_nao_tem_pdf(entrar, cenario):
     assert resposta.status_code == 404
 
 
-# ------------------------------------------------------------- menu e admin
+# ------------------------------------------------------------------- menus
 def test_menus_levam_as_redacoes(entrar):
     pagina_aluno = entrar(criar_aluno()).get(reverse("contas:painel")).content.decode()
     assert f'href="{reverse("redacoes:minhas_redacoes")}"' in pagina_aluno
     assert f'href="{reverse("redacoes:minhas_atividades")}"' in pagina_aluno
     pagina_professor = entrar(criar_professor()).get(reverse("contas:painel")).content.decode()
     assert f'href="{reverse("redacoes:lista")}"' in pagina_professor
-
-
-def test_redacoes_nao_estao_no_admin():
-    """ADR 0017 e RNF14: o administrador não vê redações, nem pelo /admin/."""
-    assert Redacao not in admin.site._registry

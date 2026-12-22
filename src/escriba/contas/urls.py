@@ -70,6 +70,11 @@ urlpatterns = [
         views.RedefinirMFAView.as_view(),
         name="conta_redefinir_mfa",
     ),
+    path(
+        "administracao/contas/<int:pk>/verificar-email/",
+        views.VerificarEmailView.as_view(),
+        name="conta_verificar_email",
+    ),
     path("administracao/situacao/", views.SituacaoView.as_view(), name="situacao"),
     path("administracao/auditoria/", views.AuditoriaView.as_view(), name="auditoria"),
     path("administracao/campus/", views.CampusListaView.as_view(), name="campus_lista"),

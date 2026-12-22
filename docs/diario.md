@@ -587,6 +587,14 @@ Registrado no ADR 0046.
   e não cada filtro ou página, e abrir o cadastro de uma conta passou a ficar registrado. O Edwu
   também manteve as demais escolhas da consulta de usuários e turmas; tudo está no ADR 0048.
 
+## 22/12/2026 — Fim do /admin/ do Django
+
+- **15h10.** Fase 6 do ADR 0048, a última: o `/admin/` sai do sistema. Antes, duas coisas que só
+  existiam por lá ou que faltavam para não ficar trancado do lado de fora: o administrador marca
+  um email como verificado pelo próprio Escriba, e o comando `recuperar_administrador` devolve o
+  acesso ao único administrador que perder o autenticador e os códigos. Os testes passaram com o
+  PostgreSQL 18.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

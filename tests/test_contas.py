@@ -27,15 +27,12 @@ def test_aluno_e_o_perfil_padrao():
     usuario = Usuario.objects.create_user("a@x.com", SENHA, nome="A")
     assert usuario.perfil == Perfil.ALUNO
     assert not usuario.is_staff
-    assert not usuario.has_perm("qualquer")
 
 
 def test_superusuario_e_administrador():
     admin = Usuario.objects.create_superuser("adm@x.com", SENHA, nome="Adm")
     assert admin.perfil == Perfil.ADMINISTRADOR
     assert admin.is_staff
-    assert admin.has_perm("qualquer")
-    assert admin.has_module_perms("contas")
 
 
 def test_email_e_obrigatorio():

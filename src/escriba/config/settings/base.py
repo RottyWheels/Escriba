@@ -25,8 +25,6 @@ SITE_URL = env("SITE_URL", default="http://localhost:8000").rstrip("/")
 
 # ------------------------------------------------------------------ apps
 INSTALLED_APPS = [
-    # O /admin/ usa o mesmo login do site, com MFA (ADR 0017).
-    "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
