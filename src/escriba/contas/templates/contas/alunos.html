@@ -20,7 +20,7 @@
     <tbody role="rowgroup">
       {% for aluno in alunos %}
         <tr role="row">
-          <td role="cell" data-rotulo="{% translate "Nome" %}">{{ aluno.nome }}</td>
+          <td role="cell" data-rotulo="{% translate "Nome" %}"><a href="{% url 'contas:conta_detalhe' aluno.pk %}">{{ aluno.nome }}</a></td>
           <td role="cell" data-rotulo="{% translate "Email" %}">{{ aluno.email }}</td>
           <td role="cell" data-rotulo="{% translate "Turma" %}">
             {% if aluno.turma %}{{ aluno.turma.nome }}{% if aluno.entrada_pendente %} {% translate "(pendente)" %}{% endif %}{% if aluno.turma.arquivada %} {% translate "(arquivada)" %}{% endif %}{% else %}—{% endif %}

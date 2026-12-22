@@ -9,6 +9,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — consulta de professores, turmas e contas
+
+#### Adicionado
+- Telas do administrador para consultar professores (`/administracao/professores/todos/`), turmas
+  com filtro por campus e arquivadas (`/administracao/turmas/`) e o cadastro de cada conta, com
+  perfil, aprovação, turma, situação do MFA e atalhos para as ações que já existem (ADR 0048,
+  fase 3). Nenhuma delas mostra redações, atividades ou textos motivadores.
+
 ### 22/12/2026 — tela da trilha de auditoria
 
 #### Adicionado

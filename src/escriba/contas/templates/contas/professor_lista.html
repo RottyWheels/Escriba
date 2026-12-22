@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Professores" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Professores" %}</h1>
+  <form method="get" role="search" class="filtros mt-6">
+    <div class="campo">
+      <label class="campo__rotulo" for="busca">{% translate "Buscar por nome, email ou SIAPE" %}</label>
+      <input id="busca" type="search" name="q" value="{{ busca }}">
+    </div>
+    {% include "componentes/botao.html" with variante="secundario" texto=_("Buscar") %}
+  </form>
+  <table class="tabela tabela--cartoes mt-6" role="table">
+    <caption class="sr-only">{% translate "Professores" %}</caption>
+    <thead role="rowgroup">
+      <tr role="row"><th scope="col" role="columnheader">{% translate "Nome" %}</th><th scope="col" role="columnheader">{% translate "Email" %}</th><th scope="col" role="columnheader">{% translate "SIAPE" %}</th><th scope="col" role="columnheader">{% translate "Situação" %}</th><th scope="col" role="columnheader">{% translate "Turmas ativas" %}</th></tr>
+    </thead>
+    <tbody role="rowgroup">
+      {% for professor in professores %}
+        <tr role="row">
+          <td role="cell" data-rotulo="{% translate "Nome" %}"><a href="{% url 'contas:conta_detalhe' professor.pk %}">{{ professor.nome }}</a></td>
+          <td role="cell" data-rotulo="{% translate "Email" %}">{{ professor.email }}</td>
+          <td role="cell" data-rotulo="{% translate "SIAPE" %}">{{ professor.matricula|default:"—" }}</td>
+          <td role="cell" data-rotulo="{% translate "Situação" %}">{% include "contas/_situacao_professor.html" %}</td>
+          <td role="cell" data-rotulo="{% translate "Turmas ativas" %}">{{ professor.turmas_ativas }}</td>
+        </tr>
+      {% empty %}
+        <tr role="row"><td role="cell" colspan="5">{% translate "Nenhum professor encontrado." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "contas/_paginacao.html" %}
+{% endblock %}

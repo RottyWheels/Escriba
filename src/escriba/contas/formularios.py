@@ -124,6 +124,26 @@ class FormularioDeCampus(forms.ModelForm):
         return nome
 
 
+class FormularioDeFiltroDeTurmas(forms.Form):
+    """Filtros da lista de turmas do administrador (ADR 0048)."""
+
+    ATIVAS, ARQUIVADAS, TODAS = "ativas", "arquivadas", "todas"
+
+    campus = forms.ModelChoiceField(
+        label=_("Campus"), required=False, empty_label=_("Todos"), queryset=Campus.objects.none()
+    )
+    situacao = forms.ChoiceField(
+        label=_("Situação"),
+        required=False,
+        choices=[(ATIVAS, _("Ativas")), (ARQUIVADAS, _("Arquivadas")), (TODAS, _("Todas"))],
+    )
+
+    def __init__(self, *args, campi=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if campi is not None:
+            self.fields["campus"].queryset = campi
+
+
 class FormularioDeAuditoria(forms.Form):
     """Filtros da trilha de auditoria; todos opcionais (ADR 0048)."""
 

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Todas as turmas" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Todas as turmas" %}</h1>
+  <form method="get" role="search" class="filtros mt-6 items-start">
+    {% include "componentes/campo.html" with campo=filtro.campus %}
+    {% include "componentes/campo.html" with campo=filtro.situacao %}
+    <div class="flex basis-full flex-wrap items-center gap-4">
+      {% include "componentes/botao.html" with variante="secundario" texto=_("Filtrar") %}
+      <a href="{% url 'contas:turmas_do_admin' %}">{% translate "Limpar filtros" %}</a>
+    </div>
+  </form>
+  <table class="tabela tabela--cartoes mt-6" role="table">
+    <caption class="sr-only">{% translate "Turmas" %}</caption>
+    <thead role="rowgroup">
+      <tr role="row"><th scope="col" role="columnheader">{% translate "Turma" %}</th><th scope="col" role="columnheader">{% translate "Campus" %}</th><th scope="col" role="columnheader">{% translate "Professor" %}</th><th scope="col" role="columnheader">{% translate "Alunos" %}</th><th scope="col" role="columnheader">{% translate "Situação" %}</th></tr>
+    </thead>
+    <tbody role="rowgroup">
+      {% for turma in turmas %}
+        <tr role="row">
+          <td role="cell" data-rotulo="{% translate "Turma" %}">{{ turma.nome }}</td>
+          <td role="cell" data-rotulo="{% translate "Campus" %}">{{ turma.campus.nome }}</td>
+          <td role="cell" data-rotulo="{% translate "Professor" %}"><a href="{% url 'contas:conta_detalhe' turma.professor.pk %}">{{ turma.professor.nome }}</a></td>
+          <td role="cell" data-rotulo="{% translate "Alunos" %}">{{ turma.total_alunos }}</td>
+          <td role="cell" data-rotulo="{% translate "Situação" %}">{% if turma.arquivada %}{% include "componentes/etiqueta.html" with status="pendente" texto=_("Arquivada") %}{% else %}{% include "componentes/etiqueta.html" with status="corrigida" texto=_("Ativa") %}{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr role="row"><td role="cell" colspan="5">{% translate "Nenhuma turma encontrada." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "contas/_paginacao.html" %}
+{% endblock %}
