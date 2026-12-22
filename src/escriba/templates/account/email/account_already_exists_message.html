@@ -1,0 +1,10 @@
+{% extends "email/base.html" %}
+{% load i18n %}
+{% block titulo_pagina %}{% translate "Conta já existente" %}{% endblock %}
+{% block preheader %}{% translate "Já existe uma conta com este endereço de email." %}{% endblock %}
+{% block titulo %}{% translate "Conta já existente" %}{% endblock %}
+{% block conteudo %}
+<p style="margin:0 0 16px 0;">{% blocktranslate %}Você, ou outra pessoa, tentou criar uma conta no Escriba com o endereço {{ email }}.{% endblocktranslate %}</p>
+<p style="margin:0;">{% translate "Esse endereço já tem uma conta. Se você esqueceu a senha, use o botão abaixo para escolher uma nova. Se não foi você, pode ignorar este email." %}</p>
+{% include "email/_botao.html" with url=password_reset_url texto=_("Redefinir senha") %}
+{% endblock %}

@@ -9,6 +9,11 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — template nos emails restantes
+
+#### Adicionado
+- Template HTML nos emails "Conta já existente" e "Não encontramos sua conta" do allauth.
+
 ### 22/12/2026 — template de email
 
 #### Adicionado

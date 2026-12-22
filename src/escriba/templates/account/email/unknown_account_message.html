@@ -1,0 +1,10 @@
+{% extends "email/base.html" %}
+{% load i18n %}
+{% block titulo_pagina %}{% translate "Não encontramos sua conta" %}{% endblock %}
+{% block preheader %}{% translate "Não existe conta com este endereço de email." %}{% endblock %}
+{% block titulo %}{% translate "Não encontramos sua conta" %}{% endblock %}
+{% block conteudo %}
+<p style="margin:0 0 16px 0;">{% blocktranslate %}Você, ou outra pessoa, tentou acessar uma conta do Escriba com o endereço {{ email }}, mas não há nenhuma conta com ele.{% endblocktranslate %}</p>
+<p style="margin:0;">{% translate "Se foi você, crie sua conta pelo botão abaixo. Se não foi, pode ignorar este email." %}</p>
+{% include "email/_botao.html" with url=signup_url texto=_("Criar conta") %}
+{% endblock %}

@@ -359,3 +359,23 @@ def test_email_de_confirmacao_tem_versao_html_com_o_template(client):
     assert "Confirme seu email" in html
     assert "Confirmar email" in html
     assert "/static/img/email-simbolo.png" in html
+
+
+def test_email_de_conta_ja_existente_tem_versao_html_com_o_template(client):
+    aluno = criar_aluno()
+    client.post(reverse("account_signup"), _cadastro(email=aluno.email))
+    (email,) = mail.outbox
+    (html, tipo) = email.alternatives[0]
+    assert tipo == "text/html"
+    assert "Conta já existente" in html
+    assert "/static/img/email-simbolo.png" in html
+    assert "/contas/password/reset/" in html
+
+
+def test_email_de_conta_desconhecida_tem_versao_html_com_o_template(client):
+    client.post(reverse("account_reset_password"), {"email": "ninguem@escola.edu.br"})
+    (email,) = mail.outbox
+    (html, tipo) = email.alternatives[0]
+    assert tipo == "text/html"
+    assert "Não encontramos sua conta" in html
+    assert "/contas/signup/" in html
