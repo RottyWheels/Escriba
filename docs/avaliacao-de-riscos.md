@@ -28,12 +28,12 @@ O Escriba serve para treinar a redação do ENEM. O professor cria atividades pa
 |---|---|---|---|
 | Nome, email, matrícula ou SIAPE, perfil | Todos | Conta e aprovação | A própria pessoa, o administrador e o professor da turma (nome do aluno) |
 | Endereço IP e página pedida (log do servidor; IP no limite de envios) | Todos | Segurança e falhas | Quem opera o servidor |
-| Aceite dos termos (data e versão) | Todos | Prova do aceite | Administrador (`/admin/`) |
+| Aceite dos termos (data e versão) | Todos | Prova do aceite | Administrador (cadastro da conta) |
 | Turma e aprovação da entrada | Aluno | Ligar o aluno à turma | Aluno e professor da turma |
 | Redação (texto ou PDF) | Aluno | Correção | Aluno e professor atual da turma; o administrador, só na cópia de um pedido de acesso |
 | Correção (notas, marcadores e comentários) | Professor, sobre o aluno | Devolutiva | Professor da turma; o aluno, depois de concluída |
 | Denúncia (relato, cópia do conteúdo denunciado; nome e email de quem não tem conta) | Qualquer pessoa | Canal de denúncia e contato | Quem enviou e o administrador |
-| Trilha de auditoria (só ids) | Todos | Comprovar ações sensíveis | Administrador (`/admin/`) |
+| Trilha de auditoria (só ids) | Todos | Comprovar ações sensíveis | Administrador (tela de auditoria) |
 
 O sistema não coleta data de nascimento, e a auditoria não guarda endereço IP. Os logs do servidor ficam por 6 meses, e as cópias de segurança por até 30 dias (ADR 0037). Os cookies são só os de sessão e de proteção contra CSRF.
 

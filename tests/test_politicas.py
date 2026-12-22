@@ -15,10 +15,6 @@ EXCECOES: dict[str, str] = {
         "django-allauth: login, cadastro e recuperação são públicos (login_not_required); "
         "as demais exigem login e testam o próprio usuário"
     ),
-    "admin/": (
-        "admin do Django: só administrador ativo (is_staff com CHECK de perfil), "
-        "login pelo allauth com MFA (secure_admin_login)"
-    ),
 }
 
 

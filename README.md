@@ -127,8 +127,9 @@ numa faixa reservada pelo Hyper-V/WSL ou já em uso. Confira as faixas reservada
 O sistema começa vazio. Crie o primeiro administrador com `criar_administrador` (abaixo);
 o `createsuperuser` do Django não serve, porque não marca o email como verificado. No
 primeiro login, o administrador precisa ativar a verificação em duas etapas (TOTP) num
-aplicativo autenticador. Depois, cadastre os campi em `/admin/` e aprove os professores
-pelo painel. Em desenvolvimento, os emails (verificação, recuperação de senha) aparecem
+aplicativo autenticador. Depois, cadastre os campi e aprove os professores pelo painel.
+Se o único administrador perder o autenticador e os códigos de recuperação, rode
+`python manage.py recuperar_administrador --email ...` no servidor. Em desenvolvimento, os emails (verificação, recuperação de senha) aparecem
 no log do serviço `web`: `docker compose logs -f web`.
 
 ### Depois de um `git pull`

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 14:51-0300\n"
+"POT-Creation-Date: 2026-12-22 15:03-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -320,9 +320,6 @@ msgstr ""
 msgid "Atividade atualizada."
 msgstr ""
 
-msgid "Escriba · administração"
-msgstr ""
-
 msgid "Contas e turmas"
 msgstr ""
 
@@ -563,10 +560,22 @@ msgstr ""
 msgid "Só outro administrador redefine o MFA desta conta."
 msgstr ""
 
+msgid "A recuperação pelo servidor vale só para um administrador ativo."
+msgstr ""
+
 msgid "Esta conta não tem MFA para redefinir."
 msgstr ""
 
 msgid "[Escriba] Sua verificação em duas etapas foi redefinida"
+msgstr ""
+
+msgid "Só o administrador verifica o email de outra conta."
+msgstr ""
+
+msgid "Este email já está verificado."
+msgstr ""
+
+msgid "Este email já está verificado em outra conta."
 msgstr ""
 
 msgid "Esta conta não pode ser excluída por aqui."
@@ -619,9 +628,6 @@ msgid "Alunos e troca de turma"
 msgstr ""
 
 msgid "Trilha de auditoria"
-msgstr ""
-
-msgid "Administração do Django (MFA)"
 msgstr ""
 
 msgid "Sua turma"
@@ -828,13 +834,16 @@ msgstr ""
 msgid "Perfil"
 msgstr ""
 
+msgid "Email verificado"
+msgstr ""
+
+msgid "Sim,Não"
+msgstr ""
+
 msgid "Matrícula ou SIAPE"
 msgstr ""
 
 msgid "Conta ativa"
-msgstr ""
-
-msgid "Sim,Não"
 msgstr ""
 
 msgid "Verificação em duas etapas (MFA)"
@@ -894,6 +903,9 @@ msgid "Recusar"
 msgstr ""
 
 msgid "Redefinir MFA"
+msgstr ""
+
+msgid "Marcar email como verificado"
 msgstr ""
 
 msgid "Dados da conta (acesso e exclusão)"
@@ -1326,6 +1338,23 @@ msgstr ""
 msgid "Nenhuma turma encontrada."
 msgstr ""
 
+msgid "Verificar email"
+msgstr ""
+
+#, python-format
+msgid "Marcar o email de %(nome)s como verificado?"
+msgstr ""
+
+msgid "Antes de continuar, confirme por outro canal que o endereço é mesmo da pessoa."
+msgstr ""
+
+#, python-format
+msgid "A conta passa a entrar com %(email)s sem clicar no link de confirmação. A ação fica registrada na auditoria."
+msgstr ""
+
+msgid "Sim, marcar como verificado"
+msgstr ""
+
 #, python-format
 msgid "Already have an account? Then please %(link)ssign in%(end_link)s."
 msgstr "Já tem uma conta? Então, por favor, %(link)sentre%(end_link)s."
@@ -1406,6 +1435,9 @@ msgid "O cadastro de %(nome)s foi recusado."
 msgstr ""
 
 msgid "MFA redefinido. As sessões da conta foram encerradas."
+msgstr ""
+
+msgid "Email marcado como verificado."
 msgstr ""
 
 msgid "Campus criado."
@@ -2524,6 +2556,9 @@ msgid "Campus excluído"
 msgstr ""
 
 msgid "Trilha de auditoria consultada"
+msgstr ""
+
+msgid "Email marcado como verificado"
 msgstr ""
 
 msgid "id do ator"

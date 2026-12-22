@@ -13,6 +13,7 @@
       <dt>{% translate "Perfil" %}</dt><dd>{{ conta.get_perfil_display }}</dd>
       {% if not excluida %}
         <dt>{% translate "Email" %}</dt><dd>{{ conta.email }}</dd>
+        <dt>{% translate "Email verificado" %}</dt><dd>{{ email_verificado|yesno:_("Sim,Não") }}</dd>
         <dt>{% translate "Matrícula ou SIAPE" %}</dt><dd>{{ conta.matricula|default:"—" }}</dd>
       {% endif %}
       <dt>{% translate "Conta ativa" %}</dt><dd>{{ conta.is_active|yesno:_("Sim,Não") }}</dd>
@@ -64,7 +65,7 @@
     </section>
   {% endif %}
 
-  {% if pode_decidir or pode_alterar_turma or pode_atender or pode_redefinir_mfa %}
+  {% if pode_decidir or pode_alterar_turma or pode_atender or pode_redefinir_mfa or pode_verificar_email %}
     <section class="cartao mt-6" aria-labelledby="titulo-acoes">
       <h2 id="titulo-acoes">{% translate "Ações" %}</h2>
       {% if pode_decidir %}
@@ -79,6 +80,7 @@
       <ul class="lista-links">
         {% if pode_alterar_turma %}<li><a href="{% url 'contas:aluno_alterar_turma' conta.pk %}">{% translate "Alterar turma" %}</a></li>{% endif %}
         {% if pode_redefinir_mfa %}<li><a href="{% url 'contas:conta_redefinir_mfa' conta.pk %}">{% translate "Redefinir MFA" %}</a></li>{% endif %}
+        {% if pode_verificar_email %}<li><a href="{% url 'contas:conta_verificar_email' conta.pk %}">{% translate "Marcar email como verificado" %}</a></li>{% endif %}
         {% if pode_atender %}<li><a href="{% url 'denuncias:dados_conta' conta.pk %}">{% translate "Dados da conta (acesso e exclusão)" %}</a></li>{% endif %}
       </ul>
     </section>

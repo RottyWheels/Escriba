@@ -298,11 +298,3 @@ class Usuario(AbstractBaseUser):
         self.email = normalizar_email(self.email)
         self.matricula = normalizar_matricula(self.matricula)
         super().save(*args, **kwargs)
-
-    # O admin do Django pede estes métodos; sem PermissionsMixin, quem acessa
-    # o admin é só o administrador ativo (ADR 0018).
-    def has_perm(self, perm: str, obj: object = None) -> bool:
-        return self.is_active and self.is_staff and self.perfil == Perfil.ADMINISTRADOR
-
-    def has_module_perms(self, app_label: str) -> bool:
-        return self.has_perm(app_label)

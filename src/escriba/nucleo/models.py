@@ -40,6 +40,7 @@ class TipoEvento(models.TextChoices):
     CAMPUS_RENOMEADO = "campus_renomeado", _("Campus renomeado")
     CAMPUS_EXCLUIDO = "campus_excluido", _("Campus excluído")
     AUDITORIA_CONSULTADA = "auditoria_consultada", _("Trilha de auditoria consultada")
+    EMAIL_VERIFICADO = "email_verificado", _("Email marcado como verificado")
 
 
 class EventoAuditoria(models.Model):

@@ -445,6 +445,12 @@ class ContaView(ConsultaDeUsuariosMixin, DetailView):
         contexto["pode_atender"] = politicas.pode_atender_pedido(user, conta)
         tem_mfa = Authenticator.objects.filter(user=conta).exists()
         contexto["pode_redefinir_mfa"] = tem_mfa and politicas.pode_redefinir_mfa(user, conta)
+        contexto["email_verificado"] = servicos.email_verificado(conta)
+        contexto["pode_verificar_email"] = (
+            not contexto["email_verificado"]
+            and not contexto["excluida"]
+            and politicas.pode_verificar_email(user, conta)
+        )
         if conta.perfil == Perfil.PROFESSOR:
             contexto["turmas"] = _turmas_com_total_de_alunos(
                 Turma.objects.visiveis_para(user).filter(professor=conta)
@@ -481,6 +487,38 @@ class RedefinirMFAView(AdministradorMixin, TemplateView):
             messages.error(request, str(erro))
         else:
             messages.success(request, _("MFA redefinido. As sessões da conta foram encerradas."))
+        return redirect("contas:conta_detalhe", pk=self.conta.pk)
+
+
+@method_decorator(reauthentication_required, name="get")
+@method_decorator(reauthentication_required, name="post")
+class VerificarEmailView(AdministradorMixin, TemplateView):
+    """Confirmação (GET) e marcação (POST) do email de outra conta como verificado,
+    com reautenticação do administrador (ADR 0048)."""
+
+    politica_autorizacao = "administrador, sobre outra conta ativa, depois de reautenticar"
+    template_name = "contas/verificar_email_confirmar.html"
+
+    @cached_property
+    def conta(self) -> Usuario:
+        return get_object_or_404(
+            Usuario.objects.visiveis_para(self.request.user), pk=self.kwargs["pk"]
+        )
+
+    def checar_objeto(self) -> None:
+        if not politicas.pode_verificar_email(self.request.user, self.conta):
+            raise PermissionDenied
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), "conta": self.conta}
+
+    def post(self, request, *args, **kwargs):
+        try:
+            servicos.verificar_email(request.user, self.conta)
+        except ErroDeRegra as erro:
+            messages.error(request, str(erro))
+        else:
+            messages.success(request, _("Email marcado como verificado."))
         return redirect("contas:conta_detalhe", pk=self.conta.pk)
 
 

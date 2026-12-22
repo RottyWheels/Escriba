@@ -22,7 +22,7 @@ def test_script_inline_e_barrado_e_a_vigia_percebe(site):
     site.violacoes_de_csp.clear()
 
 
-def test_admin_do_django_e_telas_de_conta_sem_violacoes(site):
+def test_telas_do_administrador_e_de_conta_sem_violacoes(site):
     admin, segredo = criar_com_totp(criar_administrador)
     entrar(site, admin.email, SENHA, segredo)
     for caminho in (
@@ -30,10 +30,7 @@ def test_admin_do_django_e_telas_de_conta_sem_violacoes(site):
         "/administracao/auditoria/",
         "/administracao/professores/todos/",
         "/administracao/turmas/",
-        "/admin/",
-        "/admin/nucleo/eventoauditoria/",
-        "/admin/contas/campus/add/",
-        "/admin/contas/usuario/",
+        "/administracao/campus/",
         "/contas/password/change/",
         "/contas/2fa/",
         "/contas/email/",

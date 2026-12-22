@@ -583,6 +583,14 @@ Registrado no ADR 0046.
   cada execução passou a ser registrada numa tabela própria, fora da auditoria. Os testes
   locais passaram, menos o que exige PostgreSQL 18 (o ambiente tinha o 16); o CI confere com o 18.
 
+## 22/12/2026 — Fim do /admin/ do Django
+
+- **15h10.** Fase 6 do ADR 0048, a última: o `/admin/` sai do sistema. Antes, duas coisas que só
+  existiam por lá ou que faltavam para não ficar trancado do lado de fora: o administrador marca
+  um email como verificado pelo próprio Escriba, e o comando `recuperar_administrador` devolve o
+  acesso ao único administrador que perder o autenticador e os códigos. Os testes passaram com o
+  PostgreSQL 18.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

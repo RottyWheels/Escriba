@@ -63,6 +63,12 @@ def pode_redefinir_mfa(user, conta) -> bool:
     return e_administrador(user) and conta.pk != user.pk
 
 
+def pode_verificar_email(user, conta) -> bool:
+    """Marcar à mão o email de outra conta ativa como verificado, quando a confirmação
+    não chega à pessoa (ADR 0048): só o administrador."""
+    return e_administrador(user) and conta.pk != user.pk and conta.is_active
+
+
 # ----------------------------------------------------------------- turmas
 def pode_gerenciar_turmas(user) -> bool:
     """Criar e listar as próprias turmas: só professor aprovado."""
