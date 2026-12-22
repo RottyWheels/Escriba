@@ -7,6 +7,8 @@ sem permissão recebe 403 (mixin); objeto fora do escopo `visiveis_para` recebe
 
 from allauth.account.decorators import reauthentication_required
 from allauth.core import ratelimit
+from allauth.mfa.models import Authenticator
+from allauth.mfa.utils import is_mfa_enabled
 from django import forms
 from django.contrib import messages
 from django.contrib.auth import logout
@@ -36,6 +38,7 @@ from .formularios import (
     FormularioDeCampus,
     FormularioDeCodigo,
     FormularioDeExclusao,
+    FormularioDeFiltroDeTurmas,
     FormularioDeTrocaDeTurma,
     FormularioDeTurma,
 )
@@ -319,6 +322,130 @@ class AlunosView(AdministradorMixin, ListView):
 
     def get_context_data(self, **kwargs):
         return {**super().get_context_data(**kwargs), "busca": self.request.GET.get("q", "")}
+
+
+class ConsultaDeUsuariosMixin(AdministradorMixin):
+    """Telas só de consulta do administrador. Nada de redação, atividade ou texto
+    motivador: o administrador não vê esse conteúdo (ADR 0017, 0018 e 0048)."""
+
+    def tem_permissao(self) -> bool:
+        return politicas.pode_consultar_usuarios(self.request.user)
+
+
+def _parametros_sem_pagina(request) -> str:
+    """Os filtros da URL, para os links da paginação."""
+    parametros = request.GET.copy()
+    parametros.pop("page", None)
+    return parametros.urlencode()
+
+
+class ProfessoresView(ConsultaDeUsuariosMixin, ListView):
+    template_name = "contas/professor_lista.html"
+    context_object_name = "professores"
+    paginate_by = 50
+
+    def get_queryset(self):
+        # A conta anonimizada não tem mais cadastro para consultar.
+        professores = (
+            Usuario.objects.visiveis_para(self.request.user)
+            .filter(perfil=Perfil.PROFESSOR)
+            .exclude(email__endswith="@anonimo.invalid")
+            .annotate(
+                turmas_ativas=Count(
+                    "turmas_lecionadas", filter=Q(turmas_lecionadas__arquivada_em__isnull=True)
+                )
+            )
+            .order_by("nome", "id")
+        )
+        busca = self.request.GET.get("q", "").strip()
+        if busca:
+            professores = professores.filter(
+                Q(nome__icontains=busca) | Q(email__icontains=busca) | Q(matricula__iexact=busca)
+            )
+        return professores
+
+    def get_context_data(self, **kwargs):
+        return {
+            **super().get_context_data(**kwargs),
+            "busca": self.request.GET.get("q", ""),
+            "parametros": _parametros_sem_pagina(self.request),
+        }
+
+
+def _turmas_com_total_de_alunos(turmas):
+    return turmas.select_related("campus", "professor").annotate(
+        total_alunos=Count("alunos", filter=Q(alunos__turma_aprovada_em__isnull=False))
+    )
+
+
+class TurmasDoAdminView(ConsultaDeUsuariosMixin, ListView):
+    template_name = "contas/turmas_do_admin.html"
+    context_object_name = "turmas"
+    paginate_by = 50
+
+    @cached_property
+    def filtro(self) -> FormularioDeFiltroDeTurmas:
+        return FormularioDeFiltroDeTurmas(
+            self.request.GET,
+            campi=Campus.objects.visiveis_para(self.request.user),
+            label_suffix="",
+        )
+
+    def get_queryset(self):
+        turmas = _turmas_com_total_de_alunos(Turma.objects.visiveis_para(self.request.user))
+        # Filtro inválido (um campus que não existe) não mostra a lista inteira.
+        if not self.filtro.is_valid():
+            return turmas.none()
+        if campus := self.filtro.cleaned_data["campus"]:
+            turmas = turmas.filter(campus=campus)
+        situacao = self.filtro.cleaned_data["situacao"] or FormularioDeFiltroDeTurmas.ATIVAS
+        if situacao != FormularioDeFiltroDeTurmas.TODAS:
+            arquivadas = situacao == FormularioDeFiltroDeTurmas.ARQUIVADAS
+            turmas = turmas.filter(arquivada_em__isnull=not arquivadas)
+        return turmas.order_by("nome", "id")
+
+    def get_context_data(self, **kwargs):
+        return {
+            **super().get_context_data(**kwargs),
+            "filtro": self.filtro,
+            "parametros": _parametros_sem_pagina(self.request),
+        }
+
+
+class ContaView(ConsultaDeUsuariosMixin, DetailView):
+    """O cadastro de uma conta, com os atalhos para as ações que já existem."""
+
+    template_name = "contas/conta_detalhe.html"
+    context_object_name = "conta"
+
+    @cached_property
+    def conta(self) -> Usuario:
+        return get_object_or_404(
+            Usuario.objects.visiveis_para(self.request.user).select_related(
+                "turma__campus", "turma__professor"
+            ),
+            pk=self.kwargs["pk"],
+        )
+
+    def checar_objeto(self) -> None:
+        self.conta  # noqa: B018  (404 se não existir)
+
+    def get_object(self, queryset=None):
+        return self.conta
+
+    def get_context_data(self, **kwargs):
+        user, conta = self.request.user, self.conta
+        contexto = super().get_context_data(**kwargs)
+        contexto["excluida"] = conta.email.endswith("@anonimo.invalid")
+        contexto["mfa_ativo"] = is_mfa_enabled(conta, types=[Authenticator.Type.TOTP])
+        contexto["pode_decidir"] = politicas.pode_decidir_professor(user, conta)
+        contexto["pode_alterar_turma"] = politicas.pode_alterar_turma_de_aluno(user, conta)
+        contexto["pode_atender"] = politicas.pode_atender_pedido(user, conta)
+        if conta.perfil == Perfil.PROFESSOR:
+            contexto["turmas"] = _turmas_com_total_de_alunos(
+                Turma.objects.visiveis_para(user).filter(professor=conta)
+            ).order_by("nome", "id")
+        return contexto
 
 
 class AuditoriaView(AdministradorMixin, ListView):
