@@ -90,6 +90,8 @@ class Redacao(models.Model):
     )
     primeiro_envio_em = models.DateTimeField(_("primeiro envio em"))
     enviado_em = models.DateTimeField(_("enviado em"))
+    # Quando entrou no resumo diário do professor (ADR 0057); nulo se ainda não entrou.
+    resumo_em = models.DateTimeField(_("no resumo diário em"), null=True, blank=True)
 
     objects = RedacaoQuerySet.as_manager()
 

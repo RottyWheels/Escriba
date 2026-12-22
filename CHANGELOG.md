@@ -15,6 +15,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 - O professor filtra as redações recebidas também por turma e por situação, vê quantas há e
   navega em páginas de 50, que mantêm os filtros (ADR 0055).
 
+### 22/12/2026 — resumo diário ao professor
+
+#### Adicionado
+- Comando `enviar_resumo_diario`: um email por dia a cada professor que recebeu redações novas,
+  com as contagens por atividade e turma e o link para as redações, sem nome de aluno
+  (migração `redacoes` 0005; ADR 0057).
+
 ### 22/12/2026 — reescrita da redação corrigida
 
 #### Adicionado
