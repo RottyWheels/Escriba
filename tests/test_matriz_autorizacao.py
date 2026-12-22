@@ -70,6 +70,9 @@ DA_REDACAO = _matriz(
 )
 ANTES_DO_PRAZO = _matriz(403, outro_professor=404)
 
+# Sem nota no recorte, a exportação volta para a tela (302).
+EXPORTAR_TUDO = _matriz(403, professor=200, outro_professor=302)
+
 # (nome da rota, argumentos a partir do cenário, método, códigos por perfil)
 MATRIZ = [
     ("contas:termos", lambda c: [], "get", _matriz(200, anonimo=200)),
@@ -184,6 +187,14 @@ MATRIZ = [
     # painel de notas (ADR 0044): só o professor, e só das turmas dele
     ("correcao:notas_geral", lambda c: [], "get", SO_PROFESSOR),
     ("correcao:notas_turma", lambda c: [c["turma"].pk], "get", DA_TURMA),
+    # planilha das notas (ADR 0056): o POST das mesmas rotas
+    (
+        "correcao:notas_geral",
+        lambda c: [],
+        "post",
+        _matriz(403, professor=200, outro_professor=302),
+    ),
+    ("correcao:notas_turma", lambda c: [c["turma"].pk], "post", DA_TURMA),
     # evolução do aluno (ADR 0045): só aluno, com turma ou sem (as próprias correções)
     ("correcao:minha_evolucao", lambda c: [], "get", DE_ALUNO),
     # canal de denúncia (ADR 0020): formulário público; cada um vê as próprias denúncias,

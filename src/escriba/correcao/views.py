@@ -12,6 +12,8 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils import timezone
+from django.utils.cache import add_never_cache_headers
 from django.utils.functional import cached_property
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
@@ -21,7 +23,7 @@ from escriba.contas import servicos as contas
 from escriba.contas.servicos import PoliticaMixin
 from escriba.redacoes import servicos as redacoes
 
-from . import comparacao, estatisticas, marcacao, politicas, servicos
+from . import comparacao, estatisticas, marcacao, planilha, politicas, servicos
 from .formularios import (
     NOMES_DAS_COMPETENCIAS,
     FormularioDeFiltroDeNotas,
@@ -338,31 +340,55 @@ class NotasMixin(PoliticaMixin):
     def tem_permissao(self) -> bool:
         return redacoes.pode_ver_redacoes_recebidas(self.request.user)
 
-    def contexto_do_painel(self, turmas, *, escolhas=None, selecionadas=None) -> dict:
-        """Monta o formulário e as estatísticas. Filtro inválido mostra os erros e nenhum dado,
-        em vez de números de um recorte que o professor não pediu."""
-        user = self.request.user
-        form = FormularioDeFiltroDeNotas(
+    def formulario(self, *, escolhas=None, selecionadas=None):
+        return FormularioDeFiltroDeNotas(
             self.request.GET,
-            atividades=estatisticas.atividades_do_professor(user, selecionadas),
+            atividades=estatisticas.atividades_do_professor(self.request.user, selecionadas),
             turmas=escolhas,
         )
-        contexto = {"form": form, "filtrado": bool(self.request.GET), "competencias": []}
-        if not form.is_valid():
-            return {**contexto, "invalido": True}
+
+    def filtro(self, form, selecionadas) -> estatisticas.Filtro:
+        """O recorte de um formulário já validado."""
         dados = form.cleaned_data
-        filtro = estatisticas.Filtro(
+        return estatisticas.Filtro(
             turmas=selecionadas,
             atividade=int(dados["atividade"]) if dados.get("atividade") else None,
             de=dados.get("de"),
             ate=dados.get("ate"),
         )
+
+    def contexto_do_painel(self, turmas, *, escolhas=None) -> dict:
+        """Monta o formulário e as estatísticas. Filtro inválido mostra os erros e nenhum dado,
+        em vez de números de um recorte que o professor não pediu."""
+        selecionadas = [turma.pk for turma in turmas]
+        form = self.formulario(escolhas=escolhas, selecionadas=selecionadas)
+        contexto = {"form": form, "filtrado": bool(self.request.GET), "competencias": []}
+        if not form.is_valid():
+            return {**contexto, "invalido": True}
         return {
             **contexto,
             "invalido": False,
-            **estatisticas.painel(user, filtro, turmas),
+            **estatisticas.painel(self.request.user, self.filtro(form, selecionadas), turmas),
             "faixas_legenda": estatisticas.FAIXAS,
         }
+
+    def post(self, request, *args, **kwargs):
+        """Baixa a planilha do recorte que está no endereço (ADR 0056). É POST porque grava
+        na auditoria e para outro site não conseguir disparar o download."""
+        turmas, escolhas = self.turmas_do_recorte()
+        selecionadas = [turma.pk for turma in turmas]
+        form = self.formulario(escolhas=escolhas, selecionadas=selecionadas)
+        if not form.is_valid():
+            return redirect(request.get_full_path())  # a tela mostra os erros do filtro
+        arquivo = planilha.exportar(request.user, self.filtro(form, selecionadas), turmas)
+        if arquivo is None:
+            messages.info(request, _("Não há nota para exportar com estes filtros."))
+            return redirect(request.get_full_path())
+        nome = f"escriba-notas-{timezone.localdate().isoformat()}.xlsx"
+        resposta = HttpResponse(arquivo, content_type=planilha.TIPO_DE_CONTEUDO)
+        resposta["Content-Disposition"] = f'attachment; filename="{nome}"'
+        add_never_cache_headers(resposta)
+        return resposta
 
 
 class NotasGeralView(NotasMixin, TemplateView):
@@ -370,21 +396,29 @@ class NotasGeralView(NotasMixin, TemplateView):
 
     template_name = "correcao/notas_geral.html"
 
-    def get_context_data(self, **kwargs):
-        todas = list(contas.turmas_do_professor(self.request.user).order_by("nome", "pk"))
+    @cached_property
+    def todas_as_turmas(self) -> list:
+        return list(contas.turmas_do_professor(self.request.user).order_by("nome", "pk"))
+
+    def turmas_do_recorte(self) -> tuple[list, list]:
+        """As turmas que entram no recorte e as opções do filtro."""
+        todas = self.todas_as_turmas
         pedidas = self.request.GET.getlist("turmas")
         incluir_arquivadas = bool(self.request.GET.get("arquivadas"))
         visiveis = [t for t in todas if incluir_arquivadas or t.arquivada_em is None]
         # Turma escolhida à mão aparece mesmo arquivada; sem escolha, valem as visíveis.
         escolhidas = [t for t in todas if str(t.pk) in pedidas] or visiveis
-        contexto = self.contexto_do_painel(
-            escolhidas,
-            escolhas=[
-                (t.pk, t.nome + (_(" (arquivada)") if t.arquivada_em else "")) for t in todas
-            ],
-            selecionadas=[t.pk for t in escolhidas],
-        )
-        return {**super().get_context_data(**kwargs), **contexto, "total_de_turmas": len(todas)}
+        escolhas = [(t.pk, t.nome + (_(" (arquivada)") if t.arquivada_em else "")) for t in todas]
+        return escolhidas, escolhas
+
+    def get_context_data(self, **kwargs):
+        turmas, escolhas = self.turmas_do_recorte()
+        contexto = self.contexto_do_painel(turmas, escolhas=escolhas)
+        return {
+            **super().get_context_data(**kwargs),
+            **contexto,
+            "total_de_turmas": len(self.todas_as_turmas),
+        }
 
 
 class NotasDaTurmaView(NotasMixin, TemplateView):
@@ -398,8 +432,11 @@ class NotasDaTurmaView(NotasMixin, TemplateView):
             contas.turmas_do_professor(self.request.user), pk=self.kwargs["pk"]
         )
 
+    def turmas_do_recorte(self) -> tuple[list, None]:
+        return [self.turma], None
+
     def get_context_data(self, **kwargs):
-        contexto = self.contexto_do_painel([self.turma], selecionadas=[self.turma.pk])
+        contexto = self.contexto_do_painel([self.turma])
         return {**super().get_context_data(**kwargs), **contexto, "turma": self.turma}
 
 

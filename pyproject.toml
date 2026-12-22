@@ -16,6 +16,7 @@ dependencies = [
     "django-allauth[mfa]>=65.23.1",
     "pikepdf>=10.18,<10.19",
     "pillow>=13.0",
+    "openpyxl>=3.1.5",
 ]
 
 [dependency-groups]

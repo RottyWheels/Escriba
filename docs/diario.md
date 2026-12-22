@@ -630,6 +630,13 @@ Registrado no ADR 0046.
   linha com a própria correção, então nada da anterior se perde. A escolha que mais pesa: só a
   primeira versão conta nas notas dos painéis.
 
+## 22/12/2026 — Notas em planilha
+
+- **17h36.** O professor passa a baixar as notas das turmas (ADR 0056, escolhas delegadas pelo
+  Edwu). O que pesou: o arquivo leva dados de adolescentes para fora do sistema, então saem só
+  nome, matrícula e notas, cada exportação vai para a auditoria e nenhum texto digitado vira
+  fórmula na planilha.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
