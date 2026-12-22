@@ -149,6 +149,16 @@ MATRIZ = [
     ("redacoes:enviar", lambda c: [c["atividade"].pk], "get", ENVIO),
     ("redacoes:rascunho", lambda c: [c["atividade"].pk], "post", GRAVAR_RASCUNHO),
     ("redacoes:descartar_rascunho", lambda c: [c["atividade"].pk], "post", GRAVAR_RASCUNHO),
+    # reescrita (ADR 0051): só o autor de uma redação já corrigida
+    ("redacoes:reescrever", lambda c: [c["corrigida"].pk], "get", ENVIO),
+    ("redacoes:rascunho_reescrita", lambda c: [c["corrigida"].pk], "post", GRAVAR_RASCUNHO),
+    (
+        "redacoes:descartar_rascunho_reescrita",
+        lambda c: [c["corrigida"].pk],
+        "post",
+        GRAVAR_RASCUNHO,
+    ),
+    ("correcao:comparar", lambda c: [c["reescrita"].pk], "get", DA_REDACAO),
     ("redacoes:lista", lambda c: [], "get", SO_PROFESSOR),
     # A redação segue o escopo: o autor e o professor da turma; o administrador, nunca.
     ("redacoes:detalhe", lambda c: [c["redacao"].pk], "get", DA_REDACAO),
@@ -261,6 +271,7 @@ def cenario(settings, tmp_path):
     concluida = correcao.concluir(professor, corrigida)
     return {
         "corrigida": corrigida,
+        "reescrita": criar_redacao(aluno, corrigida.atividade, versao=2),
         "a_corrigir": criar_redacao_vencida(aluno),
         "marcador": concluida.marcadores.get(),
         "anonimo": None,

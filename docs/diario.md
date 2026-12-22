@@ -623,6 +623,13 @@ Registrado no ADR 0046.
   recarregar a página logo depois de digitar podia trazer o texto antigo, porque a página nova
   chegava antes do salvamento; a aba passou a guardar esse resto.
 
+## 22/12/2026 — Reescrita da redação corrigida
+
+- **17h.** Última das melhorias pedidas para o aluno: depois de corrigida, a redação pode ser
+  reescrita e as versões comparadas (ADR 0051, escolhas delegadas pelo Edwu). Cada versão é uma
+  linha com a própria correção, então nada da anterior se perde. A escolha que mais pesa: só a
+  primeira versão conta nas notas dos painéis.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

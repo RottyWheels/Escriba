@@ -3,7 +3,8 @@
 Só leitura. Tudo parte de `Correcao.objects.visiveis_para(professor)`, então o
 professor só enxerga as correções das turmas de que é o professor atual (RN12), e
 só as concluídas entram nas notas: rascunho e "em correção" aparecem apenas nas
-contagens de andamento. As contas são feitas em Python sobre as linhas já
+contagens de andamento. Só a primeira versão de cada redação conta: a reescrita
+não muda médias nem andamento (ADR 0051). As contas são feitas em Python sobre as linhas já
 filtradas, porque o volume de uma turma é pequeno e assim cada regra tem teste
 próprio, sem depender de agregações do banco.
 """
@@ -57,6 +58,7 @@ class Filtro:
         self.ate = ate
 
     def aplicar_a_redacoes(self, consulta):
+        consulta = consulta.filter(versao=1)
         if self.turmas is not None:
             consulta = consulta.filter(turma_id__in=self.turmas)
         if self.atividade is not None:
@@ -64,6 +66,7 @@ class Filtro:
         return consulta
 
     def aplicar_a_correcoes(self, consulta):
+        consulta = consulta.filter(redacao__versao=1)
         if self.turmas is not None:
             consulta = consulta.filter(redacao__turma_id__in=self.turmas)
         if self.atividade is not None:
@@ -301,7 +304,9 @@ def painel(professor, filtro: Filtro, turmas) -> dict:
 def _linhas_do_aluno(aluno) -> list[dict]:
     """Correções concluídas das redações do próprio aluno, da atividade mais antiga para a
     mais nova (pelo prazo). `visiveis_para` já limita o aluno às próprias redações."""
-    consulta = Correcao.objects.visiveis_para(aluno).filter(concluida_em__isnull=False)
+    consulta = Correcao.objects.visiveis_para(aluno).filter(
+        concluida_em__isnull=False, redacao__versao=1
+    )
     campos = [
         "redacao_id",
         "redacao__atividade__tema",

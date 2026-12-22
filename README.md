@@ -12,7 +12,8 @@ Hoje o projeto pessoal tem os módulos principais prontos:
   e pedido de entrada aprovado pelo professor, exclusão de conta (LGPD) e trilha de
   auditoria.
 - **Atividades:** prazos, turmas e textos motivadores.
-- **Redações:** envio em texto ou PDF, com o PDF limpo num processo isolado.
+- **Redações:** envio em texto ou PDF, com o PDF limpo num processo isolado, rascunho
+  automático e reescrita depois da correção, com comparação das versões.
 - **Correção:** marcadores, comentários e notas das cinco competências, sobre o texto ou
   sobre o PDF (PDF.js), só depois do prazo da atividade.
 - **Mensagens:** todos os textos passam pelo i18n do Django, com o catálogo `pt_BR`.

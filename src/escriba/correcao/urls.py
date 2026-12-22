@@ -18,6 +18,7 @@ urlpatterns = [
     path("redacoes/<int:pk>/correcao/notas/", views.NotasView.as_view(), name="notas"),
     path("redacoes/<int:pk>/correcao/reabrir/", views.ReabrirView.as_view(), name="reabrir"),
     path("redacoes/<int:pk>/resultado/", views.ResultadoView.as_view(), name="resultado"),
+    path("redacoes/<int:pk>/comparar/", views.CompararView.as_view(), name="comparar"),
     path(
         "redacoes/<int:pk>/resultado/pdf/",
         views.ResultadoPdfView.as_view(),

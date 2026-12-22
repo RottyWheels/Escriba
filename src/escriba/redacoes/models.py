@@ -41,9 +41,11 @@ class RedacaoQuerySet(models.QuerySet):
 
 
 class Redacao(models.Model):
-    """O envio atual do aluno para uma atividade: texto OU PDF (RF15, RF16 e RF31).
+    """Uma versão da redação do aluno numa atividade: texto OU PDF (RF15, RF16 e RF31).
 
-    Não há histórico: o envio novo substitui o anterior (ADR 0018). O PDF fica
+    A versão 1 é o envio dentro do prazo; as seguintes são reescritas, depois de a
+    anterior ser corrigida (ADR 0051). Dentro de uma versão não há histórico: o envio
+    novo substitui o anterior (ADR 0018). O PDF fica
     fora da pasta pública, com nome UUID, já sanitizado (ADR 0017). Depois que a
     correção começa, o gatilho da migração 0002 recusa mudar o conteúdo (RS02).
     """
@@ -70,6 +72,7 @@ class Redacao(models.Model):
         on_delete=models.PROTECT,
         related_name="redacoes",
     )
+    versao = models.PositiveSmallIntegerField(_("versão"), default=1)
     formato = models.CharField(_("formato"), max_length=10, choices=Formato.choices)
     # Nulo (e não vazio) no envio em PDF: o CHECK de exclusividade fica simples.
     texto = models.TextField(_("texto"), null=True, blank=True)  # noqa: DJ001
@@ -96,9 +99,12 @@ class Redacao(models.Model):
         verbose_name_plural = _("redações")
         ordering = ["-enviado_em", "id"]
         constraints = [
-            # RN06: uma redação por aluno por atividade.
+            # RN06: uma redação por aluno por atividade, em cada versão (ADR 0051).
             models.UniqueConstraint(
-                fields=["aluno", "atividade"], name="redacoes_redacao_aluno_atividade"
+                fields=["aluno", "atividade", "versao"], name="redacoes_redacao_aluno_atividade"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(versao__gte=1), name="redacoes_redacao_versao"
             ),
             models.CheckConstraint(
                 condition=models.Q(formato__in=Formato.values), name="redacoes_redacao_formato"
@@ -142,6 +148,10 @@ class Redacao(models.Model):
 
     def __str__(self) -> str:
         return f"redação {self.pk} (aluno {self.aluno_id}, atividade {self.atividade_id})"
+
+    @property
+    def reescrita(self) -> bool:
+        return self.versao > 1
 
     @property
     def aguardando(self) -> bool:

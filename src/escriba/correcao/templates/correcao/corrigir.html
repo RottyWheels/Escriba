@@ -12,6 +12,9 @@
     <div><dt>{% translate "Tema" %}</dt><dd>{{ redacao.atividade.tema }}</dd></div>
     <div><dt>{% translate "Status" %}</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd></div>
   </dl>
+  {% if redacao.reescrita %}
+    <p class="mt-3">{% blocktranslate with versao=redacao.versao %}Esta é a reescrita (versão {{ versao }}).{% endblocktranslate %} <a href="{% url 'correcao:comparar' redacao.pk %}">{% translate "Comparar com a versão anterior" %}</a></p>
+  {% endif %}
 
   {% if concluida %}
     <div class="mt-4">{% include "componentes/aviso.html" with tipo="sucesso" titulo=_("Correção concluída") texto=_("O aluno já vê o resultado. Para ajustar marcadores ou notas, reabra a correção.") %}</div>

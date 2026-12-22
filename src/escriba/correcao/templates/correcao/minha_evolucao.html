@@ -5,7 +5,7 @@
 
 {% block conteudo %}
   <h1 class="titulo-1">{% translate "Sua evolução" %}</h1>
-  <p class="mt-2 text-tinta-suave">{% translate "Só as redações já corrigidas entram aqui, e só as suas." %}</p>
+  <p class="mt-2 text-tinta-suave">{% translate "Só as redações já corrigidas entram aqui, e só as suas. As reescritas não contam." %}</p>
 
   {% if sem_dados %}
     <div class="mt-6">{% include "componentes/aviso.html" with tipo="info" texto=_("Você ainda não tem redação corrigida. Quando o professor concluir a primeira correção, sua evolução aparece aqui.") %}</div>

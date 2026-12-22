@@ -9,6 +9,19 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — reescrita da redação corrigida
+
+#### Adicionado
+- Depois da correção, o aluno pode reescrever a redação, quantas vezes houver correção, sem
+  prazo (migração `redacoes` 0004; ADR 0051). Cada versão tem a própria correção.
+- Tela que compara uma reescrita com a versão anterior: notas, o que mudou no texto e os
+  marcadores das duas.
+
+#### Alterado
+- Só a primeira versão entra nas médias, na evolução e nas contagens dos painéis.
+- O rascunho é apagado quando a correção começa; `expurgar_rascunhos` passa a exigir também
+  30 dias sem salvar.
+
 ### 22/12/2026 — rascunho automático e contador na redação
 
 #### Adicionado
