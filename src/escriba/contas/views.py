@@ -14,7 +14,7 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_not_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, Q
+from django.db.models import Count, Prefetch, Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -41,11 +41,11 @@ from .formularios import (
     FormularioDeCodigo,
     FormularioDeExclusao,
     FormularioDeFiltroDeTurmas,
-    FormularioDeTrocaDeTurma,
+    FormularioDeInclusaoEmTurma,
     FormularioDeTurma,
 )
 from .mixins import AdministradorMixin, AlunoMixin, PoliticaMixin, ProfessorMixin
-from .models import Campus, Perfil, Turma, Usuario
+from .models import Campus, Perfil, Turma, Usuario, VinculoTurma
 from .servicos import VERSAO_TERMOS, ErroDeRegra
 
 
@@ -81,16 +81,16 @@ class PainelView(PoliticaMixin, TemplateView):
         if politicas.e_professor_aprovado(user):
             contexto["turmas"] = Turma.objects.visiveis_para(user).ativas()
             contexto["pedidos_pendentes"] = (
-                Usuario.objects.visiveis_para(user)
-                .filter(turma__professor=user, turma_aprovada_em__isnull=True)
-                .count()
+                VinculoTurma.objects.pendentes().filter(turma__professor=user).count()
             )
         elif politicas.e_administrador(user):
             contexto["professores_pendentes"] = _professores_pendentes(user).count()
         elif politicas.e_aluno(user):
-            # A turma só aparece depois de aprovada (ADR 0020).
-            contexto["turma"] = Turma.objects.visiveis_para(user).first()
-            contexto["pode_pedir_turma"] = politicas.pode_pedir_turma(user, user.turma)
+            # A turma só aparece depois de aprovada (ADR 0020): do pedido, só a contagem.
+            contexto["turmas"] = Turma.objects.visiveis_para(user)
+            contexto["pedidos_do_aluno"] = (
+                VinculoTurma.objects.pendentes().filter(aluno=user).count()
+            )
         return contexto
 
 
@@ -153,13 +153,14 @@ class TurmaDetalheView(TurmaDoProfessorMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
-        alunos = (
-            Usuario.objects.visiveis_para(self.request.user)
-            .filter(turma=self.turma, perfil=Perfil.ALUNO)
-            .order_by("nome")
+        # Só o vínculo com esta turma: o professor não vê as outras turmas do aluno.
+        vinculos = (
+            VinculoTurma.objects.filter(turma=self.turma)
+            .select_related("aluno")
+            .order_by("aluno__nome", "aluno_id")
         )
-        contexto["pendentes"] = [aluno for aluno in alunos if aluno.entrada_pendente]
-        contexto["aprovados"] = [aluno for aluno in alunos if not aluno.entrada_pendente]
+        contexto["pendentes"] = [v.aluno for v in vinculos if v.pendente]
+        contexto["aprovados"] = [v.aluno for v in vinculos if not v.pendente]
         return contexto
 
 
@@ -217,7 +218,7 @@ class DecisaoDeEntradaView(TurmaDoProfessorMixin, View):
 
     def post(self, request, *args, **kwargs):
         aluno = get_object_or_404(
-            Usuario.objects.visiveis_para(request.user).filter(turma=self.turma),
+            Usuario.objects.visiveis_para(request.user).filter(vinculos__turma=self.turma),
             pk=kwargs["aluno_pk"],
         )
         servico, mensagem = self._SERVICOS[self.acao]
@@ -232,16 +233,15 @@ class DecisaoDeEntradaView(TurmaDoProfessorMixin, View):
 
 # ------------------------------------------------------------------ aluno
 class PedirTurmaView(AlunoMixin, FormView):
-    """O aluno pede entrada numa turma pelo código (ou troca, se a atual foi arquivada)."""
+    """O aluno pede entrada numa turma pelo código (ADR 0049)."""
 
-    politica_autorizacao = "aluno sem turma ou com a turma arquivada"
+    politica_autorizacao = "aluno"
     form_class = FormularioDeCodigo
     template_name = "contas/pedir_turma.html"
     success_url = reverse_lazy("contas:painel")
 
     def tem_permissao(self) -> bool:
-        user = self.request.user
-        return politicas.e_aluno(user) and politicas.pode_pedir_turma(user, user.turma)
+        return politicas.pode_pedir_turma(self.request.user)
 
     def post(self, request, *args, **kwargs):
         # Limite por aluno (ACCOUNT_RATE_LIMITS["turma_codigo"], ADR 0030): o código tem
@@ -303,6 +303,13 @@ class DecisaoDeProfessorView(AdministradorMixin, View):
         return redirect("contas:professores_pendentes")
 
 
+def _vinculos_com_turma():
+    return Prefetch(
+        "vinculos",
+        queryset=VinculoTurma.objects.select_related("turma__campus", "turma__professor"),
+    )
+
+
 class AlunosView(AdministradorMixin, ListView):
     template_name = "contas/alunos.html"
     context_object_name = "alunos"
@@ -312,7 +319,7 @@ class AlunosView(AdministradorMixin, ListView):
         alunos = (
             Usuario.objects.visiveis_para(self.request.user)
             .filter(perfil=Perfil.ALUNO)
-            .select_related("turma")
+            .prefetch_related(_vinculos_com_turma())
             .order_by("nome", "id")
         )
         busca = self.request.GET.get("q", "").strip()
@@ -376,7 +383,7 @@ class ProfessoresView(ConsultaDeUsuariosMixin, ListView):
 
 def _turmas_com_total_de_alunos(turmas):
     return turmas.select_related("campus", "professor").annotate(
-        total_alunos=Count("alunos", filter=Q(alunos__turma_aprovada_em__isnull=False))
+        total_alunos=Count("vinculos", filter=Q(vinculos__aprovada_em__isnull=False))
     )
 
 
@@ -423,8 +430,8 @@ class ContaView(ConsultaDeUsuariosMixin, DetailView):
     @cached_property
     def conta(self) -> Usuario:
         return get_object_or_404(
-            Usuario.objects.visiveis_para(self.request.user).select_related(
-                "turma__campus", "turma__professor"
+            Usuario.objects.visiveis_para(self.request.user).prefetch_related(
+                _vinculos_com_turma()
             ),
             pk=self.kwargs["pk"],
         )
@@ -442,7 +449,7 @@ class ContaView(ConsultaDeUsuariosMixin, DetailView):
         contexto["excluida"] = conta.email.endswith("@anonimo.invalid")
         contexto["mfa_ativo"] = is_mfa_enabled(conta, types=[Authenticator.Type.TOTP])
         contexto["pode_decidir"] = politicas.pode_decidir_professor(user, conta)
-        contexto["pode_alterar_turma"] = politicas.pode_alterar_turma_de_aluno(user, conta)
+        contexto["pode_gerenciar_turmas"] = politicas.pode_gerenciar_turmas_de_aluno(user, conta)
         contexto["pode_atender"] = politicas.pode_atender_pedido(user, conta)
         tem_mfa = Authenticator.objects.filter(user=conta).exists()
         contexto["pode_redefinir_mfa"] = tem_mfa and politicas.pode_redefinir_mfa(user, conta)
@@ -657,30 +664,36 @@ class CampusExcluirView(CampusDoAdminMixin, TemplateView):
         return redirect("contas:campus_lista")
 
 
-class AlterarTurmaDoAlunoView(AdministradorMixin, FormView):
-    """O administrador troca a turma de um aluno a qualquer momento (ADR 0018, regra 7)."""
-
-    form_class = FormularioDeTrocaDeTurma
-    template_name = "contas/aluno_alterar_turma.html"
-    success_url = reverse_lazy("contas:alunos")
+class AlunoDoAdminMixin(AdministradorMixin):
+    """O aluno cujas turmas o administrador gerencia (ADR 0049); outro perfil dá 404."""
 
     @cached_property
     def aluno(self) -> Usuario:
         return get_object_or_404(
             Usuario.objects.visiveis_para(self.request.user)
             .filter(perfil=Perfil.ALUNO)
-            .select_related("turma"),
+            .prefetch_related(_vinculos_com_turma()),
             pk=self.kwargs["pk"],
         )
 
     def checar_objeto(self) -> None:
         self.aluno  # noqa: B018  (404 se não for aluno)
 
+
+class TurmasDoAlunoView(AlunoDoAdminMixin, FormView):
+    """As turmas de um aluno, com a inclusão em mais uma."""
+
+    form_class = FormularioDeInclusaoEmTurma
+    template_name = "contas/aluno_turmas.html"
+
+    def get_success_url(self):
+        return reverse("contas:aluno_turmas", args=[self.aluno.pk])
+
     def get_form_kwargs(self):
         turmas = (
             Turma.objects.visiveis_para(self.request.user)
             .ativas()
-            .exclude(pk=self.aluno.turma_id)
+            .exclude(pk__in=VinculoTurma.objects.filter(aluno=self.aluno).values("turma_id"))
             .select_related("campus", "professor")
         )
         return {**super().get_form_kwargs(), "turmas": turmas}
@@ -690,14 +703,30 @@ class AlterarTurmaDoAlunoView(AdministradorMixin, FormView):
 
     def form_valid(self, form):
         try:
-            servicos.alterar_turma_do_aluno(
+            servicos.incluir_aluno_na_turma(
                 self.request.user, self.aluno, form.cleaned_data["turma"]
             )
         except ErroDeRegra as erro:
             form.add_error("turma", forms.ValidationError(erro.mensagem, code=erro.codigo))
             return self.form_invalid(form)
-        messages.success(self.request, _("Turma alterada. A entrada aguarda o professor da turma."))
+        messages.success(self.request, _("Aluno incluído. A entrada aguarda o professor da turma."))
         return super().form_valid(form)
+
+
+class RetirarDaTurmaView(AlunoDoAdminMixin, View):
+    """Tira o aluno de uma turma. Só POST."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        turma = get_object_or_404(Turma.objects.visiveis_para(request.user), pk=kwargs["turma_pk"])
+        try:
+            servicos.retirar_aluno_da_turma(request.user, self.aluno, turma)
+        except ErroDeRegra as erro:
+            messages.error(request, str(erro))
+        else:
+            messages.success(request, _("Aluno removido da turma."))
+        return redirect("contas:aluno_turmas", pk=self.aluno.pk)
 
 
 # ------------------------------------------------------------------ conta

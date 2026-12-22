@@ -44,6 +44,17 @@ def _redacoes_por_atividade(user, atividade_ids) -> dict[int, Redacao]:
     return {redacao.atividade_id: redacao for redacao in redacoes}
 
 
+def _turmas_por_atividade(user, visiveis) -> dict[int, str]:
+    """Os nomes das turmas do aluno em cada atividade; vazio se ele tem uma turma só."""
+    nomes = dict(contas.turmas_do_aluno(user).values_list("pk", "nome"))
+    if len(nomes) < 2:
+        return {}
+    return {
+        atividade.pk: ", ".join(nomes[t.pk] for t in atividade.turmas.all() if t.pk in nomes)
+        for atividade in visiveis
+    }
+
+
 # ------------------------------------------------------------------ aluno
 class MinhasAtividadesView(AlunoMixin, TemplateView):
     """RF12, RF13 e RF17: atividades abertas e encerradas da turma, com o botão
@@ -55,10 +66,13 @@ class MinhasAtividadesView(AlunoMixin, TemplateView):
     def get_context_data(self, **kwargs):
         user = self.request.user
         agora = timezone.now()
-        visiveis = list(atividades.atividades_visiveis_para(user))
+        visiveis = list(atividades.atividades_visiveis_para(user).prefetch_related("turmas"))
         redacoes = _redacoes_por_atividade(user, [a.pk for a in visiveis])
+        # Com mais de uma turma, cada atividade diz de qual é (ADR 0049).
+        turmas = _turmas_por_atividade(user, visiveis)
         itens = [
             {
+                "turmas": turmas.get(atividade.pk, ""),
                 "atividade": atividade,
                 "redacao": redacoes.get(atividade.pk),
                 "pode_enviar": politicas.pode_enviar(

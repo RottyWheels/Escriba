@@ -1,18 +1,19 @@
 {% load i18n %}
 <section class="cartao" aria-labelledby="titulo-turma">
-  <h2 id="titulo-turma">{% translate "Sua turma" %}</h2>
-  {% if turma %}
-    <p>{{ turma.nome }}{% if turma.arquivada %} {% translate "(arquivada)" %}{% endif %}</p>
-  {% elif user.entrada_pendente %}
-    <p>{% translate "Seu pedido de entrada está aguardando a aprovação do professor." %}</p>
-  {% else %}
+  <h2 id="titulo-turma">{% translate "Suas turmas" %}</h2>
+  {% if turmas %}
+    <ul>
+      {% for turma in turmas %}<li>{{ turma.nome }}{% if turma.arquivada %} {% translate "(arquivada)" %}{% endif %}</li>{% endfor %}
+    </ul>
+  {% elif not pedidos_do_aluno %}
     <p>{% translate "Você ainda não está em nenhuma turma." %}</p>
   {% endif %}
-  {% if pode_pedir_turma %}
-    <p><a href="{% url 'contas:pedir_turma' %}">{% if turma %}{% translate "Escolher outra turma" %}{% else %}{% translate "Entrar numa turma" %}{% endif %}</a></p>
+  {% if pedidos_do_aluno %}
+    <p>{% blocktranslate count total=pedidos_do_aluno %}Seu pedido de entrada está aguardando a aprovação do professor.{% plural %}Você tem {{ total }} pedidos de entrada aguardando a aprovação dos professores.{% endblocktranslate %}</p>
   {% endif %}
+  <p><a href="{% url 'contas:pedir_turma' %}">{% if turmas or pedidos_do_aluno %}{% translate "Entrar em outra turma" %}{% else %}{% translate "Entrar numa turma" %}{% endif %}</a></p>
 </section>
-{% if turma %}
+{% if turmas %}
 <section class="cartao" aria-labelledby="titulo-evolucao-aluno">
   <h2 id="titulo-evolucao-aluno">{% translate "Sua evolução" %}</h2>
   <p><a href="{% url 'correcao:minha_evolucao' %}">{% translate "Ver as notas das suas redações corrigidas" %}</a></p>

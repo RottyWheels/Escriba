@@ -601,6 +601,14 @@ Registrado no ADR 0046.
   site. O email não leva nota, comentário nem nome do professor, só o link, e sai uma vez por
   redação, mesmo que o professor reabra (ADR 0052). Os testes passaram com o PostgreSQL 18.
 
+## 22/12/2026 — Aluno em várias turmas
+
+- **15h25.** O aluno deixou de ter uma turma só (ADR 0049), dentro das melhorias do aluno que o
+  Edwu pediu sem precisar decidir cada escolha. A turma virou uma tabela de vínculo, com os dados
+  copiados nas migrações, e a ida e a volta foram conferidas com dados antigos. A escolha menos
+  óbvia: quando a mesma atividade vale para duas turmas do aluno, a redação é uma só e fica na
+  que o aprovou primeiro. Os testes passaram com o PostgreSQL 18.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

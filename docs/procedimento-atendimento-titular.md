@@ -37,7 +37,7 @@ Nada é exportado, corrigido ou apagado antes da confirmação. O atendente pede
 
 ### 3B. Responsável por um aluno
 
-1. O pedido traz o nome e o email do responsável, o nome do aluno e a turma. O atendente localiza o aluno pelo email ou pela matrícula e vê qual é o professor da turma (aprovado).
+1. O pedido traz o nome e o email do responsável, o nome do aluno e a turma. O atendente localiza o aluno pelo email ou pela matrícula e vê os professores das turmas dele (aprovados); com mais de um, basta a confirmação de um.
 2. O atendente escreve ao **email da conta do professor** com o protocolo, o nome do responsável e o email que ele informou. A mensagem **não diz o que o responsável pediu**, só que há um pedido sobre um aluno da turma, e pergunta: "Você conhece esta pessoa como responsável por este aluno, e este email é dela?"
 3. O professor responde desse mesmo endereço. Vale a resposta "sim" ou "não" com a identificação do aluno. O professor não envia dados do aluno nem do responsável.
 4. Com o "sim", o atendente trata o email informado como o do responsável e responde a ele. Com o "não", ou sem resposta, o pedido é recusado como "vínculo não confirmado", e o responsável é orientado a falar com a escola.

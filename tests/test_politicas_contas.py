@@ -1,11 +1,10 @@
 """Funções de política de contas: puras, testadas sem banco (ADR 0011 e 0017)."""
 
-import pytest
 from django.contrib.auth.models import AnonymousUser
 from django.utils import timezone
 
 from escriba.contas import politicas
-from escriba.contas.models import Perfil, Turma, Usuario
+from escriba.contas.models import Perfil, Turma, Usuario, VinculoTurma
 
 AGORA = timezone.now()
 
@@ -50,29 +49,19 @@ def test_gerenciar_e_alterar_turma():
 def test_decidir_entrada():
     dono = _professor(10)
     turma = _turma(100)
-    aluno = _usuario(pk=2, turma_id=100)
-    assert politicas.pode_decidir_entrada(dono, turma, aluno)
-    assert not politicas.pode_decidir_entrada(_professor(11), turma, aluno)
-    assert not politicas.pode_decidir_entrada(dono, turma, _usuario(pk=3, turma_id=101))
-    assert not politicas.pode_decidir_entrada(dono, turma, _professor(12))
+    vinculo = VinculoTurma(aluno_id=2, turma_id=100)
+    assert politicas.pode_decidir_entrada(dono, turma, vinculo)
+    assert not politicas.pode_decidir_entrada(_professor(11), turma, vinculo)
+    assert not politicas.pode_decidir_entrada(dono, turma, VinculoTurma(aluno_id=3, turma_id=101))
 
 
-@pytest.mark.parametrize(
-    ("turma_id", "turma_atual", "esperado"),
-    [
-        (None, None, True),  # sem turma: pede
-        (100, _turma(100), False),  # turma ativa: só o admin troca
-        (100, _turma(100, arquivada=True), True),  # turma arquivada: escolhe outra
-        (100, None, False),  # estado incoerente: nega
-    ],
-)
-def test_pedir_turma(turma_id, turma_atual, esperado):
-    assert politicas.pode_pedir_turma(_usuario(turma_id=turma_id), turma_atual) is esperado
+def test_pedir_turma():
+    assert politicas.pode_pedir_turma(_usuario())
 
 
 def test_so_aluno_pede_turma():
-    assert not politicas.pode_pedir_turma(_professor(), None)
-    assert not politicas.pode_pedir_turma(ANONIMO, None)
+    assert not politicas.pode_pedir_turma(_professor())
+    assert not politicas.pode_pedir_turma(ANONIMO)
 
 
 def test_turma_arquivada_nao_recebe_pedidos():
@@ -94,9 +83,9 @@ def test_decidir_professor():
 
 def test_alterar_turma_de_aluno():
     admin = _usuario(Perfil.ADMINISTRADOR, 1)
-    assert politicas.pode_alterar_turma_de_aluno(admin, _usuario(pk=2))
-    assert not politicas.pode_alterar_turma_de_aluno(admin, _professor())
-    assert not politicas.pode_alterar_turma_de_aluno(_professor(), _usuario(pk=2))
+    assert politicas.pode_gerenciar_turmas_de_aluno(admin, _usuario(pk=2))
+    assert not politicas.pode_gerenciar_turmas_de_aluno(admin, _professor())
+    assert not politicas.pode_gerenciar_turmas_de_aluno(_professor(), _usuario(pk=2))
 
 
 def test_excluir_a_propria_conta():

@@ -9,6 +9,20 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — aluno em várias turmas
+
+#### Adicionado
+- O aluno pode estar em mais de uma turma; cada entrada continua com o código e a aprovação do
+  professor daquela turma (ADR 0049). Com mais de uma, cada atividade diz de qual turma é.
+- Tela "Turmas do aluno" para o administrador incluir o aluno em outra turma ou retirá-lo de uma.
+
+#### Alterado
+- A turma do aluno saiu de `contas_usuario` para a tabela `contas_vinculo_turma`, com os dados
+  copiados pelas migrações `contas` 0003 a 0005.
+
+#### Removido
+- A troca de turma (pelo aluno, quando a turma era arquivada, e pelo administrador).
+
 ### 22/12/2026 — email da correção pronta
 
 #### Adicionado

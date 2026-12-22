@@ -7,7 +7,6 @@ from allauth.mfa.models import Authenticator
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.urls import reverse
-from django.utils import timezone
 
 from escriba.nucleo.models import EventoAuditoria
 
@@ -54,7 +53,7 @@ def test_cadastro_de_aluno(client):
     assert aluno.matricula == "2026INF01"
     assert aluno.aceitou_termos_em is not None
     assert aluno.versao_termos == "2026-12"
-    assert aluno.turma is None
+    assert not aluno.vinculos.exists()
     # Verificação de email obrigatória: chega um email e a conta ainda não entra.
     assert len(mail.outbox) == 1
     assert "ana@escola.edu.br" in mail.outbox[0].to
@@ -312,7 +311,7 @@ def test_perfil_invalido_na_url_volta_para_a_escolha(client):
     ],
 )
 def test_login_leva_as_atividades_do_perfil(client, fabrica, com_turma, destino):
-    campos = {"turma": criar_turma(), "turma_aprovada_em": timezone.now()} if com_turma else {}
+    campos = {"turma": criar_turma()} if com_turma else {}
     usuario = fabrica(**campos)
     resposta = client.post(reverse("account_login"), {"login": usuario.email, "password": SENHA})
     assert resposta["Location"] == reverse(destino)

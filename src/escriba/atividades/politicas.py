@@ -42,4 +42,4 @@ def pode_excluir_texto(user, texto, *, em_uso: bool) -> bool:
 
 def pode_ver_atividades_da_turma(user) -> bool:
     """RF12 a RF14 e RN04: o aluno vê as atividades só depois de aprovado na turma."""
-    return contas.turma_aprovada_id(user) is not None
+    return contas.turmas_aprovadas_ids(user).exists()

@@ -75,6 +75,7 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0046](0046-redesign-em-cartoes-de-relevo.md) | Redesign visual em cartões de relevo: bordas de tinta, moldura dupla, botões e campos em relevo, fio azul sob o cabeçalho, grão de papel; sem mascote e sem friso no topo |
 | [0047](0047-avisos-no-site.md) | Avisos no site (sininho) para aluno, professor e administrador, sem email, com guarda de 30 dias para lidos e 90 para os demais |
 | [0048](0048-painel-de-administracao-proprio.md) | Painel de administração próprio (campus, auditoria, usuários e turmas, redefinição de MFA, situação) e desligamento do /admin/ do Django, em 6 PRs |
+| [0049](0049-aluno-em-varias-turmas.md) | Aluno em várias turmas: tabela de vínculo, cada entrada aprovada pelo professor da turma, uma redação por atividade e telas do administrador para incluir e retirar |
 | [0052](0052-email-da-correcao-pronta.md) | Email ao aluno quando a correção fica pronta: uma vez por redação, só o nome e o link, sem nota nem outros dados |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".
