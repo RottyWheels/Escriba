@@ -9,6 +9,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — tela da trilha de auditoria
+
+#### Adicionado
+- Tela `/administracao/auditoria/`, só de leitura, para o administrador ler a trilha com filtros
+  por evento, período, quem fez e alvo, sem passar pelo `/admin/` do Django (ADR 0048, fase 2).
+- Evento de auditoria `auditoria_consultada`, gravado a cada abertura da tela, sem os filtros
+  usados (migração `nucleo` 0013).
+
 ### 22/12/2026 — gestão de campus pelo administrador
 
 #### Adicionado

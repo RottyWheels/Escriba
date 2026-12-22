@@ -101,6 +101,7 @@ MATRIZ = [
     ("contas:professor_aprovar", lambda c: [c["professor_pendente"].pk], "post", ACAO_DO_ADMIN),
     ("contas:professor_recusar", lambda c: [c["professor_pendente"].pk], "post", ACAO_DO_ADMIN),
     ("contas:alunos", lambda c: [], "get", SO_ADMIN),
+    ("contas:auditoria", lambda c: [], "get", SO_ADMIN),
     ("contas:campus_lista", lambda c: [], "get", SO_ADMIN),
     ("contas:campus_criar", lambda c: [], "get", SO_ADMIN),
     ("contas:campus_editar", lambda c: [c["turma"].campus_id], "get", SO_ADMIN),

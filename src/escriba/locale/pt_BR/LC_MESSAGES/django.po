@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 13:43-0300\n"
+"POT-Creation-Date: 2026-12-22 14:00-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -374,6 +374,33 @@ msgstr ""
 msgid "Já existe um campus com este nome."
 msgstr ""
 
+msgid "Evento"
+msgstr ""
+
+msgid "Todos"
+msgstr ""
+
+msgid "De"
+msgstr ""
+
+msgid "Até"
+msgstr ""
+
+msgid "Quem fez"
+msgstr ""
+
+msgid "Nome, email, matrícula ou #número da conta."
+msgstr ""
+
+msgid "Tipo de alvo"
+msgstr ""
+
+msgid "Alvo"
+msgstr ""
+
+msgid "Conta, nome de campus ou de turma (escolha o tipo) ou #número."
+msgstr ""
+
 msgid "Código da turma"
 msgstr ""
 
@@ -551,7 +578,10 @@ msgstr ""
 msgid "Alunos e troca de turma"
 msgstr ""
 
-msgid "Administração do Django (auditoria e MFA)"
+msgid "Trilha de auditoria"
+msgstr ""
+
+msgid "Administração do Django (MFA)"
 msgstr ""
 
 msgid "Sua turma"
@@ -692,6 +722,27 @@ msgid "Página %(number)s de %(num_pages)s"
 msgstr ""
 
 msgid "Próxima"
+msgstr ""
+
+msgid "Só para leitura, do evento mais novo para o mais antigo. Abrir esta página também fica registrado."
+msgstr ""
+
+msgid "Filtrar"
+msgstr ""
+
+msgid "Limpar filtros"
+msgstr ""
+
+msgid "Eventos da trilha de auditoria"
+msgstr ""
+
+msgid "Quando"
+msgstr ""
+
+msgid "Detalhes"
+msgstr ""
+
+msgid "Nenhum evento encontrado."
 msgstr ""
 
 msgid "Excluir campus"
@@ -1122,6 +1173,46 @@ msgstr ""
 msgid "Already have an account? Then please %(link)ssign in%(end_link)s."
 msgstr "Já tem uma conta? Então, por favor, %(link)sentre%(end_link)s."
 
+msgid "Conta"
+msgstr ""
+
+msgid "Atividade"
+msgstr ""
+
+msgid "Redação"
+msgstr ""
+
+msgid "Correção"
+msgstr ""
+
+msgid "Denúncia"
+msgstr ""
+
+msgid "Turma anterior"
+msgstr ""
+
+#, python-format
+msgid "Conta excluída (#%(numero)s)"
+msgstr ""
+
+#, python-format
+msgid "%(tipo)s: %(nome)s (#%(numero)s)"
+msgstr ""
+
+#, python-format
+msgid "%(tipo)s #%(numero)s (não existe mais)"
+msgstr ""
+
+#, python-format
+msgid "Quantidade: %(total)s"
+msgstr ""
+
+msgid "Nome corrigido"
+msgstr ""
+
+msgid "Matrícula corrigida"
+msgstr ""
+
 msgid "Turma criada. Passe o código de entrada aos alunos."
 msgstr ""
 
@@ -1170,9 +1261,6 @@ msgid "Turma alterada. A entrada aguarda o professor da turma."
 msgstr ""
 
 msgid "Sua conta foi excluída."
-msgstr ""
-
-msgid "Correção"
 msgstr ""
 
 msgid "Sem nota"
@@ -1254,9 +1342,6 @@ msgid "Marque a área na página ou preencha os cinco campos."
 msgstr ""
 
 msgid "Comentário geral"
-msgstr ""
-
-msgid "Atividade"
 msgstr ""
 
 msgid "Corrigidas a partir de"
@@ -1570,16 +1655,10 @@ msgstr ""
 msgid "só uma nota"
 msgstr ""
 
-msgid "Filtrar"
-msgstr ""
-
 msgid "Sem nenhuma marcada, entram todas as turmas."
 msgstr ""
 
 msgid "Aplicar filtros"
-msgstr ""
-
-msgid "Limpar filtros"
 msgstr ""
 
 #, python-format
@@ -1644,9 +1723,6 @@ msgid "Ainda não corrigida"
 msgstr ""
 
 msgid "O primeiro marcador ou a primeira nota inicia a correção. A partir daí, o aluno não pode mais trocar o envio."
-msgstr ""
-
-msgid "Redação"
 msgstr ""
 
 msgid "Baixar o PDF"
@@ -2294,6 +2370,9 @@ msgid "Campus renomeado"
 msgstr ""
 
 msgid "Campus excluído"
+msgstr ""
+
+msgid "Trilha de auditoria consultada"
 msgstr ""
 
 msgid "id do ator"

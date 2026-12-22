@@ -58,6 +58,7 @@ urlpatterns = [
         views.DecisaoDeProfessorView.as_view(acao="recusar"),
         name="professor_recusar",
     ),
+    path("administracao/auditoria/", views.AuditoriaView.as_view(), name="auditoria"),
     path("administracao/campus/", views.CampusListaView.as_view(), name="campus_lista"),
     path("administracao/campus/novo/", views.CampusCriarView.as_view(), name="campus_criar"),
     path(

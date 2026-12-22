@@ -25,6 +25,7 @@ __all__ = [
     "anos_antes",
     "avisar",
     "avisos_do_usuario",
+    "consultar_eventos",
     "contar_avisos_novos",
     "dados_dos_avisos",
     "eventos_sobre",
@@ -84,6 +85,38 @@ def eventos_sobre(usuario_id: int, *, objetos: dict[str, list[int]] | None = Non
         }
         for evento in EventoAuditoria.objects.filter(filtro).order_by("criado_em", "id")
     ]
+
+
+def consultar_eventos(
+    *,
+    tipo: str = "",
+    desde: datetime | None = None,
+    antes_de: datetime | None = None,
+    ator_ids: Iterable[int] | None = None,
+    alvo_tipo: str = "",
+    alvo_ids: Iterable[int] | None = None,
+) -> models.QuerySet:
+    """A trilha para a tela do administrador (ADR 0048), do mais novo para o mais antigo.
+
+    Só leitura, em dicionários. Quem chama checa a permissão. `None` em `ator_ids` ou
+    `alvo_ids` não filtra; uma lista vazia não encontra nada.
+    """
+    eventos = EventoAuditoria.objects.all()
+    if tipo:
+        eventos = eventos.filter(tipo=tipo)
+    if desde is not None:
+        eventos = eventos.filter(criado_em__gte=desde)
+    if antes_de is not None:
+        eventos = eventos.filter(criado_em__lt=antes_de)
+    if ator_ids is not None:
+        eventos = eventos.filter(ator_id__in=list(ator_ids))
+    if alvo_tipo:
+        eventos = eventos.filter(alvo_tipo=alvo_tipo)
+    if alvo_ids is not None:
+        eventos = eventos.filter(alvo_id__in=list(alvo_ids))
+    return eventos.order_by("-criado_em", "-id").values(
+        "tipo", "criado_em", "ator_id", "alvo_tipo", "alvo_id", "dados"
+    )
 
 
 # ------------------------------------------------------- ganchos de exclusão

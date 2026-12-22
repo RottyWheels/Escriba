@@ -30,8 +30,9 @@ from django.views.generic import (
     View,
 )
 
-from . import politicas, servicos
+from . import politicas, servicos, trilha
 from .formularios import (
+    FormularioDeAuditoria,
     FormularioDeCampus,
     FormularioDeCodigo,
     FormularioDeExclusao,
@@ -318,6 +319,37 @@ class AlunosView(AdministradorMixin, ListView):
 
     def get_context_data(self, **kwargs):
         return {**super().get_context_data(**kwargs), "busca": self.request.GET.get("q", "")}
+
+
+class AuditoriaView(AdministradorMixin, ListView):
+    """A trilha de auditoria, só para leitura (ADR 0048)."""
+
+    template_name = "contas/auditoria.html"
+    paginate_by = 50
+
+    def tem_permissao(self) -> bool:
+        return politicas.pode_consultar_auditoria(self.request.user)
+
+    @cached_property
+    def filtro(self) -> FormularioDeAuditoria:
+        return FormularioDeAuditoria(self.request.GET, label_suffix="")
+
+    def get_queryset(self):
+        # Filtro inválido (uma data que não existe) não mostra a trilha inteira.
+        if not self.filtro.is_valid():
+            return []
+        return trilha.filtrar(self.request.user, **self.filtro.cleaned_data)
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        parametros = self.request.GET.copy()
+        parametros.pop("page", None)
+        contexto["filtro"] = self.filtro
+        contexto["linhas"] = trilha.apresentar(self.request.user, contexto["object_list"])
+        contexto["parametros"] = parametros.urlencode()
+        # Depois de montar as linhas, para a consulta atual não aparecer nela mesma.
+        trilha.registrar_consulta(self.request.user)
+        return contexto
 
 
 class CampusListaView(AdministradorMixin, ListView):
