@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:14-0300\n"
+"POT-Creation-Date: 2026-12-22 15:20-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -416,7 +416,7 @@ msgstr ""
 msgid "Peça o código ao professor da turma."
 msgstr ""
 
-msgid "Turma nova"
+msgid "Turma"
 msgstr ""
 
 msgid "Entendo que a exclusão é imediata e não pode ser desfeita"
@@ -476,13 +476,22 @@ msgstr ""
 msgid "professor aprovado em"
 msgstr ""
 
-msgid "entrada na turma aprovada em"
-msgstr ""
-
 msgid "usuário"
 msgstr ""
 
 msgid "usuários"
+msgstr ""
+
+msgid "aluno"
+msgstr ""
+
+msgid "entrada na turma aprovada em"
+msgstr ""
+
+msgid "vínculo com a turma"
+msgstr ""
+
+msgid "vínculos com turmas"
 msgstr ""
 
 msgid "Só o administrador gerencia os campi."
@@ -515,14 +524,20 @@ msgstr ""
 msgid "A turma tem redações enviadas. Arquive a turma em vez de excluir."
 msgstr ""
 
-msgid "Você já tem uma turma. Só o administrador pode trocar."
+#, python-format
+msgid "Há um pedido de entrada na turma %(turma)s."
+msgstr ""
+
+msgid "Só aluno pede entrada em turma."
 msgstr ""
 
 msgid "Nenhuma turma ativa com esse código."
 msgstr ""
 
-#, python-format
-msgid "Há um pedido de entrada na turma %(turma)s."
+msgid "Seu pedido para esta turma já está aguardando o professor."
+msgstr ""
+
+msgid "Você já está nesta turma."
 msgstr ""
 
 msgid "Este aluno não pediu entrada nesta turma."
@@ -548,13 +563,16 @@ msgstr ""
 msgid "A entrada deste aluno ainda está pendente. Use recusar."
 msgstr ""
 
-msgid "Só o administrador muda a turma de um aluno."
+msgid "Só o administrador muda as turmas de um aluno."
 msgstr ""
 
 msgid "A turma escolhida está arquivada."
 msgstr ""
 
 msgid "O aluno já está nesta turma."
+msgstr ""
+
+msgid "O aluno não está nesta turma."
 msgstr ""
 
 msgid "Só outro administrador redefine o MFA desta conta."
@@ -624,25 +642,28 @@ msgstr ""
 msgid "Campi"
 msgstr ""
 
-msgid "Alunos e troca de turma"
+msgid "Alunos e suas turmas"
 msgstr ""
 
 msgid "Trilha de auditoria"
 msgstr ""
 
-msgid "Sua turma"
+msgid "Suas turmas"
 msgstr ""
 
 msgid "(arquivada)"
 msgstr ""
 
-msgid "Seu pedido de entrada está aguardando a aprovação do professor."
-msgstr ""
-
 msgid "Você ainda não está em nenhuma turma."
 msgstr ""
 
-msgid "Escolher outra turma"
+#, python-format
+msgid "Seu pedido de entrada está aguardando a aprovação do professor."
+msgid_plural "Você tem %(total)s pedidos de entrada aguardando a aprovação dos professores."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Entrar em outra turma"
 msgstr ""
 
 msgid "Entrar numa turma"
@@ -667,9 +688,6 @@ msgid "Excluir conta"
 msgstr ""
 
 msgid "Suas denúncias e pedidos"
-msgstr ""
-
-msgid "Suas turmas"
 msgstr ""
 
 #, python-format
@@ -724,21 +742,33 @@ msgstr ""
 msgid "Recusado"
 msgstr ""
 
-msgid "Alterar turma"
+msgid "Turmas do aluno"
 msgstr ""
 
 #, python-format
-msgid "Alterar a turma de %(nome)s"
+msgid "Turmas de %(nome)s"
 msgstr ""
 
-msgid "nenhuma"
+msgid "(pendente)"
 msgstr ""
 
 #, python-format
-msgid "Turma atual: %(nome)s."
+msgid "Remover da turma %(nome)s"
 msgstr ""
 
-msgid "A entrada na turma nova precisa da aprovação do professor dela. A mudança é registrada na auditoria."
+msgid "Remover"
+msgstr ""
+
+msgid "Sem turma."
+msgstr ""
+
+msgid "Incluir em outra turma"
+msgstr ""
+
+msgid "A entrada precisa da aprovação do professor da turma. A mudança é registrada na auditoria."
+msgstr ""
+
+msgid "Incluir na turma"
 msgstr ""
 
 msgid "Alunos"
@@ -753,13 +783,10 @@ msgstr ""
 msgid "Nome"
 msgstr ""
 
-msgid "Turma"
-msgstr ""
-
 msgid "Ações"
 msgstr ""
 
-msgid "(pendente)"
+msgid "Gerenciar turmas"
 msgstr ""
 
 #, python-format
@@ -876,9 +903,6 @@ msgstr ""
 
 #, python-format
 msgid "Aprovada em %(data)s"
-msgstr ""
-
-msgid "Sem turma."
 msgstr ""
 
 msgid "Turmas do professor"
@@ -1262,7 +1286,7 @@ msgstr ""
 msgid "Arquivar %(nome)s?"
 msgstr ""
 
-msgid "A turma arquivada não recebe novos alunos e não pode ser editada. Os pedidos de entrada pendentes são recusados. Os alunos aprovados continuam ligados a ela e podem escolher outra turma."
+msgid "A turma arquivada não recebe novos alunos e não pode ser editada. Os pedidos de entrada pendentes são recusados. Os alunos aprovados continuam nela."
 msgstr ""
 
 msgid "A exclusão não pode ser desfeita. Só é possível excluir uma turma sem alunos e sem pedidos; nos outros casos, arquive."
@@ -1311,9 +1335,6 @@ msgstr ""
 
 #, python-format
 msgid "Remover %(nome)s"
-msgstr ""
-
-msgid "Remover"
 msgstr ""
 
 msgid "Nenhum aluno aprovado."
@@ -1375,6 +1396,9 @@ msgid "Denúncia"
 msgstr ""
 
 msgid "Turma anterior"
+msgstr ""
+
+msgid "Turma nova"
 msgstr ""
 
 #, python-format
@@ -1449,7 +1473,7 @@ msgstr ""
 msgid "Campus excluído."
 msgstr ""
 
-msgid "Turma alterada. A entrada aguarda o professor da turma."
+msgid "Aluno incluído. A entrada aguarda o professor da turma."
 msgstr ""
 
 msgid "Sua conta foi excluída."
@@ -2700,9 +2724,6 @@ msgstr ""
 msgid "Corrigida"
 msgstr ""
 
-msgid "aluno"
-msgstr ""
-
 msgid "formato"
 msgstr ""
 
@@ -2776,6 +2797,10 @@ msgid "A redação não está no estado esperado para esta ação."
 msgstr ""
 
 msgid "Encerrada em"
+msgstr ""
+
+#, python-format
+msgid "Turma: %(turmas)s"
 msgstr ""
 
 #, python-format

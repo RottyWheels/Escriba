@@ -96,14 +96,15 @@ class TurmaQuerySet(models.QuerySet):
         return self.filter(arquivada_em__isnull=True)
 
     def visiveis_para(self, user) -> "TurmaQuerySet":
-        """Administrador vê todas; professor, as suas; aluno, só a própria depois de
-        aprovada. Entrada pendente ou recusada não mostra nada da turma (ADR 0020)."""
+        """Administrador vê todas; professor, as suas; aluno, só aquelas em que já foi
+        aprovado. Entrada pendente ou recusada não mostra nada da turma (ADR 0020)."""
         if _e_administrador(user):
             return self.all()
         if _e_professor_aprovado(user):
             return self.filter(professor=user)
-        if _e_ativo(user) and user.perfil == Perfil.ALUNO and user.turma_aprovada_em is not None:
-            return self.filter(pk=user.turma_id)
+        if _e_ativo(user) and user.perfil == Perfil.ALUNO:
+            aprovados = VinculoTurma.objects.aprovados().filter(aluno=user)
+            return self.filter(pk__in=aprovados.values("turma_id"))
         return self.none()
 
 
@@ -158,9 +159,9 @@ class UsuarioQuerySet(models.QuerySet):
         if _e_administrador(user):
             return self.all()
         if _e_professor_aprovado(user):
-            return self.filter(
-                models.Q(pk=user.pk) | models.Q(perfil=Perfil.ALUNO, turma__professor=user)
-            )
+            # Subconsulta, e não join: o aluno em duas turmas dele sai uma vez só.
+            alunos = VinculoTurma.objects.filter(turma__professor=user).values("aluno_id")
+            return self.filter(models.Q(pk=user.pk) | models.Q(perfil=Perfil.ALUNO, pk__in=alunos))
         if _e_ativo(user):
             return self.filter(pk=user.pk)
         return self.none()
@@ -220,19 +221,6 @@ class Usuario(AbstractBaseUser):
     versao_termos = models.CharField(_("versão dos termos"), max_length=20, blank=True)
     # Professor só usa o sistema depois de aprovado pelo administrador (RN15).
     professor_aprovado_em = models.DateTimeField(_("professor aprovado em"), null=True, blank=True)
-    # Vínculo aluno-turma (ADR 0018 e 0020): o pedido grava a turma, e a entrada só
-    # vale depois que o professor aprova (turma_aprovada_em preenchido).
-    turma = models.ForeignKey(
-        Turma,
-        verbose_name=_("turma"),
-        null=True,
-        blank=True,
-        on_delete=models.PROTECT,
-        related_name="alunos",
-    )
-    turma_aprovada_em = models.DateTimeField(
-        _("entrada na turma aprovada em"), null=True, blank=True
-    )
     criado_em = models.DateTimeField(_("criado em"), auto_now_add=True)
     atualizado_em = models.DateTimeField(_("atualizado em"), auto_now=True)
 
@@ -264,14 +252,6 @@ class Usuario(AbstractBaseUser):
                 name="contas_usuario_termos_com_versao",
             ),
             models.CheckConstraint(
-                condition=models.Q(turma_aprovada_em__isnull=True) | models.Q(turma__isnull=False),
-                name="contas_usuario_turma_aprovada_com_turma",
-            ),
-            models.CheckConstraint(
-                condition=models.Q(turma__isnull=True) | models.Q(perfil=Perfil.ALUNO),
-                name="contas_usuario_turma_so_aluno",
-            ),
-            models.CheckConstraint(
                 condition=models.Q(professor_aprovado_em__isnull=True)
                 | models.Q(perfil=Perfil.PROFESSOR),
                 name="contas_usuario_aprovacao_so_professor",
@@ -285,10 +265,6 @@ class Usuario(AbstractBaseUser):
     def professor_pendente(self) -> bool:
         return self.perfil == Perfil.PROFESSOR and self.professor_aprovado_em is None
 
-    @property
-    def entrada_pendente(self) -> bool:
-        return self.turma_id is not None and self.turma_aprovada_em is None
-
     def clean(self) -> None:
         super().clean()
         self.email = normalizar_email(self.email)
@@ -298,3 +274,47 @@ class Usuario(AbstractBaseUser):
         self.email = normalizar_email(self.email)
         self.matricula = normalizar_matricula(self.matricula)
         super().save(*args, **kwargs)
+
+
+# --------------------------------------------------------- aluno na turma
+class VinculoTurmaQuerySet(models.QuerySet):
+    def aprovados(self) -> "VinculoTurmaQuerySet":
+        return self.filter(aprovada_em__isnull=False)
+
+    def pendentes(self) -> "VinculoTurmaQuerySet":
+        return self.filter(aprovada_em__isnull=True)
+
+
+class VinculoTurma(models.Model):
+    """O aluno numa turma (ADR 0049). O pedido cria a linha, e a entrada só vale
+    depois que o professor daquela turma aprova (`aprovada_em`, ADR 0020).
+
+    Só aluno tem vínculo: a regra olha outra linha, então fica no serviço (ADR 0018).
+    """
+
+    aluno = models.ForeignKey(
+        Usuario, verbose_name=_("aluno"), on_delete=models.CASCADE, related_name="vinculos"
+    )
+    turma = models.ForeignKey(
+        Turma, verbose_name=_("turma"), on_delete=models.PROTECT, related_name="vinculos"
+    )
+    aprovada_em = models.DateTimeField(_("entrada na turma aprovada em"), null=True, blank=True)
+    criado_em = models.DateTimeField(_("criado em"), auto_now_add=True)
+
+    objects = VinculoTurmaQuerySet.as_manager()
+
+    class Meta:
+        db_table = "contas_vinculo_turma"
+        verbose_name = _("vínculo com a turma")
+        verbose_name_plural = _("vínculos com turmas")
+        ordering = ["turma__nome", "turma_id", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["aluno", "turma"], name="contas_vinculo_turma_unico"),
+        ]
+
+    def __str__(self) -> str:
+        return f"aluno {self.aluno_id}, turma {self.turma_id}"
+
+    @property
+    def pendente(self) -> bool:
+        return self.aprovada_em is None

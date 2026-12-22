@@ -77,7 +77,7 @@ MATRIZ = [
     ("contas:painel", lambda c: [], "get", _matriz(200)),
     # Exclusão: quem pode é mandado reautenticar (302); o administrador, não (403).
     ("contas:excluir_conta", lambda c: [], "get", _matriz(302, administrador=403)),
-    ("contas:pedir_turma", lambda c: [], "get", _matriz(403, aluno_sem_turma=200)),
+    ("contas:pedir_turma", lambda c: [], "get", DE_ALUNO),
     ("contas:turma_lista", lambda c: [], "get", SO_PROFESSOR),
     ("contas:turma_criar", lambda c: [], "get", SO_PROFESSOR),
     ("contas:turma_detalhe", lambda c: [c["turma"].pk], "get", DA_TURMA),
@@ -112,7 +112,13 @@ MATRIZ = [
     ("contas:conta_redefinir_mfa", lambda c: [c["professor"].pk], "get", ACAO_DO_ADMIN),
     ("contas:conta_verificar_email", lambda c: [c["professor"].pk], "get", ACAO_DO_ADMIN),
     ("contas:campus_excluir", lambda c: [c["turma"].campus_id], "get", SO_ADMIN),
-    ("contas:aluno_alterar_turma", lambda c: [c["aluno"].pk], "get", SO_ADMIN),
+    ("contas:aluno_turmas", lambda c: [c["aluno"].pk], "get", SO_ADMIN),
+    (
+        "contas:aluno_sair_da_turma",
+        lambda c: [c["aluno"].pk, c["turma"].pk],
+        "post",
+        ACAO_DO_ADMIN,
+    ),
     # atividades e textos motivadores
     ("atividades:texto_lista", lambda c: [], "get", SO_PROFESSOR),
     ("atividades:texto_criar", lambda c: [], "get", SO_PROFESSOR),
@@ -195,7 +201,7 @@ FORA_DO_ESCOPO = [
     ("contas:turma_detalhe", lambda c: [999_999], "professor"),
     # o alvo não é professor nem aluno, conforme a rota
     ("contas:professor_aprovar", lambda c: [c["aluno"].pk], "administrador"),
-    ("contas:aluno_alterar_turma", lambda c: [c["professor"].pk], "administrador"),
+    ("contas:aluno_turmas", lambda c: [c["professor"].pk], "administrador"),
     ("contas:campus_editar", lambda c: [999_999], "administrador"),
     ("contas:campus_excluir", lambda c: [999_999], "administrador"),
     # atividade de outra turma, para o aluno; texto que não existe

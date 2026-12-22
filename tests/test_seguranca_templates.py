@@ -37,5 +37,4 @@ def test_post_sem_token_csrf_e_recusado(client_csrf):
     ativar_mfa(turma.professor)
     url = reverse("contas:turma_aprovar_aluno", args=[turma.pk, aluno.pk])
     assert client_csrf.post(url).status_code == 403
-    aluno.refresh_from_db()
-    assert aluno.entrada_pendente
+    assert aluno.vinculos.get().pendente

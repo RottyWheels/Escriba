@@ -29,7 +29,7 @@ O Escriba serve para treinar a redação do ENEM. O professor cria atividades pa
 | Nome, email, matrícula ou SIAPE, perfil | Todos | Conta e aprovação | A própria pessoa, o administrador e o professor da turma (nome do aluno) |
 | Endereço IP e página pedida (log do servidor; IP no limite de envios) | Todos | Segurança e falhas | Quem opera o servidor |
 | Aceite dos termos (data e versão) | Todos | Prova do aceite | Administrador (cadastro da conta) |
-| Turma e aprovação da entrada | Aluno | Ligar o aluno à turma | Aluno e professor da turma |
+| Turmas e aprovação de cada entrada | Aluno | Ligar o aluno às turmas | Aluno; cada professor, só a própria turma; o administrador |
 | Redação (texto ou PDF) | Aluno | Correção | Aluno e professor atual da turma; o administrador, só na cópia de um pedido de acesso |
 | Correção (notas, marcadores e comentários) | Professor, sobre o aluno | Devolutiva | Professor da turma; o aluno, depois de concluída |
 | Denúncia (relato, cópia do conteúdo denunciado; nome e email de quem não tem conta) | Qualquer pessoa | Canal de denúncia e contato | Quem enviou e o administrador |
