@@ -1,0 +1,7 @@
+{% extends "email/base.txt" %}{% load i18n %}{% block conteudo %}{% blocktranslate %}Olá, {{ nome }}.{% endblocktranslate %}
+
+{% translate "Você já pode ver a correção no Escriba." %}
+
+{{ url_correcao }}
+
+{% translate "O Escriba nunca pede a sua senha por email." %}{% endblock %}

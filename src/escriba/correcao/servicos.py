@@ -10,16 +10,24 @@ ao aluno (RN14); reabrir devolve a correção ao rascunho para ajustes (RF26).
 Mudança de nota vai para a auditoria sem os valores (ADR 0007 e 0018).
 """
 
+import logging
 import math
 import uuid
 
+from django.conf import settings
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from escriba.contas.servicos import ErroDeRegra
-from escriba.nucleo.servicos import TipoAviso, TipoEvento, avisar, registrar_evento
+from escriba.nucleo.servicos import (
+    TipoAviso,
+    TipoEvento,
+    avisar,
+    enviar_email,
+    registrar_evento,
+)
 from escriba.redacoes import servicos as redacoes
 
 from . import marcacao, politicas
@@ -47,6 +55,8 @@ __all__ = [
     "salvar_notas",
     "tipos_de_marcador",
 ]
+
+logger = logging.getLogger(__name__)
 
 TIPO_REPETICAO = "repeticao"
 # Arredondamento do navegador (porcentagem com duas casas): até isto além da borda, a
@@ -234,7 +244,30 @@ def concluir(professor, redacao) -> Correcao:
         _("A correção da sua redação ficou pronta."),
         url=reverse("correcao:resultado", args=[redacao.pk]),
     )
+    if correcao.email_enviado_em is None:
+        transaction.on_commit(lambda: _enviar_email_de_correcao(correcao.pk, redacao))
     return correcao
+
+
+def _enviar_email_de_correcao(correcao_id: int, redacao) -> None:
+    """Email ao aluno, uma vez por redação (ADR 0052): sem nota, comentário, tema, turma
+    nem professor, só o link, que pede login. A correção já está gravada: se o envio
+    falhar, fica no log (só com o id) e uma nova conclusão tenta de novo."""
+    try:
+        aluno = redacao.aluno
+        if not aluno.is_active:
+            return
+        url = reverse("correcao:resultado", args=[redacao.pk])
+        enviar_email(
+            "correcao_concluida",
+            aluno.email,
+            _("[Escriba] A correção da sua redação ficou pronta"),
+            {"nome": aluno.nome, "url_correcao": f"{settings.SITE_URL}{url}"},
+        )
+    except Exception:
+        logger.exception("Falha no email da correção %s", correcao_id)
+        return
+    Correcao.objects.filter(pk=correcao_id).update(email_enviado_em=timezone.now())
 
 
 @transaction.atomic
