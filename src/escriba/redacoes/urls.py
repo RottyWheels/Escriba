@@ -8,6 +8,12 @@ urlpatterns = [
     # aluno (RF12, RF15 a RF18 e RF31)
     path("minhas-atividades/", views.MinhasAtividadesView.as_view(), name="minhas_atividades"),
     path("atividades/<int:pk>/redacao/", views.EnviarView.as_view(), name="enviar"),
+    path("atividades/<int:pk>/rascunho/", views.RascunhoView.as_view(), name="rascunho"),
+    path(
+        "atividades/<int:pk>/rascunho/descartar/",
+        views.DescartarRascunhoView.as_view(),
+        name="descartar_rascunho",
+    ),
     path("minhas-redacoes/", views.MinhasRedacoesView.as_view(), name="minhas_redacoes"),
     # professor (RF19)
     path("redacoes/", views.RedacaoListaView.as_view(), name="lista"),

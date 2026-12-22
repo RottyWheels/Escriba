@@ -256,6 +256,7 @@ def exportar_dados(admin, conta) -> bytes:
     arquivos.update(pdfs)
     dados.update(das_atividades)
     dados["redacoes"] = list(enviadas.values())
+    dados["rascunhos"] = redacoes.rascunhos_do_usuario(conta.pk)
     dados["denuncias_e_pedidos"] = _denuncias_enviadas(conta.pk)
     dados["avisos"] = dados_dos_avisos(conta.pk)
     registrar_evento(TipoEvento.DADOS_EXPORTADOS, ator=admin, alvo=conta)

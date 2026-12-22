@@ -155,6 +155,7 @@ docker compose run --rm web python manage.py makemigrations
 docker compose run --rm web python manage.py criar_administrador --email voce@exemplo.com --nome "Seu nome"
 docker compose run --rm web python manage.py excluir_denuncias_vencidas --dry-run
 docker compose run --rm web python manage.py expurgar_auditoria --dry-run
+docker compose run --rm web python manage.py expurgar_rascunhos --dry-run
 docker compose run --rm web python manage.py shell
 ```
 

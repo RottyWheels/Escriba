@@ -56,3 +56,10 @@ class FormularioDeRedacao(forms.Form):
         if self.cleaned_data["formato"] == Formato.PDF:
             return {"arquivo": self.cleaned_data["arquivo"]}
         return {"texto": self.cleaned_data["texto"]}
+
+
+class FormularioDeRascunho(forms.Form):
+    """Só o texto. Vazio é aceito: apaga o rascunho (ADR 0050)."""
+
+    # A sobra cobre o CRLF do navegador, que o serviço desfaz antes de medir.
+    texto = forms.CharField(required=False, strip=False, max_length=TAMANHO_MAXIMO_TEXTO * 2)
