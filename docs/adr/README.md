@@ -80,6 +80,7 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0051](0051-reescrita-da-redacao-corrigida.md) | Reescrita da redação corrigida: cada versão com a própria correção, sem prazo, tela de comparação, e só a primeira versão conta nas notas |
 | [0052](0052-email-da-correcao-pronta.md) | Email ao aluno quando a correção fica pronta: uma vez por redação, só o nome e o link, sem nota nem outros dados |
 | [0053](0053-pagina-de-erro-500.md) | Página própria para o erro 500, no visual do 403 e 404, sem menu, sem detalhes do erro e sem consultar o banco |
+| [0057](0057-resumo-diario-ao-professor.md) | Resumo diário ao professor: um email por dia, só quando há redações novas, com contagens por atividade e turma, sem nome de aluno |
 | [0058](0058-prazo-por-aluno.md) | O professor da turma estende o prazo de uma atividade para um aluno específico, até a correção começar |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".

@@ -17,21 +17,27 @@ arquivo novo é apagado na hora.
 Reescrita (ADR 0051): depois de corrigida, o aluno pode escrever uma versão nova.
 Cada versão é uma linha, com a própria correção; a anterior não muda.
 
+Resumo diário (ADR 0057): o professor recebe por email, uma vez por dia, quantas
+redações novas chegaram. `resumo_em` marca as que já entraram num resumo.
+
 Rascunho (ADR 0050): o texto ainda não enviado, salvo enquanto o aluno escreve.
 Vale a mesma regra de quando se pode enviar; some no envio.
 """
 
 import hashlib
+import logging
 import unicodedata
 import uuid
 from datetime import timedelta
 
+from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 from escriba.atividades import servicos as atividades
 from escriba.contas import servicos as contas
@@ -41,6 +47,7 @@ from escriba.nucleo.servicos import (
     TipoAviso,
     TipoEvento,
     avisar,
+    enviar_email,
     registrar_evento,
     registrar_expurgo,
 )
@@ -64,6 +71,7 @@ __all__ = [
     "desenhar_areas",
     "e_professor_da_redacao",
     "enviar",
+    "enviar_resumos_diarios",
     "estender_prazo",
     "expurgar_rascunhos",
     "iniciar_correcao",
@@ -85,11 +93,16 @@ __all__ = [
     "versoes",
 ]
 
+logger = logging.getLogger(__name__)
+
 TAMANHO_MAXIMO_PDF = pdf.TAMANHO_MAXIMO_PDF
 MAXIMO_DE_PAGINAS = pdf.MAXIMO_DE_PAGINAS
 PASTA_DOS_PDFS = "redacoes"
 # Depois do prazo o rascunho não pode mais virar envio; fica este tempo e é apagado.
 VALIDADE_DO_RASCUNHO = timedelta(days=30)
+# Redação mais antiga que isto não entra no resumo diário: se o comando ficar parado,
+# a volta não despeja meses de envios num email só.
+JANELA_DO_RESUMO = timedelta(days=7)
 
 e_professor_da_redacao = politicas.e_professor_da_redacao
 pode_ver_redacoes_recebidas = politicas.pode_ver_redacoes_recebidas
@@ -297,6 +310,80 @@ def _travar(aluno, atividade_id: int, versao: int = 1) -> Redacao | None:
         Redacao.objects.select_for_update()
         .filter(aluno=aluno, atividade_id=atividade_id, versao=versao)
         .first()
+    )
+
+
+# ------------------------------------------------------------ resumo diário
+def enviar_resumos_diarios(*, simular: bool = False) -> tuple[int, int]:
+    """Manda a cada professor um email com as redações que chegaram e ainda não
+    apareceram num resumo (ADR 0057): só as que aguardam correção, dos últimos 7 dias,
+    contadas por turma e atividade, sem nome de aluno. Quem não tem redação nova não
+    recebe nada. Se um envio falha, as redações dele voltam na próxima execução.
+
+    Devolve quantos emails foram (ou seriam) enviados e quantos falharam.
+    """
+    agora = timezone.now()
+    novas = list(
+        Redacao.objects.filter(
+            resumo_em__isnull=True,
+            status=Status.AGUARDANDO,
+            primeiro_envio_em__gt=agora - JANELA_DO_RESUMO,
+        ).select_related("atividade")
+    )
+    por_professor: dict[int, list[dict]] = {}
+    for turma in contas.turmas_com_professor({redacao.turma_id for redacao in novas}):
+        por_professor.setdefault(turma["professor_id"], []).append(turma)
+
+    enviados = falhas = 0
+    for professor_id, turmas in por_professor.items():
+        nomes = {turma["turma_id"]: turma["turma"] for turma in turmas}
+        do_professor = [redacao for redacao in novas if redacao.turma_id in nomes]
+        if not simular:
+            try:
+                _enviar_resumo(turmas[0], nomes, do_professor, agora)
+            except Exception:
+                logger.exception("Falha no resumo diário do professor %s", professor_id)
+                falhas += 1
+                continue
+            Redacao.objects.filter(pk__in=[r.pk for r in do_professor]).update(resumo_em=agora)
+        enviados += 1
+    return enviados, falhas
+
+
+def _enviar_resumo(professor: dict, nomes: dict, redacoes: list[Redacao], agora) -> None:
+    grupos: dict[tuple, dict] = {}
+    for redacao in redacoes:
+        grupo = grupos.setdefault(
+            (redacao.atividade.prazo_em, redacao.atividade_id, redacao.turma_id),
+            {
+                "tema": redacao.atividade.tema,
+                "turma": nomes[redacao.turma_id],
+                "prazo_em": redacao.atividade.prazo_em,
+                "encerrada": redacao.atividade.prazo_em <= agora,
+                "envios": 0,
+                "reescritas": 0,
+            },
+        )
+        grupo["reescritas" if redacao.reescrita else "envios"] += 1
+    total = len(redacoes)
+    frase = ngettext(
+        "%(total)s redação nova aguarda correção.",
+        "%(total)s redações novas aguardam correção.",
+        total,
+    ) % {"total": total}
+    assunto = ngettext(
+        "[Escriba] %(total)s redação nova", "[Escriba] %(total)s redações novas", total
+    ) % {"total": total}
+    enviar_email(
+        "resumo_diario",
+        professor["email"],
+        assunto,
+        {
+            "nome": professor["nome"],
+            "frase": frase,
+            "grupos": [grupos[chave] for chave in sorted(grupos)],
+            "url_redacoes": f"{settings.SITE_URL}{reverse('redacoes:lista')}",
+        },
     )
 
 

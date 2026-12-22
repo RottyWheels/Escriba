@@ -260,6 +260,26 @@ def professor_da_turma_id(turma_id: int) -> int | None:
     return Turma.objects.filter(pk=turma_id).values_list("professor_id", flat=True).first()
 
 
+def turmas_com_professor(turmas_ids) -> list[dict]:
+    """Para os emails dos outros módulos: o nome de cada turma e o contato do professor
+    dela. Ficam de fora as turmas de quem não está ativo e aprovado."""
+    consulta = Turma.objects.filter(
+        pk__in=turmas_ids,
+        professor__is_active=True,
+        professor__professor_aprovado_em__isnull=False,
+    ).order_by("nome", "pk")
+    return [
+        {
+            "turma_id": turma.pk,
+            "turma": turma.nome,
+            "professor_id": turma.professor_id,
+            "email": turma.professor.email,
+            "nome": turma.professor.nome,
+        }
+        for turma in consulta.select_related("professor")
+    ]
+
+
 def _avisar_professor(professor, *, aprovado: bool) -> None:
     """Email com a decisão sobre o cadastro. A decisão já está gravada: se o envio
     falhar, fica no log (só com o id) e a tela do administrador segue normal."""
