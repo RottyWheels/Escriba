@@ -438,6 +438,7 @@ class ContaView(ConsultaDeUsuariosMixin, DetailView):
     def get_context_data(self, **kwargs):
         user, conta = self.request.user, self.conta
         contexto = super().get_context_data(**kwargs)
+        trilha.registrar_consulta_de_conta(user, conta)
         contexto["excluida"] = conta.email.endswith("@anonimo.invalid")
         contexto["mfa_ativo"] = is_mfa_enabled(conta, types=[Authenticator.Type.TOTP])
         contexto["pode_decidir"] = politicas.pode_decidir_professor(user, conta)
@@ -502,6 +503,9 @@ class SituacaoView(AdministradorMixin, TemplateView):
         }
 
 
+SESSAO_AUDITORIA_ABERTA = "auditoria_aberta"
+
+
 class AuditoriaView(AdministradorMixin, ListView):
     """A trilha de auditoria, só para leitura (ADR 0048)."""
 
@@ -529,8 +533,18 @@ class AuditoriaView(AdministradorMixin, ListView):
         contexto["linhas"] = trilha.apresentar(self.request.user, contexto["object_list"])
         contexto["parametros"] = parametros.urlencode()
         # Depois de montar as linhas, para a consulta atual não aparecer nela mesma.
-        trilha.registrar_consulta(self.request.user)
+        self._registrar_abertura()
         return contexto
+
+    def _registrar_abertura(self) -> None:
+        """Só a abertura da tela vai para a trilha: filtrar e mudar de página, não.
+
+        A URL sem parâmetros é uma abertura. Com parâmetros, só conta se a sessão ainda
+        não tiver registro, para um link direto a um filtro não passar sem rastro.
+        """
+        if not self.request.GET or not self.request.session.get(SESSAO_AUDITORIA_ABERTA):
+            trilha.registrar_consulta(self.request.user)
+            self.request.session[SESSAO_AUDITORIA_ABERTA] = True
 
 
 class CampusListaView(AdministradorMixin, ListView):
