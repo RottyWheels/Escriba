@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 14:08-0300\n"
+"POT-Creation-Date: 2026-12-22 14:23-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -560,6 +560,15 @@ msgstr ""
 msgid "O aluno já está nesta turma."
 msgstr ""
 
+msgid "Só outro administrador redefine o MFA desta conta."
+msgstr ""
+
+msgid "Esta conta não tem MFA para redefinir."
+msgstr ""
+
+msgid "[Escriba] Sua verificação em duas etapas foi redefinida"
+msgstr ""
+
 msgid "Esta conta não pode ser excluída por aqui."
 msgstr ""
 
@@ -881,6 +890,9 @@ msgstr ""
 msgid "Recusar"
 msgstr ""
 
+msgid "Redefinir MFA"
+msgstr ""
+
 msgid "Dados da conta (acesso e exclusão)"
 msgstr ""
 
@@ -1072,6 +1084,20 @@ msgid "Recusar %(nome)s"
 msgstr ""
 
 msgid "Nenhum professor aguardando aprovação."
+msgstr ""
+
+#, python-format
+msgid "Redefinir o MFA de %(nome)s?"
+msgstr ""
+
+msgid "Antes de continuar, confirme por outro canal que foi a própria pessoa que pediu."
+msgstr ""
+
+#, python-format
+msgid "O aplicativo autenticador e os códigos de recuperação de %(email)s serão apagados, as sessões abertas serão encerradas e a pessoa receberá um email avisando. Professores e administradores precisam ativar o MFA de novo no próximo login."
+msgstr ""
+
+msgid "Sim, redefinir"
 msgstr ""
 
 msgid "Este é o resumo da avaliação de riscos do Escriba, pedida pelo ECA Digital para sistemas usados por adolescentes. Ela é revista sempre que muda alguma coisa que afeta os alunos."
@@ -1341,6 +1367,9 @@ msgstr ""
 
 #, python-format
 msgid "O cadastro de %(nome)s foi recusado."
+msgstr ""
+
+msgid "MFA redefinido. As sessões da conta foram encerradas."
 msgstr ""
 
 msgid "Campus criado."
@@ -2886,6 +2915,31 @@ msgstr ""
 msgid "Você recebeu este email porque tem uma conta no Escriba. Se não reconhece essa conta, ignore esta mensagem."
 msgstr ""
 
+msgid "Verificação em duas etapas redefinida"
+msgstr ""
+
+msgid "Sobre a segurança da sua conta."
+msgstr ""
+
+msgid "Sua verificação em duas etapas foi redefinida"
+msgstr ""
+
+#, python-format
+msgid "Olá, %(nome)s."
+msgstr ""
+
+msgid "Um administrador redefiniu a verificação em duas etapas da sua conta no Escriba. O aplicativo autenticador e os códigos de recuperação antigos não valem mais, e as sessões abertas foram encerradas."
+msgstr ""
+
+msgid "No próximo acesso, você vai ativar a verificação em duas etapas de novo."
+msgstr ""
+
+msgid "Entrar no Escriba"
+msgstr ""
+
+msgid "Se você não pediu isso, troque a sua senha e avise pela página de denúncia e contato do Escriba."
+msgstr ""
+
 msgid "Cadastro aprovado"
 msgstr ""
 
@@ -2904,14 +2958,7 @@ msgstr ""
 msgid "Seu cadastro não foi aprovado"
 msgstr ""
 
-#, python-format
-msgid "Olá, %(nome)s."
-msgstr ""
-
 msgid "Seu cadastro de professor no Escriba foi aprovado. Entre na sua conta para criar turmas e atividades."
-msgstr ""
-
-msgid "Entrar no Escriba"
 msgstr ""
 
 msgid "Seu cadastro de professor no Escriba não foi aprovado, e a conta foi desativada. Se achar que houve um engano, use a página de denúncia e contato do Escriba."
