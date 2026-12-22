@@ -31,6 +31,7 @@ from escriba.nucleo.servicos import (
 from escriba.redacoes import servicos as redacoes
 
 from . import marcacao, politicas
+from .grade import MotivoZero
 from .models import (
     COMPETENCIAS,
     NOTAS_VALIDAS,
@@ -204,9 +205,18 @@ def excluir_marcador(professor, marcador: Marcador) -> int:
 
 # --------------------------------------------------------------------- notas
 @transaction.atomic
-def salvar_notas(professor, redacao, *, notas: dict, comentario: str = "") -> Correcao:
+def salvar_notas(
+    professor, redacao, *, notas: dict, comentario: str = "", motivo_zero: str = ""
+) -> Correcao:
     """Notas das cinco competências (vazias valem como "ainda não dei") e comentário
-    geral (RF25). Mudança de nota é auditada, sem os valores."""
+    geral (RF25). Com um motivo de nota zero, as cinco ficam 0 (ADR 0054). Mudança de
+    nota é auditada, sem os valores."""
+    if motivo_zero:
+        if motivo_zero not in MotivoZero.values:
+            raise ErroDeRegra(
+                _("Escolha um motivo de nota zero da lista."), codigo="motivo_invalido"
+            )
+        notas = dict.fromkeys(COMPETENCIAS, 0)
     for campo in COMPETENCIAS:
         valor = notas.get(campo)
         if valor is not None and valor not in NOTAS_VALIDAS:
@@ -219,6 +229,7 @@ def salvar_notas(professor, redacao, *, notas: dict, comentario: str = "") -> Co
     for campo in COMPETENCIAS:
         setattr(correcao, campo, notas.get(campo))
     correcao.comentario = comentario
+    correcao.motivo_zero = motivo_zero
     correcao.save()
     if correcao.notas() != antes:
         registrar_evento(TipoEvento.NOTA_ALTERADA, ator=professor, alvo=correcao)
@@ -344,6 +355,7 @@ def correcoes_do_aluno(aluno_id: int) -> dict[int, dict]:
             "concluida_em": correcao.concluida_em.isoformat(),
             "notas": {f"competencia_{n}": getattr(correcao, f"nota_c{n}") for n in range(1, 6)},
             "nota_final": correcao.nota_final,
+            "motivo_nota_zero": str(correcao.get_motivo_zero_display()),
             "comentario_geral": correcao.comentario,
             "marcadores": [
                 {"tipo": str(marcador.tipo.nome), "comentario": marcador.comentario}

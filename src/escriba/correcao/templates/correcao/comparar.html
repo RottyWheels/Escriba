@@ -38,7 +38,7 @@
 
   <div class="mt-8 grid gap-8 lg:grid-cols-2">
     {% for lado in lados %}
-      {% include "correcao/_versao_comparada.html" with redacao=lado.redacao correcao=lado.correcao pedacos=lado.pedacos marcadores=lado.marcadores %}
+      {% include "correcao/_versao_comparada.html" with redacao=lado.redacao correcao=lado.correcao pedacos=lado.pedacos marcadores=lado.marcadores motivo_zero=lado.motivo_zero %}
     {% endfor %}
   </div>
 {% endblock %}

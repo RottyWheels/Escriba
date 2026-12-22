@@ -16,6 +16,8 @@ from django.utils.translation import gettext_lazy as _
 from escriba.contas import servicos as contas
 from escriba.redacoes import servicos as redacoes
 
+from .grade import MotivoZero
+
 NOTAS_VALIDAS = [0, 40, 80, 120, 160, 200]
 COMPETENCIAS = ["nota_c1", "nota_c2", "nota_c3", "nota_c4", "nota_c5"]
 TAMANHO_MAXIMO_COMENTARIO = 5_000
@@ -107,6 +109,10 @@ class Correcao(models.Model):
         db_persist=True,
         verbose_name=_("nota final"),
     )
+    # Preenchido quando a redação inteira recebe zero; as cinco notas ficam 0 (ADR 0054).
+    motivo_zero = models.CharField(
+        _("motivo da nota zero"), max_length=30, choices=MotivoZero, blank=True, default=""
+    )
     comentario = models.TextField(_("comentário geral"), blank=True)
     concluida_em = models.DateTimeField(_("concluída em"), null=True, blank=True)
     # Preenchido quando o email ao aluno sai, para não repetir ao reabrir (ADR 0052).
@@ -146,6 +152,15 @@ class Correcao(models.Model):
                     nota_c5__isnull=False,
                 ),
                 name="correcao_correcao_concluida_com_notas",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(motivo_zero__in=["", *MotivoZero.values]),
+                name="correcao_correcao_motivo_zero",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(motivo_zero="")
+                | models.Q(nota_c1=0, nota_c2=0, nota_c3=0, nota_c4=0, nota_c5=0),
+                name="correcao_correcao_motivo_zero_sem_pontos",
             ),
         ]
 

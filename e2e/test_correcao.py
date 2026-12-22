@@ -83,6 +83,15 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
 
     # Notas das cinco competências, comentário geral e conclusão
     notas = page.get_by_role("region", name="Notas")
+    # Motivo de nota zero (ADR 0054): zera as cinco; desfazer devolve o que havia
+    motivo = notas.get_by_label("Nota zero na redação inteira")
+    motivo.select_option("fuga_ao_tema")
+    expect(page.locator("output[data-soma]")).to_have_text("0")
+    motivo.select_option("")
+    expect(page.locator("output[data-soma]")).to_have_text("—")
+    notas.get_by_text("Quando a redação recebe zero").click()
+    notas.locator("summary", has_text="O que cada nível significa").first.click()
+    verificar_acessibilidade(page, "corrigir texto com as descrições abertas")
     for competencia, nota in zip(range(1, 6), ["160", "120", "160", "200", "120"], strict=True):
         notas.get_by_role("group", name=re.compile(f"^Competência {competencia}:")).get_by_role(
             "radio", name=re.compile(f"^{nota} ")
