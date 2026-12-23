@@ -4,36 +4,81 @@
 {% block titulo %}{% translate "Denúncia e contato" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">{% translate "Denúncia e contato" %}</h1>
-  <div class="introducao space-y-2">
-    <p>{% translate "Use este canal para contar algo que desrespeitou você ou outra pessoa no Escriba, como um comentário ofensivo numa correção. Responsáveis também podem pedir aqui acesso aos dados de um aluno ou a exclusão da conta." %}</p>
-    <p>{% translate "Quem trata as mensagens é o administrador do sistema. Sua identificação fica com ele e não é mostrada a quem você denunciar." %}</p>
-    {% if not user.is_authenticated %}
-      <p>{% translate "Como você não entrou numa conta, informe seu nome e um email para receber a resposta." %}</p>
-    {% endif %}
-  </div>
+  <header class="space-y-4">
+    <div>
+      <h1 class="titulo-1">{% translate "Denúncia e contato" %}</h1>
+      <p class="introducao">{% translate "Use este canal para contar algo que desrespeitou você ou outra pessoa no Escriba, como um comentário ofensivo numa correção. Responsáveis também podem pedir aqui acesso aos dados de um aluno ou a exclusão da conta." %}</p>
+    </div>
+    {% include "contas/_abas_publicas.html" %}
+  </header>
 
-  {% if alvo %}
-    <section class="cartao cartao--compacto mt-6 max-w-prose" aria-labelledby="titulo-alvo">
-      <h2 id="titulo-alvo" class="titulo-3">{% translate "Você está denunciando a correção da sua redação" %}</h2>
-      <p class="pequeno text-tinta-suave">{% translate "Os comentários dela vão junto, como estão agora:" %}</p>
-      {% if alvo.conteudo %}<p class="whitespace-pre-wrap">{{ alvo.conteudo }}</p>{% else %}<p>{% translate "A correção não tem comentários." %}</p>{% endif %}
-    </section>
-  {% endif %}
-
-  <form method="post" novalidate class="mt-6 max-w-prose space-y-6">
-    {% csrf_token %}
-    {% for erro in form.non_field_errors %}
-      {% include "componentes/aviso.html" with tipo="erro" texto=erro %}
-    {% endfor %}
-    {% for campo in form.visible_fields %}
-      {% if campo.name == "site" %}
-        {# Armadilha para robôs: escondida de quem usa o site e do leitor de tela. #}
-        <div hidden aria-hidden="true">{{ campo.label_tag }} {{ campo }}</div>
-      {% else %}
-        {% include "componentes/campo.html" with campo=campo %}
+  <div class="contato">
+    <div class="contato__principal">
+      {% if alvo %}
+        <section class="cartao cartao--compacto" aria-labelledby="titulo-alvo">
+          <h2 id="titulo-alvo" class="titulo-3">{% translate "Você está denunciando a correção da sua redação" %}</h2>
+          <p class="pequeno text-tinta-suave">{% translate "Os comentários dela vão junto, como estão agora:" %}</p>
+          {% if alvo.conteudo %}<p class="whitespace-pre-wrap">{{ alvo.conteudo }}</p>{% else %}<p>{% translate "A correção não tem comentários." %}</p>{% endif %}
+        </section>
       {% endif %}
-    {% endfor %}
-    {% include "componentes/botao.html" with variante="principal" texto=_("Enviar") %}
-  </form>
+
+      <form method="post" novalidate class="contato__formulario">
+        {% csrf_token %}
+        {% for erro in form.non_field_errors %}
+          {% include "componentes/aviso.html" with tipo="erro" texto=erro %}
+        {% endfor %}
+
+        {# Um cartão de escolha por assunto, num fieldset para o leitor de tela dizer a pergunta. #}
+        <fieldset class="campo campo--largo"{% if form.tipo.errors %} aria-describedby="{{ form.tipo.auto_id }}_error"{% endif %}>
+          <legend class="campo__rotulo">{{ form.tipo.label }}</legend>
+          <div class="escolhas">
+            {% for opcao in form.tipo %}
+              <label class="escolha">
+                {{ opcao.tag }}
+                <span>
+                  <span class="escolha__nome">{{ opcao.choice_label }}</span>
+                  <span class="escolha__dica">
+                    {% if opcao.data.value == "violacao" %}{% translate "Comentário ofensivo, exposição de alguém ou outro desrespeito." %}
+                    {% elif opcao.data.value == "acesso_aos_dados" %}{% translate "Saber o que o Escriba guarda sobre você ou um aluno." %}
+                    {% elif opcao.data.value == "exclusao_da_conta" %}{% translate "Apagar a sua conta ou a de um aluno por quem você responde." %}
+                    {% else %}{% translate "Dúvidas e outros contatos." %}{% endif %}
+                  </span>
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+          {% if form.tipo.errors %}
+            <div id="{{ form.tipo.auto_id }}_error">
+              {% for erro in form.tipo.errors %}<p class="campo__erro">{% include "componentes/icone.html" with nome="erro" %}{{ erro }}</p>{% endfor %}
+            </div>
+          {% endif %}
+        </fieldset>
+
+        {% include "componentes/campo.html" with campo=form.texto %}
+        {% if form.nome %}
+          {% include "componentes/campo.html" with campo=form.nome %}
+          {% include "componentes/campo.html" with campo=form.email %}
+        {% endif %}
+        {# Armadilha para robôs: escondida de quem usa o site e do leitor de tela. #}
+        <div hidden aria-hidden="true">{{ form.site.label_tag }} {{ form.site }}</div>
+        <div>{% include "componentes/botao.html" with variante="principal" texto=_("Enviar") %}</div>
+      </form>
+    </div>
+
+    <aside class="cartao cartao--compacto contato__depois" aria-labelledby="titulo-depois">
+      <h2 id="titulo-depois">{% translate "Depois de enviar" %}</h2>
+      <ol class="passos">
+        <li>{% translate "Você recebe um número de protocolo." %}</li>
+        <li>{% translate "O administrador do sistema lê a mensagem. Sua identificação fica com ele e não é mostrada a quem você denunciar." %}</li>
+        {% if user.is_authenticated %}
+          <li>{% translate "A resposta chega em até 15 dias, no email da sua conta." %}</li>
+        {% else %}
+          <li>{% translate "A resposta chega em até 15 dias, no email que você informar." %}</li>
+        {% endif %}
+      </ol>
+      {% if user.is_authenticated and user.perfil != "administrador" %}
+        <p><a href="{% url 'denuncias:minhas' %}">{% translate "Ver suas denúncias e pedidos" %}</a></p>
+      {% endif %}
+    </aside>
+  </div>
 {% endblock %}

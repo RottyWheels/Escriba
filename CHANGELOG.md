@@ -9,6 +9,17 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 23/12/2026 — página de denúncia e contato
+
+#### Alterado
+- O formulário fica numa folha, o assunto é escolhido em cartões com uma explicação curta e o
+  quadro "Depois de enviar" mostra o protocolo, quem lê e o prazo de 15 dias. A página ganha as
+  abas das páginas sobre o Escriba e, para quem tem conta, um link para as próprias denúncias.
+
+#### Corrigido
+- O assunto agora é um grupo com legenda para o leitor de tela.
+- Campos com erro, em qualquer formulário, voltam a ter a borda na cor de erro.
+
 ### 23/12/2026 — visual das páginas legais
 
 #### Alterado

@@ -1,12 +1,3 @@
 {% load i18n %}{% translate "Rascunho para revisão" as titulo_rascunho %}{% blocktranslate asvar texto_rascunho %}Versão {{ versao }}. Este texto é um rascunho em linguagem simples e ainda vai ser revisado. Não é um parecer jurídico.{% endblocktranslate %}
-{% with pagina=request.resolver_match.url_name %}
-<nav aria-label="{% translate "Páginas sobre o Escriba" %}">
-  <ul class="navegacao legal__abas">
-    <li><a href="{% url 'contas:termos' %}"{% if pagina == "termos" %} aria-current="page"{% endif %}>{% translate "Termos de uso" %}</a></li>
-    <li><a href="{% url 'contas:privacidade' %}"{% if pagina == "privacidade" %} aria-current="page"{% endif %}>{% translate "Privacidade" %}</a></li>
-    <li><a href="{% url 'contas:seguranca_e_riscos' %}"{% if pagina == "seguranca_e_riscos" %} aria-current="page"{% endif %}>{% translate "Segurança e riscos" %}</a></li>
-    <li><a href="{% url 'denuncias:nova' %}">{% translate "Denúncia e contato" %}</a></li>
-  </ul>
-</nav>
-{% endwith %}
+{% include "contas/_abas_publicas.html" %}
 <div>{% include "componentes/aviso.html" with tipo="alerta" titulo=titulo_rascunho texto=texto_rascunho %}</div>
