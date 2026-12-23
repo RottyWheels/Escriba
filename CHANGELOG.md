@@ -9,6 +9,11 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 23/12/2026 — teto de envio aprovado
+
+#### Alterado
+- O ADR 0060 registra a aprovação do teto de 12 MB por requisição. Sem mudança no sistema.
+
 ### 23/12/2026 — limite de tamanho dos envios
 
 #### Adicionado
