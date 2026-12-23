@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 00:40-0300\n"
+"POT-Creation-Date: 2026-12-23 00:52-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -641,6 +641,21 @@ msgstr ""
 msgid "Informe o nome."
 msgstr ""
 
+msgid "Páginas sobre o Escriba"
+msgstr ""
+
+msgid "Termos de uso"
+msgstr ""
+
+msgid "Privacidade"
+msgstr ""
+
+msgid "Segurança e riscos"
+msgstr ""
+
+msgid "Denúncia e contato"
+msgstr ""
+
 msgid "Nesta página"
 msgstr ""
 
@@ -1111,21 +1126,6 @@ msgstr ""
 
 #, python-format
 msgid "Versão %(versao)s. Este texto é um rascunho em linguagem simples e ainda vai ser revisado. Não é um parecer jurídico."
-msgstr ""
-
-msgid "Páginas sobre o Escriba"
-msgstr ""
-
-msgid "Termos de uso"
-msgstr ""
-
-msgid "Privacidade"
-msgstr ""
-
-msgid "Segurança e riscos"
-msgstr ""
-
-msgid "Denúncia e contato"
 msgstr ""
 
 msgid "Aprovado"
@@ -3082,12 +3082,6 @@ msgstr ""
 msgid "Use este canal para contar algo que desrespeitou você ou outra pessoa no Escriba, como um comentário ofensivo numa correção. Responsáveis também podem pedir aqui acesso aos dados de um aluno ou a exclusão da conta."
 msgstr ""
 
-msgid "Quem trata as mensagens é o administrador do sistema. Sua identificação fica com ele e não é mostrada a quem você denunciar."
-msgstr ""
-
-msgid "Como você não entrou numa conta, informe seu nome e um email para receber a resposta."
-msgstr ""
-
 msgid "Você está denunciando a correção da sua redação"
 msgstr ""
 
@@ -3097,7 +3091,37 @@ msgstr ""
 msgid "A correção não tem comentários."
 msgstr ""
 
+msgid "Comentário ofensivo, exposição de alguém ou outro desrespeito."
+msgstr ""
+
+msgid "Saber o que o Escriba guarda sobre você ou um aluno."
+msgstr ""
+
+msgid "Apagar a sua conta ou a de um aluno por quem você responde."
+msgstr ""
+
+msgid "Dúvidas e outros contatos."
+msgstr ""
+
 msgid "Enviar"
+msgstr ""
+
+msgid "Depois de enviar"
+msgstr ""
+
+msgid "Você recebe um número de protocolo."
+msgstr ""
+
+msgid "O administrador do sistema lê a mensagem. Sua identificação fica com ele e não é mostrada a quem você denunciar."
+msgstr ""
+
+msgid "A resposta chega em até 15 dias, no email da sua conta."
+msgstr ""
+
+msgid "A resposta chega em até 15 dias, no email que você informar."
+msgstr ""
+
+msgid "Ver suas denúncias e pedidos"
 msgstr ""
 
 msgid "Muitos envios seguidos. Tente de novo mais tarde."
