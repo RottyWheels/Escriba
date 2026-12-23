@@ -728,6 +728,11 @@ administrador abre o caso sobre uma denúncia, a pessoa é avisada e pode recorr
 a conta é bloqueada só depois disso, salvo abuso grave. As escolhas feitas na implementação
 estão no item 7 do ADR e aguardam revisão.
 
+## 23/12/2026, 2h10: escolhas da regra de uso abusivo aprovadas
+
+O responsável pelo projeto revisou e aprovou as escolhas feitas na implementação da regra contra
+o uso abusivo do canal de denúncia; o ADR 0061 foi atualizado.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

@@ -9,6 +9,11 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 23/12/2026 — escolhas da regra de uso abusivo aprovadas
+
+#### Alterado
+- O ADR 0061 registra a aprovação das escolhas feitas na implementação. Sem mudança no sistema.
+
 ### 23/12/2026 — regra contra o uso abusivo do canal de denúncia
 
 #### Adicionado
