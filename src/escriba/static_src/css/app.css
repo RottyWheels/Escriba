@@ -692,6 +692,47 @@
     .texto-corrido { padding: 20px 16px; }
   }
 
+  /* Denúncia e contato: formulário numa folha e, ao lado (abaixo, no celular), o que acontece depois. */
+  .contato { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; align-items: start; }
+  .contato__principal { display: grid; gap: 24px; min-width: 0; }
+  .contato__formulario {
+    display: grid;
+    gap: 28px;
+    padding: 28px 32px;
+    background: var(--color-folha);
+    border: 3px solid var(--color-tinta);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-moldura), var(--shadow-relevo);
+  }
+  .contato__formulario .campo { max-width: none; }
+  /* A legenda não participa do grid do fieldset: o espaço abaixo dela é margem. */
+  .contato__formulario legend { margin-bottom: 8px; }
+  .escolhas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 12px; }
+  .escolha {
+    display: flex;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 2px solid var(--color-borda);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+  }
+  .escolha:hover { background: var(--color-papiro-escuro); }
+  .escolha input { flex: none; margin: 0; }
+  .escolha__nome { display: block; font: 700 15px/20px var(--font-ui); }
+  .escolha__dica { display: block; margin-top: 4px; font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
+  /* O escolhido: borda de tinta e sombra, além do botão marcado, não só a cor. */
+  .escolha:has(:checked) { border-color: var(--color-tinta); background: var(--color-papiro-escuro); box-shadow: 0 3px 0 var(--color-tinta); }
+  .escolha:has(:focus-visible) { outline: 3px solid var(--color-foco); outline-offset: 2px; }
+  .passos { display: grid; gap: 12px; padding-left: 20px; list-style: decimal; font: 400 15px/22px var(--font-ui); }
+  .passos li::marker { font-weight: 700; color: var(--color-rubrica); }
+  @media (min-width: 64rem) {
+    .contato { grid-template-columns: minmax(0, 1fr) 19rem; gap: 32px; }
+    .contato__depois { position: sticky; top: 24px; }
+  }
+  @media (max-width: 29.999rem) {
+    .contato__formulario { padding: 20px 16px; }
+  }
+
   /* Abertura da página inicial. */
   .abertura {
     display: grid;
@@ -806,7 +847,7 @@
     font: 400 16px/24px var(--font-ui);
   }
   .campo__dica { font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
-  .campo--erro :is(input, select, textarea) { border-color: var(--color-erro); }
+  .campo.campo--erro :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { border-color: var(--color-erro); }
   .campo__erro { display: flex; gap: 4px; align-items: center; font: 600 14px/20px var(--font-ui); color: var(--color-erro); }
 
   /* Aviso: componentes/aviso.html */

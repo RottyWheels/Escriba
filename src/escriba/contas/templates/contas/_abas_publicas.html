@@ -1,0 +1,10 @@
+{% load i18n %}{% with pagina=request.resolver_match.url_name %}
+<nav aria-label="{% translate "Páginas sobre o Escriba" %}">
+  <ul class="navegacao legal__abas">
+    <li><a href="{% url 'contas:termos' %}"{% if pagina == "termos" %} aria-current="page"{% endif %}>{% translate "Termos de uso" %}</a></li>
+    <li><a href="{% url 'contas:privacidade' %}"{% if pagina == "privacidade" %} aria-current="page"{% endif %}>{% translate "Privacidade" %}</a></li>
+    <li><a href="{% url 'contas:seguranca_e_riscos' %}"{% if pagina == "seguranca_e_riscos" %} aria-current="page"{% endif %}>{% translate "Segurança e riscos" %}</a></li>
+    <li><a href="{% url 'denuncias:nova' %}"{% if request.resolver_match.view_name == "denuncias:nova" %} aria-current="page"{% endif %}>{% translate "Denúncia e contato" %}</a></li>
+  </ul>
+</nav>
+{% endwith %}

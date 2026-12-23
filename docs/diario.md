@@ -699,6 +699,14 @@ fáceis de ler: abas entre as páginas, índice das seções, folha com as seç�
 rótulos em destaque nas listas do tipo "assunto: explicação". O texto não mudou. Conferido em
 1280px e 375px; NVDA não foi testado.
 
+## 23/12/2026, 0h56: página de denúncia e contato
+
+A pedido do responsável pelo projeto, a página de denúncia foi reorganizada: formulário numa
+folha, assunto em cartões com explicação, quadro "Depois de enviar" e as mesmas abas das
+páginas legais. Campos, regras e prazos do canal não mudaram. De passagem, foi corrigida a
+borda de erro dos campos, que não aparecia em nenhum formulário. Conferido em 1280px e 375px;
+NVDA não foi testado.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
