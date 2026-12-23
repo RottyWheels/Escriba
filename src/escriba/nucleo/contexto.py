@@ -4,6 +4,7 @@ from django.conf import settings
 from django.http import HttpRequest
 
 from .servicos import contar_avisos_novos
+from .tema import tema_escolhido
 
 
 def avisos(request: HttpRequest) -> dict:
@@ -12,6 +13,11 @@ def avisos(request: HttpRequest) -> dict:
     if user is None or not user.is_authenticated:
         return {}
     return {"avisos_novos": contar_avisos_novos(user)}
+
+
+def tema(request: HttpRequest) -> dict:
+    """`tema`: a escolha de tema do navegador, ou vazio para seguir o aparelho (ADR 0062)."""
+    return {"tema": tema_escolhido(request)}
 
 
 def url_base(request: HttpRequest) -> dict:

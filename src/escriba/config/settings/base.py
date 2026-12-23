@@ -83,6 +83,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "escriba.nucleo.contexto.avisos",
+                "escriba.nucleo.contexto.tema",
                 "escriba.nucleo.contexto.url_base",
             ],
         },

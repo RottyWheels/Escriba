@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n %}
 
 {% block titulo %}{% translate "Início" %}{% endblock %}
 
 {% block conteudo %}
   <section class="abertura" aria-labelledby="titulo-inicio">
-    <img src="{% static 'img/escriba-simbolo.svg' %}" alt="" width="80" height="80">
+    {% include "componentes/logo.html" with claro="img/escriba-simbolo.svg" escuro="img/escriba-simbolo-escuro.svg" alt="" largura=80 altura=80 %}
     <h1 id="titulo-inicio" class="titulo-1">{% translate "Escriba" %}</h1>
     <p class="introducao mt-0">
       {% translate "Plataforma de apoio à correção de redações. Em construção." %}
