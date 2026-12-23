@@ -714,10 +714,10 @@ recusava PDF e imagem grandes, mas só depois do upload inteiro. Agora a tela re
 escolha do arquivo, e o servidor ganhou um teto de 12 MB para a requisição toda, para não
 gravar em disco um envio enorme (ADR 0060). No deploy, o Caddy precisa do mesmo teto.
 
-## 23/12/2026, 1h21: teto de envio aprovado
+## 23/12/2026, 1h22: teto de envio e escolhas dos painéis aprovados
 
-O responsável pelo projeto revisou e aprovou o teto de 12 MB por requisição; o ADR 0060 foi
-atualizado.
+O responsável pelo projeto revisou e aprovou o teto de 12 MB por requisição e as escolhas dos
+painéis interativos feitas na implementação; os ADRs 0060 e 0059 foram atualizados.
 
 ## Pendências em aberto
 
