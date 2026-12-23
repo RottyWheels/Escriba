@@ -8,6 +8,7 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from .models import TAMANHO_MAXIMO_TEXTO
+from .servicos import TAMANHO_MAXIMO_IMAGEM
 
 FORMATO_DATA_HORA = "%Y-%m-%dT%H:%M"
 
@@ -24,7 +25,15 @@ class FormularioDeTexto(forms.Form):
     imagem = forms.FileField(
         label=_("Imagem"),
         required=False,
-        widget=forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp"}),
+        widget=forms.FileInput(
+            attrs={
+                "accept": "image/png,image/jpeg,image/webp",
+                "data-limite-bytes": TAMANHO_MAXIMO_IMAGEM,
+                "data-erro-limite": _(
+                    "A imagem tem {tamanho} MB e o limite é {limite} MB. Escolha um arquivo menor."
+                ),
+            }
+        ),
         help_text=_("PNG, JPEG ou WebP, até 5 MB. Opcional."),
     )
     imagem_descricao = forms.CharField(

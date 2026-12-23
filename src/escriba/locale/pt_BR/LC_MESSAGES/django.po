@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 00:52-0300\n"
+"POT-Creation-Date: 2026-12-23 01:08-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -28,6 +28,10 @@ msgid "Texto simples. Pode deixar em branco se enviar uma imagem."
 msgstr ""
 
 msgid "Imagem"
+msgstr ""
+
+#, python-brace-format
+msgid "A imagem tem {tamanho} MB e o limite é {limite} MB. Escolha um arquivo menor."
 msgstr ""
 
 msgid "PNG, JPEG ou WebP, até 5 MB. Opcional."
@@ -3366,6 +3370,10 @@ msgstr ""
 msgid "Arquivo PDF"
 msgstr ""
 
+#, python-brace-format
+msgid "O PDF tem {tamanho} MB e o limite é {limite} MB. Escolha um arquivo menor."
+msgstr ""
+
 msgid "Até 10 MB e 10 páginas, sem senha. Um PDF novo substitui o anterior."
 msgstr ""
 
@@ -3766,6 +3774,15 @@ msgid "Esta página não existe ou não está disponível para você."
 msgstr ""
 
 msgid "Voltar ao início"
+msgstr ""
+
+msgid "Arquivo grande demais"
+msgstr ""
+
+msgid "O que você enviou passa do tamanho aceito e nada foi salvo. Um PDF pode ter até 10 MB e uma imagem, até 5 MB."
+msgstr ""
+
+msgid "Volte à página anterior e escolha um arquivo menor."
 msgstr ""
 
 msgid "Algo deu errado"

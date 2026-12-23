@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Renderizada antes da sessão existir, sem request nem context processors (ADR 0060). #}
+
+{% block titulo %}{% translate "Arquivo grande demais" %}{% endblock %}
+
+{% block menu %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Arquivo grande demais" %}</h1>
+  <p class="mt-4">{% translate "O que você enviou passa do tamanho aceito e nada foi salvo. Um PDF pode ter até 10 MB e uma imagem, até 5 MB." %}</p>
+  <p class="mt-4">{% translate "Volte à página anterior e escolha um arquivo menor." %}</p>
+{% endblock %}

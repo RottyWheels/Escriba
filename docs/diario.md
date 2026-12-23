@@ -707,6 +707,13 @@ páginas legais. Campos, regras e prazos do canal não mudaram. De passagem, foi
 borda de erro dos campos, que não aparecia em nenhum formulário. Conferido em 1280px e 375px;
 NVDA não foi testado.
 
+## 23/12/2026, 1h30: limite de tamanho dos envios
+
+O responsável pelo projeto pediu um limite nos envios também no navegador. O servidor já
+recusava PDF e imagem grandes, mas só depois do upload inteiro. Agora a tela recusa na
+escolha do arquivo, e o servidor ganhou um teto de 12 MB para a requisição toda, para não
+gravar em disco um envio enorme (ADR 0060). No deploy, o Caddy precisa do mesmo teto.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
