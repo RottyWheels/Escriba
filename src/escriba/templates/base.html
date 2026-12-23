@@ -1,5 +1,5 @@
 {% load i18n static %}<!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR"{% if tema %} data-tema="{{ tema }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
   <header class="topo">
     <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
       <a href="{% if user.is_authenticated %}{% url 'contas:painel' %}{% else %}{% url 'inicio' %}{% endif %}" class="topo__marca">
-        <img src="{% static 'img/escriba-assinatura.svg' %}" alt="{% translate "Escriba" %}" width="141" height="40">
+        {% translate "Escriba" as nome_do_site %}{% include "componentes/logo.html" with claro="img/escriba-assinatura.svg" escuro="img/escriba-assinatura-escuro.svg" alt=nome_do_site largura=141 altura=40 %}
       </a>
       {% block menu %}
       <nav aria-label="{% translate "Navegação principal" %}">

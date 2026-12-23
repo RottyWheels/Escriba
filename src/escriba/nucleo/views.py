@@ -4,14 +4,17 @@ Toda view do sistema exige login (LoginRequiredMiddleware); as públicas
 declaram isso com @login_not_required, e o teste de políticas confere (ADR 0016).
 """
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.db import connection
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from . import servicos
+from . import tema as temas
 from .servicos import avisos_do_usuario
 
 
@@ -19,6 +22,31 @@ from .servicos import avisos_do_usuario
 @require_GET
 def inicio(request: HttpRequest) -> HttpResponse:
     return render(request, "nucleo/inicio.html")
+
+
+# Pública: só grava um cookie no próprio navegador (o CSRF continua valendo).
+@login_not_required
+@require_POST
+def trocar_tema(request: HttpRequest) -> HttpResponse:
+    destino = request.POST.get("voltar", "")
+    if not url_has_allowed_host_and_scheme(
+        destino, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        destino = "/"
+    resposta = redirect(destino)
+    escolha = request.POST.get("tema", "")
+    if escolha in temas.ESCOLHAS:
+        resposta.set_cookie(
+            temas.COOKIE,
+            escolha,
+            max_age=temas.DURACAO,
+            secure=settings.SESSION_COOKIE_SECURE,
+            httponly=True,
+            samesite="Lax",
+        )
+    else:
+        resposta.delete_cookie(temas.COOKIE, samesite="Lax")
+    return resposta
 
 
 @login_not_required

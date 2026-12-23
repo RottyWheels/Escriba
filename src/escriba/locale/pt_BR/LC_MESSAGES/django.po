@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 01:51-0300\n"
+"POT-Creation-Date: 2026-12-23 15:51-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1504,7 +1504,7 @@ msgstr ""
 msgid "Nada é público: não há perfis, rankings nem mensagens entre alunos."
 msgstr ""
 
-msgid "Não mostramos anúncios, não vendemos dados, não montamos perfis de comportamento e não usamos cookies de propaganda nem de estatística. O site usa só os cookies necessários para manter você na conta, mostrar mensagens e proteger os formulários. Enquanto você escreve uma redação, o seu navegador pode guardar o texto na própria aba, até ela ser fechada."
+msgid "Não mostramos anúncios, não vendemos dados, não montamos perfis de comportamento e não usamos cookies de propaganda nem de estatística. O site usa só os cookies necessários para manter você na conta, mostrar mensagens e proteger os formulários. Se você escolher o tema claro ou escuro, outro cookie guarda essa escolha neste navegador. Enquanto você escreve uma redação, o seu navegador pode guardar o texto na própria aba, até ela ser fechada."
 msgstr ""
 
 msgid "Num servidor da Amazon (Amazon Lightsail) no Brasil, em São Paulo. Os emails do sistema, como a confirmação de cadastro, o aviso de correção pronta e a resposta a uma denúncia, saem pelo serviço de envio de emails da Amazon (Amazon SES), também em São Paulo."
@@ -4286,6 +4286,15 @@ msgid "Escriba · software livre sob a licença MIT ·"
 msgstr ""
 
 msgid "Verificação em duas etapas"
+msgstr ""
+
+msgid "Automático"
+msgstr ""
+
+msgid "Claro"
+msgstr ""
+
+msgid "Escuro"
 msgstr ""
 
 msgid "Sair"

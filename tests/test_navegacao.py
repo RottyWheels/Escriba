@@ -17,6 +17,8 @@ def _menu(client, usuario):
     barra = nav.split('<li class="navegacao__conta">')[0]
     conta = re.search(r'<ul class="menu-conta__itens">(.*?)</ul>', nav, re.S).group(1)
     rotulos = r"<(?:a|button)\b[^>]*>([^<]+)</(?:a|button)>"
+    # Os botões de tema (ADR 0062) são um grupo à parte dentro da lista.
+    conta = re.sub(r"<fieldset>.*?</fieldset>", "", conta, flags=re.S)
     return re.findall(rotulos, barra)[1:], re.findall(rotulos, conta), pagina
 
 
