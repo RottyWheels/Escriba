@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block titulo %}{% if texto %}{% translate "Editar texto motivador" %}{% else %}{% translate "Novo texto motivador" %}{% endif %}{% endblock %}
 
@@ -12,4 +12,8 @@
     </figure>
   {% endif %}
   {% include "atividades/_formulario.html" with botao=_("Salvar") %}
+{% endblock %}
+
+{% block scripts %}
+  <script type="module" src="{% static 'js/limite_de_arquivo.js' %}"></script>
 {% endblock %}

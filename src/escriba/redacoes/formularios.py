@@ -9,6 +9,7 @@ from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 
 from .models import TAMANHO_MAXIMO_TEXTO, Formato
+from .pdf import TAMANHO_MAXIMO_PDF
 
 
 class FormularioDeRedacao(forms.Form):
@@ -32,7 +33,15 @@ class FormularioDeRedacao(forms.Form):
     arquivo = forms.FileField(
         label=_("Arquivo PDF"),
         required=False,
-        widget=forms.FileInput(attrs={"accept": "application/pdf"}),
+        widget=forms.FileInput(
+            attrs={
+                "accept": "application/pdf",
+                "data-limite-bytes": TAMANHO_MAXIMO_PDF,
+                "data-erro-limite": _(
+                    "O PDF tem {tamanho} MB e o limite é {limite} MB. Escolha um arquivo menor."
+                ),
+            }
+        ),
         help_text=_("Até 10 MB e 10 páginas, sem senha. Um PDF novo substitui o anterior."),
     )
 
