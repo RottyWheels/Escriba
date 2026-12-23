@@ -658,15 +658,39 @@
   /* Paginação. */
   .paginacao { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 
-  /* Texto corrido (páginas de termos, privacidade e segurança). */
-  .texto-corrido { max-width: 65ch; }
-  .texto-corrido > * + * { margin-top: 16px; }
-  .texto-corrido h2 { margin-top: 32px; }
+  /* Páginas de termos, privacidade e segurança: índice ao lado e o texto numa folha. */
+  .legal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .legal__topo { display: grid; gap: 16px; }
+  .legal__indice ul { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 4px; }
+  .legal__indice a { display: inline-flex; align-items: center; min-height: 32px; color: var(--color-tinta); font: 400 14px/20px var(--font-ui); }
+  @media (min-width: 64rem) {
+    .legal { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 32px; }
+    .legal__topo { grid-column: 1 / -1; }
+    .legal__indice { align-self: start; position: sticky; top: 24px; max-height: calc(100dvh - 48px); overflow-y: auto; padding: 4px; }
+    .legal__indice ul { display: grid; gap: 0; margin-top: 8px; border-left: 3px solid var(--color-azul-egipcio); padding-left: 12px; }
+    .legal__indice a { min-height: 40px; }
+  }
+
+  /* Texto corrido: uma folha com as seções separadas por um friso tracejado. */
+  .texto-corrido {
+    padding: 28px 32px;
+    background: var(--color-folha);
+    border: 3px solid var(--color-tinta);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-moldura), var(--shadow-relevo);
+  }
+  .texto-corrido > * + * { margin-top: 28px; padding-top: 28px; border-top: 2px dotted var(--color-borda); }
+  .texto-corrido :is(section, .legal__intro) { max-width: 65ch; box-sizing: content-box; }
+  .texto-corrido :is(section, .legal__intro) > * + * { margin-top: 16px; }
+  .texto-corrido section { scroll-margin-top: 24px; }
+  /* A seção escolhida no índice: o título ganha um sublinhado da rubrica. */
+  .texto-corrido section:target h2 { text-decoration: underline; text-decoration-color: var(--color-rubrica); text-underline-offset: 6px; }
   .texto-corrido ul { list-style: disc; padding-left: 24px; }
-  .texto-corrido li + li { margin-top: 8px; }
-  /* A lista de páginas relacionadas é navegação: sem marcadores nem recuo. */
-  .texto-corrido nav ul { list-style: none; padding-left: 0; }
-  .texto-corrido nav li + li { margin-top: 0; }
+  .texto-corrido li::marker { color: var(--color-rubrica); }
+  .texto-corrido li + li { margin-top: 10px; }
+  @media (max-width: 29.999rem) {
+    .texto-corrido { padding: 20px 16px; }
+  }
 
   /* Abertura da página inicial. */
   .abertura {
