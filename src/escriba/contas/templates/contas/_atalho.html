@@ -1,0 +1,5 @@
+{# Um cartão de atalho do painel. "palavras" são outros termos que a busca "Ir para" aceita. #}
+<li data-busca-texto="{{ nome }} {{ descricao }} {{ palavras }}"><a class="ladrilho ladrilho--atalho" href="{{ url }}">
+  <span class="ladrilho__topo"><span class="ladrilho__titulo">{{ nome }}</span>{% if numero is not None and numero != "" %}<span class="ladrilho__contagem">{{ numero }}</span>{% endif %}</span>
+  <span class="ladrilho__dica">{{ descricao }}</span>
+</a></li>

@@ -12,6 +12,7 @@ class RedacoesConfig(AppConfig):
     def ready(self) -> None:
         from escriba.nucleo.servicos import registrar_gancho_exclusao
 
+        from . import painel  # noqa: F401  (registra o painel inicial)
         from .servicos import apagar_redacoes_do_aluno
 
         # A conta do aluno leva junto as redações e os PDFs (ADR 0018, LGPD).

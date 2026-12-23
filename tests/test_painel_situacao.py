@@ -37,7 +37,7 @@ def test_conta_so_as_denuncias_sem_resposta_vencidas_ou_perto_do_prazo():
     for dias in (1, 9, 11, 14, 16):
         _denuncia(dias)
     _denuncia(30, respondida=True)
-    assert denuncias.indicadores_do_prazo() == {"vencidas": 1, "perto_do_prazo": 2}
+    assert denuncias.indicadores_do_prazo() == {"abertas": 5, "vencidas": 1, "perto_do_prazo": 2}
 
 
 def test_conta_quem_esta_sem_mfa_ignorando_alunos_e_contas_desativadas():
@@ -77,7 +77,7 @@ def test_tela_mostra_os_contadores_sem_nomes_nem_emails(entrar):
     resposta = entrar(admin).get(reverse("contas:situacao"))
 
     assert resposta.context["professores_pendentes"] == 1
-    assert resposta.context["denuncias"] == {"vencidas": 1, "perto_do_prazo": 0}
+    assert resposta.context["denuncias"] == {"abertas": 1, "vencidas": 1, "perto_do_prazo": 0}
     assert resposta.context["sem_mfa"] == {"professores": 1, "administradores": 0}
     html = resposta.content.decode()
     assert "Nunca registrado" in html
