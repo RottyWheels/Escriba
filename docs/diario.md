@@ -680,6 +680,18 @@ legítimo interesse, porque o dever de guarda do Marco Civil vale para empresas.
 regra sobre uso abusivo do canal de denúncia (ECA Digital, arts. 32 e 33), e a revisão
 jurídica segue pendente.
 
+## 22/12/2026, 23h55: painéis interativos
+
+O Edwu pediu um redesign "mais interativo" e aprovou um protótipo com os três painéis. Foram
+implementados como no protótipo (ADR 0059): pendências que se resolvem na própria tela, atalhos
+com contagem e busca, filtro por turma, abas e gráfico de notas, e a barra de entregas por turma,
+que é função nova. Ficou tudo em templates com um JavaScript pequeno, sem mudar a CSP, e a página
+funciona sem ele. As escolhas fora do protótipo estão no item 6 do ADR e aguardam a revisão dele.
+
+Problemas no caminho: o axe-core acusou rótulos diferentes do texto visível e um contraste baixo
+durante a animação de abertura; os dois foram corrigidos. Dois testes E2E de PDF falham no
+ambiente na nuvem também sem esta mudança.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
