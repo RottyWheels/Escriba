@@ -35,7 +35,7 @@ from escriba.nucleo.servicos import (
 )
 from escriba.redacoes import servicos as redacoes
 
-from . import politicas
+from . import abuso, politicas
 from .models import (
     ANOS_DE_GUARDA,
     AVISO_ANTES_DO_PRAZO,
@@ -102,6 +102,7 @@ def registrar(
     nome: str = "",
     email: str = "",
     alvo: Alvo | None = None,
+    protocolo_do_caso: str = "",
 ) -> Denuncia:
     """RF36: registra a denúncia ou o pedido. `autor` é None para quem não tem conta."""
     if tipo not in Tipo.values:
@@ -109,6 +110,11 @@ def registrar(
     texto = _texto(
         texto, TAMANHO_MAXIMO_TEXTO, codigo="relato_vazio", vazio=_("Conte o que aconteceu.")
     )
+    protocolo_do_caso = "".join(protocolo_do_caso.split()).upper()
+    if tipo == Tipo.RECURSO and not protocolo_do_caso:
+        raise ErroDeRegra(
+            _("Informe o protocolo que veio no aviso da sanção."), codigo="sem_protocolo"
+        )
     anonimo = autor is None or not autor.is_authenticated
     if anonimo:
         nome, email = (nome or "").strip(), (email or "").strip()
@@ -133,6 +139,8 @@ def registrar(
         conteudo=alvo.conteudo if alvo else "",
     )
     registrar_evento(TipoEvento.DENUNCIA_REGISTRADA, ator=None if anonimo else autor, alvo=denuncia)
+    if tipo == Tipo.RECURSO:
+        abuso.vincular_recurso(denuncia, protocolo_do_caso)
     return denuncia
 
 
@@ -164,6 +172,10 @@ def responder(admin, denuncia, resposta: str) -> Denuncia:
         vazio=_("Escreva a resposta."),
     )
     atual = _travar(admin, denuncia)
+    if abuso.recurso_pendente_de(atual):
+        raise ErroDeRegra(
+            _("Este recurso é respondido na tela do caso de abuso."), codigo="recurso_no_caso"
+        )
     atual.status = Status.RESPONDIDA
     atual.resposta = resposta
     atual.respondida_por = admin
@@ -259,10 +271,15 @@ def exportar_dados(admin, conta) -> bytes:
     dados["redacoes"] = list(enviadas.values())
     dados["rascunhos"] = redacoes.rascunhos_do_usuario(conta.pk)
     dados["denuncias_e_pedidos"] = _denuncias_enviadas(conta.pk)
+    dados["casos_de_abuso"] = abuso.casos_enviados(conta.pk)
     dados["avisos"] = dados_dos_avisos(conta.pk)
     registrar_evento(TipoEvento.DADOS_EXPORTADOS, ator=admin, alvo=conta)
     dados["registros_de_atividade"] = eventos_sobre(
-        conta.pk, objetos={"redacoes.redacao": list(enviadas)}
+        conta.pk,
+        objetos={
+            "redacoes.redacao": list(enviadas),
+            "denuncias.casodeabuso": list(conta.casos_de_abuso.values_list("pk", flat=True)),
+        },
     )
     pacote = io.BytesIO()
     with zipfile.ZipFile(pacote, "w", zipfile.ZIP_DEFLATED) as zipado:

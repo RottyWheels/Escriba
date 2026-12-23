@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Casos de uso abusivo" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Casos de uso abusivo" %}</h1>
+  <p class="introducao">{% translate "Os casos abertos sobre o canal de denúncia e contato (ADR 0061). Cada um nasce na tela de uma denúncia." %}</p>
+  <p class="mt-2"><a href="{% url 'denuncias:fila' %}">{% translate "Voltar às denúncias" %}</a></p>
+  <table class="tabela tabela--cartoes mt-6" role="table">
+    <caption class="sr-only">{% translate "Casos de uso abusivo" %}</caption>
+    <thead role="rowgroup">
+      <tr role="row"><th scope="col" role="columnheader">{% translate "Protocolo" %}</th><th scope="col" role="columnheader">{% translate "Aberto em" %}</th><th scope="col" role="columnheader">{% translate "Sanção" %}</th><th scope="col" role="columnheader">{% translate "Recurso" %}</th></tr>
+    </thead>
+    <tbody role="rowgroup">
+      {% for caso in casos %}
+        <tr role="row">
+          <td role="cell" data-rotulo="{% translate "Protocolo" %}"><a href="{% url 'denuncias:caso' caso.pk %}">{{ caso.protocolo }}</a></td>
+          <td role="cell" data-rotulo="{% translate "Aberto em" %}">{{ caso.criado_em|date:"d/m/Y H:i" }}</td>
+          <td role="cell" data-rotulo="{% translate "Sanção" %}">{{ caso.get_sancao_display }}</td>
+          <td role="cell" data-rotulo="{% translate "Recurso" %}">{% if caso.decisao %}{{ caso.get_decisao_display }}{% elif caso.recurso_pendente %}{% translate "Esperando decisão" %}{% else %}{% translate "Sem recurso" %}{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr role="row"><td role="cell" colspan="4">{% translate "Nenhum caso aberto." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if page_obj.has_other_pages %}
+    <nav aria-label="{% translate "Páginas" %}" class="paginacao mt-6">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">{% translate "Anterior" %}</a>{% endif %}
+      <span>{% blocktranslate with number=page_obj.number num_pages=page_obj.paginator.num_pages %}Página {{ number }} de {{ num_pages }}{% endblocktranslate %}</span>
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">{% translate "Próxima" %}</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

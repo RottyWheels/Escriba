@@ -3,10 +3,13 @@
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.mfa.adapter import DefaultMFAAdapter
 from allauth.mfa.models import Authenticator
+from django.contrib import messages
+from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
 
 from . import politicas, servicos
+from .bloqueio import mensagem_de_bloqueio
 from .models import Perfil
 from .servicos import VERSAO_TERMOS
 
@@ -22,6 +25,13 @@ class AdaptadorDeConta(DefaultAccountAdapter):
         if servicos.turmas_aprovadas_ids(user).exists():
             return reverse("redacoes:minhas_atividades")
         return super().get_login_redirect_url(request)
+
+    def pre_login(self, request, user, **kwargs):
+        """Conta suspensa ou encerrada nem começa a sessão (ADR 0061)."""
+        if bloqueio := servicos.bloqueio_vigente(user):
+            messages.error(request, mensagem_de_bloqueio(bloqueio))
+            return redirect("account_login")
+        return super().pre_login(request, user, **kwargs)
 
     def save_user(self, request, user, form, commit=True):
         """Grava os campos do cadastro. Professor nasce pendente: só entra depois que

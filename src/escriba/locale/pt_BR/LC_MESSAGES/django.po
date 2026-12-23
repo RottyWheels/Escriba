@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 01:08-0300\n"
+"POT-Creation-Date: 2026-12-23 01:51-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -363,6 +363,13 @@ msgstr ""
 msgid "Contas e turmas"
 msgstr ""
 
+msgid "Sua conta foi encerrada por uso abusivo do canal de denúncia. O canal de denúncia e contato continua aberto para recorrer e pedir seus dados."
+msgstr ""
+
+#, python-format
+msgid "Sua conta está suspensa até %(fim)s por uso abusivo do canal de denúncia. O canal de denúncia e contato continua aberto para recorrer e pedir seus dados."
+msgstr ""
+
 msgid "Nome completo"
 msgstr ""
 
@@ -532,6 +539,18 @@ msgid "vínculo com a turma"
 msgstr ""
 
 msgid "vínculos com turmas"
+msgstr ""
+
+msgid "referência"
+msgstr ""
+
+msgid "fim"
+msgstr ""
+
+msgid "bloqueio de conta"
+msgstr ""
+
+msgid "bloqueios de conta"
 msgstr ""
 
 msgid "Só o administrador gerencia os campi."
@@ -1288,6 +1307,16 @@ msgstr ""
 msgid "Conta ativa"
 msgstr ""
 
+msgid "Sanção em vigor"
+msgstr ""
+
+#, python-format
+msgid "Suspensa até %(fim)s"
+msgstr ""
+
+msgid "Conta encerrada"
+msgstr ""
+
 msgid "Verificação em duas etapas (MFA)"
 msgstr ""
 
@@ -1430,6 +1459,9 @@ msgstr ""
 msgid "Das denúncias: o que você contou, uma cópia dos comentários da correção que você denunciar e, se você não tem conta, seu nome e seu email."
 msgstr ""
 
+msgid "Se um envio for considerado uso abusivo do canal: o motivo, a sanção, o recurso e a resposta. Sem conta, também o nome e o email."
+msgstr ""
+
 msgid "Os avisos que aparecem para você no site."
 msgstr ""
 
@@ -1521,6 +1553,9 @@ msgid "<strong>Registro de ações:</strong> as entradas na conta e as tentativa
 msgstr ""
 
 msgid "<strong>Registros técnicos do servidor, com o endereço IP:</strong> por 6 meses."
+msgstr ""
+
+msgid "Os casos de uso abusivo do canal são guardados por 5 anos depois de encerrados. Uma conta encerrada continua bloqueada."
 msgstr ""
 
 msgid "Buscar por nome, email ou SIAPE"
@@ -1649,6 +1684,9 @@ msgstr ""
 msgid "O que combinamos"
 msgstr ""
 
+msgid "Uso do canal de denúncia"
+msgstr ""
+
 msgid "Quem é responsável"
 msgstr ""
 
@@ -1677,6 +1715,33 @@ msgid "Se algo desrespeitar você ou outra pessoa, use o canal de denúncia e co
 msgstr ""
 
 msgid "O que você escreve continua seu. O Escriba guarda e mostra o texto só para a correção, como está na página de privacidade. A nota daqui é uma referência de estudo e não é a nota do ENEM."
+msgstr ""
+
+msgid "O canal de denúncia e contato é para proteger as pessoas. É uso abusivo dele:"
+msgstr ""
+
+msgid "relatar um fato que você sabe ser falso, para prejudicar alguém;"
+msgstr ""
+
+msgid "usar o canal para ofender, ameaçar ou perseguir;"
+msgstr ""
+
+msgid "enviar pela terceira vez uma denúncia já respondida, sem fato novo;"
+msgstr ""
+
+msgid "fazer envios em massa ou automatizados;"
+msgstr ""
+
+msgid "passar-se por outra pessoa."
+msgstr ""
+
+msgid "Não é abuso: uma denúncia de boa-fé que não se confirma, uma crítica dura a uma correção ou contestar uma resposta. Pedidos de acesso ou de exclusão de dados nunca contam."
+msgstr ""
+
+msgid "Só o administrador decide, caso a caso. O primeiro abuso recebe uma advertência por escrito; o segundo em 12 meses, a suspensão da conta por 7 dias; o terceiro, o encerramento da conta. Um abuso grave, como uma ameaça ou uma falsa acusação de crime, pode levar direto à suspensão por 30 dias ou ao encerramento. Quando há indício de crime, o caso também é comunicado às autoridades. De quem não tem conta, o caso fica registrado, sem bloquear o email."
+msgstr ""
+
+msgid "Você é avisado por email, com o protocolo, a sanção, o motivo e como recorrer. Há 10 dias para recorrer pelo próprio canal, com o assunto de recurso e o protocolo, e a resposta sai em até 15 dias. A sanção começa depois desse prazo ou da negativa do recurso; no abuso grave, começa na hora. Quem está suspenso ou com a conta encerrada continua podendo usar o canal para recorrer, pedir os dados ou denunciar uma violação."
 msgstr ""
 
 #, python-format
@@ -1794,6 +1859,9 @@ msgid "Correção"
 msgstr ""
 
 msgid "Denúncia"
+msgstr ""
+
+msgid "Caso de abuso"
 msgstr ""
 
 msgid "Turma anterior"
@@ -2196,9 +2264,6 @@ msgid "tipo"
 msgstr ""
 
 msgid "comentário"
-msgstr ""
-
-msgid "fim"
 msgstr ""
 
 msgid "página"
@@ -2795,6 +2860,85 @@ msgstr ""
 msgid "Confira os dados."
 msgstr ""
 
+msgid "Pedidos de acesso ou de exclusão de dados nunca contam como abuso."
+msgstr ""
+
+msgid "Esta denúncia já tem um caso de abuso."
+msgstr ""
+
+msgid "A conta de quem enviou foi excluída."
+msgstr ""
+
+msgid "Uma conta de administrador não recebe sanção."
+msgstr ""
+
+msgid "Só o administrador trata as denúncias."
+msgstr ""
+
+msgid "Escolha o critério."
+msgstr ""
+
+msgid "Escreva o motivo."
+msgstr ""
+
+msgid "No abuso grave, escolha a suspensão de 30 dias ou o encerramento."
+msgstr ""
+
+msgid "Escreva a resposta."
+msgstr ""
+
+msgid "O recurso deste caso já foi decidido."
+msgstr ""
+
+#, python-format
+msgid "A conta fica bloqueada a partir de %(inicio)s."
+msgstr ""
+
+#, python-format
+msgid "A conta fica bloqueada de %(inicio)s até %(fim)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"Olá.\n"
+"\n"
+"A mensagem de protocolo %(protocolo)s, enviada pelo canal de denúncia e contato do Escriba, foi considerada um uso abusivo do canal.\n"
+"\n"
+"Sanção: %(sancao)s\n"
+"Critério: %(criterio)s\n"
+"Motivo: %(motivo)s\n"
+"%(vigencia)s\n"
+"\n"
+"Você pode recorrer até %(prazo)s em %(canal)s, com o assunto “Recurso contra uma sanção” e o protocolo %(protocolo)s. O recurso é respondido em até 15 dias."
+msgstr ""
+
+#, python-format
+msgid "Sanção pelo uso do canal de denúncia (protocolo %(protocolo)s): %(sancao)s."
+msgstr ""
+
+#, python-format
+msgid "[Escriba] Uso abusivo do canal de denúncia (protocolo %(protocolo)s)"
+msgstr ""
+
+#, python-format
+msgid "Recurso do protocolo %(protocolo)s: %(decisao)s."
+msgstr ""
+
+#, python-format
+msgid "[Escriba] Resposta ao seu recurso (protocolo %(protocolo)s)"
+msgstr ""
+
+#, python-format
+msgid ""
+"Olá.\n"
+"\n"
+"Decidimos o recurso do protocolo %(protocolo)s: %(decisao)s.\n"
+"\n"
+"%(texto)s\n"
+"\n"
+"%(vigencia)s"
+msgstr ""
+
 msgid "Denúncias"
 msgstr ""
 
@@ -2819,6 +2963,12 @@ msgstr ""
 msgid "Conte com suas palavras: o que aconteceu, onde e quando. Para pedir acesso aos dados ou a exclusão de uma conta, diga de qual conta se trata."
 msgstr ""
 
+msgid "Protocolo da sanção"
+msgstr ""
+
+msgid "Só para recurso: o protocolo que veio no aviso da sanção."
+msgstr ""
+
 msgid "Seu nome"
 msgstr ""
 
@@ -2829,6 +2979,9 @@ msgid "A resposta vai para este email."
 msgstr ""
 
 msgid "Deixe este campo em branco"
+msgstr ""
+
+msgid "Informe o protocolo da sanção."
 msgstr ""
 
 msgid "Resposta"
@@ -2849,6 +3002,45 @@ msgstr ""
 msgid "O email não confere com o da conta."
 msgstr ""
 
+msgid "Critério"
+msgstr ""
+
+msgid "Motivo"
+msgstr ""
+
+msgid "A pessoa lê este texto no aviso."
+msgstr ""
+
+msgid "Abuso grave, como ameaça ou falsa acusação de crime (pula os degraus)"
+msgstr ""
+
+msgid "Sanção, se o abuso for grave"
+msgstr ""
+
+msgid "Não é grave"
+msgstr ""
+
+msgid "Há indício de crime (também comunicar às autoridades)"
+msgstr ""
+
+msgid "Escolha a sanção do abuso grave."
+msgstr ""
+
+msgid "Decisão"
+msgstr ""
+
+msgid "Anular a sanção"
+msgstr ""
+
+msgid "Manter a sanção"
+msgstr ""
+
+msgid "Resposta ao recurso"
+msgstr ""
+
+msgid "Vai por email para a pessoa. Manter faz a sanção valer já."
+msgstr ""
+
 msgid "Violação de direitos ou conteúdo abusivo"
 msgstr ""
 
@@ -2856,6 +3048,9 @@ msgid "Pedido de acesso aos dados"
 msgstr ""
 
 msgid "Pedido de exclusão da conta"
+msgstr ""
+
+msgid "Recurso contra uma sanção"
 msgstr ""
 
 msgid "Outro assunto"
@@ -2906,10 +3101,88 @@ msgstr ""
 msgid "denúncias"
 msgstr ""
 
+msgid "Relatar um fato que se sabe ser falso, para prejudicar alguém"
+msgstr ""
+
+msgid "Usar o canal para ofender, ameaçar ou perseguir"
+msgstr ""
+
+msgid "Enviar pela terceira vez uma denúncia já respondida, sem fato novo"
+msgstr ""
+
+msgid "Fazer envios em massa ou automatizados"
+msgstr ""
+
+msgid "Passar-se por outra pessoa"
+msgstr ""
+
+msgid "Advertência por escrito"
+msgstr ""
+
+msgid "Conta suspensa por 7 dias"
+msgstr ""
+
+msgid "Conta suspensa por 30 dias"
+msgstr ""
+
+msgid "Sanção mantida"
+msgstr ""
+
+msgid "Sanção anulada"
+msgstr ""
+
+msgid "conta"
+msgstr ""
+
+msgid "critério"
+msgstr ""
+
+msgid "motivo"
+msgstr ""
+
+msgid "abuso grave"
+msgstr ""
+
+msgid "há indício de crime"
+msgstr ""
+
+msgid "sanção"
+msgstr ""
+
+msgid "aberto por"
+msgstr ""
+
+msgid "aberto em"
+msgstr ""
+
+msgid "recurso"
+msgstr ""
+
+msgid "recurso recebido em"
+msgstr ""
+
+msgid "decisão do recurso"
+msgstr ""
+
+msgid "resposta ao recurso"
+msgstr ""
+
+msgid "decidido em"
+msgstr ""
+
+msgid "caso de abuso"
+msgstr ""
+
+msgid "casos de abuso"
+msgstr ""
+
 msgid "Escolha o assunto."
 msgstr ""
 
 msgid "Conte o que aconteceu."
+msgstr ""
+
+msgid "Informe o protocolo que veio no aviso da sanção."
 msgstr ""
 
 msgid "Sem conta, informe seu nome e um email para a resposta."
@@ -2918,13 +3191,10 @@ msgstr ""
 msgid "Entre na sua conta para denunciar um conteúdo do sistema."
 msgstr ""
 
-msgid "Só o administrador trata as denúncias."
-msgstr ""
-
 msgid "Esta denúncia já foi respondida."
 msgstr ""
 
-msgid "Escreva a resposta."
+msgid "Este recurso é respondido na tela do caso de abuso."
 msgstr ""
 
 #, python-format
@@ -3007,6 +3277,107 @@ msgid "Salvar a correção"
 msgstr ""
 
 #, python-format
+msgid "Caso de abuso %(protocolo)s"
+msgstr ""
+
+msgid "Todos os casos"
+msgstr ""
+
+msgid "Quem enviou"
+msgstr ""
+
+#, python-format
+msgid "%(nome)s, sem conta · %(email)s"
+msgstr ""
+
+msgid "Conta excluída depois do envio"
+msgstr ""
+
+msgid "Já excluída pelo prazo"
+msgstr ""
+
+msgid "Aberto em"
+msgstr ""
+
+msgid "Sanção"
+msgstr ""
+
+msgid "Conta bloqueada"
+msgstr ""
+
+#, python-format
+msgid "De %(inicio)s até %(fim)s"
+msgstr ""
+
+#, python-format
+msgid "A partir de %(inicio)s, sem fim"
+msgstr ""
+
+msgid "Prazo para recorrer"
+msgstr ""
+
+msgid "Há indício de crime: comunique também às autoridades. O sistema não envia essa comunicação."
+msgstr ""
+
+msgid "Recurso"
+msgstr ""
+
+#, python-format
+msgid "Recurso recebido em %(recebido_em)s"
+msgstr ""
+
+msgid "Nenhum recurso chegou pelo canal. Se chegou por outro meio, decida aqui."
+msgstr ""
+
+#, python-format
+msgid "%(decisao)s em %(decidido_em)s."
+msgstr ""
+
+msgid "Decidir o recurso"
+msgstr ""
+
+msgid "Abrir caso de abuso"
+msgstr ""
+
+#, python-format
+msgid "Sobre a denúncia de protocolo %(protocolo)s. Denúncia de boa-fé que não se confirma, crítica dura a uma correção e contestar uma resposta não são abuso."
+msgstr ""
+
+msgid "Voltar à denúncia"
+msgstr ""
+
+#, python-format
+msgid "Casos desta conta nos últimos 12 meses: %(quantidade)s. Se não for grave, a sanção será: %(sancao)s."
+msgstr ""
+
+msgid "Quem enviou não tem conta: o caso fica registrado, com uma advertência por email, e o email não é bloqueado."
+msgstr ""
+
+msgid "Abrir o caso e avisar a pessoa"
+msgstr ""
+
+msgid "Casos de uso abusivo"
+msgstr ""
+
+msgid "Os casos abertos sobre o canal de denúncia e contato (ADR 0061). Cada um nasce na tela de uma denúncia."
+msgstr ""
+
+msgid "Voltar às denúncias"
+msgstr ""
+
+msgid "Protocolo"
+msgstr ""
+
+msgid "Esperando decisão"
+msgstr ""
+
+msgid "Sem recurso"
+msgstr ""
+
+msgid "Nenhum caso aberto."
+msgstr ""
+
+#, python-format
 msgid "Denúncia %(protocolo)s"
 msgstr ""
 
@@ -3020,16 +3391,6 @@ msgstr ""
 msgid "Prazo de resposta"
 msgstr ""
 
-msgid "Quem enviou"
-msgstr ""
-
-#, python-format
-msgid "%(nome)s, sem conta · %(email)s"
-msgstr ""
-
-msgid "Conta excluída depois do envio"
-msgstr ""
-
 msgid "Conteúdo"
 msgstr ""
 
@@ -3037,6 +3398,15 @@ msgid "Atender o pedido: dados da conta de quem enviou"
 msgstr ""
 
 msgid "Atender o pedido: procurar a conta"
+msgstr ""
+
+msgid "Este é um recurso: decidir na tela do caso"
+msgstr ""
+
+msgid "Ver o caso de abuso desta denúncia"
+msgstr ""
+
+msgid "Abrir um caso de uso abusivo"
 msgstr ""
 
 msgid "Relato"
@@ -3058,16 +3428,19 @@ msgstr ""
 msgid "Responder e encerrar"
 msgstr ""
 
+msgid "A resposta é a decisão do recurso, na tela do caso."
+msgstr ""
+
 msgid "Ainda sem resposta. Você também recebe a resposta por email."
 msgstr ""
 
 msgid "Toda denúncia precisa de resposta em até 15 dias (ADR 0026). As que esperam resposta vêm primeiro, da mais antiga para a mais nova; as que vencem em até 5 dias e as vencidas aparecem destacadas."
 msgstr ""
 
-msgid "Denúncias e pedidos recebidos"
+msgid "Casos de uso abusivo do canal"
 msgstr ""
 
-msgid "Protocolo"
+msgid "Denúncias e pedidos recebidos"
 msgstr ""
 
 msgid "Nenhuma denúncia aqui."
@@ -3102,6 +3475,9 @@ msgid "Saber o que o Escriba guarda sobre você ou um aluno."
 msgstr ""
 
 msgid "Apagar a sua conta ou a de um aluno por quem você responde."
+msgstr ""
+
+msgid "Contestar uma advertência, suspensão ou encerramento."
 msgstr ""
 
 msgid "Dúvidas e outros contatos."
@@ -3145,6 +3521,12 @@ msgid "Denúncia marcada como em análise."
 msgstr ""
 
 msgid "Resposta registrada e enviada por email."
+msgstr ""
+
+msgid "Caso aberto. A pessoa foi avisada."
+msgstr ""
+
+msgid "Recurso decidido. A pessoa foi avisada."
 msgstr ""
 
 msgid "Núcleo"
@@ -3250,6 +3632,18 @@ msgid "Prazo de um aluno estendido"
 msgstr ""
 
 msgid "Prazo de um aluno restaurado"
+msgstr ""
+
+msgid "Caso de abuso do canal aberto"
+msgstr ""
+
+msgid "Recurso aceito e sanção anulada"
+msgstr ""
+
+msgid "Recurso negado e sanção mantida"
+msgstr ""
+
+msgid "Casos de abuso vencidos excluídos"
 msgstr ""
 
 msgid "id do ator"

@@ -318,3 +318,28 @@ class VinculoTurma(models.Model):
     @property
     def pendente(self) -> bool:
         return self.aprovada_em is None
+
+
+# ------------------------------------------------- suspensão e encerramento
+class Bloqueio(models.Model):
+    """Período em que a conta não entra no sistema (ADR 0061). Sem `fim`, a conta está
+    encerrada. É separado de `is_active`, que é a recusa e a anonimização.
+
+    `referencia` é o id do caso que causou o bloqueio, sem FK: contas não conhece o
+    módulo de denúncias.
+    """
+
+    usuario = models.ForeignKey(
+        Usuario, verbose_name=_("usuário"), on_delete=models.CASCADE, related_name="bloqueios"
+    )
+    referencia = models.BigIntegerField(_("referência"), unique=True)
+    inicio = models.DateTimeField(_("início"))
+    fim = models.DateTimeField(_("fim"), null=True, blank=True)
+
+    class Meta:
+        db_table = "contas_bloqueio"
+        verbose_name = _("bloqueio de conta")
+        verbose_name_plural = _("bloqueios de conta")
+
+    def __str__(self) -> str:
+        return f"bloqueio da conta {self.usuario_id}"

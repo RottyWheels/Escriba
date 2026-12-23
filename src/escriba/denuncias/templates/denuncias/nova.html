@@ -41,6 +41,7 @@
                     {% if opcao.data.value == "violacao" %}{% translate "Comentário ofensivo, exposição de alguém ou outro desrespeito." %}
                     {% elif opcao.data.value == "acesso_aos_dados" %}{% translate "Saber o que o Escriba guarda sobre você ou um aluno." %}
                     {% elif opcao.data.value == "exclusao_da_conta" %}{% translate "Apagar a sua conta ou a de um aluno por quem você responde." %}
+                    {% elif opcao.data.value == "recurso" %}{% translate "Contestar uma advertência, suspensão ou encerramento." %}
                     {% else %}{% translate "Dúvidas e outros contatos." %}{% endif %}
                   </span>
                 </span>
@@ -54,6 +55,7 @@
           {% endif %}
         </fieldset>
 
+        <div class="contato__recurso">{% include "componentes/campo.html" with campo=form.protocolo_do_caso %}</div>
         {% include "componentes/campo.html" with campo=form.texto %}
         {% if form.nome %}
           {% include "componentes/campo.html" with campo=form.nome %}

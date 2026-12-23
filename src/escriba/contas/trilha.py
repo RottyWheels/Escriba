@@ -28,6 +28,7 @@ TIPOS_DE_ALVO = [
     ("redacoes.redacao", gettext_lazy("Redação")),
     ("correcao.correcao", gettext_lazy("Correção")),
     ("denuncias.denuncia", gettext_lazy("Denúncia")),
+    ("denuncias.casodeabuso", gettext_lazy("Caso de abuso")),
 ]
 
 _TURMAS_NOS_DADOS = {

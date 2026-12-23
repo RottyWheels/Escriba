@@ -707,6 +707,10 @@
   .contato__formulario .campo { max-width: none; }
   /* A legenda não participa do grid do fieldset: o espaço abaixo dela é margem. */
   .contato__formulario legend { margin-bottom: 8px; }
+  /* O protocolo só aparece para o assunto de recurso (ADR 0061), sem JavaScript. */
+  .contato__formulario:not(:has(input[value="recurso"]:checked)) .contato__recurso:not(:has(.campo--erro)) {
+    display: none;
+  }
   .escolhas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 12px; }
   .escolha {
     display: flex;

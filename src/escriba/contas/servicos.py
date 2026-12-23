@@ -33,6 +33,7 @@ from escriba.nucleo.servicos import (
 
 from . import mixins, politicas
 from .models import (
+    Bloqueio,
     Campus,
     Perfil,
     Turma,
@@ -125,6 +126,33 @@ def encerrar_sessoes(usuario) -> int:
     ]
     Session.objects.filter(pk__in=ids).delete()
     return len(ids)
+
+
+# ------------------------------------------------- suspensão e encerramento
+@transaction.atomic
+def definir_bloqueio(referencia: int, conta, inicio, fim) -> None:
+    """Grava (ou muda) o período em que a conta fica bloqueada (ADR 0061). Se já vale,
+    encerra as sessões; se começa depois, o middleware as encerra na hora certa."""
+    Bloqueio.objects.update_or_create(
+        referencia=referencia, defaults={"usuario": conta, "inicio": inicio, "fim": fim}
+    )
+    if bloqueio_vigente(conta):
+        encerrar_sessoes(conta)
+
+
+def remover_bloqueio(referencia: int) -> None:
+    Bloqueio.objects.filter(referencia=referencia).delete()
+
+
+def bloqueio_vigente(usuario):
+    """O bloqueio que vale agora, ou None. O sem fim (encerramento) vem primeiro."""
+    agora = timezone.now()
+    return (
+        Bloqueio.objects.filter(usuario_id=usuario.pk, inicio__lte=agora)
+        .filter(Q(fim__isnull=True) | Q(fim__gt=agora))
+        .order_by(F("fim").desc(nulls_first=True))
+        .first()
+    )
 
 
 def contas_sem_mfa() -> dict[str, int]:

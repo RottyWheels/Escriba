@@ -6,6 +6,7 @@
 {% block conteudo %}
   <h1 class="titulo-1">{% translate "Denúncias e pedidos" %}</h1>
   <p class="introducao">{% translate "Toda denúncia precisa de resposta em até 15 dias (ADR 0026). As que esperam resposta vêm primeiro, da mais antiga para a mais nova; as que vencem em até 5 dias e as vencidas aparecem destacadas." %}</p>
+  <p class="mt-2"><a href="{% url 'denuncias:casos' %}">{% translate "Casos de uso abusivo do canal" %}</a></p>
   <form method="get" class="filtros mt-6">
     {% include "componentes/campo.html" with campo=filtro.status %}
     {% include "componentes/botao.html" with variante="secundario" texto=_("Filtrar") %}

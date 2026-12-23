@@ -87,5 +87,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0058](0058-prazo-por-aluno.md) | O professor da turma estende o prazo de uma atividade para um aluno específico, até a correção começar |
 | [0059](0059-paineis-interativos.md) | Painéis interativos do administrador, professor e aluno: pendências que se resolvem na própria tela, atalhos com contagem, barra de entregas por turma e gráfico de evolução, com JavaScript próprio e sem mudar a CSP |
 | [0060](0060-limite-de-tamanho-dos-envios.md) | Arquivo acima do limite é recusado no navegador ao ser escolhido, e a requisição com mais de 12 MB recebe 413 antes de ser lida |
+| [0061](0061-uso-abusivo-do-canal-de-denuncia.md) | Uso abusivo do canal de denúncia: advertência, suspensão de 7 dias e encerramento em 12 meses, abuso grave direto, recurso em 10 dias, bloqueio da conta e registro por 5 anos |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".
