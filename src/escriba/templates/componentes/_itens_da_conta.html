@@ -9,6 +9,19 @@
   <li><a href="{{ url_mfa }}"{% if request.path == url_mfa %} aria-current="page"{% endif %}>{% translate "Verificação em duas etapas" %}</a></li>
 {% endif %}
 <li>
+  {# Tema (ADR 0062). Botões de envio, sem JavaScript; aria-pressed marca o atual. #}
+  <form method="post" action="{% url 'nucleo:tema' %}" class="tema">
+    {% csrf_token %}
+    <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+    <fieldset>
+      <legend>{% translate "Tema" %}</legend>
+      <button type="submit" name="tema" value="" aria-pressed="{% if not tema %}true{% else %}false{% endif %}">{% translate "Automático" %}</button>
+      <button type="submit" name="tema" value="claro" aria-pressed="{% if tema == "claro" %}true{% else %}false{% endif %}">{% translate "Claro" %}</button>
+      <button type="submit" name="tema" value="escuro" aria-pressed="{% if tema == "escuro" %}true{% else %}false{% endif %}">{% translate "Escuro" %}</button>
+    </fieldset>
+  </form>
+</li>
+<li>
   <form method="post" action="{% url 'account_logout' %}">
     {% csrf_token %}
     <button type="submit">{% translate "Sair" %}</button>

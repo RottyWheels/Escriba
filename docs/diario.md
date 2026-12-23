@@ -733,6 +733,13 @@ estão no item 7 do ADR e aguardam revisão.
 O responsável pelo projeto revisou e aprovou as escolhas feitas na implementação da regra contra
 o uso abusivo do canal de denúncia; o ADR 0061 foi atualizado.
 
+## 23/12/2026 (quarta-feira), 16h: modo escuro
+
+O responsável pelo projeto aprovou a proposta do modo escuro: seguir o aparelho, com a escolha
+em "Minha conta", folha da redação escura e contornos dourados (ADR 0062). As cores são só
+tokens, então os componentes não mudaram. A logo do tema claro que aparecia na página inicial
+foi trocada pela versão escura, como a do cabeçalho.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

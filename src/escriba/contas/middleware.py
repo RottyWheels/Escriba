@@ -21,6 +21,7 @@ ROTAS_LIVRES = {
     "healthz",
     "inicio",
     "contas:termos",
+    "nucleo:tema",
 }
 
 

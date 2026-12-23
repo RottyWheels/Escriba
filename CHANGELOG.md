@@ -9,6 +9,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 23/12/2026 — modo escuro
+
+#### Adicionado
+- O site segue o tema do aparelho, e "Minha conta" permite escolher Automático, Claro ou Escuro
+  (ADR 0062). A escolha fica em um cookie, citado na página de privacidade.
+- No escuro, a logo do cabeçalho e da página inicial usa a versão clara sobre fundo escuro.
+
 ### 23/12/2026 — escolhas da regra de uso abusivo aprovadas
 
 #### Alterado

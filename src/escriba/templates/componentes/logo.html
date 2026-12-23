@@ -1,0 +1,4 @@
+{% load static %}{% comment %}
+  Logo nas versões clara e escura (ADR 0062). Uso: include com claro, escuro, alt, largura e altura.
+  No automático, o navegador escolhe pelo aparelho; na impressão vai sempre a clara.
+{% endcomment %}{% if tema == "claro" %}<img src="{% static claro %}" alt="{{ alt }}" width="{{ largura }}" height="{{ altura }}">{% elif tema == "escuro" %}<picture><source srcset="{% static claro %}" media="print"><img src="{% static escuro %}" alt="{{ alt }}" width="{{ largura }}" height="{{ altura }}"></picture>{% else %}<picture><source srcset="{% static escuro %}" media="screen and (prefers-color-scheme: dark)"><img src="{% static claro %}" alt="{{ alt }}" width="{{ largura }}" height="{{ altura }}"></picture>{% endif %}
