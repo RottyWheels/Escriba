@@ -1,6 +1,6 @@
 # ADR 0060: Limite de tamanho dos envios no navegador e na requisição
 
-- **Status:** Aceita (o Edwu pediu o limite no frontend e no backend); o teto de 12 MB foi escolhido na implementação e aguarda a revisão dele
+- **Status:** Aceita (o Edwu pediu o limite no frontend e no backend); o teto de 12 MB, escolhido na implementação, foi aprovado por ele em 23/12/2026
 - **Data:** 2026-12-23
 - **Tipo:** Segurança e interface
 - **Decisões relacionadas:** ADR 0011, 0017, 0025, 0040

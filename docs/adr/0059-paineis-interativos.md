@@ -1,6 +1,6 @@
 # ADR 0059: Painéis interativos
 
-- **Status:** Aceita (o Edwu aprovou o protótipo em 22/12/2026); as escolhas do item 6 foram feitas na implementação e aguardam a revisão dele
+- **Status:** Aceita (o Edwu aprovou o protótipo em 22/12/2026); as escolhas do item 6, feitas na implementação, foram aprovadas por ele em 23/12/2026
 - **Data:** 2026-12-22
 - **Tipo:** Interface
 - **Decisões relacionadas:** ADR 0011, 0013, 0017, 0033, 0034, 0045, 0046, 0048
