@@ -9,6 +9,17 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 22/12/2026 — painéis interativos
+
+#### Alterado
+- Painéis do administrador, do professor e do aluno redesenhados (ADR 0059): as pendências
+  abrem na própria tela, com aprovar e recusar; os atalhos viram cartões com contagem.
+- O administrador ganha a busca "Ir para"; o professor, o filtro por turma e o código de
+  cada turma; o aluno, a próxima entrega, as redações em abas e o gráfico de notas.
+
+#### Adicionado
+- Barra de quantos alunos de cada turma enviaram a última atividade.
+
 ### 22/12/2026 — revisão dos textos legais
 
 #### Alterado

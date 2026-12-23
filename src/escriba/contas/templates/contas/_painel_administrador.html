@@ -1,15 +1,110 @@
 {% load i18n %}
-<section class="cartao" aria-labelledby="titulo-administracao">
-  <h2 id="titulo-administracao">{% translate "Administração" %}</h2>
-  <ul class="lista-links">
-    <li><a href="{% url 'contas:situacao' %}">{% translate "Situação do sistema" %}</a></li>
-    <li><a href="{% url 'contas:professores_pendentes' %}">{% blocktranslate count n=professores_pendentes %}{{ n }} professor aguardando aprovação{% plural %}{{ n }} professores aguardando aprovação{% endblocktranslate %}</a></li>
-    <li><a href="{% url 'contas:professor_lista' %}">{% translate "Professores" %}</a></li>
-    <li><a href="{% url 'contas:turmas_do_admin' %}">{% translate "Turmas" %}</a></li>
-    <li><a href="{% url 'denuncias:fila' %}">{% translate "Denúncias e pedidos" %}</a></li>
-    <li><a href="{% url 'denuncias:dados_busca' %}">{% translate "Dados de uma conta (acesso e exclusão)" %}</a></li>
-    <li><a href="{% url 'contas:campus_lista' %}">{% translate "Campi" %}</a></li>
-    <li><a href="{% url 'contas:alunos' %}">{% translate "Alunos e suas turmas" %}</a></li>
-    <li><a href="{% url 'contas:auditoria' %}">{% translate "Trilha de auditoria" %}</a></li>
-  </ul>
-</section>
+<div class="painel" data-busca-raiz>
+  <p class="introducao !mt-0">
+    {% if decisoes %}{% blocktranslate count n=decisoes %}{{ n }} item espera uma decisão sua.{% plural %}{{ n }} itens esperam uma decisão sua.{% endblocktranslate %}{% else %}{% translate "Tudo em dia. Nenhuma decisão pendente." %}{% endif %}
+  </p>
+
+  {# Sem JavaScript a busca não aparece: todas as telas já estão na página. #}
+  <div class="campo" data-busca-campo hidden>
+    <label class="campo__rotulo" for="busca-do-painel">{% translate "Ir para" %}</label>
+    <input type="search" id="busca-do-painel" autocomplete="off" placeholder="{% translate "Ex.: turmas, auditoria, excluir conta" %}">
+  </div>
+
+  <section class="painel__secao" aria-labelledby="titulo-pendencias" data-seletor data-recolhivel data-inicial="{% if aberto %}bloco-{{ aberto }}{% endif %}">
+    <h2 id="titulo-pendencias" class="titulo-2">{% translate "Precisa de você" %}</h2>
+    <ul class="ladrilhos">
+      <li><a class="ladrilho{% if professores %} ladrilho--alerta{% endif %}" href="#bloco-professores" data-mostra="bloco-professores">
+        <span class="ladrilho__numero">{{ professores|length }}</span>
+        <span class="ladrilho__nome">{% blocktranslate context "cartão do painel" count n=professores|length %}Professor aguardando aprovação{% plural %}Professores aguardando aprovação{% endblocktranslate %}</span>
+      </a></li>
+      <li><a class="ladrilho{% if denuncias.vencidas %} ladrilho--alerta{% endif %}" href="#bloco-vencidas" data-mostra="bloco-vencidas">
+        <span class="ladrilho__numero">{{ denuncias.vencidas }}</span>
+        <span class="ladrilho__nome">{% translate "Denúncias com prazo vencido" %}</span>
+      </a></li>
+      <li><a class="ladrilho{% if denuncias.perto_do_prazo %} ladrilho--alerta{% endif %}" href="#bloco-perto" data-mostra="bloco-perto">
+        <span class="ladrilho__numero">{{ denuncias.perto_do_prazo }}</span>
+        <span class="ladrilho__nome">{% translate "Denúncias perto do prazo" %}</span>
+      </a></li>
+    </ul>
+
+    <div class="bloco" id="bloco-professores">
+      <h3 class="titulo-3">{% translate "Professores aguardando aprovação" %}</h3>
+      {% if professores %}
+        <p class="pequeno text-tinta-suave mt-1">{% translate "Confirme pelo SIAPE ou por outro canal que a pessoa é professora antes de aprovar. A recusa desativa a conta e encerra as sessões dela." %}</p>
+        <ul class="linhas mt-2">
+          {% for professor in professores %}
+            <li>
+              <span><strong>{{ professor.nome }}</strong><span class="linhas__meta">{{ professor.email }} · {% translate "SIAPE" %} {{ professor.matricula|default:"—" }} · {% translate "cadastro em" %} {{ professor.criado_em|date:"d/m/Y" }}</span></span>
+              <span class="lista-itens__acoes">
+                <form method="post" action="{% url 'contas:professor_aprovar' professor.pk %}">
+                  {% csrf_token %}<input type="hidden" name="voltar" value="painel">
+                  <button type="submit" class="botao botao--principal" aria-label="{% blocktranslate with nome=professor.nome %}Aprovar {{ nome }}{% endblocktranslate %}">{% translate "Aprovar" %}</button>
+                </form>
+                <details class="confirmar">
+                  <summary class="botao botao--perigo" aria-label="{% blocktranslate with nome=professor.nome %}Recusar {{ nome }}{% endblocktranslate %}">{% translate "Recusar" %}</summary>
+                  <form method="post" action="{% url 'contas:professor_recusar' professor.pk %}">
+                    {% csrf_token %}<input type="hidden" name="voltar" value="painel">
+                    <p>{% translate "Recusar e desativar a conta?" %}</p>
+                    <button type="submit" class="botao botao--perigo">{% translate "Sim, recusar" %}</button>
+                  </form>
+                </details>
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mt-2">{% translate "Nenhum professor aguardando aprovação." %}</p>
+      {% endif %}
+      <p class="mt-3"><a href="{% url 'contas:professores_pendentes' %}">{% translate "Abrir a lista de pendentes" %}</a></p>
+    </div>
+    <div class="bloco" id="bloco-vencidas">
+      <h3 class="titulo-3">{% translate "Denúncias com prazo vencido" %}</h3>
+      <p class="mt-2">{% if denuncias.vencidas %}{% blocktranslate count n=denuncias.vencidas %}{{ n }} denúncia passou do prazo de resposta.{% plural %}{{ n }} denúncias passaram do prazo de resposta.{% endblocktranslate %}{% else %}{% translate "Nada pendente aqui." %}{% endif %}</p>
+      <p class="mt-3"><a href="{% url 'denuncias:fila' %}">{% translate "Abrir a fila" %}</a></p>
+    </div>
+    <div class="bloco" id="bloco-perto">
+      <h3 class="titulo-3">{% translate "Denúncias perto do prazo" %}</h3>
+      <p class="mt-2">{% if denuncias.perto_do_prazo %}{% blocktranslate count n=denuncias.perto_do_prazo %}{{ n }} denúncia está perto do prazo de resposta.{% plural %}{{ n }} denúncias estão perto do prazo de resposta.{% endblocktranslate %}{% else %}{% translate "Nada pendente aqui." %}{% endif %}</p>
+      <p class="mt-3"><a href="{% url 'denuncias:fila' %}">{% translate "Abrir a fila" %}</a></p>
+    </div>
+  </section>
+
+  <section class="painel__secao" aria-labelledby="titulo-pessoas" data-busca-grupo>
+    <h2 id="titulo-pessoas" class="titulo-2">{% translate "Pessoas" %}</h2>
+    <ul class="ladrilhos">
+      {% url 'contas:professor_lista' as url %}{% include "contas/_atalho.html" with url=url nome=_("Professores") numero=total_professores descricao=_("Aprovação, turmas e verificação em duas etapas") palavras=_("aprovar mfa") %}
+      {% url 'contas:alunos' as url %}{% include "contas/_atalho.html" with url=url nome=_("Alunos e suas turmas") numero=total_alunos descricao=_("Quem está em qual turma, trocar de turma") palavras=_("trocar") %}
+      {% url 'contas:turmas_do_admin' as url %}{% include "contas/_atalho.html" with url=url nome=_("Turmas") numero=total_turmas descricao=_("Ativas e arquivadas, por campus") palavras=_("arquivadas") %}
+      {% url 'contas:campus_lista' as url %}{% include "contas/_atalho.html" with url=url nome=_("Campi") numero=total_campi descricao=_("Criar, renomear e excluir") palavras=_("campus") %}
+    </ul>
+  </section>
+  <section class="painel__secao" aria-labelledby="titulo-atendimento" data-busca-grupo>
+    <h2 id="titulo-atendimento" class="titulo-2">{% translate "Atendimento" %}</h2>
+    <ul class="ladrilhos">
+      {% url 'denuncias:fila' as url %}{% include "contas/_atalho.html" with url=url nome=_("Denúncias e pedidos") numero=denuncias.abertas descricao=_("Fila ordenada pelo prazo de resposta") palavras=_("denuncia") %}
+      {% url 'denuncias:dados_busca' as url %}{% include "contas/_atalho.html" with url=url nome=_("Dados de uma conta") descricao=_("Acesso e exclusão a pedido do titular") palavras=_("lgpd excluir") %}
+    </ul>
+  </section>
+  <section class="painel__secao" aria-labelledby="titulo-sistema" data-busca-grupo>
+    <h2 id="titulo-sistema" class="titulo-2">{% translate "Sistema" %}</h2>
+    <ul class="ladrilhos">
+      {% url 'contas:situacao' as url %}{% include "contas/_atalho.html" with url=url nome=_("Situação do sistema") descricao=_("Pendências, segurança e expurgos") palavras=_("saude expurgo") %}
+      {% url 'contas:auditoria' as url %}{% include "contas/_atalho.html" with url=url nome=_("Trilha de auditoria") descricao=_("Quem fez o quê e quando") palavras=_("log") %}
+    </ul>
+  </section>
+  <p data-busca-vazio hidden>{% translate "Nenhuma tela com esse nome." %} <button type="button" class="botao botao--secundario">{% translate "Limpar busca" %}</button></p>
+
+  <details class="saude">
+    <summary>
+      <span class="titulo-3">{% translate "Saúde do sistema" %}</span>
+      {% if total_sem_mfa %}<span class="etiqueta etiqueta--em-correcao">{% blocktranslate count n=total_sem_mfa %}{{ n }} conta sem duas etapas{% plural %}{{ n }} contas sem duas etapas{% endblocktranslate %}</span>{% endif %}
+      {% if expurgos_sem_registro %}<span class="etiqueta etiqueta--em-correcao">{% blocktranslate count n=expurgos_sem_registro %}{{ n }} expurgo nunca registrado{% plural %}{{ n }} expurgos nunca registrados{% endblocktranslate %}</span>{% endif %}
+    </summary>
+    <dl class="ficha">
+      <div><dt>{% translate "Sem verificação em duas etapas" %}</dt><dd>{% translate "Professores:" %} {{ sem_mfa.professores }}<br>{% translate "Administradores:" %} {{ sem_mfa.administradores }}</dd></div>
+      {% for expurgo in expurgos %}
+        <div><dt>{{ expurgo.nome }}</dt><dd>{{ expurgo.executado_em|date:"d/m/Y H:i"|default:_("Nunca registrado") }}</dd></div>
+      {% endfor %}
+    </dl>
+  </details>
+</div>

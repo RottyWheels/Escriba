@@ -537,6 +537,108 @@
   .lista-links { display: grid; gap: 4px; }
   .lista-links a { display: inline-flex; align-items: center; min-height: 32px; }
 
+  /* Painéis interativos (ADR 0059). */
+  .painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 16px; }
+  .painel__secao { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .ladrilhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 16px; }
+  .ladrilhos > li { display: grid; }
+  .ladrilho {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 96px;
+    padding: 16px 18px;
+    background: var(--color-folha);
+    border: 3px solid var(--color-tinta);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-relevo);
+    color: var(--color-tinta);
+    text-decoration: none;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .ladrilho:hover { transform: translateY(-3px); box-shadow: 0 7px 0 var(--color-tinta); }
+  .ladrilho:active { transform: translateY(4px); box-shadow: 0 0 0 var(--color-tinta); }
+  @media (prefers-reduced-motion: reduce) {
+    .ladrilho:hover, .ladrilho:active { transform: none; }
+  }
+  .ladrilho--alerta { background: var(--color-alerta-fundo); }
+  /* O escolhido: faixa azul por dentro e nome sublinhado, não só a cor. */
+  .ladrilho[aria-expanded="true"],
+  .ladrilho[aria-pressed="true"] { box-shadow: inset 0 0 0 4px var(--color-azul-egipcio), var(--shadow-relevo); }
+  .ladrilho[aria-expanded="true"] .ladrilho__nome,
+  .ladrilho[aria-pressed="true"] .ladrilho__titulo { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+  .ladrilho__numero { font: 700 44px/1 var(--font-texto); }
+  .ladrilho__nome { font: 700 16px/20px var(--font-ui); }
+  .ladrilho--atalho { flex-direction: column; align-items: stretch; gap: 8px; }
+  .ladrilho__topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .ladrilho__titulo { font: 700 18px/24px var(--font-ui); }
+  .ladrilho__contagem { font: 700 24px/1 var(--font-texto); color: var(--color-rubrica-forte); }
+  .ladrilho__dica { font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
+
+  .bloco {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 4px;
+    padding: 18px 20px;
+    background: var(--color-folha);
+    border: 3px solid var(--color-tinta);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-relevo);
+    animation: abrir-bloco 0.18s ease-out;
+  }
+  @keyframes abrir-bloco { from { transform: translateY(-6px); } }
+  .linhas > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 0; }
+  .linhas > li + li { border-top: 2px dotted var(--color-borda); }
+  .linhas__meta { display: block; font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chips .botao[aria-pressed="true"] { background: var(--color-tinta); color: var(--color-folha); text-decoration: none; }
+
+  /* "Recusar" pede confirmação sem JavaScript. */
+  .confirmar > summary { list-style: none; }
+  .confirmar > summary::-webkit-details-marker { display: none; }
+  .confirmar[open] > form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font: 700 15px/20px var(--font-ui); color: var(--color-erro); }
+
+  .bloco--turma { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  .codigo { font: 700 26px/34px var(--font-texto); letter-spacing: 0.08em; margin-bottom: 8px; }
+
+  .saude { background: var(--color-folha); border: 3px solid var(--color-tinta); border-radius: var(--radius-lg); box-shadow: var(--shadow-relevo); }
+  .saude > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 64px; padding: 12px 20px; cursor: pointer; }
+  .saude > summary::after { content: "\25BE" / ""; margin-left: auto; }
+  .saude[open] > summary::after { content: "\25B4" / ""; }
+  .saude > .ficha { padding: 0 20px 20px; }
+
+  .abertura--painel { padding: 24px 28px; gap: 10px; }
+
+  .evolucao { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 16px; }
+  .colunas { display: flex; align-items: flex-end; justify-content: space-around; gap: 10px; margin-top: 12px; }
+  .colunas > li { flex: 1; max-width: 72px; }
+  .coluna { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--color-tinta); text-decoration: none; }
+  .coluna__nota { font: 700 15px/20px var(--font-ui); }
+  .coluna__barra { width: 100%; height: 160px; background: var(--color-papiro-escuro); border: 2px solid var(--color-tinta); border-radius: var(--radius-sm); }
+  .coluna__preenchimento { fill: var(--color-borda); }
+  .coluna[aria-pressed="true"] .coluna__preenchimento { fill: var(--color-rubrica); }
+  .coluna[aria-pressed="true"] .coluna__nota { text-decoration: underline; text-decoration-thickness: 3px; }
+
+  .competencias { display: grid; gap: 12px; margin-top: 12px; }
+  .competencias > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; font: 400 14px/20px var(--font-ui); }
+  .competencias dd { font-weight: 700; }
+  .competencias dd.competencias__barra { flex-basis: 100%; }
+  .competencias__c1 .barra__preenchimento { fill: var(--color-marcador-c1); }
+  .competencias__c2 .barra__preenchimento { fill: var(--color-marcador-c2); }
+  .competencias__c3 .barra__preenchimento { fill: var(--color-marcador-c3); }
+  .competencias__c4 .barra__preenchimento { fill: var(--color-marcador-c4); }
+  .competencias__c5 .barra__preenchimento { fill: var(--color-marcador-c5); }
+
+  .entrar-turma { margin-top: 8px; }
+  .entrar-turma > summary { width: fit-content; list-style: none; }
+  .entrar-turma > summary::-webkit-details-marker { display: none; }
+  .entrar-turma > form { display: grid; justify-items: start; gap: 12px; margin-top: 16px; }
+
+  .painel-conta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 32px; padding-top: 16px; border-top: 2px dotted var(--color-borda); }
+  .painel-conta ul { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .painel-conta a { display: inline-flex; align-items: center; min-height: 44px; }
+
   /* Grade de cartões (painel, textos motivadores). */
   .grade-cartoes { display: grid; gap: 16px; }
   @media (min-width: 48rem) {

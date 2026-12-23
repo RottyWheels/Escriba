@@ -85,5 +85,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0056](0056-exportar-notas-em-planilha.md) | Professor exporta as notas das turmas em .xlsx: nome, matrícula e notas, sem texto nem email, sem fórmulas e com registro na auditoria |
 | [0057](0057-resumo-diario-ao-professor.md) | Resumo diário ao professor: um email por dia, só quando há redações novas, com contagens por atividade e turma, sem nome de aluno |
 | [0058](0058-prazo-por-aluno.md) | O professor da turma estende o prazo de uma atividade para um aluno específico, até a correção começar |
+| [0059](0059-paineis-interativos.md) | Painéis interativos do administrador, professor e aluno: pendências que se resolvem na própria tela, atalhos com contagem, barra de entregas por turma e gráfico de evolução, com JavaScript próprio e sem mudar a CSP |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 20:11-0300\n"
+"POT-Creation-Date: 2026-12-22 23:52-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -641,34 +641,305 @@ msgstr ""
 msgid "Informe o nome."
 msgstr ""
 
-msgid "Administração"
+#, python-format
+msgid "%(n)s item espera uma decisão sua."
+msgid_plural "%(n)s itens esperam uma decisão sua."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Tudo em dia. Nenhuma decisão pendente."
 msgstr ""
 
-msgid "Situação do sistema"
+msgid "Ir para"
+msgstr ""
+
+msgid "Ex.: turmas, auditoria, excluir conta"
+msgstr ""
+
+msgid "Precisa de você"
+msgstr ""
+
+msgctxt "cartão do painel"
+msgid "Professor aguardando aprovação"
+msgid_plural "Professores aguardando aprovação"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Denúncias com prazo vencido"
+msgstr ""
+
+msgid "Denúncias perto do prazo"
+msgstr ""
+
+msgid "Professores aguardando aprovação"
+msgstr ""
+
+msgid "Confirme pelo SIAPE ou por outro canal que a pessoa é professora antes de aprovar. A recusa desativa a conta e encerra as sessões dela."
+msgstr ""
+
+msgid "cadastro em"
 msgstr ""
 
 #, python-format
-msgid "%(n)s professor aguardando aprovação"
-msgid_plural "%(n)s professores aguardando aprovação"
+msgid "Aprovar %(nome)s"
+msgstr ""
+
+msgid "Aprovar"
+msgstr ""
+
+#, python-format
+msgid "Recusar %(nome)s"
+msgstr ""
+
+msgid "Recusar"
+msgstr ""
+
+msgid "Recusar e desativar a conta?"
+msgstr ""
+
+msgid "Sim, recusar"
+msgstr ""
+
+msgid "Nenhum professor aguardando aprovação."
+msgstr ""
+
+msgid "Abrir a lista de pendentes"
+msgstr ""
+
+#, python-format
+msgid "%(n)s denúncia passou do prazo de resposta."
+msgid_plural "%(n)s denúncias passaram do prazo de resposta."
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Nada pendente aqui."
+msgstr ""
+
+msgid "Abrir a fila"
+msgstr ""
+
+#, python-format
+msgid "%(n)s denúncia está perto do prazo de resposta."
+msgid_plural "%(n)s denúncias estão perto do prazo de resposta."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Pessoas"
+msgstr ""
 
 msgid "Professores"
 msgstr ""
 
-msgid "Denúncias e pedidos"
+msgid "Aprovação, turmas e verificação em duas etapas"
 msgstr ""
 
-msgid "Dados de uma conta (acesso e exclusão)"
-msgstr ""
-
-msgid "Campi"
+msgid "aprovar mfa"
 msgstr ""
 
 msgid "Alunos e suas turmas"
 msgstr ""
 
+msgid "Quem está em qual turma, trocar de turma"
+msgstr ""
+
+msgid "trocar"
+msgstr ""
+
+msgid "Ativas e arquivadas, por campus"
+msgstr ""
+
+msgid "arquivadas"
+msgstr ""
+
+msgid "Campi"
+msgstr ""
+
+msgid "Criar, renomear e excluir"
+msgstr ""
+
+msgid "Atendimento"
+msgstr ""
+
+msgid "Denúncias e pedidos"
+msgstr ""
+
+msgid "Fila ordenada pelo prazo de resposta"
+msgstr ""
+
+msgid "denuncia"
+msgstr ""
+
+msgid "Dados de uma conta"
+msgstr ""
+
+msgid "Acesso e exclusão a pedido do titular"
+msgstr ""
+
+msgid "lgpd excluir"
+msgstr ""
+
+msgid "Sistema"
+msgstr ""
+
+msgid "Situação do sistema"
+msgstr ""
+
+msgid "Pendências, segurança e expurgos"
+msgstr ""
+
+msgid "saude expurgo"
+msgstr ""
+
 msgid "Trilha de auditoria"
+msgstr ""
+
+msgid "Quem fez o quê e quando"
+msgstr ""
+
+msgid "log"
+msgstr ""
+
+msgid "Nenhuma tela com esse nome."
+msgstr ""
+
+msgid "Limpar busca"
+msgstr ""
+
+msgid "Saúde do sistema"
+msgstr ""
+
+#, python-format
+msgid "%(n)s conta sem duas etapas"
+msgid_plural "%(n)s contas sem duas etapas"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(n)s expurgo nunca registrado"
+msgid_plural "%(n)s expurgos nunca registrados"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Sem verificação em duas etapas"
+msgstr ""
+
+msgid "Professores:"
+msgstr ""
+
+msgid "Administradores:"
+msgstr ""
+
+msgid "Nunca registrado"
+msgstr ""
+
+#, python-format
+msgid "Você tem %(n)s redação para escrever."
+msgid_plural "Você tem %(n)s redações para escrever."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Nenhuma redação para escrever agora."
+msgstr ""
+
+msgid "Encerra hoje"
+msgstr ""
+
+msgid "Encerra amanhã"
+msgstr ""
+
+#, python-format
+msgid "Faltam %(n)s dias"
+msgstr ""
+
+msgid "Rascunho salvo em"
+msgstr ""
+
+msgid "Continuar rascunho"
+msgstr ""
+
+msgid "Escrever"
+msgstr ""
+
+msgid "Suas redações"
+msgstr ""
+
+msgid "Para fazer"
+msgstr ""
+
+msgid "Em correção"
+msgstr ""
+
+msgid "Corrigidas"
+msgstr ""
+
+msgid "encerra em"
+msgstr ""
+
+msgid "rascunho salvo"
+msgstr ""
+
+msgid "não começada"
+msgstr ""
+
+msgid "Continuar"
+msgstr ""
+
+msgid "Nada para fazer agora."
+msgstr ""
+
+msgid "enviada em"
+msgstr ""
+
+msgid "reescrita"
+msgstr ""
+
+#, python-format
+msgid "Ver envio: %(tema)s"
+msgstr ""
+
+msgid "Ver envio"
+msgstr ""
+
+msgid "Nenhuma redação esperando correção."
+msgstr ""
+
+msgid "Nota"
+msgstr ""
+
+msgid "Corrigida"
+msgstr ""
+
+#, python-format
+msgid "Ver correção: %(tema)s"
+msgstr ""
+
+msgid "Ver correção"
+msgstr ""
+
+msgid "Nenhuma redação corrigida ainda."
+msgstr ""
+
+msgid "Ver todas as atividades"
+msgstr ""
+
+msgid "Sua evolução"
+msgstr ""
+
+msgid "Nota de cada redação (escolha uma barra)"
+msgstr ""
+
+#, python-format
+msgid "de 1000 em %(tema)s"
+msgstr ""
+
+#, python-format
+msgid "%(tema)s: por competência"
+msgstr ""
+
+msgid "mais fraca"
+msgstr ""
+
+msgid "Ver a evolução completa"
 msgstr ""
 
 msgid "Suas turmas"
@@ -692,10 +963,7 @@ msgstr ""
 msgid "Entrar numa turma"
 msgstr ""
 
-msgid "Sua evolução"
-msgstr ""
-
-msgid "Ver as notas das suas redações corrigidas"
+msgid "Pedir entrada"
 msgstr ""
 
 msgid "Sua conta"
@@ -714,21 +982,125 @@ msgid "Suas denúncias e pedidos"
 msgstr ""
 
 #, python-format
+msgid "%(n)s redação espera correção."
+msgid_plural "%(n)s redações esperam correção."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(n)s pedido de entrada aguardando sua decisão."
 msgid_plural "%(n)s pedidos de entrada aguardando sua decisão."
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Nenhuma turma ativa."
-msgstr ""
-
 msgid "Criar turma"
 msgstr ""
 
-msgid "Todas as turmas, inclusive arquivadas"
+msgid "Notas das turmas"
 msgstr ""
 
-msgid "Notas das turmas"
+msgid "Redações para corrigir"
+msgstr ""
+
+msgctxt "cartão do painel"
+msgid "Pedido de entrada"
+msgid_plural "Pedidos de entrada"
+msgstr[0] ""
+msgstr[1] ""
+
+msgctxt "cartão do painel"
+msgid "Atividade encerrando"
+msgid_plural "Atividades encerrando"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Filtrar por turma"
+msgstr ""
+
+msgid "Corrigir"
+msgstr ""
+
+#, python-format
+msgid "a redação de %(nome)s: %(tema)s"
+msgstr ""
+
+msgid "Ver todas as redações recebidas"
+msgstr ""
+
+msgid "Pedidos de entrada"
+msgstr ""
+
+msgid "matrícula"
+msgstr ""
+
+#, python-format
+msgid "Aprovar %(nome)s em %(turma)s"
+msgstr ""
+
+#, python-format
+msgid "Recusar %(nome)s em %(turma)s"
+msgstr ""
+
+msgid "Nenhum pedido pendente."
+msgstr ""
+
+msgid "Atividades encerrando nos próximos 7 dias"
+msgstr ""
+
+#, python-format
+msgid "%(n)s ainda não enviou"
+msgid_plural "%(n)s ainda não enviaram"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Ver atividade e prazos: %(tema)s"
+msgstr ""
+
+msgid "Ver atividade e prazos"
+msgstr ""
+
+msgid "Nenhuma atividade encerra nos próximos 7 dias."
+msgstr ""
+
+#, python-format
+msgid "%(enviaram)s de %(total)s enviaram a última atividade"
+msgstr ""
+
+msgid "Nenhuma atividade iniciada."
+msgstr ""
+
+#, python-format
+msgid "%(nome)s: código de entrada"
+msgstr ""
+
+msgid "Código copiado."
+msgstr ""
+
+msgid "Não foi possível copiar. Selecione o código e copie."
+msgstr ""
+
+msgid "Copiar código"
+msgstr ""
+
+#, python-format
+msgid "Abrir turma %(nome)s"
+msgstr ""
+
+msgid "Abrir turma"
+msgstr ""
+
+#, python-format
+msgid "Notas da turma %(nome)s"
+msgstr ""
+
+msgid "Notas da turma"
+msgstr ""
+
+msgid "Nenhuma turma ativa."
+msgstr ""
+
+msgid "Todas as turmas, inclusive arquivadas"
 msgstr ""
 
 msgid "Rascunho para revisão"
@@ -953,15 +1325,6 @@ msgstr ""
 msgid "Nenhuma turma."
 msgstr ""
 
-msgid "Confirme pelo SIAPE ou por outro canal que a pessoa é professora antes de aprovar. A recusa desativa a conta e encerra as sessões dela."
-msgstr ""
-
-msgid "Aprovar"
-msgstr ""
-
-msgid "Recusar"
-msgstr ""
-
 msgid "Redefinir MFA"
 msgstr ""
 
@@ -1012,9 +1375,6 @@ msgid "Seu cadastro de professor está aguardando a aprovação do administrador
 msgstr ""
 
 msgid "Digite o código que o professor passou. Você entra na turma depois que o professor aprovar o pedido."
-msgstr ""
-
-msgid "Pedir entrada"
 msgstr ""
 
 msgid "Política de privacidade"
@@ -1165,21 +1525,7 @@ msgstr ""
 msgid "Nenhum professor encontrado."
 msgstr ""
 
-msgid "Professores aguardando aprovação"
-msgstr ""
-
 msgid "Professores pendentes"
-msgstr ""
-
-#, python-format
-msgid "Aprovar %(nome)s"
-msgstr ""
-
-#, python-format
-msgid "Recusar %(nome)s"
-msgstr ""
-
-msgid "Nenhum professor aguardando aprovação."
 msgstr ""
 
 #, python-format
@@ -1287,9 +1633,6 @@ msgstr ""
 msgid "Último expurgo"
 msgstr ""
 
-msgid "Nunca registrado"
-msgstr ""
-
 msgid "O que é o Escriba"
 msgstr ""
 
@@ -1318,9 +1661,6 @@ msgid "O professor usa os dados dos alunos, inclusive a planilha de notas, só p
 msgstr ""
 
 msgid "Se algo desrespeitar você ou outra pessoa, use o canal de denúncia e contato."
-msgstr ""
-
-msgid "Suas redações"
 msgstr ""
 
 msgid "O que você escreve continua seu. O Escriba guarda e mostra o texto só para a correção, como está na página de privacidade. A nota daqui é uma referência de estudo e não é a nota do ENEM."
@@ -1371,12 +1711,6 @@ msgstr ""
 msgid "(passe aos alunos)"
 msgstr ""
 
-msgid "Código copiado."
-msgstr ""
-
-msgid "Não foi possível copiar. Selecione o código e copie."
-msgstr ""
-
 msgid "Copiar"
 msgstr ""
 
@@ -1389,14 +1723,8 @@ msgstr ""
 msgid "Arquivar"
 msgstr ""
 
-msgid "Pedidos de entrada"
-msgstr ""
-
 #, python-format
 msgid "(matrícula %(matricula)s)"
-msgstr ""
-
-msgid "Nenhum pedido pendente."
 msgstr ""
 
 #, python-format
@@ -1989,9 +2317,6 @@ msgstr ""
 msgid "Aguardando"
 msgstr ""
 
-msgid "Em correção"
-msgstr ""
-
 msgid "Concluídas"
 msgstr ""
 
@@ -2038,9 +2363,6 @@ msgstr ""
 msgid "Proporção do máximo (200)"
 msgstr ""
 
-msgid "mais fraca"
-msgstr ""
-
 msgid "Distribuição da nota final"
 msgstr ""
 
@@ -2064,9 +2386,6 @@ msgid "Comparação entre turmas"
 msgstr ""
 
 msgid "Média da nota final de cada turma"
-msgstr ""
-
-msgid "Corrigidas"
 msgstr ""
 
 msgid "Proporção do máximo (1000)"
@@ -2147,9 +2466,6 @@ msgid "Nota zero:"
 msgstr ""
 
 msgid "Notas por competência"
-msgstr ""
-
-msgid "Nota"
 msgstr ""
 
 #, python-format
@@ -2388,10 +2704,6 @@ msgstr ""
 
 #, python-format
 msgid "Notas: %(nome)s"
-msgstr ""
-
-#, python-format
-msgid "Notas da turma %(nome)s"
 msgstr ""
 
 msgid "Voltar para a turma"
@@ -2637,9 +2949,6 @@ msgid "Vence em %(dias)s dia"
 msgid_plural "Vence em %(dias)s dias"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Dados de uma conta"
-msgstr ""
 
 msgid "Para atender um pedido de acesso aos dados ou de exclusão. Antes, confirme que o pedido veio da própria pessoa ou de um responsável."
 msgstr ""
@@ -3049,9 +3358,6 @@ msgid "PDF"
 msgstr ""
 
 msgid "Aguardando correção"
-msgstr ""
-
-msgid "Corrigida"
 msgstr ""
 
 msgid "versão"

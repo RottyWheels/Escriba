@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block titulo %}{% translate "Painel" %}{% endblock %}
 
@@ -8,10 +8,6 @@
 
   {% if user.perfil == "professor" and user.professor_pendente %}
     <div class="mt-6">{% include "componentes/aviso.html" with tipo="info" texto=_("Seu cadastro de professor está aguardando a aprovação do administrador.") %}</div>
-  {% endif %}
-  <div class="grade-cartoes mt-6">
-  {% if user.perfil == "professor" and user.professor_pendente %}
-    {% include "contas/_painel_conta.html" %}
   {% elif user.perfil == "professor" %}
     {% include "contas/_painel_professor.html" %}
   {% elif user.perfil == "administrador" %}
@@ -19,5 +15,10 @@
   {% else %}
     {% include "contas/_painel_aluno.html" %}
   {% endif %}
-  </div>
+  {% if user.perfil != "administrador" %}{% include "contas/_painel_conta.html" %}{% endif %}
+{% endblock %}
+
+{% block scripts %}
+  <script type="module" src="{% static 'js/contas/painel.js' %}"></script>
+  {% if turmas and user.perfil == "professor" %}<script type="module" src="{% static 'js/contas/copiar.js' %}"></script>{% endif %}
 {% endblock %}

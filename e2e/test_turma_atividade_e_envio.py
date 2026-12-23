@@ -80,8 +80,7 @@ def test_professor_monta_a_turma_e_o_aluno_envia_a_redacao(site, mailoutbox, tmp
     page.get_by_role("button", name="Confirmar").click()
     entrar(site, "ana@exemplo.edu.br", SENHA)
     verificar_acessibilidade(page, "painel do aluno sem turma")
-    page.get_by_role("link", name="Entrar numa turma").click()
-    verificar_acessibilidade(page, "entrar numa turma")
+    # Sem turma, o formulário do código já vem aberto no painel (ADR 0059).
     page.get_by_label("Código da turma").fill(codigo.lower())
     page.get_by_role("button", name="Pedir entrada").click()
     expect(page.get_by_text("aguardando", exact=False).first).to_be_visible()

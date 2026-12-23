@@ -33,7 +33,7 @@ from django.views.generic import (
 )
 
 from escriba.nucleo.paginacao import parametros_sem_pagina
-from escriba.nucleo.servicos import consultar_indicadores, ultimos_expurgos
+from escriba.nucleo.servicos import consultar_indicadores, consultar_painel, ultimos_expurgos
 
 from . import politicas, servicos, trilha
 from .formularios import (
@@ -71,8 +71,14 @@ def seguranca_e_riscos(request: HttpRequest) -> HttpResponse:
     return render(request, "contas/seguranca_e_riscos.html", {"versao": VERSAO_TERMOS})
 
 
+# Quantas redações corrigidas o gráfico do aluno mostra.
+BARRAS_NO_PAINEL = 6
+# O que dá para abrir no alto de cada painel; "?abrir=" volta ao mesmo lugar.
+BLOCOS_DO_PAINEL = {"redacoes", "pedidos", "encerrando", "professores", "vencidas", "perto"}
+
+
 class PainelView(PoliticaMixin, TemplateView):
-    """Página inicial de quem entrou; o conteúdo depende do perfil."""
+    """Página inicial de quem entrou; o conteúdo depende do perfil (ADR 0059)."""
 
     template_name = "contas/painel.html"
 
@@ -80,19 +86,106 @@ class PainelView(PoliticaMixin, TemplateView):
         contexto = super().get_context_data(**kwargs)
         user = self.request.user
         if politicas.e_professor_aprovado(user):
-            contexto["turmas"] = Turma.objects.visiveis_para(user).ativas()
-            contexto["pedidos_pendentes"] = (
-                VinculoTurma.objects.pendentes().filter(turma__professor=user).count()
-            )
+            contexto.update(self._do_professor(user))
         elif politicas.e_administrador(user):
-            contexto["professores_pendentes"] = _professores_pendentes(user).count()
+            contexto.update(self._do_administrador(user))
         elif politicas.e_aluno(user):
-            # A turma só aparece depois de aprovada (ADR 0020): do pedido, só a contagem.
-            contexto["turmas"] = Turma.objects.visiveis_para(user)
-            contexto["pedidos_do_aluno"] = (
-                VinculoTurma.objects.pendentes().filter(aluno=user).count()
-            )
+            contexto.update(self._do_aluno(user))
         return contexto
+
+    def _aberto(self, contagens: dict[str, int]) -> str:
+        """O bloco que começa aberto: o pedido na URL ou o primeiro com pendência."""
+        pedido = self.request.GET.get("abrir", "")
+        if pedido in BLOCOS_DO_PAINEL and pedido in contagens:
+            return pedido
+        return next((nome for nome, n in contagens.items() if n), "")
+
+    def _do_administrador(self, user) -> dict:
+        pendentes = list(_professores_pendentes(user).order_by("criado_em"))
+        denuncias = consultar_indicadores("denuncias")
+        contas = Usuario.objects.visiveis_para(user).filter(is_active=True)
+        decisoes = len(pendentes) + denuncias["vencidas"] + denuncias["perto_do_prazo"]
+        sem_mfa = servicos.contas_sem_mfa()
+        expurgos = ultimos_expurgos()
+        return {
+            "professores": pendentes,
+            "denuncias": denuncias,
+            "decisoes": decisoes,
+            "aberto": self._aberto(
+                {
+                    "professores": len(pendentes),
+                    "vencidas": denuncias["vencidas"],
+                    "perto": denuncias["perto_do_prazo"],
+                }
+            ),
+            "total_professores": contas.filter(perfil=Perfil.PROFESSOR).count(),
+            "total_alunos": contas.filter(perfil=Perfil.ALUNO).count(),
+            "total_turmas": Turma.objects.visiveis_para(user).ativas().count(),
+            "total_campi": Campus.objects.visiveis_para(user).count(),
+            "sem_mfa": sem_mfa,
+            "total_sem_mfa": sum(sem_mfa.values()),
+            "expurgos": expurgos,
+            "expurgos_sem_registro": sum(e["executado_em"] is None for e in expurgos),
+        }
+
+    def _do_professor(self, user) -> dict:
+        dados = consultar_painel("professor", user)
+        turmas = list(
+            Turma.objects.visiveis_para(user).ativas().select_related("campus").order_by("nome")
+        )
+        for turma in turmas:
+            turma.entregas = dados["entregas"].get(turma.pk)
+        pedidos = list(
+            VinculoTurma.objects.pendentes()
+            .filter(turma__professor=user)
+            .select_related("aluno", "turma")
+            .order_by("aluno__nome", "pk")
+        )
+        return {
+            **dados,
+            "turmas": turmas,
+            "pedidos": pedidos,
+            "aberto": self._aberto(
+                {
+                    "redacoes": dados["total_para_corrigir"],
+                    "pedidos": len(pedidos),
+                    "encerrando": len(dados["encerrando"]),
+                }
+            ),
+        }
+
+    def _do_aluno(self, user) -> dict:
+        dados = consultar_painel("aluno", user)
+        evolucao = consultar_painel("evolucao", user)
+        barras = [] if evolucao["sem_dados"] else evolucao["redacoes"][-BARRAS_NO_PAINEL:]
+        nomes = [] if evolucao["sem_dados"] else [c["rotulo"] for c in evolucao["competencias"]]
+        for barra in barras:
+            fraca = _mais_fraca(barra["competencias"])
+            barra["topo"] = 100 - barra["percentual"]
+            barra["por_competencia"] = [
+                {"nome": nome, "nota": nota, "percentual": nota / 2, "mais_fraca": i == fraca}
+                for i, (nome, nota) in enumerate(zip(nomes, barra["competencias"], strict=True))
+            ]
+        notas = {} if evolucao["sem_dados"] else {r["redacao_id"]: r for r in evolucao["redacoes"]}
+        for redacao in dados["corrigidas"]:
+            redacao.nota = notas.get(redacao.pk, {}).get("final")
+        aba = next(
+            (a for a in ("para_fazer", "em_correcao", "corrigidas") if dados[a]), "para_fazer"
+        )
+        return {
+            **dados,
+            "aba": aba,
+            "barras": barras,
+            # A turma só aparece depois de aprovada (ADR 0020): do pedido, só a contagem.
+            "turmas": Turma.objects.visiveis_para(user).select_related("campus"),
+            "pedidos_do_aluno": VinculoTurma.objects.pendentes().filter(aluno=user).count(),
+            "formulario_turma": FormularioDeCodigo(),
+        }
+
+
+def _mais_fraca(notas: list[int]) -> int | None:
+    """A posição da competência de menor nota; nula se todas forem iguais."""
+    return None if len(set(notas)) == 1 else notas.index(min(notas))
 
 
 # ------------------------------------------------------------- professor
@@ -229,6 +322,8 @@ class DecisaoDeEntradaView(TurmaDoProfessorMixin, View):
             messages.error(request, str(erro))
         else:
             messages.success(request, mensagem)
+        if request.POST.get("voltar") == "painel":
+            return redirect(reverse("contas:painel") + "?abrir=pedidos")
         return redirect("contas:turma_detalhe", pk=self.turma.pk)
 
 
@@ -301,6 +396,8 @@ class DecisaoDeProfessorView(AdministradorMixin, View):
                 )
         except ErroDeRegra as erro:
             messages.error(request, str(erro))
+        if request.POST.get("voltar") == "painel":
+            return redirect(reverse("contas:painel") + "?abrir=professores")
         return redirect("contas:professores_pendentes")
 
 
