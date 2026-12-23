@@ -51,3 +51,15 @@ def test_itens_do_menu_por_perfil(client, fabrica, barra, conta):
 def test_logo_leva_ao_painel_de_quem_entrou(client):
     pagina = _menu(client, criar_aluno(criar_turma()))[2]
     assert f'<a href="{reverse("contas:painel")}" class="topo__marca">' in pagina
+
+
+@pytest.mark.parametrize(
+    "rota", ["contas:termos", "contas:privacidade", "contas:seguranca_e_riscos"]
+)
+def test_indice_das_paginas_legais_aponta_para_secoes(client, rota):
+    pagina = client.get(reverse(rota)).content.decode()
+    ancoras = re.findall(r'href="#([a-z-]+)"', pagina)
+    secoes = re.findall(r'<section id="([a-z-]+)"', pagina)
+    assert secoes
+    assert [a for a in ancoras if a != "conteudo"] == secoes
+    assert f'href="{reverse(rota)}" aria-current="page"' in pagina

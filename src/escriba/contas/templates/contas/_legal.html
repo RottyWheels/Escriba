@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% comment %}
+Moldura das páginas de termos, privacidade e segurança: título, abas entre elas, índice da
+página ao lado (acima, no celular) e o texto numa folha. Cada página preenche os blocos.
+{% endcomment %}
+{% block conteudo %}
+  <div class="legal">
+    <header class="legal__topo">
+      <h1 class="titulo-1">{% block titulo_legal %}{% endblock %}</h1>
+      {% include "contas/_rascunho_legal.html" %}
+    </header>
+    <nav class="legal__indice" aria-labelledby="nesta-pagina">
+      <p id="nesta-pagina" class="rotulo">{% translate "Nesta página" %}</p>
+      <ul>{% block indice %}{% endblock %}</ul>
+    </nav>
+    <article class="texto-corrido">{% block texto %}{% endblock %}</article>
+  </div>
+{% endblock %}

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:52-0300\n"
+"POT-Creation-Date: 2026-12-23 00:40-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -639,6 +639,9 @@ msgid "Esta conta não pode ser corrigida por aqui."
 msgstr ""
 
 msgid "Informe o nome."
+msgstr ""
+
+msgid "Nesta página"
 msgstr ""
 
 #, python-format
@@ -1383,14 +1386,32 @@ msgstr ""
 msgid "Quem cuida dos seus dados"
 msgstr ""
 
+msgid "O que guardamos"
+msgstr ""
+
+msgid "Para que usamos e com que base"
+msgstr ""
+
+msgid "Quem vê o quê"
+msgstr ""
+
+msgid "O que não fazemos"
+msgstr ""
+
+msgid "Onde os dados ficam"
+msgstr ""
+
+msgid "Seus direitos"
+msgstr ""
+
+msgid "Por quanto tempo guardamos"
+msgstr ""
+
 msgid "Hoje o Escriba é um projeto pessoal de Edwu Morais Braga, que decide como os dados são usados: na LGPD, essa pessoa é o controlador. Se uma escola adotar o Escriba, a escola passa a ser a controladora, e Edwu passa a cuidar dos dados em nome dela (operador)."
 msgstr ""
 
 #, python-format
 msgid "Para falar sobre os seus dados, use o <a href=\"%(url_denuncia)s\" class=\"underline\">canal de denúncia e contato</a> ou escreva para <a href=\"mailto:edwu.morais@gmail.com\" class=\"underline\">edwu.morais@gmail.com</a>."
-msgstr ""
-
-msgid "O que guardamos"
 msgstr ""
 
 msgid "Da sua conta: nome, email, matrícula ou SIAPE, se você é aluno ou professor, e quando aceitou estes termos. A senha é guardada embaralhada, de um jeito que ninguém consegue ler."
@@ -1417,22 +1438,16 @@ msgstr ""
 msgid "Não pedimos data de nascimento. Para ter conta de aluno, você declara ter 12 anos ou mais."
 msgstr ""
 
-msgid "Para que usamos e com que base"
+msgid "<strong>Conta, turma, redações e correções:</strong> para o Escriba funcionar como você pediu ao criar a conta."
 msgstr ""
 
-msgid "Conta, turma, redações e correções: para o Escriba funcionar como você pediu ao criar a conta."
+msgid "<strong>Registro de ações e registros técnicos:</strong> porque precisamos proteger as contas e saber o que aconteceu quando há um problema (o legítimo interesse da LGPD)."
 msgstr ""
 
-msgid "Registro de ações e registros técnicos: porque precisamos proteger as contas e saber o que aconteceu quando há um problema (o legítimo interesse da LGPD)."
-msgstr ""
-
-msgid "Denúncias: para cumprir o ECA Digital e responder a você."
+msgid "<strong>Denúncias:</strong> para cumprir o ECA Digital e responder a você."
 msgstr ""
 
 msgid "Quando o dado é de um adolescente, vale sempre o que for melhor para ele."
-msgstr ""
-
-msgid "Quem vê o quê"
 msgstr ""
 
 msgid "Sua redação só é vista por você e pelo professor da turma em que ela foi enviada. O resultado da correção aparece para você depois que o professor conclui."
@@ -1453,22 +1468,13 @@ msgstr ""
 msgid "Nada é público: não há perfis, rankings nem mensagens entre alunos."
 msgstr ""
 
-msgid "O que não fazemos"
-msgstr ""
-
 msgid "Não mostramos anúncios, não vendemos dados, não montamos perfis de comportamento e não usamos cookies de propaganda nem de estatística. O site usa só os cookies necessários para manter você na conta, mostrar mensagens e proteger os formulários. Enquanto você escreve uma redação, o seu navegador pode guardar o texto na própria aba, até ela ser fechada."
-msgstr ""
-
-msgid "Onde os dados ficam"
 msgstr ""
 
 msgid "Num servidor da Amazon (Amazon Lightsail) no Brasil, em São Paulo. Os emails do sistema, como a confirmação de cadastro, o aviso de correção pronta e a resposta a uma denúncia, saem pelo serviço de envio de emails da Amazon (Amazon SES), também em São Paulo."
 msgstr ""
 
 msgid "Os emails sobre redações não levam o texto nem a nota. O resumo diário que o professor recebe não leva nomes de alunos. Se você escrever para o email de contato, a mensagem fica no Gmail, um serviço do Google, que pode guardar dados fora do Brasil."
-msgstr ""
-
-msgid "Seus direitos"
 msgstr ""
 
 msgid "Excluir a conta a qualquer momento, pelo painel. A conta de aluno é apagada com as redações e as correções. A conta de professor fica anônima, para as correções que ele fez continuarem com os alunos."
@@ -1489,31 +1495,28 @@ msgstr ""
 msgid "Se você é responsável por um aluno, pode pedir pelo mesmo canal, mesmo sem conta, acesso aos dados dele ou a exclusão da conta."
 msgstr ""
 
-msgid "Por quanto tempo guardamos"
+msgid "<strong>Rascunhos:</strong> até a redação ser enviada ou o rascunho ser descartado. Os que sobram são apagados 30 dias depois do prazo da atividade ou, numa reescrita, 30 dias depois do último salvamento."
 msgstr ""
 
-msgid "Rascunhos: até a redação ser enviada ou o rascunho ser descartado. Os que sobram são apagados 30 dias depois do prazo da atividade ou, numa reescrita, 30 dias depois do último salvamento."
+msgid "<strong>Conta, redações e correções:</strong> enquanto a conta existir. Não apagamos contas só por ficarem paradas. Quando você exclui a conta, eles saem do sistema na hora, como explicado acima."
 msgstr ""
 
-msgid "Conta, redações e correções: enquanto a conta existir. Não apagamos contas só por ficarem paradas. Quando você exclui a conta, eles saem do sistema na hora, como explicado acima."
+msgid "<strong>Cópias de segurança:</strong> o que foi apagado ainda pode ficar nas cópias de segurança por até 30 dias, até elas serem substituídas."
 msgstr ""
 
-msgid "Cópias de segurança: o que foi apagado ainda pode ficar nas cópias de segurança por até 30 dias, até elas serem substituídas."
+msgid "<strong>Denúncias:</strong> por 5 anos depois de respondidas, mesmo se a conta de quem enviou for excluída; nesse caso, a denúncia deixa de estar ligada à conta. Se a exclusão foi pedida a nós, seu nome e seu email ficam nas denúncias e pedidos ainda sem resposta, para a resposta chegar. Depois do prazo, a denúncia é apagada."
 msgstr ""
 
-msgid "Denúncias: por 5 anos depois de respondidas, mesmo se a conta de quem enviou for excluída; nesse caso, a denúncia deixa de estar ligada à conta. Se a exclusão foi pedida a nós, seu nome e seu email ficam nas denúncias e pedidos ainda sem resposta, para a resposta chegar. Depois do prazo, a denúncia é apagada."
+msgid "<strong>Emails que confirmam quem fez um pedido sobre dados:</strong> por 5 anos depois da resposta."
 msgstr ""
 
-msgid "Emails que confirmam quem fez um pedido sobre dados: por 5 anos depois da resposta."
+msgid "<strong>Avisos do site:</strong> 30 dias depois de lidos ou, se não forem lidos, 90 dias."
 msgstr ""
 
-msgid "Avisos do site: 30 dias depois de lidos ou, se não forem lidos, 90 dias."
+msgid "<strong>Registro de ações:</strong> as entradas na conta e as tentativas de entrar, por 1 ano; as demais ações, por 5 anos."
 msgstr ""
 
-msgid "Registro de ações: as entradas na conta e as tentativas de entrar, por 1 ano; as demais ações, por 5 anos."
-msgstr ""
-
-msgid "Registros técnicos do servidor, com o endereço IP: por 6 meses."
+msgid "<strong>Registros técnicos do servidor, com o endereço IP:</strong> por 6 meses."
 msgstr ""
 
 msgid "Buscar por nome, email ou SIAPE"
@@ -1542,10 +1545,16 @@ msgstr ""
 msgid "Sim, redefinir"
 msgstr ""
 
-msgid "Este é o resumo da avaliação de riscos do Escriba, pedida pelo ECA Digital para sistemas usados por adolescentes. Ela é revista sempre que muda alguma coisa que afeta os alunos."
+msgid "O principal risco"
 msgstr ""
 
-msgid "O principal risco"
+msgid "Outros riscos"
+msgstr ""
+
+msgid "Viu algum problema?"
+msgstr ""
+
+msgid "Este é o resumo da avaliação de riscos do Escriba, pedida pelo ECA Digital para sistemas usados por adolescentes. Ela é revista sempre que muda alguma coisa que afeta os alunos."
 msgstr ""
 
 msgid "No Escriba, um adulto, o professor, lê e comenta textos de adolescentes. Um comentário pode ser ofensivo ou ir além da redação."
@@ -1569,34 +1578,28 @@ msgstr ""
 msgid "Qualquer pessoa, com ou sem conta, pode denunciar pelo canal de denúncia e contato. Na tela do resultado, o aluno denuncia a correção com um clique, e uma cópia dos comentários vai junto."
 msgstr ""
 
-msgid "Outros riscos"
+msgid "<strong>Vazamento de dados:</strong> as senhas são guardadas com Argon2, professores e administradores usam a verificação em duas etapas, e o site só funciona com HTTPS."
 msgstr ""
 
-msgid "Vazamento de dados: as senhas são guardadas com Argon2, professores e administradores usam a verificação em duas etapas, e o site só funciona com HTTPS."
+msgid "<strong>Arquivo malicioso:</strong> o PDF da redação é limpo no envio, num processo separado, sem scripts nem anexos."
 msgstr ""
 
-msgid "Arquivo malicioso: o PDF da redação é limpo no envio, num processo separado, sem scripts nem anexos."
+msgid "<strong>Código indevido nas páginas:</strong> o navegador só roda o que vem do próprio Escriba."
 msgstr ""
 
-msgid "Código indevido nas páginas: o navegador só roda o que vem do próprio Escriba."
+msgid "<strong>Alguém pedir os seus dados no seu lugar:</strong> antes de entregar ou apagar, o administrador confirma o pedido pelo email da conta ou, se quem pede é o responsável, com o professor da turma."
 msgstr ""
 
-msgid "Alguém pedir os seus dados no seu lugar: antes de entregar ou apagar, o administrador confirma o pedido pelo email da conta ou, se quem pede é o responsável, com o professor da turma."
+msgid "<strong>Alguém ler o seu email:</strong> os emails sobre redações não levam o texto nem a nota, e o resumo do professor não leva nomes de alunos."
 msgstr ""
 
-msgid "Alguém ler o seu email: os emails sobre redações não levam o texto nem a nota, e o resumo do professor não leva nomes de alunos."
+msgid "<strong>Cópia fora do sistema:</strong> a planilha de notas que o professor baixa leva nome, matrícula e notas, sem o texto das redações. Cada download fica registrado."
 msgstr ""
 
-msgid "Cópia fora do sistema: a planilha de notas que o professor baixa leva nome, matrícula e notas, sem o texto das redações. Cada download fica registrado."
+msgid "<strong>Uso exagerado:</strong> não há rankings, sequências de dias, notificações para chamar você de volta nem rolagem infinita."
 msgstr ""
 
-msgid "Uso exagerado: não há rankings, sequências de dias, notificações para chamar você de volta nem rolagem infinita."
-msgstr ""
-
-msgid "Estranhos na turma: sem o código e a aprovação do professor, ninguém entra."
-msgstr ""
-
-msgid "Viu algum problema?"
+msgid "<strong>Estranhos na turma:</strong> sem o código e a aprovação do professor, ninguém entra."
 msgstr ""
 
 #, python-format
@@ -1636,16 +1639,22 @@ msgstr ""
 msgid "O que é o Escriba"
 msgstr ""
 
-msgid "Um sistema para treinar a redação do ENEM. O professor cria atividades para a turma, o aluno envia a redação e o professor corrige com marcações, comentários e as notas das cinco competências. O Escriba é software livre e não tem anúncios."
-msgstr ""
-
 msgid "Quem pode usar"
 msgstr ""
 
-msgid "Alunos com 12 anos ou mais e professores. O professor só usa o sistema depois que o administrador aprova o cadastro. O aluno só entra numa turma depois que o professor da turma aprova o pedido."
+msgid "O que combinamos"
 msgstr ""
 
-msgid "O que combinamos"
+msgid "Quem é responsável"
+msgstr ""
+
+msgid "Mudanças nestes termos"
+msgstr ""
+
+msgid "Um sistema para treinar a redação do ENEM. O professor cria atividades para a turma, o aluno envia a redação e o professor corrige com marcações, comentários e as notas das cinco competências. O Escriba é software livre e não tem anúncios."
+msgstr ""
+
+msgid "Alunos com 12 anos ou mais e professores. O professor só usa o sistema depois que o administrador aprova o cadastro. O aluno só entra numa turma depois que o professor da turma aprova o pedido."
 msgstr ""
 
 msgid "Envie só redações escritas por você."
@@ -1666,17 +1675,11 @@ msgstr ""
 msgid "O que você escreve continua seu. O Escriba guarda e mostra o texto só para a correção, como está na página de privacidade. A nota daqui é uma referência de estudo e não é a nota do ENEM."
 msgstr ""
 
-msgid "Quem é responsável"
-msgstr ""
-
 #, python-format
 msgid "Edwu Morais Braga é o responsável pelo projeto Escriba e cuida do sistema e dos dados. Dúvidas, pedidos e denúncias vão pelo <a href=\"%(url_denuncia)s\" class=\"underline\">canal de denúncia e contato</a>, que responde em até 15 dias, ou pelo email <a href=\"mailto:edwu.morais@gmail.com\" class=\"underline\">edwu.morais@gmail.com</a>."
 msgstr ""
 
 msgid "Você pode excluir sua conta a qualquer momento, pelo painel ou pelo canal de denúncia e contato. O que acontece com os seus dados está na página de privacidade. O cadastro de professor pode ser recusado pelo administrador, e nesse caso a conta é desativada."
-msgstr ""
-
-msgid "Mudanças nestes termos"
 msgstr ""
 
 msgid "Quando estes termos mudarem, a versão no topo da página muda também."

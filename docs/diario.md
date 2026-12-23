@@ -692,6 +692,13 @@ Problemas no caminho: o axe-core acusou rótulos diferentes do texto visível e 
 durante a animação de abertura; os dois foram corrigidos. Dois testes E2E de PDF falham no
 ambiente na nuvem também sem esta mudança.
 
+## 23/12/2026, 0h50: visual das páginas legais
+
+A pedido do responsável pelo projeto, termos, privacidade e "Segurança e riscos" ficaram mais
+fáceis de ler: abas entre as páginas, índice das seções, folha com as seções separadas e
+rótulos em destaque nas listas do tipo "assunto: explicação". O texto não mudou. Conferido em
+1280px e 375px; NVDA não foi testado.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
