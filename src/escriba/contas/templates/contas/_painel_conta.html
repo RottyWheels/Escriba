@@ -1,10 +1,10 @@
 {% load i18n %}
-<section class="cartao" aria-labelledby="titulo-conta">
-  <h2 id="titulo-conta">{% translate "Sua conta" %}</h2>
-  <ul class="lista-links">
+<nav class="painel-conta" aria-labelledby="titulo-conta">
+  <h2 id="titulo-conta" class="rotulo">{% translate "Sua conta" %}</h2>
+  <ul>
     <li><a href="{% url 'account_email' %}">{% translate "Email" %}</a></li>
     <li><a href="{% url 'account_change_password' %}">{% translate "Senha" %}</a></li>
     <li><a href="{% url 'contas:excluir_conta' %}">{% translate "Excluir conta" %}</a></li>
-    {% if user.perfil != "administrador" %}<li><a href="{% url 'denuncias:minhas' %}">{% translate "Suas denúncias e pedidos" %}</a></li>{% endif %}
+    <li><a href="{% url 'denuncias:minhas' %}">{% translate "Suas denúncias e pedidos" %}</a></li>
   </ul>
-</section>
+</nav>

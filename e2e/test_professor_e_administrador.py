@@ -56,7 +56,7 @@ def test_professor_se_cadastra_e_o_administrador_aprova(site, mailoutbox):
     # O administrador aprova
     entrar(site, admin.email, SENHA, segredo_admin)
     verificar_acessibilidade(page, "painel do administrador")
-    page.get_by_role("link", name="1 professor aguardando aprovação").click()
+    page.get_by_role("link", name="Abrir a lista de pendentes").click()
     verificar_acessibilidade(page, "professores pendentes")
     page.get_by_role("button", name="Aprovar Paula Professora").click()
     expect(page.get_by_text("Nenhum professor aguardando aprovação.")).to_be_visible()

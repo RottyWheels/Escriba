@@ -219,6 +219,7 @@ def indicadores_do_prazo(*, agora=None) -> dict[str, int]:
     abertas = Denuncia.objects.exclude(status=Status.RESPONDIDA)
     limite_vencido = agora - PRAZO_DE_RESPOSTA
     return {
+        "abertas": abertas.count(),
         "vencidas": abertas.filter(criado_em__lte=limite_vencido).count(),
         "perto_do_prazo": abertas.filter(
             criado_em__gt=limite_vencido,

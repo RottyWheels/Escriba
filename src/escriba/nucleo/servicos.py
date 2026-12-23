@@ -28,6 +28,7 @@ __all__ = [
     "avisos_do_usuario",
     "consultar_eventos",
     "consultar_indicadores",
+    "consultar_painel",
     "contar_avisos_novos",
     "dados_dos_avisos",
     "eventos_sobre",
@@ -41,6 +42,7 @@ __all__ = [
     "registrar_expurgo",
     "registrar_gancho_exclusao",
     "registrar_indicadores",
+    "registrar_painel",
     "ultimos_expurgos",
 ]
 
@@ -165,6 +167,28 @@ def registrar_indicadores(nome: str) -> Callable:
 def consultar_indicadores(nome: str) -> dict[str, int]:
     """Os contadores registrados em `nome`. Quem chama checa a permissão."""
     return _INDICADORES[nome]()
+
+
+# ------------------------------------------------------------ painel inicial
+# O painel fica em contas, mas o que ele mostra vem também de módulos de cima
+# (redações e correção), que se registram aqui (ADR 0059).
+_PAINEIS: dict[str, Callable] = {}
+
+
+def registrar_painel(nome: str) -> Callable:
+    """Decorador: registra a função que recebe o usuário e devolve os dados de `nome`."""
+
+    def registrar(funcao: Callable) -> Callable:
+        _PAINEIS[nome] = funcao
+        return funcao
+
+    return registrar
+
+
+def consultar_painel(nome: str, user) -> dict:
+    """Os dados registrados em `nome` para `user`. A função registrada limita o que o
+    usuário pode ver."""
+    return _PAINEIS[nome](user)
 
 
 def registrar_expurgo(expurgo: Expurgo, *, agora: datetime | None = None) -> None:

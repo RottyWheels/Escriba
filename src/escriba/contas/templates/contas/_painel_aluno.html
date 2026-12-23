@@ -1,22 +1,121 @@
 {% load i18n %}
-<section class="cartao" aria-labelledby="titulo-turma">
-  <h2 id="titulo-turma">{% translate "Suas turmas" %}</h2>
-  {% if turmas %}
-    <ul>
-      {% for turma in turmas %}<li>{{ turma.nome }}{% if turma.arquivada %} {% translate "(arquivada)" %}{% endif %}</li>{% endfor %}
-    </ul>
-  {% elif not pedidos_do_aluno %}
-    <p>{% translate "Você ainda não está em nenhuma turma." %}</p>
+<div class="painel">
+  <p class="introducao !mt-0">
+    {% if para_fazer %}{% blocktranslate count n=para_fazer|length %}Você tem {{ n }} redação para escrever.{% plural %}Você tem {{ n }} redações para escrever.{% endblocktranslate %}{% else %}{% translate "Nenhuma redação para escrever agora." %}{% endif %}
+  </p>
+
+  {% if proxima %}
+    <section class="abertura abertura--painel" aria-labelledby="titulo-proxima">
+      <p class="etiqueta etiqueta--em-correcao">{% if proxima.dias == 0 %}{% translate "Encerra hoje" %}{% elif proxima.dias == 1 %}{% translate "Encerra amanhã" %}{% else %}{% blocktranslate with n=proxima.dias %}Faltam {{ n }} dias{% endblocktranslate %}{% endif %} · {{ proxima.prazo|date:"d/m, H:i" }}</p>
+      <h2 id="titulo-proxima" class="titulo-2">{{ proxima.atividade.tema }}</h2>
+      {% if proxima.rascunho %}<p class="pequeno text-tinta-suave">{% translate "Rascunho salvo em" %} {{ proxima.rascunho.salvo_em|date:"d/m, H:i" }}</p>{% endif %}
+      <a class="botao botao--principal" href="{% url 'redacoes:enviar' proxima.atividade.pk %}">{% if proxima.rascunho %}{% translate "Continuar rascunho" %}{% else %}{% translate "Escrever" %}{% endif %}</a>
+    </section>
   {% endif %}
-  {% if pedidos_do_aluno %}
-    <p>{% blocktranslate count total=pedidos_do_aluno %}Seu pedido de entrada está aguardando a aprovação do professor.{% plural %}Você tem {{ total }} pedidos de entrada aguardando a aprovação dos professores.{% endblocktranslate %}</p>
+
+  <section class="painel__secao" aria-labelledby="titulo-redacoes" data-seletor data-inicial="aba-{{ aba }}">
+    <h2 id="titulo-redacoes" class="titulo-2">{% translate "Suas redações" %}</h2>
+    <p class="chips">
+      <a class="botao botao--secundario" href="#aba-para_fazer" data-mostra="aba-para_fazer">{% translate "Para fazer" %} ({{ para_fazer|length }})</a>
+      <a class="botao botao--secundario" href="#aba-em_correcao" data-mostra="aba-em_correcao">{% translate "Em correção" %} ({{ em_correcao|length }})</a>
+      <a class="botao botao--secundario" href="#aba-corrigidas" data-mostra="aba-corrigidas">{% translate "Corrigidas" %} ({{ corrigidas|length }})</a>
+    </p>
+
+    <div class="bloco" id="aba-para_fazer">
+      <h3 class="titulo-3">{% translate "Para fazer" %}</h3>
+      <ul class="linhas mt-2">
+        {% for item in para_fazer %}
+          <li>
+            <span><strong>{{ item.atividade.tema }}</strong><span class="linhas__meta">{% translate "encerra em" %} {{ item.prazo|date:"d/m, H:i" }} · {% if item.rascunho %}{% translate "rascunho salvo" %}{% else %}{% translate "não começada" %}{% endif %}</span></span>
+            <a class="botao botao--secundario" href="{% url 'redacoes:enviar' item.atividade.pk %}">{% if item.rascunho %}{% translate "Continuar" %}{% else %}{% translate "Escrever" %}{% endif %}<span class="sr-only">: {{ item.atividade.tema }}</span></a>
+          </li>
+        {% empty %}
+          <li>{% translate "Nada para fazer agora." %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="bloco" id="aba-em_correcao">
+      <h3 class="titulo-3">{% translate "Em correção" %}</h3>
+      <ul class="linhas mt-2">
+        {% for redacao in em_correcao %}
+          <li>
+            <span><strong>{{ redacao.atividade.tema }}</strong><span class="linhas__meta">{% translate "enviada em" %} {{ redacao.enviado_em|date:"d/m" }} · {{ redacao.get_status_display }}{% if redacao.reescrita %} · {% translate "reescrita" %}{% endif %}</span></span>
+            <a class="botao botao--secundario" href="{% url 'redacoes:detalhe' redacao.pk %}" aria-label="{% blocktranslate with tema=redacao.atividade.tema %}Ver envio: {{ tema }}{% endblocktranslate %}">{% translate "Ver envio" %}</a>
+          </li>
+        {% empty %}
+          <li>{% translate "Nenhuma redação esperando correção." %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="bloco" id="aba-corrigidas">
+      <h3 class="titulo-3">{% translate "Corrigidas" %}</h3>
+      <ul class="linhas mt-2">
+        {% for redacao in corrigidas %}
+          <li>
+            <span><strong>{{ redacao.atividade.tema }}</strong><span class="linhas__meta">{% if redacao.nota is not None %}{% translate "Nota" %} {{ redacao.nota }}{% elif redacao.reescrita %}{% translate "reescrita" %}{% else %}{% translate "Corrigida" %}{% endif %}</span></span>
+            <a class="botao botao--secundario" href="{% url 'correcao:resultado' redacao.pk %}" aria-label="{% blocktranslate with tema=redacao.atividade.tema %}Ver correção: {{ tema }}{% endblocktranslate %}">{% translate "Ver correção" %}</a>
+          </li>
+        {% empty %}
+          <li>{% translate "Nenhuma redação corrigida ainda." %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <p><a href="{% url 'redacoes:minhas_atividades' %}">{% translate "Ver todas as atividades" %}</a></p>
+  </section>
+
+  {% if barras %}
+    <section class="painel__secao" aria-labelledby="titulo-evolucao-aluno" data-seletor data-inicial="competencias-{{ barras|length }}">
+      <h2 id="titulo-evolucao-aluno" class="titulo-2">{% translate "Sua evolução" %}</h2>
+      <div class="evolucao">
+        <div class="bloco">
+          <p class="rotulo">{% translate "Nota de cada redação (escolha uma barra)" %}</p>
+          <ul class="colunas">
+            {% for r in barras %}
+              <li><a class="coluna" href="#competencias-{{ forloop.counter }}" data-mostra="competencias-{{ forloop.counter }}">
+                <span class="coluna__nota">{{ r.final }}</span>
+                {% include "contas/_coluna.html" with topo=r.topo percentual=r.percentual %}
+                <span class="pequeno">{{ r.prazo_em|date:"d/m" }}</span>
+                <span class="sr-only">{% blocktranslate with tema=r.tema %}de 1000 em {{ tema }}{% endblocktranslate %}</span>
+              </a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% for r in barras %}
+          <div class="bloco" id="competencias-{{ forloop.counter }}">
+            <h3 class="rotulo">{% blocktranslate with tema=r.tema %}{{ tema }}: por competência{% endblocktranslate %}</h3>
+            <dl class="competencias">
+              {% for c in r.por_competencia %}
+                <div class="competencias__c{{ forloop.counter }}">
+                  <dt>{{ c.nome }}{% if c.mais_fraca %} <span class="etiqueta etiqueta--em-correcao">{% translate "mais fraca" %}</span>{% endif %}</dt>
+                  <dd>{{ c.nota }} / 200</dd>
+                  <dd class="competencias__barra">{% include "correcao/_barra.html" with percentual=c.percentual %}</dd>
+                </div>
+              {% endfor %}
+            </dl>
+          </div>
+        {% endfor %}
+      </div>
+      <p><a href="{% url 'correcao:minha_evolucao' %}">{% translate "Ver a evolução completa" %}</a></p>
+    </section>
   {% endif %}
-  <p><a href="{% url 'contas:pedir_turma' %}">{% if turmas or pedidos_do_aluno %}{% translate "Entrar em outra turma" %}{% else %}{% translate "Entrar numa turma" %}{% endif %}</a></p>
-</section>
-{% if turmas %}
-<section class="cartao" aria-labelledby="titulo-evolucao-aluno">
-  <h2 id="titulo-evolucao-aluno">{% translate "Sua evolução" %}</h2>
-  <p><a href="{% url 'correcao:minha_evolucao' %}">{% translate "Ver as notas das suas redações corrigidas" %}</a></p>
-</section>
-{% endif %}
-{% include "contas/_painel_conta.html" %}
+
+  <section class="bloco" aria-labelledby="titulo-turma">
+    <h2 id="titulo-turma" class="titulo-3">{% translate "Suas turmas" %}</h2>
+    {% if turmas %}
+      <ul>{% for turma in turmas %}<li>{{ turma.nome }} · {{ turma.campus }}{% if turma.arquivada %} {% translate "(arquivada)" %}{% endif %}</li>{% endfor %}</ul>
+    {% elif not pedidos_do_aluno %}
+      <p>{% translate "Você ainda não está em nenhuma turma." %}</p>
+    {% endif %}
+    {% if pedidos_do_aluno %}
+      <p>{% blocktranslate count total=pedidos_do_aluno %}Seu pedido de entrada está aguardando a aprovação do professor.{% plural %}Você tem {{ total }} pedidos de entrada aguardando a aprovação dos professores.{% endblocktranslate %}</p>
+    {% endif %}
+    <details class="entrar-turma"{% if not turmas and not pedidos_do_aluno %} open{% endif %}>
+      <summary class="botao botao--secundario">{% if turmas or pedidos_do_aluno %}{% translate "Entrar em outra turma" %}{% else %}{% translate "Entrar numa turma" %}{% endif %}</summary>
+      <form method="post" action="{% url 'contas:pedir_turma' %}" novalidate>
+        {% csrf_token %}
+        {% include "componentes/campo.html" with campo=formulario_turma.codigo %}
+        {% include "componentes/botao.html" with variante="principal" texto=_("Pedir entrada") %}
+      </form>
+    </details>
+  </section>
+</div>

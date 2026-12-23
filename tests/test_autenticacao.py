@@ -222,7 +222,8 @@ def test_painel_por_perfil(entrar):
     )
     criar_professor(aprovado=False)
     html = entrar(criar_administrador()).get(reverse("contas:painel")).content.decode()
-    assert "2 professores aguardando aprovação" in html
+    assert "2 itens esperam uma decisão sua." in html
+    assert "Professores aguardando aprovação" in html
 
 
 def test_codigos_de_recuperacao_sozinhos_nao_bastam(entrar):
