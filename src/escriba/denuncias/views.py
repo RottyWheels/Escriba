@@ -10,15 +10,22 @@ from django.contrib import messages
 from django.db.models import F
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
+from django.utils.functional import cached_property
 from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import DetailView, FormView, ListView
 
 from escriba.contas.servicos import ErroDeRegra, PoliticaMixin
 
-from . import politicas, servicos
-from .formularios import FiltroDaFila, FormularioDeDenuncia, FormularioDeResposta
-from .models import Denuncia, Status
+from . import abuso, politicas, servicos
+from .formularios import (
+    FiltroDaFila,
+    FormularioDeCaso,
+    FormularioDeDecisao,
+    FormularioDeDenuncia,
+    FormularioDeResposta,
+)
+from .models import CasoDeAbuso, Denuncia, Sancao, Status
 
 
 class NovaDenunciaView(FormView):
@@ -67,6 +74,7 @@ class NovaDenunciaView(FormView):
                 nome=dados.get("nome", ""),
                 email=dados.get("email", ""),
                 alvo=self.alvo,
+                protocolo_do_caso=dados.get("protocolo_do_caso", ""),
             )
         except ErroDeRegra as erro:
             form.add_error(None, forms.ValidationError(erro.mensagem, code=erro.codigo))
@@ -105,8 +113,12 @@ class DenunciaDetalheView(PoliticaMixin, DetailView):
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
         contexto["pode_tratar"] = politicas.pode_tratar(self.request.user)
-        if contexto["pode_tratar"] and self.object.status != Status.RESPONDIDA:
-            contexto["form"] = FormularioDeResposta()
+        if contexto["pode_tratar"]:
+            contexto["caso"] = CasoDeAbuso.objects.filter(denuncia=self.object).first()
+            contexto["pode_abrir_caso"] = not abuso.motivo_para_nao_abrir(self.object)
+            contexto["recurso_de"] = abuso.recurso_pendente_de(self.object)
+            if self.object.status != Status.RESPONDIDA and not contexto["recurso_de"]:
+                contexto["form"] = FormularioDeResposta()
         return contexto
 
 
@@ -158,3 +170,99 @@ class TratarDenunciaView(PoliticaMixin, View):
         except ErroDeRegra as erro:
             messages.error(request, erro.mensagem)
         return redirect("denuncias:detalhe", denuncia.pk)
+
+
+class _AbusoMixin(PoliticaMixin):
+    politica_autorizacao = "administrador"
+
+    def tem_permissao(self) -> bool:
+        return politicas.pode_tratar(self.request.user)
+
+
+class AbrirCasoView(_AbusoMixin, FormView):
+    template_name = "denuncias/caso_abrir.html"
+    form_class = FormularioDeCaso
+
+    @cached_property
+    def denuncia(self):
+        return get_object_or_404(
+            Denuncia.objects.visiveis_para(self.request.user).select_related("autor"),
+            pk=self.kwargs["pk"],
+        )
+
+    def checar_objeto(self) -> None:
+        self.denuncia  # noqa: B018
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "com_conta": self.denuncia.autor is not None}
+
+    def get_context_data(self, **kwargs):
+        conta = self.denuncia.autor
+        sancao = Sancao(abuso.sancao_pelos_degraus(conta))
+        return {
+            **super().get_context_data(**kwargs),
+            "denuncia": self.denuncia,
+            "impedimento": abuso.motivo_para_nao_abrir(self.denuncia),
+            "sancao_pelos_degraus": sancao.label,
+            "casos_anteriores": abuso.casos_que_contam(conta).count() if conta else 0,
+        }
+
+    def form_valid(self, form):
+        dados = form.cleaned_data
+        try:
+            caso = abuso.abrir_caso(
+                self.request.user,
+                self.denuncia,
+                criterio=dados["criterio"],
+                motivo=dados["motivo"],
+                grave=dados["grave"],
+                sancao_grave=dados.get("sancao_grave", ""),
+                indicio_de_crime=dados["indicio_de_crime"],
+            )
+        except ErroDeRegra as erro:
+            messages.error(self.request, erro.mensagem)
+            return redirect("denuncias:detalhe", self.denuncia.pk)
+        messages.success(self.request, _("Caso aberto. A pessoa foi avisada."))
+        return redirect("denuncias:caso", caso.pk)
+
+
+class CasosView(_AbusoMixin, ListView):
+    template_name = "denuncias/casos.html"
+    context_object_name = "casos"
+    paginate_by = 50
+
+    def get_queryset(self):
+        return CasoDeAbuso.objects.select_related("conta")
+
+
+class CasoView(_AbusoMixin, DetailView):
+    template_name = "denuncias/caso.html"
+    context_object_name = "caso"
+
+    def get_queryset(self):
+        return CasoDeAbuso.objects.select_related("conta", "denuncia", "recurso")
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        if not self.object.decisao:
+            contexto.setdefault("form", FormularioDeDecisao())
+        contexto["vigencia"] = self.object.vigencia if self.object.conta else None
+        return contexto
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        form = FormularioDeDecisao(request.POST)
+        if not form.is_valid():
+            return self.render_to_response(self.get_context_data(form=form))
+        try:
+            abuso.decidir_recurso(
+                request.user,
+                self.object,
+                manter=form.cleaned_data["decisao"] == "manter",
+                texto=form.cleaned_data["texto"],
+            )
+        except ErroDeRegra as erro:
+            messages.error(request, erro.mensagem)
+        else:
+            messages.success(request, _("Recurso decidido. A pessoa foi avisada."))
+        return redirect("denuncias:caso", self.object.pk)

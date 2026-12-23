@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% blocktranslate with protocolo=caso.protocolo %}Caso de abuso {{ protocolo }}{% endblocktranslate %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% blocktranslate with protocolo=caso.protocolo %}Caso de abuso {{ protocolo }}{% endblocktranslate %}</h1>
+  <p class="mt-2"><a href="{% url 'denuncias:casos' %}">{% translate "Todos os casos" %}</a></p>
+  <dl class="ficha mt-6">
+    <dt>{% translate "Quem enviou" %}</dt>
+    <dd>{% if caso.conta %}{{ caso.conta.nome }} ({{ caso.conta.get_perfil_display }}) · {{ caso.conta.email }}{% elif caso.email %}{% blocktranslate with nome=caso.nome email=caso.email %}{{ nome }}, sem conta · {{ email }}{% endblocktranslate %}{% else %}{% translate "Conta excluída depois do envio" %}{% endif %}</dd>
+    <dt>{% translate "Denúncia" %}</dt>
+    <dd>{% if caso.denuncia %}<a href="{% url 'denuncias:detalhe' caso.denuncia.pk %}">{{ caso.protocolo }}</a>{% else %}{% translate "Já excluída pelo prazo" %}{% endif %}</dd>
+    <dt>{% translate "Aberto em" %}</dt><dd>{{ caso.criado_em|date:"d/m/Y H:i" }}</dd>
+    <dt>{% translate "Critério" %}</dt><dd>{{ caso.get_criterio_display }}{% if caso.grave %} · {% translate "abuso grave" %}{% endif %}</dd>
+    <dt>{% translate "Motivo" %}</dt><dd class="whitespace-pre-wrap">{{ caso.motivo }}</dd>
+    <dt>{% translate "Sanção" %}</dt><dd>{{ caso.get_sancao_display }}</dd>
+    {% if vigencia %}
+      <dt>{% translate "Conta bloqueada" %}</dt>
+      <dd>{% if vigencia.1 %}{% blocktranslate with inicio=vigencia.0|date:"d/m/Y H:i" fim=vigencia.1|date:"d/m/Y H:i" %}De {{ inicio }} até {{ fim }}{% endblocktranslate %}{% else %}{% blocktranslate with inicio=vigencia.0|date:"d/m/Y H:i" %}A partir de {{ inicio }}, sem fim{% endblocktranslate %}{% endif %}</dd>
+    {% endif %}
+    <dt>{% translate "Prazo para recorrer" %}</dt><dd>{{ caso.prazo_de_recurso_em|date:"d/m/Y H:i" }}</dd>
+  </dl>
+  {% if caso.indicio_de_crime %}
+    <p class="mt-4 max-w-prose">{% translate "Há indício de crime: comunique também às autoridades. O sistema não envia essa comunicação." %}</p>
+  {% endif %}
+
+  <section class="mt-8 max-w-prose" aria-labelledby="titulo-recurso">
+    <h2 id="titulo-recurso" class="titulo-2">{% translate "Recurso" %}</h2>
+    {% if caso.recurso %}
+      <p class="mt-2"><a href="{% url 'denuncias:detalhe' caso.recurso.pk %}">{% blocktranslate with recebido_em=caso.recurso_em|date:"d/m/Y H:i" %}Recurso recebido em {{ recebido_em }}{% endblocktranslate %}</a></p>
+      <p class="cartao mt-2 whitespace-pre-wrap">{{ caso.recurso.texto }}</p>
+    {% elif not caso.decisao %}
+      <p class="mt-2">{% translate "Nenhum recurso chegou pelo canal. Se chegou por outro meio, decida aqui." %}</p>
+    {% endif %}
+    {% if caso.decisao %}
+      <p class="mt-2">{% blocktranslate with decisao=caso.get_decisao_display decidido_em=caso.decidido_em|date:"d/m/Y H:i" %}{{ decisao }} em {{ decidido_em }}.{% endblocktranslate %}</p>
+      <p class="cartao mt-2 whitespace-pre-wrap">{{ caso.decisao_texto }}</p>
+    {% else %}
+      <form method="post" novalidate class="mt-6 space-y-6">
+        {% csrf_token %}
+        {% include "componentes/campo.html" with campo=form.decisao %}
+        {% include "componentes/campo.html" with campo=form.texto %}
+        {% include "componentes/botao.html" with variante="principal" texto=_("Decidir o recurso") %}
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}

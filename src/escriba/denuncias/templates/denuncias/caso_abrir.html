@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Abrir caso de abuso" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Abrir caso de abuso" %}</h1>
+  <p class="introducao">{% blocktranslate with protocolo=denuncia.protocolo %}Sobre a denúncia de protocolo {{ protocolo }}. Denúncia de boa-fé que não se confirma, crítica dura a uma correção e contestar uma resposta não são abuso.{% endblocktranslate %}</p>
+  <p class="mt-2"><a href="{% url 'denuncias:detalhe' denuncia.pk %}">{% translate "Voltar à denúncia" %}</a></p>
+  {% if impedimento %}
+    <p class="mt-6">{{ impedimento }}</p>
+  {% else %}
+    <p class="mt-6 max-w-prose">
+      {% if denuncia.autor %}
+        {% blocktranslate with quantidade=casos_anteriores sancao=sancao_pelos_degraus %}Casos desta conta nos últimos 12 meses: {{ quantidade }}. Se não for grave, a sanção será: {{ sancao }}.{% endblocktranslate %}
+      {% else %}
+        {% translate "Quem enviou não tem conta: o caso fica registrado, com uma advertência por email, e o email não é bloqueado." %}
+      {% endif %}
+    </p>
+    <form method="post" novalidate class="mt-6 max-w-prose space-y-6">
+      {% csrf_token %}
+      {% include "componentes/campo.html" with campo=form.criterio %}
+      {% include "componentes/campo.html" with campo=form.motivo %}
+      {% include "componentes/campo.html" with campo=form.grave %}
+      {% if form.sancao_grave %}{% include "componentes/campo.html" with campo=form.sancao_grave %}{% endif %}
+      {% include "componentes/campo.html" with campo=form.indicio_de_crime %}
+      {% include "componentes/botao.html" with variante="perigo" texto=_("Abrir o caso e avisar a pessoa") %}
+    </form>
+  {% endif %}
+{% endblock %}

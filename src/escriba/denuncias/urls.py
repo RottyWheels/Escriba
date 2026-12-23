@@ -15,6 +15,13 @@ urlpatterns = [
         views.TratarDenunciaView.as_view(),
         name="tratar",
     ),
+    path(
+        "administracao/denuncias/<int:pk>/abuso/",
+        views.AbrirCasoView.as_view(),
+        name="caso_abrir",
+    ),
+    path("administracao/abuso/", views.CasosView.as_view(), name="casos"),
+    path("administracao/abuso/<int:pk>/", views.CasoView.as_view(), name="caso"),
     path("administracao/dados/", atendimento.BuscaDeContaView.as_view(), name="dados_busca"),
     path(
         "administracao/dados/<int:pk>/",

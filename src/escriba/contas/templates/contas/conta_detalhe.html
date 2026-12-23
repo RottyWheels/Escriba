@@ -17,6 +17,7 @@
         <dt>{% translate "Matrícula ou SIAPE" %}</dt><dd>{{ conta.matricula|default:"—" }}</dd>
       {% endif %}
       <dt>{% translate "Conta ativa" %}</dt><dd>{{ conta.is_active|yesno:_("Sim,Não") }}</dd>
+      {% if bloqueio %}<dt>{% translate "Sanção em vigor" %}</dt><dd>{% if bloqueio.fim %}{% blocktranslate with fim=bloqueio.fim|date:"d/m/Y H:i" %}Suspensa até {{ fim }}{% endblocktranslate %}{% else %}{% translate "Conta encerrada" %}{% endif %}</dd>{% endif %}
       <dt>{% translate "Verificação em duas etapas (MFA)" %}</dt><dd>{{ mfa_ativo|yesno:_("Ativa,Não ativada") }}</dd>
       <dt>{% translate "Cadastro feito em" %}</dt><dd>{{ conta.criado_em|date:"d/m/Y H:i" }}</dd>
       <dt>{% translate "Último acesso" %}</dt><dd>{{ conta.last_login|date:"d/m/Y H:i"|default:"—" }}</dd>

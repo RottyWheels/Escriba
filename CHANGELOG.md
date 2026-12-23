@@ -9,6 +9,16 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 23/12/2026 — regra contra o uso abusivo do canal de denúncia
+
+#### Adicionado
+- O administrador abre um caso sobre uma denúncia abusiva. A sanção vai de advertência a suspensão
+  de 7 dias e encerramento da conta, contando 12 meses, e o abuso grave vai direto aos 30 dias ou ao
+  encerramento (ADR 0061).
+- A pessoa é avisada por email e no sininho e tem 10 dias para recorrer pelo canal público, no
+  assunto novo "Recurso contra uma sanção".
+- Os termos, a privacidade e a avaliação de riscos descrevem a regra.
+
 ### 23/12/2026 — teto de envio e escolhas dos painéis aprovados
 
 #### Alterado
