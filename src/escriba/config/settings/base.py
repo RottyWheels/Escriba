@@ -23,6 +23,10 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
 # Endereço público do site, sem barra final: links e logo dos emails.
 SITE_URL = env("SITE_URL", default="http://localhost:8000").rstrip("/")
 
+# Teto de uma requisição inteira (ADR 0060): o maior arquivo aceito (PDF de 10 MB) e
+# folga para o resto do formulário. Os limites de cada arquivo ficam nos serviços.
+LIMITE_DA_REQUISICAO = 12 * 1024 * 1024
+
 # ------------------------------------------------------------------ apps
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -47,6 +51,8 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
+    # Antes do CSRF, que já leria o corpo (ADR 0060).
+    "escriba.nucleo.middleware.LimiteDaRequisicaoMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",

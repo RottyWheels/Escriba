@@ -9,6 +9,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 23/12/2026 — limite de tamanho dos envios
+
+#### Adicionado
+- Um PDF acima de 10 MB ou uma imagem acima de 5 MB é recusado já na escolha do arquivo, com o
+  tamanho e o limite na mensagem.
+- Requisições com mais de 12 MB recebem uma página 413 sem serem lidas (ADR 0060).
+
 ### 23/12/2026 — página de denúncia e contato
 
 #### Alterado
