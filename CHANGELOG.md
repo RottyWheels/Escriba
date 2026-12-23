@@ -9,6 +9,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 23/12/2026 — visual das páginas legais
+
+#### Alterado
+- Termos, privacidade e "Segurança e riscos" ganham abas entre si, índice "Nesta página" (ao
+  lado no computador, acima no celular), o texto numa folha com as seções separadas e os
+  rótulos das listas em destaque. O texto não mudou.
+
 ### 22/12/2026 — painéis interativos
 
 #### Alterado

@@ -1,38 +1,47 @@
-{% extends "base.html" %}
+{% extends "contas/_legal.html" %}
 {% load i18n %}
 
 {% block titulo %}{% translate "Segurança e riscos" %}{% endblock %}
 
-{% block conteudo %}
-  <article class="texto-corrido">
-    <h1 class="titulo-1">{% translate "Segurança e riscos" %}</h1>
-    {% include "contas/_rascunho_legal.html" %}
-    <p>{% translate "Este é o resumo da avaliação de riscos do Escriba, pedida pelo ECA Digital para sistemas usados por adolescentes. Ela é revista sempre que muda alguma coisa que afeta os alunos." %}</p>
+{% block titulo_legal %}{% translate "Segurança e riscos" %}{% endblock %}
 
-    <h2 class="titulo-2">{% translate "O principal risco" %}</h2>
-    <p>{% translate "No Escriba, um adulto, o professor, lê e comenta textos de adolescentes. Um comentário pode ser ofensivo ou ir além da redação." %}</p>
-    <p>{% translate "O que fazemos para diminuir esse risco:" %}</p>
-    <ul>
-      <li>{% translate "O professor só usa o sistema depois que o administrador confere e aprova o cadastro." %}</li>
-      <li>{% translate "O aluno só entra numa turma com o código que o professor passa e depois que o professor aprova o pedido." %}</li>
-      <li>{% translate "A redação só é vista pelo aluno e pelo professor da turma. Os comentários ficam só na correção: não há chat nem mensagens privadas." %}</li>
-      <li>{% translate "Fica registrado quando o professor abre uma redação e quando uma nota muda." %}</li>
-      <li>{% translate "Qualquer pessoa, com ou sem conta, pode denunciar pelo canal de denúncia e contato. Na tela do resultado, o aluno denuncia a correção com um clique, e uma cópia dos comentários vai junto." %}</li>
-    </ul>
+{% block indice %}
+  <li><a href="#principal-risco">{% translate "O principal risco" %}</a></li>
+  <li><a href="#outros-riscos">{% translate "Outros riscos" %}</a></li>
+  <li><a href="#viu-problema">{% translate "Viu algum problema?" %}</a></li>
+{% endblock %}
 
-    <h2 class="titulo-2">{% translate "Outros riscos" %}</h2>
-    <ul>
-      <li>{% translate "Vazamento de dados: as senhas são guardadas com Argon2, professores e administradores usam a verificação em duas etapas, e o site só funciona com HTTPS." %}</li>
-      <li>{% translate "Arquivo malicioso: o PDF da redação é limpo no envio, num processo separado, sem scripts nem anexos." %}</li>
-      <li>{% translate "Código indevido nas páginas: o navegador só roda o que vem do próprio Escriba." %}</li>
-      <li>{% translate "Alguém pedir os seus dados no seu lugar: antes de entregar ou apagar, o administrador confirma o pedido pelo email da conta ou, se quem pede é o responsável, com o professor da turma." %}</li>
-      <li>{% translate "Alguém ler o seu email: os emails sobre redações não levam o texto nem a nota, e o resumo do professor não leva nomes de alunos." %}</li>
-      <li>{% translate "Cópia fora do sistema: a planilha de notas que o professor baixa leva nome, matrícula e notas, sem o texto das redações. Cada download fica registrado." %}</li>
-      <li>{% translate "Uso exagerado: não há rankings, sequências de dias, notificações para chamar você de volta nem rolagem infinita." %}</li>
-      <li>{% translate "Estranhos na turma: sem o código e a aprovação do professor, ninguém entra." %}</li>
-    </ul>
-
-    <h2 class="titulo-2">{% translate "Viu algum problema?" %}</h2>
-    <p>{% url 'denuncias:nova' as url_denuncia %}{% blocktranslate %}Conte pelo <a href="{{ url_denuncia }}" class="underline">canal de denúncia e contato</a>. Toda mensagem recebe um protocolo e uma resposta em até 15 dias.{% endblocktranslate %}</p>
-  </article>
+{% block texto %}
+    <div class="legal__intro">
+      <p>{% translate "Este é o resumo da avaliação de riscos do Escriba, pedida pelo ECA Digital para sistemas usados por adolescentes. Ela é revista sempre que muda alguma coisa que afeta os alunos." %}</p>
+    </div>
+    <section id="principal-risco" aria-labelledby="principal-risco-titulo">
+      <h2 id="principal-risco-titulo" class="titulo-2">{% translate "O principal risco" %}</h2>
+      <p>{% translate "No Escriba, um adulto, o professor, lê e comenta textos de adolescentes. Um comentário pode ser ofensivo ou ir além da redação." %}</p>
+      <p>{% translate "O que fazemos para diminuir esse risco:" %}</p>
+      <ul>
+        <li>{% translate "O professor só usa o sistema depois que o administrador confere e aprova o cadastro." %}</li>
+        <li>{% translate "O aluno só entra numa turma com o código que o professor passa e depois que o professor aprova o pedido." %}</li>
+        <li>{% translate "A redação só é vista pelo aluno e pelo professor da turma. Os comentários ficam só na correção: não há chat nem mensagens privadas." %}</li>
+        <li>{% translate "Fica registrado quando o professor abre uma redação e quando uma nota muda." %}</li>
+        <li>{% translate "Qualquer pessoa, com ou sem conta, pode denunciar pelo canal de denúncia e contato. Na tela do resultado, o aluno denuncia a correção com um clique, e uma cópia dos comentários vai junto." %}</li>
+      </ul>
+    </section>
+    <section id="outros-riscos" aria-labelledby="outros-riscos-titulo">
+      <h2 id="outros-riscos-titulo" class="titulo-2">{% translate "Outros riscos" %}</h2>
+      <ul>
+        <li>{% blocktranslate %}<strong>Vazamento de dados:</strong> as senhas são guardadas com Argon2, professores e administradores usam a verificação em duas etapas, e o site só funciona com HTTPS.{% endblocktranslate %}</li>
+        <li>{% blocktranslate %}<strong>Arquivo malicioso:</strong> o PDF da redação é limpo no envio, num processo separado, sem scripts nem anexos.{% endblocktranslate %}</li>
+        <li>{% blocktranslate %}<strong>Código indevido nas páginas:</strong> o navegador só roda o que vem do próprio Escriba.{% endblocktranslate %}</li>
+        <li>{% blocktranslate %}<strong>Alguém pedir os seus dados no seu lugar:</strong> antes de entregar ou apagar, o administrador confirma o pedido pelo email da conta ou, se quem pede é o responsável, com o professor da turma.{% endblocktranslate %}</li>
+        <li>{% blocktranslate %}<strong>Alguém ler o seu email:</strong> os emails sobre redações não levam o texto nem a nota, e o resumo do professor não leva nomes de alunos.{% endblocktranslate %}</li>
+        <li>{% blocktranslate %}<strong>Cópia fora do sistema:</strong> a planilha de notas que o professor baixa leva nome, matrícula e notas, sem o texto das redações. Cada download fica registrado.{% endblocktranslate %}</li>
+        <li>{% blocktranslate %}<strong>Uso exagerado:</strong> não há rankings, sequências de dias, notificações para chamar você de volta nem rolagem infinita.{% endblocktranslate %}</li>
+        <li>{% blocktranslate %}<strong>Estranhos na turma:</strong> sem o código e a aprovação do professor, ninguém entra.{% endblocktranslate %}</li>
+      </ul>
+    </section>
+    <section id="viu-problema" aria-labelledby="viu-problema-titulo">
+      <h2 id="viu-problema-titulo" class="titulo-2">{% translate "Viu algum problema?" %}</h2>
+      <p>{% url 'denuncias:nova' as url_denuncia %}{% blocktranslate %}Conte pelo <a href="{{ url_denuncia }}" class="underline">canal de denúncia e contato</a>. Toda mensagem recebe um protocolo e uma resposta em até 15 dias.{% endblocktranslate %}</p>
+    </section>
 {% endblock %}

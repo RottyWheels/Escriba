@@ -1,38 +1,53 @@
-{% extends "base.html" %}
+{% extends "contas/_legal.html" %}
 {% load i18n %}
 
 {% block titulo %}{% translate "Termos de uso" %}{% endblock %}
 
-{% block conteudo %}
-  <article class="texto-corrido">
-    <h1 class="titulo-1">{% translate "Termos de uso" %}</h1>
-    {% include "contas/_rascunho_legal.html" %}
+{% block titulo_legal %}{% translate "Termos de uso" %}{% endblock %}
 
-    <h2 class="titulo-2">{% translate "O que é o Escriba" %}</h2>
-    <p>{% translate "Um sistema para treinar a redação do ENEM. O professor cria atividades para a turma, o aluno envia a redação e o professor corrige com marcações, comentários e as notas das cinco competências. O Escriba é software livre e não tem anúncios." %}</p>
+{% block indice %}
+  <li><a href="#o-que-e">{% translate "O que é o Escriba" %}</a></li>
+  <li><a href="#quem-pode-usar">{% translate "Quem pode usar" %}</a></li>
+  <li><a href="#combinados">{% translate "O que combinamos" %}</a></li>
+  <li><a href="#suas-redacoes">{% translate "Suas redações" %}</a></li>
+  <li><a href="#responsavel">{% translate "Quem é responsável" %}</a></li>
+  <li><a href="#sua-conta">{% translate "Sua conta" %}</a></li>
+  <li><a href="#mudancas">{% translate "Mudanças nestes termos" %}</a></li>
+{% endblock %}
 
-    <h2 class="titulo-2">{% translate "Quem pode usar" %}</h2>
-    <p>{% translate "Alunos com 12 anos ou mais e professores. O professor só usa o sistema depois que o administrador aprova o cadastro. O aluno só entra numa turma depois que o professor da turma aprova o pedido." %}</p>
-
-    <h2 class="titulo-2">{% translate "O que combinamos" %}</h2>
-    <ul>
-      <li>{% translate "Envie só redações escritas por você." %}</li>
-      <li>{% translate "Não compartilhe sua senha. Professores usam também a verificação em duas etapas." %}</li>
-      <li>{% translate "O professor comenta o texto da redação com respeito, sem ofensas nem assuntos pessoais." %}</li>
-      <li>{% translate "O professor usa os dados dos alunos, inclusive a planilha de notas, só para o trabalho com a turma." %}</li>
-      <li>{% translate "Se algo desrespeitar você ou outra pessoa, use o canal de denúncia e contato." %}</li>
-    </ul>
-
-    <h2 class="titulo-2">{% translate "Suas redações" %}</h2>
-    <p>{% translate "O que você escreve continua seu. O Escriba guarda e mostra o texto só para a correção, como está na página de privacidade. A nota daqui é uma referência de estudo e não é a nota do ENEM." %}</p>
-
-    <h2 class="titulo-2">{% translate "Quem é responsável" %}</h2>
-    <p>{% url 'denuncias:nova' as url_denuncia %}{% blocktranslate %}Edwu Morais Braga é o responsável pelo projeto Escriba e cuida do sistema e dos dados. Dúvidas, pedidos e denúncias vão pelo <a href="{{ url_denuncia }}" class="underline">canal de denúncia e contato</a>, que responde em até 15 dias, ou pelo email <a href="mailto:edwu.morais@gmail.com" class="underline">edwu.morais@gmail.com</a>.{% endblocktranslate %}</p>
-
-    <h2 class="titulo-2">{% translate "Sua conta" %}</h2>
-    <p>{% translate "Você pode excluir sua conta a qualquer momento, pelo painel ou pelo canal de denúncia e contato. O que acontece com os seus dados está na página de privacidade. O cadastro de professor pode ser recusado pelo administrador, e nesse caso a conta é desativada." %}</p>
-
-    <h2 class="titulo-2">{% translate "Mudanças nestes termos" %}</h2>
-    <p>{% translate "Quando estes termos mudarem, a versão no topo da página muda também." %}</p>
-  </article>
+{% block texto %}
+    <section id="o-que-e" aria-labelledby="o-que-e-titulo">
+      <h2 id="o-que-e-titulo" class="titulo-2">{% translate "O que é o Escriba" %}</h2>
+      <p>{% translate "Um sistema para treinar a redação do ENEM. O professor cria atividades para a turma, o aluno envia a redação e o professor corrige com marcações, comentários e as notas das cinco competências. O Escriba é software livre e não tem anúncios." %}</p>
+    </section>
+    <section id="quem-pode-usar" aria-labelledby="quem-pode-usar-titulo">
+      <h2 id="quem-pode-usar-titulo" class="titulo-2">{% translate "Quem pode usar" %}</h2>
+      <p>{% translate "Alunos com 12 anos ou mais e professores. O professor só usa o sistema depois que o administrador aprova o cadastro. O aluno só entra numa turma depois que o professor da turma aprova o pedido." %}</p>
+    </section>
+    <section id="combinados" aria-labelledby="combinados-titulo">
+      <h2 id="combinados-titulo" class="titulo-2">{% translate "O que combinamos" %}</h2>
+      <ul>
+        <li>{% translate "Envie só redações escritas por você." %}</li>
+        <li>{% translate "Não compartilhe sua senha. Professores usam também a verificação em duas etapas." %}</li>
+        <li>{% translate "O professor comenta o texto da redação com respeito, sem ofensas nem assuntos pessoais." %}</li>
+        <li>{% translate "O professor usa os dados dos alunos, inclusive a planilha de notas, só para o trabalho com a turma." %}</li>
+        <li>{% translate "Se algo desrespeitar você ou outra pessoa, use o canal de denúncia e contato." %}</li>
+      </ul>
+    </section>
+    <section id="suas-redacoes" aria-labelledby="suas-redacoes-titulo">
+      <h2 id="suas-redacoes-titulo" class="titulo-2">{% translate "Suas redações" %}</h2>
+      <p>{% translate "O que você escreve continua seu. O Escriba guarda e mostra o texto só para a correção, como está na página de privacidade. A nota daqui é uma referência de estudo e não é a nota do ENEM." %}</p>
+    </section>
+    <section id="responsavel" aria-labelledby="responsavel-titulo">
+      <h2 id="responsavel-titulo" class="titulo-2">{% translate "Quem é responsável" %}</h2>
+      <p>{% url 'denuncias:nova' as url_denuncia %}{% blocktranslate %}Edwu Morais Braga é o responsável pelo projeto Escriba e cuida do sistema e dos dados. Dúvidas, pedidos e denúncias vão pelo <a href="{{ url_denuncia }}" class="underline">canal de denúncia e contato</a>, que responde em até 15 dias, ou pelo email <a href="mailto:edwu.morais@gmail.com" class="underline">edwu.morais@gmail.com</a>.{% endblocktranslate %}</p>
+    </section>
+    <section id="sua-conta" aria-labelledby="sua-conta-titulo">
+      <h2 id="sua-conta-titulo" class="titulo-2">{% translate "Sua conta" %}</h2>
+      <p>{% translate "Você pode excluir sua conta a qualquer momento, pelo painel ou pelo canal de denúncia e contato. O que acontece com os seus dados está na página de privacidade. O cadastro de professor pode ser recusado pelo administrador, e nesse caso a conta é desativada." %}</p>
+    </section>
+    <section id="mudancas" aria-labelledby="mudancas-titulo">
+      <h2 id="mudancas-titulo" class="titulo-2">{% translate "Mudanças nestes termos" %}</h2>
+      <p>{% translate "Quando estes termos mudarem, a versão no topo da página muda também." %}</p>
+    </section>
 {% endblock %}
