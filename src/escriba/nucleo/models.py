@@ -45,6 +45,10 @@ class TipoEvento(models.TextChoices):
     NOTAS_EXPORTADAS = "notas_exportadas", _("Notas exportadas em planilha")
     PRAZO_INDIVIDUAL_ALTERADO = "prazo_individual_alterado", _("Prazo de um aluno estendido")
     PRAZO_INDIVIDUAL_REMOVIDO = "prazo_individual_removido", _("Prazo de um aluno restaurado")
+    CASO_DE_ABUSO_ABERTO = "caso_de_abuso_aberto", _("Caso de abuso do canal aberto")
+    RECURSO_ACEITO = "recurso_aceito", _("Recurso aceito e sanção anulada")
+    RECURSO_NEGADO = "recurso_negado", _("Recurso negado e sanção mantida")
+    CASOS_DE_ABUSO_EXCLUIDOS = "casos_de_abuso_excluidos", _("Casos de abuso vencidos excluídos")
 
 
 class EventoAuditoria(models.Model):
@@ -99,6 +103,7 @@ class TipoAviso(models.TextChoices):
     PRAZO_ENCERRADO = "prazo_encerrado", _("Prazo da atividade encerrado")
     PRAZO_INDIVIDUAL = "prazo_individual", _("Prazo individual")
     PROFESSOR_PENDENTE = "professor_pendente", _("Professor aguardando aprovação")
+    CASO_DE_ABUSO = "caso_de_abuso", _("Uso do canal de denúncia")
 
 
 class Aviso(models.Model):

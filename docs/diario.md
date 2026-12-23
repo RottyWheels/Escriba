@@ -719,6 +719,15 @@ gravar em disco um envio enorme (ADR 0060). No deploy, o Caddy precisa do mesmo 
 O responsável pelo projeto revisou e aprovou o teto de 12 MB por requisição e as escolhas dos
 painéis interativos feitas na implementação; os ADRs 0060 e 0059 foram atualizados.
 
+## 23/12/2026, 1h50: regra contra o uso abusivo do canal de denúncia
+
+O ECA Digital pede que se diga o que é abuso do canal e quais as sanções, com recurso, e o
+Escriba não tinha regra. O responsável pelo projeto aprovou a proposta com advertência,
+suspensão da conta inteira por 7 dias e encerramento em 12 meses, registrada no ADR 0061. O
+administrador abre o caso sobre uma denúncia, a pessoa é avisada e pode recorrer em 10 dias, e
+a conta é bloqueada só depois disso, salvo abuso grave. As escolhas feitas na implementação
+estão no item 7 do ADR e aguardam revisão.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

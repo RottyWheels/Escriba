@@ -17,6 +17,7 @@ from escriba.atividades.urls import urlpatterns as rotas_de_atividades
 from escriba.contas.urls import urlpatterns as rotas_de_contas
 from escriba.correcao import servicos as correcao
 from escriba.correcao.urls import urlpatterns as rotas_de_correcao
+from escriba.denuncias import abuso
 from escriba.denuncias import servicos as denuncias
 from escriba.denuncias.urls import urlpatterns as rotas_de_denuncias
 from escriba.redacoes.urls import urlpatterns as rotas_de_redacoes
@@ -216,6 +217,10 @@ MATRIZ = [
         _matriz(404, aluno=200, administrador=200),
     ),
     ("denuncias:fila", lambda c: [], "get", SO_ADMIN),
+    # uso abusivo do canal (ADR 0061): só o administrador
+    ("denuncias:caso_abrir", lambda c: [c["denuncia"].pk], "get", SO_ADMIN),
+    ("denuncias:casos", lambda c: [], "get", SO_ADMIN),
+    ("denuncias:caso", lambda c: [c["caso"].pk], "get", SO_ADMIN),
     # Atendimento a pedidos de dados: o administrador é mandado reautenticar (302).
     ("denuncias:dados_busca", lambda c: [], "get", ACAO_DO_ADMIN),
     ("denuncias:dados_conta", lambda c: [c["denuncia"].autor_id], "get", ACAO_DO_ADMIN),
@@ -255,6 +260,8 @@ FORA_DO_ESCOPO = [
     # denúncia de outra pessoa e denúncia que não existe
     ("denuncias:detalhe", lambda c: [c["denuncia_de_outro"].pk], "aluno"),
     ("denuncias:detalhe", lambda c: [999_999], "administrador"),
+    ("denuncias:caso_abrir", lambda c: [999_999], "administrador"),
+    ("denuncias:caso", lambda c: [999_999], "administrador"),
 ]
 
 
@@ -288,7 +295,15 @@ def cenario(settings, tmp_path):
     )
     correcao.salvar_notas(professor, corrigida, notas=dict.fromkeys(correcao.COMPETENCIAS, 120))
     concluida = correcao.concluir(professor, corrigida)
+    administrador = criar_administrador()
+    caso = abuso.abrir_caso(
+        administrador,
+        denuncias.registrar(None, tipo="violacao", texto="x", nome="N", email="n@exemplo.com"),
+        criterio="ofensa",
+        motivo="Ofensa.",
+    )
     return {
+        "caso": caso,
         "corrigida": corrigida,
         "reescrita": criar_redacao(aluno, corrigida.atividade, versao=2),
         "a_corrigir": criar_redacao_vencida(aluno),
@@ -301,7 +316,7 @@ def cenario(settings, tmp_path):
         "professor_pendente": criar_professor(aprovado=False),
         "professor": professor,
         "outro_professor": outro_professor,
-        "administrador": criar_administrador(),
+        "administrador": administrador,
         "turma": turma,
         "texto": texto,
         "texto_livre": criar_texto(professor),

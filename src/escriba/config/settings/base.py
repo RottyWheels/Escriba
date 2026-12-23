@@ -61,6 +61,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "allauth.account.middleware.AccountMiddleware",
+    # Conta suspensa ou encerrada sai daqui sem sessão (ADR 0061).
+    "escriba.contas.bloqueio.BloqueioMiddleware",
     # Professor e administrador só passam daqui com o MFA ativo (ADR 0017).
     "escriba.contas.middleware.MFAObrigatorioMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",

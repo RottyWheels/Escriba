@@ -22,6 +22,10 @@ AVISO_ANTES_DO_PRAZO = timedelta(days=5)
 ANOS_DE_GUARDA = 5
 # Sem letras e algarismos que se confundem (0/O, 1/I/L), para ditar por telefone.
 ALFABETO_PROTOCOLO = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+# Uso abusivo do canal (ADR 0061).
+PRAZO_DE_RECURSO = timedelta(days=10)
+ANOS_DA_REINCIDENCIA = 1
+TAMANHO_MAXIMO_MOTIVO = 2000
 
 
 def gerar_protocolo() -> str:
@@ -32,6 +36,7 @@ class Tipo(models.TextChoices):
     VIOLACAO = "violacao", _("Violação de direitos ou conteúdo abusivo")
     ACESSO_AOS_DADOS = "acesso_aos_dados", _("Pedido de acesso aos dados")
     EXCLUSAO_DA_CONTA = "exclusao_da_conta", _("Pedido de exclusão da conta")
+    RECURSO = "recurso", _("Recurso contra uma sanção")
     OUTRO = "outro", _("Outro assunto")
 
 
@@ -159,3 +164,146 @@ class Denuncia(models.Model):
         if falta <= AVISO_ANTES_DO_PRAZO:
             return ("perto", math.ceil(falta / timedelta(days=1)))
         return None
+
+
+class Criterio(models.TextChoices):
+    """O que é uso abusivo do canal (ADR 0061, ECA Digital, arts. 32 e 33)."""
+
+    FATO_FALSO = "fato_falso", _("Relatar um fato que se sabe ser falso, para prejudicar alguém")
+    OFENSA = "ofensa", _("Usar o canal para ofender, ameaçar ou perseguir")
+    REPETICAO = "repeticao", _("Enviar pela terceira vez uma denúncia já respondida, sem fato novo")
+    EM_MASSA = "em_massa", _("Fazer envios em massa ou automatizados")
+    OUTRA_PESSOA = "outra_pessoa", _("Passar-se por outra pessoa")
+
+
+class Sancao(models.TextChoices):
+    ADVERTENCIA = "advertencia", _("Advertência por escrito")
+    SUSPENSAO_7 = "suspensao_7", _("Conta suspensa por 7 dias")
+    SUSPENSAO_30 = "suspensao_30", _("Conta suspensa por 30 dias")
+    ENCERRAMENTO = "encerramento", _("Conta encerrada")
+
+
+# Quanto a conta fica bloqueada; None é sem fim. A advertência não bloqueia.
+DURACAO_DO_BLOQUEIO = {
+    Sancao.SUSPENSAO_7: timedelta(days=7),
+    Sancao.SUSPENSAO_30: timedelta(days=30),
+    Sancao.ENCERRAMENTO: None,
+}
+
+
+class Decisao(models.TextChoices):
+    MANTIDA = "mantida", _("Sanção mantida")
+    ANULADA = "anulada", _("Sanção anulada")
+
+
+class CasoDeAbuso(models.Model):
+    """Um uso abusivo do canal, aberto pelo administrador sobre uma denúncia (ADR 0061).
+
+    Com conta, o contato vem da conta; sem conta, nome e email ficam no caso, que
+    pode durar mais que a denúncia.
+    """
+
+    denuncia = models.OneToOneField(
+        Denuncia,
+        verbose_name=_("denúncia"),
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="caso",
+    )
+    protocolo = models.CharField(_("protocolo"), max_length=TAMANHO_PROTOCOLO)
+    conta = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("conta"),
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="casos_de_abuso",
+    )
+    nome = models.CharField(_("nome de quem não tem conta"), max_length=150, blank=True)
+    email = models.EmailField(_("email de quem não tem conta"), blank=True)
+    criterio = models.CharField(_("critério"), max_length=20, choices=Criterio.choices)
+    motivo = models.TextField(_("motivo"))
+    grave = models.BooleanField(_("abuso grave"), default=False)
+    indicio_de_crime = models.BooleanField(_("há indício de crime"), default=False)
+    sancao = models.CharField(_("sanção"), max_length=20, choices=Sancao.choices)
+    aberto_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("aberto por"),
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    criado_em = models.DateTimeField(_("aberto em"), default=timezone.now)
+    recurso = models.ForeignKey(
+        Denuncia,
+        verbose_name=_("recurso"),
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="casos_recorridos",
+    )
+    recurso_em = models.DateTimeField(_("recurso recebido em"), null=True, blank=True)
+    decisao = models.CharField(
+        _("decisão do recurso"), max_length=10, choices=Decisao.choices, blank=True
+    )
+    decisao_texto = models.TextField(_("resposta ao recurso"), blank=True)
+    decidido_em = models.DateTimeField(_("decidido em"), null=True, blank=True)
+
+    class Meta:
+        db_table = "nucleo_caso_de_abuso"
+        verbose_name = _("caso de abuso")
+        verbose_name_plural = _("casos de abuso")
+        ordering = ["-criado_em", "-id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(criterio__in=Criterio.values), name="nucleo_caso_criterio_valido"
+            ),
+            models.CheckConstraint(
+                condition=Q(sancao__in=Sancao.values), name="nucleo_caso_sancao_valida"
+            ),
+            models.CheckConstraint(condition=~Q(motivo=""), name="nucleo_caso_com_motivo"),
+            models.CheckConstraint(
+                condition=Q(decisao="", decidido_em__isnull=True)
+                | Q(decisao__in=Decisao.values, decidido_em__isnull=False),
+                name="nucleo_caso_decisao_completa",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"caso de abuso {self.protocolo}"
+
+    @property
+    def email_de_contato(self) -> str:
+        return self.conta.email if self.conta_id else self.email
+
+    @property
+    def prazo_de_recurso_em(self):
+        return self.criado_em + PRAZO_DE_RECURSO
+
+    @property
+    def recurso_pendente(self) -> bool:
+        return self.recurso_em is not None and not self.decisao
+
+    @property
+    def vigencia(self):
+        """(início, fim) do bloqueio da conta, ou None se não há o que bloquear.
+
+        A sanção vale depois do prazo de recurso ou da negativa dele; no abuso grave,
+        na hora. No grave com encerramento, o bloqueio imediato já não tem fim.
+        """
+        if self.sancao not in DURACAO_DO_BLOQUEIO or self.decisao == Decisao.ANULADA:
+            return None
+        if self.grave:
+            inicio = self.criado_em
+        elif self.decisao == Decisao.MANTIDA:
+            inicio = self.decidido_em
+            if self.recurso_em is None:
+                inicio = min(inicio, self.prazo_de_recurso_em)
+        elif self.recurso_em is None:
+            inicio = self.prazo_de_recurso_em
+        else:
+            return None
+        duracao = DURACAO_DO_BLOQUEIO[self.sancao]
+        return inicio, None if duracao is None else inicio + duracao

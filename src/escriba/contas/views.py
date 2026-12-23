@@ -538,6 +538,7 @@ class ContaView(ConsultaDeUsuariosMixin, DetailView):
         contexto = super().get_context_data(**kwargs)
         trilha.registrar_consulta_de_conta(user, conta)
         contexto["excluida"] = conta.email.endswith("@anonimo.invalid")
+        contexto["bloqueio"] = servicos.bloqueio_vigente(conta)
         contexto["mfa_ativo"] = is_mfa_enabled(conta, types=[Authenticator.Type.TOTP])
         contexto["pode_decidir"] = politicas.pode_decidir_professor(user, conta)
         contexto["pode_gerenciar_turmas"] = politicas.pode_gerenciar_turmas_de_aluno(user, conta)

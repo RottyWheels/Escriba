@@ -27,6 +27,17 @@
     </p>
   {% endif %}{% endif %}
 
+  {% if pode_tratar %}
+    {% if recurso_de %}
+      <p class="mt-4"><a href="{% url 'denuncias:caso' recurso_de.pk %}">{% translate "Este é um recurso: decidir na tela do caso" %}</a></p>
+    {% endif %}
+    {% if caso %}
+      <p class="mt-4"><a href="{% url 'denuncias:caso' caso.pk %}">{% translate "Ver o caso de abuso desta denúncia" %}</a></p>
+    {% elif pode_abrir_caso %}
+      <p class="mt-4"><a href="{% url 'denuncias:caso_abrir' denuncia.pk %}">{% translate "Abrir um caso de uso abusivo" %}</a></p>
+    {% endif %}
+  {% endif %}
+
   <section class="mt-8 max-w-prose" aria-labelledby="titulo-relato">
     <h2 id="titulo-relato" class="titulo-2">{% translate "Relato" %}</h2>
     <p class="cartao mt-3 whitespace-pre-wrap">{{ denuncia.texto }}</p>
@@ -55,6 +66,8 @@
         {% include "componentes/campo.html" with campo=form.resposta %}
         {% include "componentes/botao.html" with variante="principal" texto=_("Responder e encerrar") %}
       </form>
+    {% elif recurso_de %}
+      <p class="mt-2">{% translate "A resposta é a decisão do recurso, na tela do caso." %}</p>
     {% else %}
       <p class="mt-2">{% translate "Ainda sem resposta. Você também recebe a resposta por email." %}</p>
     {% endif %}

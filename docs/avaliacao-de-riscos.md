@@ -37,6 +37,7 @@ O Escriba serve para treinar a redação do ENEM. O professor cria atividades pa
 | Redação (texto ou PDF) | Aluno | Correção | Aluno e professor atual da turma; o administrador, só na cópia de um pedido de acesso |
 | Correção (notas, marcadores e comentários) | Professor, sobre o aluno | Devolutiva | Professor da turma; o aluno, depois de concluída |
 | Denúncia (relato, cópia do conteúdo denunciado; nome e email de quem não tem conta) | Qualquer pessoa | Canal de denúncia e contato | Quem enviou e o administrador |
+| Caso de uso abusivo do canal (critério, motivo, sanção, recurso; nome e email de quem não tem conta) | Quem envia ao canal | Cumprir o ECA Digital (ADR 0061) | A própria pessoa (no aviso) e o administrador |
 | Trilha de auditoria (só ids) | Todos | Comprovar ações sensíveis | Administrador (tela de auditoria) |
 
 O sistema não coleta data de nascimento, e a auditoria não guarda endereço IP. Os logs do servidor ficam por 6 meses, e as cópias de segurança por até 30 dias (ADR 0037). Os cookies são só os de sessão, de mensagens da tela e de proteção contra CSRF.
@@ -52,7 +53,7 @@ Escala: B (baixa), M (média), A (alta).
 | R3 | Vazamento de dados por invasão | B | A | Senhas com Argon2; MFA obrigatório para professor e administrador; HTTPS com HSTS; CSP em modo de bloqueio; autorização em três camadas com matriz testada no CI | B |
 | R4 | PDF malicioso | M | M | Sanitização num processo separado, sem rede, com limites; remoção de JavaScript, anexos e ações; PDF servido com `sandbox` | B |
 | R5 | Uso compulsivo ou padrões enganosos | B | M | Sem rankings, sequências de dias, notificações de engajamento nem rolagem infinita (ADR 0005) | B |
-| R6 | Denúncia falsa ou spam no canal público | M | B | Limite de 5 envios por hora por IP; campo-armadilha para robôs; protocolo e resposta pelo administrador em até 15 dias | B |
+| R6 | Denúncia falsa ou spam no canal público | M | B | Limite de 5 envios por hora por IP; campo-armadilha para robôs; protocolo e resposta pelo administrador em até 15 dias; regra de uso abusivo com sanções em degraus e recurso (ADR 0061) | B |
 | R7 | Responsável sem conta não consegue exercer direitos do aluno | M | M | Canal aberto sem conta para pedir acesso aos dados ou exclusão; resposta por email em até 15 dias (LGPD, art. 19) | B |
 | R8 | Denunciante exposto a quem foi denunciado | B | A | A denúncia vai só para o administrador; o professor não vê denúncias nem quem as fez | B |
 | R9 | Dados guardados além do necessário | M | M | Exclusão da conta pelo painel: aluno apagado com redações e correções; professor anonimizado; auditoria só com ids; prazos de retenção definidos (denúncias por 5 anos depois de respondidas, auditoria por no mínimo 6 meses) | B (comandos de exclusão prontos; falta agendá-los no deploy) |
@@ -62,6 +63,7 @@ Escala: B (baixa), M (média), A (alta).
 | R13 | Outra pessoa lê, na caixa de email, o resultado de um aluno | M | M | O email da correção pronta leva só o nome e o link, que pede login; sem nota, comentário, tema, turma nem professor (ADR 0052) | B |
 | R14 | A planilha de notas, com nome e matrícula, circula fora do sistema | M | M | Só o professor da turma baixa; sem email nem texto da redação; aviso na tela; cada download fica na auditoria; fórmulas neutralizadas (ADR 0056); os termos limitam o uso | M |
 | R15 | O administrador consulta dados de contas sem necessidade | B | M | MFA; sem acesso a redações nas telas; abrir o cadastro e a auditoria fica registrado (ADR 0048) | B |
+| R16 | Sanção injusta tira o aluno das redações | B | A | Só o administrador decide, com critério e motivo; advertência antes da suspensão; 10 dias para recorrer antes de a sanção valer, salvo abuso grave; recurso sem login (ADR 0061) | M (o mesmo administrador julga o recurso) |
 
 ## 4. Riscos aceitos e pendências
 
@@ -71,7 +73,7 @@ Escala: B (baixa), M (média), A (alta).
 - **Prazo de retenção:** denúncias por 5 anos depois de respondidas (prazo geral de reparação civil); trilha de auditoria, que inclui as entradas na conta, por no mínimo 6 meses (Marco Civil da Internet, art. 15). Os comandos `excluir_denuncias_vencidas`, `expurgar_auditoria`, `expurgar_avisos` e `expurgar_rascunhos` aplicam os prazos (a auditoria guarda os registros de acesso por 1 ano e os demais eventos por 5 anos); falta agendá-los no deploy, uma vez por dia.
 - **Prazo de resposta:** até 15 dias para denúncias e pedidos sobre dados (LGPD, art. 19). A fila do administrador ordena pelo prazo e destaca, em texto, as que vencem em até 5 dias e as vencidas.
 - **Controlador dos dados:** o responsável pelo projeto, enquanto o Escriba for projeto pessoal. Se uma escola (como o IFBA) adotar o sistema, ela passa a ser a controladora e o responsável pelo projeto, o operador; esta avaliação deve ser refeita com o jurídico dela (ADR 0020).
-- **Uso abusivo do canal de denúncia** (ECA Digital, arts. 32 e 33): a lei pede que se informe o que é abuso e quais as sanções, com recurso. Ainda não há regra definida nem suspensão de conta no sistema.
+- **Uso abusivo do canal de denúncia** (ECA Digital, arts. 32 e 33): a lei pede que se informe o que é abuso e quais as sanções, com recurso. A regra está no ADR 0061 e nos termos de uso. Limites: hoje há um só administrador, que também julga o recurso; a comunicação às autoridades é manual; a conta encerrada de um professor não arquiva as turmas dele; e a análise é manual.
 - **Revisão jurídica:** pendente, inclusive das bases legais, da faixa etária indicada no acesso (ECA Digital, art. 8, V) e dos prazos de resposta (LGPD, art. 19).
 - **Aferição de idade** pelo contexto escolar: será revista se o guia final da ANPD exigir outro método (ADR 0020).
 
