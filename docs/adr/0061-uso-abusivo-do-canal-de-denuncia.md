@@ -1,6 +1,6 @@
 # ADR 0061: Uso abusivo do canal de denúncia
 
-- **Status:** Aceita (o Edwu aprovou a proposta em 23/12/2026); as escolhas do item 7, feitas na implementação, aguardam a revisão dele
+- **Status:** Aceita (o Edwu aprovou a proposta em 23/12/2026); as escolhas do item 7, feitas na implementação, foram aprovadas por ele em 23/12/2026
 - **Data:** 2026-12-23
 - **Tipo:** Produto, privacidade e segurança
 - **Decisões relacionadas:** ADR 0017, 0018, 0020, 0026, 0047
