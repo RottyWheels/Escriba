@@ -9,6 +9,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 23/12/2026 — texto mínimo de 14px
+
+#### Alterado
+- Nenhum texto do site e dos emails tem menos de 14px, incluindo etiquetas, selos de marcador e
+  níveis das notas (ADR 0063).
+- O catálogo `/design/` mostra os cinco tipos de marcador usados na correção, as notas, os
+  ladrilhos do painel e a tabela em cartões.
+
 ### 23/12/2026 — escolhas do modo escuro aprovadas
 
 #### Alterado
