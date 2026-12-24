@@ -68,7 +68,7 @@ class FormularioDeResposta(forms.Form):
 
 class FiltroDaFila(forms.Form):
     status = forms.ChoiceField(
-        label=_("Status"),
+        label=_("Situação"),
         choices=[("", _("Todas")), *Status.choices],
         required=False,
     )

@@ -174,7 +174,7 @@ def test_repeticao_pela_tela(professor, redacao):
 @pytest.mark.parametrize(
     ("dados", "mensagem"),
     [
-        ({}, "Selecione ou digite o trecho a marcar."),
+        ({}, "Selecione um trecho da redação para marcar."),
         ({"trecho": "avião"}, "Esse trecho não aparece na redação."),
         ({"trecho": "carro", "ocorrencia": 3}, "Esse trecho não aparece na redação."),
         ({"inicio": 0, "fim": 999}, "Selecione um trecho do texto da redação."),
@@ -269,7 +269,9 @@ def test_concluir_sem_as_cinco_notas(professor, redacao):
     resposta = professor.post(
         _url("notas", redacao), {"nota_c1": "200", "acao": "concluir"}, follow=True
     )
-    assert _mensagens(resposta) == ["Dê a nota das cinco competências antes de concluir."]
+    assert _mensagens(resposta) == [
+        "Para concluir, dê as cinco notas. O rodapé mostra quantas faltam."
+    ]
     redacao.refresh_from_db()
     assert redacao.status == Status.EM_CORRECAO
 
@@ -322,7 +324,7 @@ def test_marcar_area_incompleta(entrar):
     resposta = entrar(redacao.turma.professor).post(
         _url("marcar", redacao), {"tipo": tipo().pk, "pagina": 1, "x": "10"}, follow=True
     )
-    assert _mensagens(resposta) == ["Marque a área na página ou preencha os cinco campos."]
+    assert _mensagens(resposta) == ["Marque uma área na página."]
 
 
 # --------------------------------------------------------------- resultado

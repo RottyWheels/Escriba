@@ -8,7 +8,7 @@
   <table class="tabela tabela--cartoes mt-6" role="table">
     <caption class="sr-only">{% translate "Redações enviadas, com o status de cada uma" %}</caption>
     <thead role="rowgroup">
-      <tr role="row"><th scope="col" role="columnheader">{% translate "Atividade" %}</th><th scope="col" role="columnheader">{% translate "Último envio" %}</th><th scope="col" role="columnheader">{% translate "Primeiro envio" %}</th><th scope="col" role="columnheader">{% translate "Status" %}</th></tr>
+      <tr role="row"><th scope="col" role="columnheader">{% translate "Atividade" %}</th><th scope="col" role="columnheader">{% translate "Último envio" %}</th><th scope="col" role="columnheader">{% translate "Primeiro envio" %}</th><th scope="col" role="columnheader">{% translate "Situação" %}</th></tr>
     </thead>
     <tbody role="rowgroup">
       {% for redacao in redacoes %}
@@ -16,10 +16,10 @@
           <td role="cell" data-rotulo="{% translate "Atividade" %}"><a href="{% url 'redacoes:detalhe' redacao.pk %}">{{ redacao.atividade.tema }}</a>{% if redacao.reescrita %} <span class="pequeno text-tinta-suave">{% blocktranslate with versao=redacao.versao %}(versão {{ versao }}){% endblocktranslate %}</span>{% endif %}</td>
           <td role="cell" data-rotulo="{% translate "Último envio" %}">{{ redacao.enviado_em|date:"d/m/Y H:i" }}</td>
           <td role="cell" data-rotulo="{% translate "Primeiro envio" %}">{{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</td>
-          <td role="cell" data-rotulo="{% translate "Status" %}">{% include "redacoes/_status.html" with redacao=redacao %}{% if redacao.status == "concluida" %} <a href="{% url 'correcao:resultado' redacao.pk %}">{% translate "Ver a correção" %}</a>{% endif %}</td>
+          <td role="cell" data-rotulo="{% translate "Situação" %}">{% include "redacoes/_status.html" with redacao=redacao %}{% if redacao.status == "concluida" %} <a href="{% url 'correcao:resultado' redacao.pk %}">{% translate "Ver a correção" %}</a>{% endif %}</td>
         </tr>
       {% empty %}
-        <tr role="row"><td role="cell" colspan="4">{% translate "Você ainda não enviou nenhuma redação." %}</td></tr>
+        <tr role="row"><td role="cell" colspan="4">{% translate "Você ainda não enviou nenhuma redação." %} <a href="{% url 'redacoes:minhas_atividades' %}">{% translate "Ver as atividades abertas" %}</a></td></tr>
       {% endfor %}
     </tbody>
   </table>

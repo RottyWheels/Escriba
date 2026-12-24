@@ -21,7 +21,7 @@
           <td role="cell" data-rotulo="{% translate "Situação" %}">{% if turma.arquivada %}{% include "componentes/etiqueta.html" with status="pendente" texto=_("Arquivada") %}{% else %}{% include "componentes/etiqueta.html" with status="corrigida" texto=_("Ativa") %}{% endif %}</td>
         </tr>
       {% empty %}
-        <tr role="row"><td role="cell" colspan="3">{% translate "Nenhuma turma ainda." %}</td></tr>
+        <tr role="row"><td role="cell" colspan="3">{% translate "Você ainda não tem turmas. Crie uma para receber o código de entrada dos alunos." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

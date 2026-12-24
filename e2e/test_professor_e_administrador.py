@@ -31,7 +31,7 @@ def test_professor_se_cadastra_e_o_administrador_aprova(site, mailoutbox):
     page.get_by_label("Senha", exact=True).fill(SENHA)
     page.get_by_label("Senha (novamente)").fill(SENHA)
     page.get_by_label("Li e aceito").check()
-    page.get_by_role("button", name="Cadastrar-se").click()
+    page.get_by_role("button", name="Criar conta").click()
     verificar_acessibilidade(page, "verifique seu email")
 
     site(link_do_email(mailoutbox, "confirm"))

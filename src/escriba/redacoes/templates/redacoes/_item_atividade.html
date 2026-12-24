@@ -15,12 +15,12 @@
   <p class="flex flex-wrap items-center gap-4">
     {% if item.pode_enviar %}
       {% url 'redacoes:enviar' item.atividade.pk as url_enviar %}
-      {% if item.redacao %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar envio") href=url_enviar %}{% else %}{% include "componentes/botao.html" with variante="principal" texto=_("Enviar") href=url_enviar %}{% endif %}
+      {% if item.redacao %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar envio") href=url_enviar %}{% else %}{% include "componentes/botao.html" with variante="principal" texto=_("Escrever") href=url_enviar %}{% endif %}
     {% endif %}
     {% if item.base_da_reescrita %}
       {% url 'redacoes:reescrever' item.base_da_reescrita.pk as url_reescrever %}
       {% if item.editando_reescrita %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar reescrita") href=url_reescrever %}{% else %}{% include "componentes/botao.html" with variante="secundario" texto=_("Reescrever") href=url_reescrever %}{% endif %}
     {% endif %}
-    {% if item.redacao %}<a href="{% url 'redacoes:detalhe' item.redacao.pk %}">{% translate "Ver redação" %}</a>{% endif %}
+    {% if item.redacao %}<a href="{% url 'redacoes:detalhe' item.redacao.pk %}">{% translate "Ver envio" %}</a>{% endif %}
   </p>
 </li>

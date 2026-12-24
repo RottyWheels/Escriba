@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:51-0300\n"
+"POT-Creation-Date: 2026-12-23 23:02-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -280,7 +280,7 @@ msgstr ""
 msgid "(de outro professor)"
 msgstr ""
 
-msgid "Nenhuma atividade ainda."
+msgid "Você ainda não criou atividades."
 msgstr ""
 
 msgid "Duplicar no meu banco"
@@ -339,7 +339,7 @@ msgstr ""
 msgid "imagem"
 msgstr ""
 
-msgid "Nenhum texto ainda."
+msgid "Seu banco está vazio. Crie um texto motivador para usar nas atividades."
 msgstr ""
 
 msgid "Texto motivador salvo no seu banco."
@@ -394,9 +394,6 @@ msgstr ""
 msgid "Li e aceito os termos de uso e a política de privacidade"
 msgstr ""
 
-msgid "Os termos e a política de privacidade estão nos links do rodapé da página."
-msgstr ""
-
 msgid "Matrícula"
 msgstr ""
 
@@ -404,6 +401,16 @@ msgid "SIAPE"
 msgstr ""
 
 msgid "Mínimo de 12 caracteres. Não use só números, uma senha comum ou algo parecido com o seu nome ou email."
+msgstr ""
+
+#, python-brace-format
+msgid "Leia os {termos} e a {privacidade} (abrem em outra aba)."
+msgstr ""
+
+msgid "termos de uso"
+msgstr ""
+
+msgid "política de privacidade"
 msgstr ""
 
 msgid "Informe a matrícula ou o SIAPE."
@@ -590,7 +597,7 @@ msgstr ""
 msgid "Só aluno pede entrada em turma."
 msgstr ""
 
-msgid "Nenhuma turma ativa com esse código."
+msgid "Não há turma ativa com esse código. Confira o código com o professor."
 msgstr ""
 
 msgid "Seu pedido para esta turma já está aguardando o professor."
@@ -634,13 +641,13 @@ msgstr ""
 msgid "O aluno não está nesta turma."
 msgstr ""
 
-msgid "Só outro administrador redefine o MFA desta conta."
+msgid "Só outro administrador redefine a verificação em duas etapas desta conta."
 msgstr ""
 
 msgid "A recuperação pelo servidor vale só para um administrador ativo."
 msgstr ""
 
-msgid "Esta conta não tem MFA para redefinir."
+msgid "Esta conta não tem verificação em duas etapas para redefinir."
 msgstr ""
 
 msgid "[Escriba] Sua verificação em duas etapas foi redefinida"
@@ -1011,7 +1018,7 @@ msgid "Sua conta"
 msgstr ""
 
 msgid "Email"
-msgstr ""
+msgstr "Email"
 
 msgid "Senha"
 msgstr ""
@@ -1317,7 +1324,7 @@ msgstr ""
 msgid "Conta encerrada"
 msgstr ""
 
-msgid "Verificação em duas etapas (MFA)"
+msgid "Verificação em duas etapas"
 msgstr ""
 
 msgid "Ativa,Não ativada"
@@ -1361,7 +1368,7 @@ msgstr ""
 msgid "Nenhuma turma."
 msgstr ""
 
-msgid "Redefinir MFA"
+msgid "Redefinir a verificação em duas etapas"
 msgstr ""
 
 msgid "Marcar email como verificado"
@@ -1407,7 +1414,7 @@ msgstr ""
 msgid "Olá, %(nome)s"
 msgstr ""
 
-msgid "Seu cadastro de professor está aguardando a aprovação do administrador."
+msgid "Seu cadastro de professor está aguardando a aprovação do administrador. Você recebe um email com a decisão."
 msgstr ""
 
 msgid "Digite o código que o professor passou. Você entra na turma depois que o professor aprovar o pedido."
@@ -1571,14 +1578,14 @@ msgid "Professores pendentes"
 msgstr ""
 
 #, python-format
-msgid "Redefinir o MFA de %(nome)s?"
+msgid "Redefinir a verificação em duas etapas de %(nome)s?"
 msgstr ""
 
 msgid "Antes de continuar, confirme por outro canal que foi a própria pessoa que pediu."
 msgstr ""
 
 #, python-format
-msgid "O aplicativo autenticador e os códigos de recuperação de %(email)s serão apagados, as sessões abertas serão encerradas e a pessoa receberá um email avisando. Professores e administradores precisam ativar o MFA de novo no próximo login."
+msgid "O aplicativo autenticador e os códigos de recuperação de %(email)s serão apagados, as sessões abertas serão encerradas e a pessoa receberá um email avisando. Professores e administradores precisam ativar a verificação em duas etapas de novo no próximo login."
 msgstr ""
 
 msgid "Sim, redefinir"
@@ -1816,7 +1823,7 @@ msgstr ""
 msgid "Editar %(nome)s"
 msgstr ""
 
-msgid "Nenhuma turma ainda."
+msgid "Você ainda não tem turmas. Crie uma para receber o código de entrada dos alunos."
 msgstr ""
 
 msgid "Todas as turmas"
@@ -1845,6 +1852,247 @@ msgstr ""
 #, python-format
 msgid "Already have an account? Then please %(link)ssign in%(end_link)s."
 msgstr "Já tem uma conta? Então, por favor, %(link)sentre%(end_link)s."
+
+msgid "You cannot remove your primary email address."
+msgstr "Você não pode remover seu endereço de email principal."
+
+msgid "This email address is already associated with this account."
+msgstr "Este endereço de email já está associado a esta conta."
+
+msgid "The email address and/or password you specified are not correct."
+msgstr "Email ou senha incorretos."
+
+msgid "A user is already registered with this email address."
+msgstr "Um usuário já está registrado com este endereço de email."
+
+#, python-format
+msgid "You cannot add more than %d email addresses."
+msgstr "Você não pode adicionar mais de %d endereços de email."
+
+msgid "Too many failed login attempts. Try again later."
+msgstr "Muitas tentativas seguidas. Espere alguns minutos e tente de novo."
+
+msgid "The email address is not assigned to any user account."
+msgstr "O endereço de email não está atribuído a nenhuma conta de usuário."
+
+msgid "Your primary email address must be verified."
+msgstr "Seu endereço de email principal deve ser verificado."
+
+msgid "Email address"
+msgstr "Endereço de email"
+
+msgid "Email (again)"
+msgstr "Email (novamente)"
+
+msgid "Email address confirmation"
+msgstr "Confirmação de endereço de email"
+
+msgid "Email (optional)"
+msgstr "Email (opcional)"
+
+msgid "You must type the same email each time."
+msgstr "Você deve digitar o mesmo email todas as vezes."
+
+msgid "You cannot add an email address to an account protected by two-factor authentication."
+msgstr "Você não pode adicionar um endereço de email a uma conta protegida por verificação em duas etapas."
+
+msgid "You cannot deactivate two-factor authentication."
+msgstr "Você não pode desativar a verificação em duas etapas."
+
+msgid "You cannot generate recovery codes without having two-factor authentication enabled."
+msgstr "Você não pode gerar códigos de recuperação sem ter a verificação em duas etapas ativada."
+
+msgid "You cannot activate two-factor authentication until you have verified your email address."
+msgstr "Você não pode ativar a verificação em duas etapas até que tenha verificado seu endereço de email."
+
+msgid "Email Verification"
+msgstr "Verificação de email"
+
+msgid "Enter Email Verification Code"
+msgstr "Insira o código de verificação de email"
+
+msgid "Use a different email address"
+msgstr "Usar um endereço de email diferente"
+
+msgid "Email Addresses"
+msgstr "Endereços de email"
+
+msgid "The following email addresses are associated with your account:"
+msgstr "Os seguintes endereços de email estão associados à sua conta:"
+
+msgid "Add Email Address"
+msgstr "Adicionar endereço de email"
+
+msgid "Add Email"
+msgstr "Adicionar email"
+
+msgid "Do you really want to remove the selected email address?"
+msgstr "Você realmente deseja remover o endereço de email selecionado?"
+
+#, python-format
+msgid ""
+"You are receiving this email because you or someone else tried to signup for an\n"
+"account using email address:\n"
+"\n"
+"%(email)s\n"
+"\n"
+"However, an account using that email address already exists.  In case you have\n"
+"forgotten about this, please use the password forgotten procedure to recover\n"
+"your account:\n"
+"\n"
+"%(password_reset_url)s"
+msgstr ""
+"Você está recebendo este email porque você ou outra pessoa tentou se inscrever para\n"
+"uma conta usando o endereço de email:\n"
+"\n"
+"%(email)s\n"
+"\n"
+"No entanto, uma conta com este endereço de email já existe. Caso você tenha\n"
+"esquecido disso, por favor use o procedimento de recuperação de senha para\n"
+"recuperar sua conta:\n"
+"\n"
+"%(password_reset_url)s"
+
+msgid "You are receiving this mail because the following change was made to your account:"
+msgstr "Você está recebendo este email porque a seguinte alteração foi feita em sua conta:"
+
+#, python-format
+msgid "Your email has been changed from %(from_email)s to %(to_email)s."
+msgstr "Seu email foi alterado de %(from_email)s para %(to_email)s."
+
+msgid "Email Changed"
+msgstr "Email alterado"
+
+msgid "Your email has been confirmed."
+msgstr "Seu email foi confirmado."
+
+msgid "Email Confirmation"
+msgstr "Confirmação de email"
+
+#, python-format
+msgid "You're receiving this email because user %(user_display)s has given your email address to register an account on %(site_domain)s."
+msgstr ""
+"Você está recebendo este email porque o usuário %(user_display)s forneceu seu\n"
+"endereço de email para registrar uma conta em %(site_domain)s."
+
+msgid "Your email verification code is listed below. Please enter it in your open browser window."
+msgstr "Seu código de verificação de email está listado abaixo. Por favor, insira-o na janela do seu navegador aberta."
+
+msgid "Please Confirm Your Email Address"
+msgstr "Por favor, confirme seu endereço de email."
+
+#, python-format
+msgid "Email address %(deleted_email)s has been removed from your account."
+msgstr "O endereço de email %(deleted_email)s foi removido de sua conta."
+
+msgid "Email Removed"
+msgstr "Email removido"
+
+msgid "This mail can be safely ignored if you did not initiate this action."
+msgstr "Este email pode ser ignorado com segurança se você não iniciou esta ação."
+
+msgid ""
+"You're receiving this email because you or someone else has requested a password reset for your user account.\n"
+"It can be safely ignored if you did not request a password reset. Click the link below to reset your password."
+msgstr ""
+"Você está recebendo este email porque você ou outra pessoa solicitou a redefinição de senha para sua conta de usuário.\n"
+"Este email pode ser ignorado com segurança se você não solicitou a redefinição de senha. Clique no link abaixo para redefinir sua senha."
+
+msgid "Password Reset Email"
+msgstr "Email de redefinição de senha"
+
+#, python-format
+msgid "You are receiving this email because you, or someone else, tried to access an account with email %(email)s. However, we do not have any record of such an account in our database."
+msgstr "Você está recebendo este email porque você, ou outra pessoa, tentou acessar uma conta com o email %(email)s. No entanto, não temos nenhum registro de tal conta em nosso banco de dados."
+
+msgid "Email Address"
+msgstr "Endereço de email"
+
+msgid "Current email"
+msgstr "Email atual"
+
+msgid "Your email address is still pending verification."
+msgstr "Seu endereço de email ainda está aguardando verificação."
+
+msgid "Change Email"
+msgstr "Alterar email"
+
+msgid "Confirm Email Address"
+msgstr "Confirmar endereço de email"
+
+#, python-format
+msgid "Please confirm that <a href=\"mailto:%(email)s\">%(email)s</a> is an email address for user %(user_display)s."
+msgstr "Por favor, confirme que <a href=\"mailto:%(email)s\">%(email)s</a> é um endereço de email para o usuário %(user_display)s."
+
+#, python-format
+msgid "This email confirmation link expired or is invalid. Please <a href=\"%(email_url)s\">issue a new email confirmation request</a>."
+msgstr "Este link de confirmação de email expirou ou é inválido. Por favor, <a href=\"%(email_url)s\">emita uma nova solicitação de confirmação de email</a>."
+
+#, python-format
+msgid "You cannot remove your primary email address (%(email)s)."
+msgstr "Você não pode remover seu endereço de email principal (%(email)s)."
+
+#, python-format
+msgid "Confirmation email sent to %(email)s."
+msgstr "Email de confirmação enviado para %(email)s."
+
+#, python-format
+msgid "Removed email address %(email)s."
+msgstr "Endereço de email removido %(email)s."
+
+msgid "Primary email address set."
+msgstr "Endereço de email principal definido."
+
+msgid "Forgotten your password? Enter your email address below, and we'll send you an email allowing you to reset it."
+msgstr "Esqueceu sua senha? Insira seu endereço de email abaixo e nós enviaremos um email permitindo que você a redefina."
+
+msgid "We have sent you an email. If you have not received it please check your spam folder. Otherwise contact us if you do not receive it in a few minutes."
+msgstr "Enviamos um email para você. Se você não o recebeu, por favor, verifique sua pasta de spam. Caso contrário, entre em contato conosco se não o receber em alguns minutos."
+
+msgid "Signup"
+msgstr "Criar conta"
+
+msgid "Sign Up"
+msgstr "Criar conta"
+
+msgid "You currently do not have any email address set up. You should really add an email address so you can receive notifications, reset your password, etc."
+msgstr "Atualmente, você não tem nenhum endereço de email configurado. Você deve realmente adicionar um endereço de email para que possa receber notificações, redefinir sua senha, etc."
+
+msgid "Verify Your Email Address"
+msgstr "Verifique seu endereço de email"
+
+msgid "We have sent an email to you for verification. Follow the link provided to finalize the signup process. If you do not see the verification email in your main inbox, check your spam folder. Please contact us if you do not receive the verification email within a few minutes."
+msgstr "Enviamos um email para você para verificação. Siga o link fornecido para finalizar o processo de cadastro. Se você não encontrar o email de verificação em sua caixa de entrada principal, verifique sua pasta de spam. Entre em contato conosco se não receber o email de verificação dentro de alguns minutos."
+
+msgid ""
+"This part of the site requires us to verify that\n"
+"you are who you claim to be. For this purpose, we require that you\n"
+"verify ownership of your email address. "
+msgstr ""
+"Esta parte do site exige que verifiquemos que você é quem afirma ser. Para esse fim, exigimos que você\n"
+"verifique a propriedade do seu endereço de email. "
+
+msgid ""
+"We have sent an email to you for\n"
+"verification. Please click on the link inside that email. If you do not see the verification email in your main inbox, check your spam folder. Otherwise\n"
+"contact us if you do not receive it within a few minutes."
+msgstr "Enviamos um email para você para verificação. Por favor, clique no link dentro desse email. Se você não encontrar o email de verificação em sua caixa de entrada principal, verifique sua pasta de spam. Caso contrário, entre em contato conosco se não o receber dentro de alguns minutos."
+
+#, python-format
+msgid "<strong>Note:</strong> you can still <a href=\"%(email_url)s\">change your email address</a>."
+msgstr "<strong>Nota:</strong> você ainda pode <a href=\"%(email_url)s\">alterar seu endereço de email</a>."
+
+msgid "Two-Factor Authentication"
+msgstr "Verificação em duas etapas"
+
+msgid "Your account is protected by two-factor authentication. Please enter an authenticator code:"
+msgstr "Sua conta está protegida por verificação em duas etapas. Por favor, insira um código do autenticador:"
+
+msgid "A new set of Two-Factor Authentication recovery codes has been generated."
+msgstr "Um novo conjunto de códigos de recuperação da verificação em duas etapas foi gerado."
+
+msgid "To protect your account with two-factor authentication, scan the QR code below with your authenticator app. Then, input the verification code generated by the app below."
+msgstr "Para proteger sua conta com verificação em duas etapas, escaneie o código QR abaixo com seu aplicativo autenticador. Em seguida, insira o código de verificação gerado pelo aplicativo abaixo."
 
 msgid "Conta"
 msgstr ""
@@ -1927,7 +2175,7 @@ msgstr ""
 msgid "O cadastro de %(nome)s foi recusado."
 msgstr ""
 
-msgid "MFA redefinido. As sessões da conta foram encerradas."
+msgid "Verificação em duas etapas redefinida. As sessões da conta foram encerradas."
 msgstr ""
 
 msgid "Email marcado como verificado."
@@ -2017,13 +2265,13 @@ msgstr ""
 msgid "Altura (%)"
 msgstr ""
 
-msgid "Selecione ou digite o trecho a marcar."
+msgid "Selecione um trecho da redação para marcar."
 msgstr ""
 
 msgid "Esse trecho não aparece na redação."
 msgstr ""
 
-msgid "Marque a área na página ou preencha os cinco campos."
+msgid "Marque uma área na página."
 msgstr ""
 
 msgid "Nota zero na redação inteira"
@@ -2337,7 +2585,7 @@ msgstr ""
 msgid "Cada competência vale 0, 40, 80, 120, 160 ou 200."
 msgstr ""
 
-msgid "Dê a nota das cinco competências antes de concluir."
+msgid "Para concluir, dê as cinco notas. O rodapé mostra quantas faltam."
 msgstr ""
 
 msgid "A correção da sua redação ficou pronta."
@@ -2364,6 +2612,10 @@ msgid "todas as ocorrências"
 msgstr ""
 
 #, python-format
+msgid "do marcador %(numero)s"
+msgstr ""
+
+#, python-format
 msgid "o marcador %(numero)s"
 msgstr ""
 
@@ -2377,7 +2629,7 @@ msgstr ""
 msgid "Marcadores (%(marcadores)s)"
 msgstr ""
 
-msgid "Nenhum marcador."
+msgid "Esta correção não tem marcadores."
 msgstr ""
 
 msgid "Andamento das correções"
@@ -2601,9 +2853,6 @@ msgstr ""
 msgid "Corrigir redação"
 msgstr ""
 
-msgid "Status"
-msgstr ""
-
 #, python-format
 msgid "Esta é a reescrita (versão %(versao)s)."
 msgstr ""
@@ -2655,7 +2904,7 @@ msgstr ""
 msgid "Selecione um trecho para marcar."
 msgstr ""
 
-msgid "Para remover um marcador, abra a sigla ao lado do trecho."
+msgid "Para remover um marcador, clique na sigla ao lado do trecho."
 msgstr ""
 
 msgid "Pelo teclado: Tab até a redação, ← e → escolhem a palavra, Shift com as setas estende o trecho e Enter abre os marcadores."
@@ -2702,7 +2951,7 @@ msgstr ""
 msgid "Faltam {n} notas"
 msgstr ""
 
-msgid "Salvar rascunho"
+msgid "Salvar sem concluir"
 msgstr ""
 
 msgid "Concluir correção"
@@ -3538,16 +3787,16 @@ msgstr ""
 msgid "Falha de login"
 msgstr ""
 
-msgid "MFA ativado"
+msgid "Verificação em duas etapas ativada"
 msgstr ""
 
-msgid "MFA desativado"
+msgid "Verificação em duas etapas desativada"
 msgstr ""
 
 msgid "Códigos de recuperação regenerados"
 msgstr ""
 
-msgid "Falha no MFA"
+msgid "Falha na verificação em duas etapas"
 msgstr ""
 
 msgid "Administrador criado"
@@ -3828,7 +4077,7 @@ msgstr ""
 msgid "rascunhos"
 msgstr ""
 
-msgid "O arquivo não é um PDF válido."
+msgid "Este arquivo não é um PDF válido. Exporte o texto de novo como PDF e envie."
 msgstr ""
 
 #, python-format
@@ -3838,13 +4087,13 @@ msgstr ""
 msgid "O PDF está protegido por senha. Envie uma versão sem senha."
 msgstr ""
 
-msgid "Não foi possível ler o PDF."
+msgid "Não conseguimos ler este PDF. Confira se ele abre no seu aparelho e não tem senha, ou exporte de novo."
 msgstr ""
 
 msgid "O PDF passa de 10 MB. Envie um arquivo menor."
 msgstr ""
 
-msgid "O PDF demorou demais para ser processado. Tente outro arquivo."
+msgid "O PDF demorou demais para ser processado. Exporte um arquivo mais simples e tente de novo."
 msgstr ""
 
 msgid "Não foi possível gerar o PDF com as marcações."
@@ -3863,7 +4112,7 @@ msgstr ""
 msgid "Só aluno aprovado numa turma envia redações."
 msgstr ""
 
-msgid "O prazo desta atividade terminou. O envio não foi aceito."
+msgid "O prazo desta atividade terminou e a redação não foi enviada. Se precisar de mais tempo, fale com o professor."
 msgstr ""
 
 msgid "A correção desta redação já começou. Ela não pode mais ser alterada."
@@ -3889,7 +4138,7 @@ msgid_plural "[Escriba] %(total)s redações novas"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Esta redação não pode ser reescrita agora."
+msgid "Não dá para reescrever esta redação agora. Atualize a página para ver a situação dela."
 msgstr ""
 
 msgid "A reescrita está igual à versão anterior."
@@ -3901,7 +4150,7 @@ msgstr ""
 msgid "A correção da redação deste aluno já começou. O prazo não pode mais mudar."
 msgstr ""
 
-msgid "A redação não está no estado esperado para esta ação."
+msgid "Esta redação mudou desde que você abriu a página. Atualize e tente de novo."
 msgstr ""
 
 msgid "Encerrada em"
@@ -3923,9 +4172,6 @@ msgid "Há um rascunho ainda não enviado."
 msgstr ""
 
 msgid "Editar envio"
-msgstr ""
-
-msgid "Ver redação"
 msgstr ""
 
 msgid "Não enviada"
@@ -3990,7 +4236,7 @@ msgstr ""
 msgid "Rascunho salvo às {hora}. Ainda não enviado."
 msgstr ""
 
-msgid "Nada pendente de envio."
+msgid "Sem alterações para guardar."
 msgstr ""
 
 msgid "Não foi possível salvar o rascunho. Verifique a conexão; vamos tentar de novo."
@@ -4014,6 +4260,9 @@ msgstr ""
 msgid "Entrar de novo (abre em outra aba)"
 msgstr ""
 
+msgid "Salvar rascunho"
+msgstr ""
+
 msgid "Enviar reescrita"
 msgstr ""
 
@@ -4026,7 +4275,7 @@ msgstr ""
 msgid "Abertas"
 msgstr ""
 
-msgid "Nenhuma atividade aberta."
+msgid "Nenhuma atividade aberta agora."
 msgstr ""
 
 msgid "Encerradas"
@@ -4052,6 +4301,9 @@ msgid "Ver a correção"
 msgstr ""
 
 msgid "Você ainda não enviou nenhuma redação."
+msgstr ""
+
+msgid "Ver as atividades abertas"
 msgstr ""
 
 #, python-format
@@ -4128,16 +4380,19 @@ msgstr ""
 msgid "Nenhuma redação com estes filtros."
 msgstr ""
 
-msgid "Nenhuma redação recebida."
+msgid "Nenhuma redação recebida ainda. Elas aparecem aqui quando os alunos enviam."
 msgstr ""
 
-msgid "Redação enviada."
+msgid "Redação enviada. Você pode editar até o prazo, se a correção não tiver começado."
 msgstr ""
 
 msgid "Rascunho salvo. A redação ainda não foi enviada."
 msgstr ""
 
 msgid "Rascunho descartado."
+msgstr ""
+
+msgid "Reescrita enviada."
 msgstr ""
 
 msgid "Prazo estendido."
@@ -4283,9 +4538,6 @@ msgid "Minha conta"
 msgstr ""
 
 msgid "Escriba · software livre sob a licença MIT ·"
-msgstr ""
-
-msgid "Verificação em duas etapas"
 msgstr ""
 
 msgid "Automático"
