@@ -90,7 +90,7 @@ def test_reescrita_cria_versao_e_preserva_a_anterior(cenario):
 
 def test_so_reescreve_o_que_foi_corrigido_e_o_texto_precisa_mudar(cenario):
     aluno, original = cenario["aluno"], cenario["redacao"]
-    with pytest.raises(ErroDeRegra, match="não pode ser reescrita"):
+    with pytest.raises(ErroDeRegra, match="Não dá para reescrever"):
         servicos.reescrever(aluno, original, texto=NOVA)
     _corrigir(cenario, original)
     with pytest.raises(ErroDeRegra, match="igual à versão anterior"):

@@ -244,7 +244,8 @@ def concluir(professor, redacao) -> Correcao:
     correcao = _correcao_para_editar(professor, redacao)
     if None in correcao.notas():
         raise ErroDeRegra(
-            _("Dê a nota das cinco competências antes de concluir."), codigo="notas_incompletas"
+            _("Para concluir, dê as cinco notas. O rodapé mostra quantas faltam."),
+            codigo="notas_incompletas",
         )
     correcao.concluida_em = timezone.now()
     correcao.save(update_fields=["concluida_em", "atualizado_em"])

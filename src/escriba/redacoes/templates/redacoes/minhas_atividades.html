@@ -16,7 +16,7 @@
         {% for item in abertas %}
           {% include "redacoes/_item_atividade.html" with aberta=True %}
         {% empty %}
-          <li class="text-tinta-suave">{% translate "Nenhuma atividade aberta." %}</li>
+          <li class="text-tinta-suave">{% translate "Nenhuma atividade aberta agora." %}</li>
         {% endfor %}
       </ul>
     </section>

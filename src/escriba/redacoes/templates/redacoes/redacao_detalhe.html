@@ -10,7 +10,7 @@
       <dt>{% translate "Aluno" %}</dt><dd>{{ redacao.aluno.nome }}</dd>
       <dt>{% translate "Turma" %}</dt><dd>{{ redacao.turma.nome }}</dd>
     {% endif %}
-    <dt>{% translate "Status" %}</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd>
+    <dt>{% translate "Situação" %}</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd>
     {% if versoes %}<dt>{% translate "Versão" %}</dt><dd>{{ redacao.versao }}</dd>{% endif %}
     <dt>{% translate "Primeiro envio" %}</dt><dd>{{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</dd>
     <dt>{% translate "Último envio" %}</dt><dd>{{ redacao.enviado_em|date:"d/m/Y H:i" }}</dd>

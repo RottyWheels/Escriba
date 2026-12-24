@@ -55,13 +55,13 @@ def test_lista_do_aluno_mostra_enviar_editar_e_primeiro_envio(entrar, cenario):
         prazo_em=agora - timedelta(days=1),
     )
     pagina = entrar(aluno).get(reverse("redacoes:minhas_atividades")).content.decode()
-    assert f'href="{_url_enviar(sem_envio)}">Enviar</a>' in pagina
+    assert f'href="{_url_enviar(sem_envio)}">Escrever</a>' in pagina
     assert f'href="{_url_enviar(cenario["atividade"])}">Editar envio</a>' in pagina
     primeiro = timezone.localtime(redacao.primeiro_envio_em).strftime("%d/%m/%Y %H:%M")
     assert f"Primeiro envio em {primeiro}" in pagina
     assert "Perdi o prazo" in pagina
     assert "Não enviada" in pagina
-    assert pagina.count("Enviar</a>") == 1
+    assert pagina.count("Escrever</a>") == 1
 
 
 def test_redacao_em_correcao_nao_tem_editar(entrar, cenario):

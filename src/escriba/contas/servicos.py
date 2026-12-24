@@ -396,7 +396,8 @@ def pedir_entrada(aluno, codigo: str) -> Turma:
     turma = Turma.objects.ativas().filter(codigo=normalizar_codigo(codigo)).first()
     if turma is None or not politicas.pode_entrar_na_turma(turma):
         raise ErroDeRegra(
-            _("Nenhuma turma ativa com esse código."), codigo="codigo_de_turma_invalido"
+            _("Não há turma ativa com esse código. Confira o código com o professor."),
+            codigo="codigo_de_turma_invalido",
         )
     vinculo = VinculoTurma.objects.filter(aluno=aluno, turma=turma).first()
     if vinculo is not None:
@@ -529,7 +530,8 @@ def redefinir_mfa(admin, conta) -> None:
     conta = _travar(conta)
     if not politicas.pode_redefinir_mfa(admin, conta):
         raise ErroDeRegra(
-            _("Só outro administrador redefine o MFA desta conta."), codigo="sem_permissao"
+            _("Só outro administrador redefine a verificação em duas etapas desta conta."),
+            codigo="sem_permissao",
         )
     _apagar_mfa(conta, ator=admin)
 
@@ -554,7 +556,9 @@ def _apagar_mfa(conta, *, ator) -> None:
     autenticadores = Authenticator.objects.filter(user=conta)
     ids_por_tipo = dict(autenticadores.values_list("type", "pk"))
     if not ids_por_tipo:
-        raise ErroDeRegra(_("Esta conta não tem MFA para redefinir."), codigo="sem_mfa")
+        raise ErroDeRegra(
+            _("Esta conta não tem verificação em duas etapas para redefinir."), codigo="sem_mfa"
+        )
     registrar_evento(
         TipoEvento.MFA_DESATIVADO,
         ator=ator,

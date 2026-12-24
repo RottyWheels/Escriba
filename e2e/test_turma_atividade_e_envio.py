@@ -75,7 +75,7 @@ def test_professor_monta_a_turma_e_o_aluno_envia_a_redacao(site, mailoutbox, tmp
     page.get_by_label("Senha (novamente)").fill(SENHA)
     page.get_by_label("Tenho 12 anos ou mais").check()
     page.get_by_label("Li e aceito").check()
-    page.get_by_role("button", name="Cadastrar-se").click()
+    page.get_by_role("button", name="Criar conta").click()
     site(link_do_email(mailoutbox, "confirm"))
     page.get_by_role("button", name="Confirmar").click()
     entrar(site, "ana@exemplo.edu.br", SENHA)
@@ -102,7 +102,7 @@ def test_professor_monta_a_turma_e_o_aluno_envia_a_redacao(site, mailoutbox, tmp
     verificar_acessibilidade(page, "minhas atividades")
     abertas = page.get_by_role("region", name="Abertas")
     abertas.get_by_role("listitem").filter(has_text="formação de leitores").get_by_role(
-        "link", name="Enviar"
+        "link", name="Escrever"
     ).click()
     verificar_acessibilidade(page, "enviar redação")
     page.get_by_label("Escrever aqui").check()
@@ -117,7 +117,7 @@ def test_professor_monta_a_turma_e_o_aluno_envia_a_redacao(site, mailoutbox, tmp
     arquivo.write_bytes(pdfs.simples())
     site("/minhas-atividades/")
     abertas.get_by_role("listitem").filter(has_text="cultura digital").get_by_role(
-        "link", name="Enviar"
+        "link", name="Escrever"
     ).click()
     page.get_by_label("Enviar um PDF").check()
     page.get_by_label("Arquivo PDF").set_input_files(arquivo)

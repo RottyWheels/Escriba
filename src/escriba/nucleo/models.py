@@ -13,10 +13,10 @@ class TipoEvento(models.TextChoices):
 
     LOGIN = "login", _("Login")
     LOGIN_FALHOU = "login_falhou", _("Falha de login")
-    MFA_ATIVADO = "mfa_ativado", _("MFA ativado")
-    MFA_DESATIVADO = "mfa_desativado", _("MFA desativado")
+    MFA_ATIVADO = "mfa_ativado", _("Verificação em duas etapas ativada")
+    MFA_DESATIVADO = "mfa_desativado", _("Verificação em duas etapas desativada")
     MFA_CODIGOS_REGENERADOS = "mfa_codigos_regenerados", _("Códigos de recuperação regenerados")
-    MFA_FALHOU = "mfa_falhou", _("Falha no MFA")
+    MFA_FALHOU = "mfa_falhou", _("Falha na verificação em duas etapas")
     ADMINISTRADOR_CRIADO = "administrador_criado", _("Administrador criado")
     PROFESSOR_APROVADO = "professor_aprovado", _("Professor aprovado")
     PROFESSOR_RECUSADO = "professor_recusado", _("Professor recusado")
