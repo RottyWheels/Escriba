@@ -745,6 +745,13 @@ foi trocada pela versão escura, como a do cabeçalho.
 O responsável pelo projeto revisou e aprovou as escolhas feitas na implementação do modo
 escuro; o ADR 0062 foi atualizado.
 
+## 23/12/2026 (quarta-feira), 23h: texto mínimo de 14px
+
+Uma auditoria do design system achou textos de 12px e 13px em etiquetas, selos, rótulos, no
+nível das notas e nos emails, apesar da regra de 14px. O responsável pelo projeto pediu o
+aumento (ADR 0063). O catálogo `/design/` passou a mostrar os cinco tipos de marcador usados
+na correção, e não mais as competências do ENEM.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

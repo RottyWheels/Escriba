@@ -8,7 +8,7 @@ Mostra os partials de templates/componentes/ com as classes do static_src/css/ap
 
 {% block conteudo %}
   <h1 class="titulo-1">Escriba</h1>
-  <p class="corpo mt-2 max-w-prose text-tinta-suave">Catálogo dos componentes. Regras de uso no design system publicado; os tokens estão no <code>@theme</code> de <code>static_src/css/app.css</code>.</p>
+  <p class="corpo mt-2 max-w-prose text-tinta-suave">Catálogo dos componentes. Nenhum texto abaixo de 14px (ADR 0063). Regras de uso no design system publicado; os tokens estão no <code>@theme</code> de <code>static_src/css/app.css</code>.</p>
 
   <section class="mt-12" aria-labelledby="sec-cores">
     <h2 class="titulo-2" id="sec-cores">Cores</h2>
@@ -95,26 +95,53 @@ Mostra os partials de templates/componentes/ com as classes do static_src/css/ap
 
   <section class="mt-12" aria-labelledby="sec-marcadores">
     <h2 class="titulo-2" id="sec-marcadores">Marcadores de correção</h2>
+    <p class="pequeno mt-1 text-tinta-suave">Cinco tipos, cada um com cor, sublinhado e sigla. As competências C1 a C5 do ENEM aparecem só nas notas.</p>
+    <ul class="legenda-marcadores">
+      <li><span class="selo-c marca--ortografia ml-0">ORT</span> Ortografia (ondulado)</li>
+      <li><span class="selo-c marca--gramatica ml-0">GRA</span> Gramática (duplo)</li>
+      <li><span class="selo-c marca--repeticao ml-0">REP</span> Repetição (tracejado)</li>
+      <li><span class="selo-c marca--estrutura ml-0">EST</span> Estrutura (pontilhado)</li>
+      <li><span class="selo-c marca--argumentacao ml-0">ARG</span> Argumentação (contínuo)</li>
+    </ul>
     <div class="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
       <div class="folha">
-        <p>A educação digital, <mark class="marca marca--c2" aria-describedby="nota-2">tema central do debate contemporâneo<span class="selo-c">C2</span></mark>, ainda encontra barreiras no Brasil. <mark class="marca marca--c1" aria-describedby="nota-1">Muitas escolas não possue<span class="selo-c">C1</span></mark> acesso estável à internet, <mark class="marca marca--c4" aria-describedby="nota-4">porém<span class="selo-c">C4</span></mark> os alunos dependem dela. <mark class="marca marca--c3" aria-describedby="nota-3">Dados do Censo Escolar mostram que um terço das escolas públicas não tem banda larga<span class="selo-c">C3</span></mark>. Portanto, <mark class="marca marca--c5" aria-describedby="nota-5">cabe ao Ministério da Educação ampliar a conectividade<span class="selo-c">C5</span></mark>.</p>
+        <p><mark class="marca marca--ortografia">bibilioteca<span class="selo-c" aria-hidden="true">1 ORT</span><span class="sr-only"> (marcador 1)</span></mark> … <mark class="marca marca--gramatica">Muitas escolas não possue<span class="selo-c" aria-hidden="true">2 GRA</span><span class="sr-only"> (marcador 2)</span></mark> … <mark class="marca marca--repeticao">porém, porém<span class="selo-c" aria-hidden="true">3 REP</span><span class="sr-only"> (marcador 3)</span></mark> … <mark class="marca marca--estrutura">Portanto, para concluir<span class="selo-c" aria-hidden="true">4 EST</span><span class="sr-only"> (marcador 4)</span></mark> … <mark class="marca marca--argumentacao">um terço das escolas não tem banda larga<span class="selo-c" aria-hidden="true">5 ARG</span><span class="sr-only"> (marcador 5)</span></mark></p>
       </div>
       <ol class="pequeno grid content-start gap-3" aria-label="Comentários da correção">
-        <li id="nota-1"><span class="selo-c marca--c1 ml-0 mr-1">C1</span>Concordância: "possuem".</li>
-        <li id="nota-2"><span class="selo-c marca--c2 ml-0 mr-1">C2</span>Boa retomada do tema.</li>
-        <li id="nota-3"><span class="selo-c marca--c3 ml-0 mr-1">C3</span>Dado bem usado como argumento.</li>
-        <li id="nota-4"><span class="selo-c marca--c4 ml-0 mr-1">C4</span>"Porém" não indica oposição aqui.</li>
-        <li id="nota-5"><span class="selo-c marca--c5 ml-0 mr-1">C5</span>Falta detalhar o meio e a finalidade.</li>
+        <li><span class="selo-c marca--ortografia ml-0 mr-1" aria-hidden="true">1 ORT</span>Biblioteca.</li>
+        <li><span class="selo-c marca--gramatica ml-0 mr-1" aria-hidden="true">2 GRA</span>Concordância: “possuem”.</li>
+        <li><span class="selo-c marca--repeticao ml-0 mr-1" aria-hidden="true">3 REP</span>A palavra se repete.</li>
+        <li><span class="selo-c marca--estrutura ml-0 mr-1" aria-hidden="true">4 EST</span>Duas expressões de conclusão.</li>
+        <li><span class="selo-c marca--argumentacao ml-0 mr-1" aria-hidden="true">5 ARG</span>Dado bem usado como argumento.</li>
       </ol>
     </div>
     <p class="pequeno mt-6 text-tinta-suave">Em PDF escaneado, marca-se uma área:</p>
     <div class="relative mt-2 h-24 max-w-sm rounded-sm border border-linha bg-folha">
-      <div class="area-pdf marca--c3 left-5 top-6 h-9 w-[170px]" role="img" aria-label="Área marcada em C3"><span class="selo-c">C3</span></div>
+      <div class="area-pdf marca--argumentacao left-5 top-6 h-9 w-[170px]" role="img" aria-label="Marcador 1: Argumentação"><span class="selo-c">1 ARG</span></div>
     </div>
   </section>
+
+  <section class="mt-12" aria-labelledby="sec-notas">
+    <h2 class="titulo-2" id="sec-notas">Notas das competências</h2>
+    <fieldset class="notas mt-4 max-w-xl">
+      <legend class="rotulo">C1: norma escrita</legend>
+      <div class="notas__opcoes">
+        {% for valor in "012345" %}<label class="notas__opcao"><input type="radio" name="demo-c1"{% if forloop.counter == 4 %} checked{% endif %}><span class="notas__valor">{% widthratio forloop.counter0 1 40 %}</span> <span class="notas__nivel">Nível {{ valor }}</span></label>{% endfor %}
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="mt-12" aria-labelledby="sec-painel">
+    <h2 class="titulo-2" id="sec-painel">Painel: ladrilhos</h2>
+    <ul class="ladrilhos mt-4">
+      <li><a class="ladrilho" href="#sec-painel"><span class="ladrilho__numero">3</span> <span class="ladrilho__nome">Para corrigir</span></a></li>
+      <li><a class="ladrilho ladrilho--alerta" href="#sec-painel"><span class="ladrilho__numero">1</span> <span class="ladrilho__nome">Prazo perto do fim</span></a></li>
+    </ul>
+  </section>
+
   <section class="mt-12" aria-labelledby="sec-telas">
     <h2 class="titulo-2" id="sec-telas">Padrões de tela</h2>
-    <p class="pequeno mt-1 text-tinta-suave">Classes de <code>static_src/css/app.css</code> usadas nas telas: <code>pagina-topo</code>, <code>introducao</code>, <code>ficha</code>, <code>tabela</code>, <code>lista-itens</code>, <code>lista-links</code>, <code>grade-cartoes</code>, <code>filtros</code>, <code>paginacao</code>, <code>texto-corrido</code> e <code>abertura</code>.</p>
+    <p class="pequeno mt-1 text-tinta-suave">Classes de <code>static_src/css/app.css</code> usadas nas telas: <code>pagina-topo</code>, <code>introducao</code>, <code>ficha</code>, <code>tabela</code>, <code>lista-itens</code>, <code>lista-links</code>, <code>filtros</code>, <code>paginacao</code>, <code>texto-corrido</code> e <code>abertura</code>.</p>
     <div class="pagina-topo mt-4">
       <p class="titulo-2">Suas turmas</p>
       {% include "componentes/botao.html" with variante="principal" texto="Criar turma" href="#sec-telas" %}
@@ -130,6 +157,14 @@ Mostra os partials de templates/componentes/ com as classes do static_src/css/ap
       <tbody>
         <tr><td><a href="#sec-telas">Ana Souza</a></td><td>{% include "componentes/etiqueta.html" with status="enviada" texto="Aguardando correção" %}</td></tr>
         <tr><td><a href="#sec-telas">Bruno Lima</a></td><td>{% include "componentes/etiqueta.html" with status="corrigida" texto="Corrigida" %}</td></tr>
+      </tbody>
+    </table>
+    <p class="pequeno mt-6 text-tinta-suave">Abaixo de 768px, <code>tabela--cartoes</code> transforma cada linha em um cartão.</p>
+    <table class="tabela tabela--cartoes mt-2" role="table">
+      <caption class="sr-only">Exemplo de tabela em cartões</caption>
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Aluno</th><th scope="col" role="columnheader">Enviada em</th><th scope="col" role="columnheader">Situação</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><td role="cell" data-rotulo="Aluno">Ana Souza</td><td role="cell" data-rotulo="Enviada em">10/12/2026</td><td role="cell" data-rotulo="Situação">{% include "componentes/etiqueta.html" with status="corrigida" texto="Corrigida" %}</td></tr>
       </tbody>
     </table>
     <ul class="lista-itens mt-4">
