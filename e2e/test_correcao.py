@@ -90,7 +90,7 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     motivo.select_option("")
     expect(page.locator("output[data-soma]")).to_have_text("—")
     notas.get_by_text("Quando a redação recebe zero").click()
-    # A descrição do nível aparece no foco e no mouse, e sai com Esc (ADR 0064)
+    # A descrição do nível aparece no foco e no mouse, e sai com Esc (ADR 0065)
     primeira = notas.get_by_role("group", name=re.compile("^Competência 1:"))
     dica = page.locator("[data-dica-nota]:visible")
     primeira.get_by_role("radio", name=re.compile("^160 ")).hover()

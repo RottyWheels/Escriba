@@ -107,7 +107,7 @@
               {% for opcao in grupo.opcoes %}
                 <div class="notas__item">
                   <label class="notas__opcao"><input type="radio" name="{{ grupo.campo.html_name }}" value="{{ opcao.valor }}" aria-describedby="nivel-{{ grupo.campo.html_name }}-{{ opcao.valor }}"{% if opcao.marcada %} checked{% endif %}><span class="notas__valor">{{ opcao.rotulo }}</span> <span class="notas__nivel">{{ opcao.nivel }}</span></label>
-                  {# A descrição do nível (ADR 0064). Fora do rótulo, para não entrar no nome do botão. #}
+                  {# A descrição do nível (ADR 0065). Fora do rótulo, para não entrar no nome do botão. #}
                   <div class="dica-marcador dica-nota" role="tooltip" data-dica-nota hidden>
                     <p class="dica-marcador__tipo">{{ opcao.rotulo }} · {{ opcao.nivel }}</p>
                     <p id="nivel-{{ grupo.campo.html_name }}-{{ opcao.valor }}">{{ opcao.texto }}</p>

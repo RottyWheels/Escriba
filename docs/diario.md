@@ -764,7 +764,7 @@ na correção, e não mais as competências do ENEM.
 O responsável pelo projeto pediu um redesenho da escolha de notas. A premissa de que a nota do
 ENEM começa em 200 e é descontada foi conferida na cartilha de 2026 e não procede, então nada
 vem marcado. O botão "Sem nota" saiu sem mudar o sentido de "não avaliado", e a lista de níveis
-deu lugar a uma dica em cada nota (ADR 0064). Falta o teste com o NVDA.
+deu lugar a uma dica em cada nota (ADR 0065). Falta o teste com o NVDA.
 
 ## Pendências em aberto
 

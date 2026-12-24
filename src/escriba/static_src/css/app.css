@@ -1143,7 +1143,7 @@
   .dica-marcador__tipo { display: flex; align-items: center; gap: 8px; font-weight: 600; }
   .dica-marcador__tipo .selo-c { vertical-align: baseline; }
   .dica-marcador__texto { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
-  /* Descrição do nível de uma nota (ADR 0064). */
+  /* Descrição do nível de uma nota (ADR 0065). */
   .dica-nota { gap: 4px; }
   [data-folha][tabindex]:focus-visible, [data-pagina][tabindex]:focus-visible { outline: 3px solid var(--color-foco); outline-offset: 2px; }
   [data-folha]::selection, [data-folha] *::selection { background: var(--color-info-fundo); }

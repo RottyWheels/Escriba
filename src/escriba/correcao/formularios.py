@@ -12,7 +12,7 @@ from .models import (
     MarcadorTipo,
 )
 
-# Não há opção "sem nota": nenhum botão marcado quer dizer "ainda não avaliei" (ADR 0064).
+# Não há opção "sem nota": nenhum botão marcado quer dizer "ainda não avaliei" (ADR 0065).
 ESCALA = [(nota, str(nota)) for nota in NOTAS_VALIDAS]
 # O nome de cada nível, escrito embaixo da nota no botão (ADR 0035).
 NIVEIS = dict(

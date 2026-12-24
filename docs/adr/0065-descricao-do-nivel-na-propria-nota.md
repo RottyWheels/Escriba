@@ -1,4 +1,4 @@
-# ADR 0064: Descrição do nível na própria nota, sem o botão "Sem nota"
+# ADR 0065: Descrição do nível na própria nota, sem o botão "Sem nota"
 
 - **Status:** Aceita (o Edwu pediu em 23/12/2026); escolhas da implementação aguardam revisão
 - **Data:** 2026-12-23

@@ -1,4 +1,4 @@
-// Dica com a descrição do nível de uma nota (ADR 0064): aparece ao passar o mouse, clicar,
+// Dica com a descrição do nível de uma nota (ADR 0065): aparece ao passar o mouse, clicar,
 // tocar ou focar pelo teclado. O leitor de tela recebe o texto pelo aria-describedby do
 // botão. Segue o WCAG 1.4.13: Esc dispensa, o ponteiro pode ir até a dica, e ela fica até
 // sair ou ser dispensada.
