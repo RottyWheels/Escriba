@@ -372,4 +372,5 @@ def test_comentario_aparece_na_dica_do_trecho_marcado(site):
     expect(remover).to_be_focused()
     page.keyboard.press("Enter")
     expect(page.get_by_text("Marcador removido.")).to_be_visible()
-    expect(page.get_by_role("region", name="Marcadores (0)")).to_contain_text("Nenhum marcador.")
+    lista = page.get_by_role("region", name="Marcadores (0)")
+    expect(lista).to_contain_text("Esta correção não tem marcadores.")

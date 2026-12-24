@@ -10,7 +10,7 @@
     <div><dt>{% translate "Aluno" %}</dt><dd>{{ redacao.aluno.nome }}</dd></div>
     <div><dt>{% translate "Turma" %}</dt><dd>{{ redacao.turma.nome }}</dd></div>
     <div><dt>{% translate "Tema" %}</dt><dd>{{ redacao.atividade.tema }}</dd></div>
-    <div><dt>{% translate "Status" %}</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd></div>
+    <div><dt>{% translate "Situação" %}</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd></div>
   </dl>
   {% if redacao.reescrita %}
     <p class="mt-3">{% blocktranslate with versao=redacao.versao %}Esta é a reescrita (versão {{ versao }}).{% endblocktranslate %} <a href="{% url 'correcao:comparar' redacao.pk %}">{% translate "Comparar com a versão anterior" %}</a></p>
@@ -45,7 +45,7 @@
         <noscript>{% include "correcao/_lista_marcadores.html" with editavel=pode_editar sem_ids=True %}</noscript>
       {% else %}
         {% if pode_editar %}
-          <p class="mt-2 pequeno text-tinta-suave" id="dica-teclado">{% translate "Selecione um trecho para marcar." %} {% translate "Para remover um marcador, abra a sigla ao lado do trecho." %} <span class="so-teclado">{% translate "Pelo teclado: Tab até a redação, ← e → escolhem a palavra, Shift com as setas estende o trecho e Enter abre os marcadores." %}</span></p>
+          <p class="mt-2 pequeno text-tinta-suave" id="dica-teclado">{% translate "Selecione um trecho para marcar." %} {% translate "Para remover um marcador, clique na sigla ao lado do trecho." %} <span class="so-teclado">{% translate "Pelo teclado: Tab até a redação, ← e → escolhem a palavra, Shift com as setas estende o trecho e Enter abre os marcadores." %}</span></p>
         {% endif %}
         {% include "correcao/_texto_marcado.html" with selecionavel=pode_editar detalhes=True %}
         {# O texto do anúncio vem do servidor, já traduzido; o script troca {trecho} e {n}. #}
@@ -140,7 +140,7 @@
       <p class="rodape-notas__total"><strong>{% translate "Nota final:" %} <output data-soma aria-live="polite">{{ correcao.nota_final|default_if_none:"—" }}</output> / 1000</strong>
         <span class="pequeno" data-faltam data-uma="{% translate "Falta 1 nota" %}" data-varias="{% translate "Faltam {n} notas" %}"></span></p>
       <div class="rodape-notas__acoes">
-        <button class="botao botao--secundario" type="submit" form="form-notas" name="acao" value="salvar">{% translate "Salvar rascunho" %}</button>
+        <button class="botao botao--secundario" type="submit" form="form-notas" name="acao" value="salvar">{% translate "Salvar sem concluir" %}</button>
         <button class="botao botao--principal" type="submit" form="form-notas" name="acao" value="concluir">{% translate "Concluir correção" %}</button>
       </div>
     </div>

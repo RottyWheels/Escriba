@@ -16,6 +16,19 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
   focar a nota, no lugar da lista que abria e fechava (ADR 0065).
 - O botão "Sem nota" saiu: nada vem marcado, e zero só existe quando o professor escolhe 0.
 
+### 23/12/2026 — revisão dos textos da interface
+
+#### Alterado
+- Mensagens de erro e telas vazias dizem o próximo passo.
+- Um vocabulário só em todo o site, inclusive nas telas de conta: email, Criar conta,
+  verificação em duas etapas e Situação (ADR 0064).
+- "Escrever" no lugar de "Enviar" na lista de atividades, "Salvar sem concluir" na correção e
+  links para os termos no próprio cadastro.
+
+#### Corrigido
+- O leitor de tela anuncia "Remover todas as ocorrências do marcador" (faltava o "do").
+- Mensagens da correção deixam de citar campos que não aparecem na tela.
+
 ### 23/12/2026 — workflows para a varredura de segurança
 
 #### Adicionado

@@ -122,7 +122,7 @@ def test_conta_sem_mfa_nao_gera_evento(entrar):
     pagina = cliente.get(reverse("contas:conta_detalhe", args=[aluno.pk])).content.decode()
     assert _rota(aluno) not in pagina
     resposta = cliente.post(_rota(aluno), follow=True)
-    assert "não tem MFA" in resposta.content.decode()
+    assert "não tem verificação em duas etapas" in resposta.content.decode()
     assert not _eventos().exists()
 
 

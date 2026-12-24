@@ -3,6 +3,8 @@
 from allauth.account.forms import SignupForm
 from django import forms
 from django.contrib.auth import get_user_model
+from django.urls import reverse
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from escriba.nucleo.servicos import TipoEvento
@@ -11,6 +13,10 @@ from .models import Campus, Perfil, Turma, normalizar_matricula
 from .trilha import TIPOS_DE_ALVO
 
 Usuario = get_user_model()
+
+
+def _link_em_outra_aba(rota, texto):
+    return format_html('<a href="{}" target="_blank" rel="noopener">{}</a>', reverse(rota), texto)
 
 
 class FormularioDeCadastro(SignupForm):
@@ -38,7 +44,6 @@ class FormularioDeCadastro(SignupForm):
     )
     aceita_termos = forms.BooleanField(
         label=_("Li e aceito os termos de uso e a política de privacidade"),
-        help_text=_("Os termos e a política de privacidade estão nos links do rodapé da página."),
         required=True,
     )
 
@@ -65,6 +70,12 @@ class FormularioDeCadastro(SignupForm):
         self.fields["password1"].help_text = _(
             "Mínimo de 12 caracteres. Não use só números, uma senha comum ou algo parecido "
             "com o seu nome ou email."
+        )
+        # Abrem em outra aba para não perder o que já foi digitado.
+        self.fields["aceita_termos"].help_text = format_html(
+            _("Leia os {termos} e a {privacidade} (abrem em outra aba)."),
+            termos=_link_em_outra_aba("contas:termos", _("termos de uso")),
+            privacidade=_link_em_outra_aba("contas:privacidade", _("política de privacidade")),
         )
         # O perfil é escolhido antes do formulário (RF01). Sem um perfil válido, o campo
         # continua visível, com a escolha.

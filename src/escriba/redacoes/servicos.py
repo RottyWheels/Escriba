@@ -247,7 +247,11 @@ def _gravar(aluno, atividade_id: int, conteudo: dict) -> Redacao:
     prazo = atividades.prazo_do_aluno(atividade, aluno.pk)
     if not politicas.atividade_aberta(atividade, agora, prazo=prazo):
         raise ErroDeRegra(
-            _("O prazo desta atividade terminou. O envio não foi aceito."), codigo="prazo_encerrado"
+            _(
+                "O prazo desta atividade terminou e a redação não foi enviada. Se precisar de "
+                "mais tempo, fale com o professor."
+            ),
+            codigo="prazo_encerrado",
         )
     redacao = _travar(aluno, atividade_id)
     if redacao is None:
@@ -395,7 +399,11 @@ def _travar_para_reescrever(aluno, redacao_id: int) -> tuple[Redacao, Redacao | 
     seguinte = base and _travar(aluno, base.atividade_id, base.versao + 1)
     if base is None or not politicas.pode_reescrever(aluno, base, seguinte):
         raise ErroDeRegra(
-            _("Esta redação não pode ser reescrita agora."), codigo="reescrita_indisponivel"
+            _(
+                "Não dá para reescrever esta redação agora. Atualize a página para ver a situação"
+                " dela."
+            ),
+            codigo="reescrita_indisponivel",
         )
     return base, seguinte
 
@@ -550,7 +558,8 @@ def _mudar_status(redacao: Redacao, de: str, para: str) -> Redacao:
     atual = Redacao.objects.select_for_update().get(pk=redacao.pk)
     if atual.status != de:
         raise ErroDeRegra(
-            _("A redação não está no estado esperado para esta ação."), codigo="status_inesperado"
+            _("Esta redação mudou desde que você abriu a página. Atualize e tente de novo."),
+            codigo="status_inesperado",
         )
     atual.status = para
     atual.save(update_fields=["status"])

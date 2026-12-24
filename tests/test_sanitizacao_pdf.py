@@ -81,7 +81,7 @@ def test_saida_estranha_do_processo_e_recusada(monkeypatch):
         stdout = b"\x00\x00\x00\x01nao e pdf"
 
     monkeypatch.setattr(pdf.subprocess, "run", lambda *a, **k: Resultado())
-    with pytest.raises(ErroDeRegra, match="Não foi possível ler"):
+    with pytest.raises(ErroDeRegra, match="Não conseguimos ler"):
         pdf.sanitizar(pdfs.simples())
 
 
@@ -93,7 +93,7 @@ def test_falha_desconhecida_do_processo_e_recusada(monkeypatch):
         stdout = b""
 
     monkeypatch.setattr(pdf.subprocess, "run", lambda *a, **k: Resultado())
-    with pytest.raises(ErroDeRegra, match="Não foi possível ler"):
+    with pytest.raises(ErroDeRegra, match="Não conseguimos ler"):
         pdf.sanitizar(pdfs.simples())
 
 

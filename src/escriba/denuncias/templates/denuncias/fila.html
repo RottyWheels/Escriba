@@ -14,7 +14,7 @@
   <table class="tabela tabela--cartoes mt-6" role="table">
     <caption class="sr-only">{% translate "Denúncias e pedidos recebidos" %}</caption>
     <thead role="rowgroup">
-      <tr role="row"><th scope="col" role="columnheader">{% translate "Protocolo" %}</th><th scope="col" role="columnheader">{% translate "Assunto" %}</th><th scope="col" role="columnheader">{% translate "Enviada em" %}</th><th scope="col" role="columnheader">{% translate "Status" %}</th><th scope="col" role="columnheader">{% translate "Prazo de resposta" %}</th></tr>
+      <tr role="row"><th scope="col" role="columnheader">{% translate "Protocolo" %}</th><th scope="col" role="columnheader">{% translate "Assunto" %}</th><th scope="col" role="columnheader">{% translate "Enviada em" %}</th><th scope="col" role="columnheader">{% translate "Situação" %}</th><th scope="col" role="columnheader">{% translate "Prazo de resposta" %}</th></tr>
     </thead>
     <tbody role="rowgroup">
       {% for denuncia in denuncias %}
@@ -22,7 +22,7 @@
           <td role="cell" data-rotulo="{% translate "Protocolo" %}"><a href="{% url 'denuncias:detalhe' denuncia.pk %}">{{ denuncia.protocolo }}</a></td>
           <td role="cell" data-rotulo="{% translate "Assunto" %}">{{ denuncia.get_tipo_display }}</td>
           <td role="cell" data-rotulo="{% translate "Enviada em" %}">{{ denuncia.criado_em|date:"d/m/Y H:i" }}</td>
-          <td role="cell" data-rotulo="{% translate "Status" %}">{% include "denuncias/_status.html" %}</td>
+          <td role="cell" data-rotulo="{% translate "Situação" %}">{% include "denuncias/_status.html" %}</td>
           <td role="cell" data-rotulo="{% translate "Prazo de resposta" %}">{% include "denuncias/_prazo.html" %}</td>
         </tr>
       {% empty %}

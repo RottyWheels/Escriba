@@ -759,6 +759,17 @@ na correção, e não mais as competências do ENEM.
   `claude/project-thread-zft6id` adiciona `.claude/settings.json` com `enableWorkflows`, para a
   varredura ser feita em uma sessão nova. Nada muda no sistema.
 
+## 23/12/2026 (quarta-feira), 23h30: revisão dos textos da interface
+
+O responsável pelo projeto pediu a revisão dos textos de erros e telas vazias, cadastro e
+login, envio da redação e correção, e aprovou as sugestões. As mensagens passaram a dizer o
+próximo passo, e o vocabulário ficou um só: email, Criar conta, verificação em duas etapas e
+Situação (ADR 0064). Os termos diferentes vinham quase todos do catálogo do django-allauth,
+agora coberto pelo catálogo do projeto. A revisão também achou um rótulo quebrado para o
+leitor de tela no botão de remover marcadores repetidos, e mensagens da correção que citavam
+campos que não aparecem na tela. O "Lembrar de mim" citado na revisão não precisou de ajuste:
+a opção já tinha sido retirada (ADR 0030).
+
 ## 23/12/2026 (quarta-feira), 23h: descrição do nível na própria nota
 
 O responsável pelo projeto pediu um redesenho da escolha de notas. A premissa de que a nota do
