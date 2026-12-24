@@ -586,7 +586,10 @@ class RedefinirMFAView(AdministradorMixin, TemplateView):
         except ErroDeRegra as erro:
             messages.error(request, str(erro))
         else:
-            messages.success(request, _("MFA redefinido. As sessões da conta foram encerradas."))
+            messages.success(
+                request,
+                _("Verificação em duas etapas redefinida. As sessões da conta foram encerradas."),
+            )
         return redirect("contas:conta_detalhe", pk=self.conta.pk)
 
 

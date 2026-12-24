@@ -9,6 +9,19 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 23/12/2026 — revisão dos textos da interface
+
+#### Alterado
+- Mensagens de erro e telas vazias dizem o próximo passo.
+- Um vocabulário só em todo o site, inclusive nas telas de conta: email, Criar conta,
+  verificação em duas etapas e Situação (ADR 0064).
+- "Escrever" no lugar de "Enviar" na lista de atividades, "Salvar sem concluir" na correção e
+  links para os termos no próprio cadastro.
+
+#### Corrigido
+- O leitor de tela anuncia "Remover todas as ocorrências do marcador" (faltava o "do").
+- Mensagens da correção deixam de citar campos que não aparecem na tela.
+
 ### 23/12/2026 — escolhas do modo escuro aprovadas
 
 #### Alterado

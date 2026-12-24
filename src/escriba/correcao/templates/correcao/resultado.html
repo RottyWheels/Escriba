@@ -11,7 +11,7 @@
       <dt>{% translate "Aluno" %}</dt><dd>{{ redacao.aluno.nome }}</dd>
       <dt>{% translate "Turma" %}</dt><dd>{{ redacao.turma.nome }}</dd>
     {% endif %}
-    <dt>{% translate "Status" %}</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd>
+    <dt>{% translate "Situação" %}</dt><dd>{% include "redacoes/_status.html" with redacao=redacao %}</dd>
     {% if correcao.concluida_em %}<dt>{% translate "Corrigida em" %}</dt><dd>{{ correcao.concluida_em|date:"d/m/Y H:i" }}</dd>{% endif %}
   </dl>
   {% if not e_autor and redacao.status != "concluida" %}

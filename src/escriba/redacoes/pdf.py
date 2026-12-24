@@ -38,13 +38,21 @@ _ERROS = {2: "pdf_invalido", 3: "pdf_com_paginas_demais", 4: "pdf_com_senha"}
 
 def _erro_do_sanitizador(codigo: str | None) -> ErroDeRegra:
     mensagens = {
-        "pdf_invalido": _("O arquivo não é um PDF válido."),
+        "pdf_invalido": _(
+            "Este arquivo não é um PDF válido. Exporte o texto de novo como PDF e envie."
+        ),
         "pdf_com_paginas_demais": _("O PDF passa de %(limite)s páginas.")
         % {"limite": MAXIMO_DE_PAGINAS},
         "pdf_com_senha": _("O PDF está protegido por senha. Envie uma versão sem senha."),
     }
     if codigo is None:
-        return ErroDeRegra(_("Não foi possível ler o PDF."), codigo="pdf_ilegivel")
+        return ErroDeRegra(
+            _(
+                "Não conseguimos ler este PDF. Confira se ele abre no seu aparelho e não tem "
+                "senha, ou exporte de novo."
+            ),
+            codigo="pdf_ilegivel",
+        )
     return ErroDeRegra(mensagens[codigo], codigo=codigo)
 
 
@@ -74,7 +82,10 @@ def ler_arquivo(arquivo) -> bytes:
     arquivo.seek(0)
     dados = arquivo.read()
     if not dados.startswith(ASSINATURA):
-        raise ErroDeRegra(_("O arquivo não é um PDF válido."), codigo="pdf_invalido")
+        raise ErroDeRegra(
+            _("Este arquivo não é um PDF válido. Exporte o texto de novo como PDF e envie."),
+            codigo="pdf_invalido",
+        )
     return dados
 
 
@@ -95,7 +106,10 @@ def _rodar(script: Path, argumentos: list[str], entrada: bytes) -> subprocess.Co
         return resultado
     except subprocess.TimeoutExpired:
         raise ErroDeRegra(
-            _("O PDF demorou demais para ser processado. Tente outro arquivo."),
+            _(
+                "O PDF demorou demais para ser processado. Exporte um arquivo mais simples e "
+                "tente de novo."
+            ),
             codigo="pdf_demorado",
         ) from None
 
@@ -108,7 +122,13 @@ def sanitizar(dados: bytes) -> PdfSanitizado:
     saida = resultado.stdout
     paginas, conteudo = int.from_bytes(saida[:4], "big"), saida[4:]
     if not conteudo.startswith(ASSINATURA) or paginas < 1:
-        raise ErroDeRegra(_("Não foi possível ler o PDF."), codigo="pdf_ilegivel")
+        raise ErroDeRegra(
+            _(
+                "Não conseguimos ler este PDF. Confira se ele abre no seu aparelho e não tem "
+                "senha, ou exporte de novo."
+            ),
+            codigo="pdf_ilegivel",
+        )
     return PdfSanitizado(conteudo=conteudo, paginas=paginas)
 
 

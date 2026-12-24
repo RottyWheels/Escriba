@@ -13,7 +13,7 @@
       {% if editavel %}
         <form method="post" action="{% url 'correcao:excluir_marcador' redacao.pk marcador.pk %}">
           {% csrf_token %}
-          <button class="botao botao--discreto" type="submit">{% include "componentes/icone.html" with nome="lixeira" %}{% translate "Remover" %}{% if marcador.grupo %} {% translate "todas as ocorrências" %}{% endif %}<span class="sr-only"> {% blocktranslate with numero=marcador.numero %}o marcador {{ numero }}{% endblocktranslate %}</span></button>
+          <button class="botao botao--discreto" type="submit">{% include "componentes/icone.html" with nome="lixeira" %}{% translate "Remover" %}{% if marcador.grupo %} {% translate "todas as ocorrências" %}{% endif %}<span class="sr-only"> {% if marcador.grupo %}{% blocktranslate with numero=marcador.numero %}do marcador {{ numero }}{% endblocktranslate %}{% else %}{% blocktranslate with numero=marcador.numero %}o marcador {{ numero }}{% endblocktranslate %}{% endif %}</span></button>
         </form>
       {% endif %}
       <button class="botao botao--discreto" type="button" popovertarget="marcador-{{ marcador.numero }}" popovertargetaction="hide">{% translate "Fechar" %}</button>

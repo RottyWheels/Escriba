@@ -16,7 +16,7 @@
         <span class="pequeno text-tinta-suave">({% if texto.texto %}{% translate "texto" %}{% endif %}{% if texto.texto and texto.tem_imagem %} {% translate "e" %} {% endif %}{% if texto.tem_imagem %}{% translate "imagem" %}{% endif %})</span>
       </li>
     {% empty %}
-      <li class="text-tinta-suave">{% translate "Nenhum texto ainda." %}</li>
+      <li class="text-tinta-suave">{% translate "Seu banco está vazio. Crie um texto motivador para usar nas atividades." %}</li>
     {% endfor %}
   </ul>
 {% endblock %}

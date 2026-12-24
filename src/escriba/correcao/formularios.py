@@ -86,7 +86,7 @@ class FormularioDeMarcador(forms.Form):
         trecho = dados.get("trecho") or ""
         if not trecho.strip():
             raise forms.ValidationError(
-                _("Selecione ou digite o trecho a marcar."), code="sem_trecho"
+                _("Selecione um trecho da redação para marcar."), code="sem_trecho"
             )
         inicio = -1
         for _vez in range(dados.get("ocorrencia") or 1):
@@ -102,9 +102,7 @@ class FormularioDeMarcador(forms.Form):
         dados = self.cleaned_data
         campos = ("x", "y", "largura", "altura")
         if dados.get("pagina") is None or any(dados.get(c) is None for c in campos):
-            raise forms.ValidationError(
-                _("Marque a área na página ou preencha os cinco campos."), code="area_incompleta"
-            )
+            raise forms.ValidationError(_("Marque uma área na página."), code="area_incompleta")
         return {"pagina": dados["pagina"], **{c: float(dados[c]) / 100 for c in campos}}
 
 

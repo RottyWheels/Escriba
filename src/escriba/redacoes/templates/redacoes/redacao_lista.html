@@ -42,7 +42,7 @@
   <table class="tabela tabela--cartoes mt-3" role="table">
     <caption class="sr-only">{% translate "Redações das suas turmas" %}{% if atividade_escolhida %} {% blocktranslate with tema=atividade_escolhida.tema %}na atividade {{ tema }}{% endblocktranslate %}{% endif %}{% if turma_escolhida %}, {% blocktranslate with nome=turma_escolhida.nome %}turma {{ nome }}{% endblocktranslate %}{% endif %}{% if situacao_escolhida %}, {% for valor, rotulo in situacoes %}{% if valor == situacao_escolhida %}{{ rotulo }}{% endif %}{% endfor %}{% endif %}</caption>
     <thead role="rowgroup">
-      <tr role="row"><th scope="col" role="columnheader">{% translate "Aluno" %}</th><th scope="col" role="columnheader">{% translate "Atividade" %}</th><th scope="col" role="columnheader">{% translate "Turma" %}</th><th scope="col" role="columnheader">{% translate "Último envio" %}</th><th scope="col" role="columnheader">{% translate "Primeiro envio" %}</th><th scope="col" role="columnheader">{% translate "Status" %}</th></tr>
+      <tr role="row"><th scope="col" role="columnheader">{% translate "Aluno" %}</th><th scope="col" role="columnheader">{% translate "Atividade" %}</th><th scope="col" role="columnheader">{% translate "Turma" %}</th><th scope="col" role="columnheader">{% translate "Último envio" %}</th><th scope="col" role="columnheader">{% translate "Primeiro envio" %}</th><th scope="col" role="columnheader">{% translate "Situação" %}</th></tr>
     </thead>
     <tbody role="rowgroup">
       {% for redacao in redacoes %}
@@ -52,10 +52,10 @@
           <td role="cell" data-rotulo="{% translate "Turma" %}">{{ redacao.turma.nome }}</td>
           <td role="cell" data-rotulo="{% translate "Último envio" %}">{{ redacao.enviado_em|date:"d/m/Y H:i" }}</td>
           <td role="cell" data-rotulo="{% translate "Primeiro envio" %}">{{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</td>
-          <td role="cell" data-rotulo="{% translate "Status" %}">{% include "redacoes/_status.html" with redacao=redacao %}</td>
+          <td role="cell" data-rotulo="{% translate "Situação" %}">{% include "redacoes/_status.html" with redacao=redacao %}</td>
         </tr>
       {% empty %}
-        <tr role="row"><td role="cell" colspan="6">{% if filtrada %}{% translate "Nenhuma redação com estes filtros." %}{% else %}{% translate "Nenhuma redação recebida." %}{% endif %}</td></tr>
+        <tr role="row"><td role="cell" colspan="6">{% if filtrada %}{% translate "Nenhuma redação com estes filtros." %}{% else %}{% translate "Nenhuma redação recebida ainda. Elas aparecem aqui quando os alunos enviam." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

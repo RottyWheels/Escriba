@@ -165,6 +165,9 @@ class EnviarView(AtividadeAbertaMixin, FormView):
 
     form_class = FormularioDeRedacao
     template_name = "redacoes/enviar.html"
+    mensagem_de_envio = _(
+        "Redação enviada. Você pode editar até o prazo, se a correção não tiver começado."
+    )
 
     @cached_property
     def rascunho(self):
@@ -199,7 +202,7 @@ class EnviarView(AtividadeAbertaMixin, FormView):
         except ErroDeRegra as erro:
             form.add_error(None, forms.ValidationError(erro.mensagem, code=erro.codigo))
             return self.form_invalid(form)
-        messages.success(self.request, _("Redação enviada."))
+        messages.success(self.request, self.mensagem_de_envio)
         return redirect("redacoes:detalhe", pk=redacao.pk)
 
 
@@ -282,6 +285,8 @@ class ReescritaMixin(AlunoMixin):
 
 
 class ReescreverView(ReescritaMixin, EnviarView):
+    mensagem_de_envio = _("Reescrita enviada.")
+
     def get_initial(self):
         if self.rascunho is not None:
             return super().get_initial()

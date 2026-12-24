@@ -7,7 +7,7 @@
   <h1 class="titulo-1">{% blocktranslate with protocolo=denuncia.protocolo %}Protocolo {{ protocolo }}{% endblocktranslate %}</h1>
   <dl class="ficha mt-6">
     <dt>{% translate "Assunto" %}</dt><dd>{{ denuncia.get_tipo_display }}</dd>
-    <dt>{% translate "Status" %}</dt><dd>{% include "denuncias/_status.html" %}</dd>
+    <dt>{% translate "Situação" %}</dt><dd>{% include "denuncias/_status.html" %}</dd>
     <dt>{% translate "Enviada em" %}</dt><dd>{{ denuncia.criado_em|date:"d/m/Y H:i" }}</dd>
     {% if denuncia.status != "respondida" %}<dt>{% translate "Prazo de resposta" %}</dt><dd>{% include "denuncias/_prazo.html" %}</dd>{% endif %}
     {% if pode_tratar %}
