@@ -22,6 +22,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 - O leitor de tela anuncia "Remover todas as ocorrências do marcador" (faltava o "do").
 - Mensagens da correção deixam de citar campos que não aparecem na tela.
 
+### 23/12/2026 — workflows para a varredura de segurança
+
+#### Adicionado
+- `.claude/settings.json` liga os workflows do Claude Code, que a varredura do Claude Security
+  exige. Sem mudança no sistema.
+
 ### 23/12/2026 — texto mínimo de 14px
 
 #### Alterado
