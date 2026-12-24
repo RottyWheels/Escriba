@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:51-0300\n"
+"POT-Creation-Date: 2026-12-23 23:08-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1948,9 +1948,6 @@ msgstr ""
 msgid "Sua conta foi excluída."
 msgstr ""
 
-msgid "Sem nota"
-msgstr ""
-
 msgid "Ausente"
 msgstr ""
 
@@ -2681,6 +2678,9 @@ msgid "Quando a redação recebe zero"
 msgstr ""
 
 msgid "As descrições e os motivos de nota zero são os da Cartilha do Participante do Enem 2026 (Inep)."
+msgstr ""
+
+msgid "Para ler a descrição de um nível, passe o mouse ou clique na nota."
 msgstr ""
 
 msgid "O que cada nível significa"

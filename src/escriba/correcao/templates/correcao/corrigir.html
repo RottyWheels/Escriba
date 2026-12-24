@@ -99,22 +99,31 @@
             </dl>
           </details>
         </div>
-        <p class="pequeno text-tinta-suave">{% translate "As descrições e os motivos de nota zero são os da Cartilha do Participante do Enem 2026 (Inep)." %}</p>
+        <p class="pequeno text-tinta-suave">{% translate "As descrições e os motivos de nota zero são os da Cartilha do Participante do Enem 2026 (Inep)." %} {% translate "Para ler a descrição de um nível, passe o mouse ou clique na nota." %}</p>
         {% for grupo in form_notas.campos_de_nota %}
           <fieldset class="notas">
             <legend class="campo__rotulo">{{ grupo.campo.label }}</legend>
             <div class="notas__opcoes">
               {% for opcao in grupo.opcoes %}
-                <label class="notas__opcao"><input type="radio" name="{{ grupo.campo.html_name }}" value="{{ opcao.valor }}"{% if opcao.marcada %} checked{% endif %}><span class="notas__valor">{{ opcao.rotulo }}</span> <span class="notas__nivel">{{ opcao.nivel }}</span></label>
+                <div class="notas__item">
+                  <label class="notas__opcao"><input type="radio" name="{{ grupo.campo.html_name }}" value="{{ opcao.valor }}" aria-describedby="nivel-{{ grupo.campo.html_name }}-{{ opcao.valor }}"{% if opcao.marcada %} checked{% endif %}><span class="notas__valor">{{ opcao.rotulo }}</span> <span class="notas__nivel">{{ opcao.nivel }}</span></label>
+                  {# A descrição do nível (ADR 0064). Fora do rótulo, para não entrar no nome do botão. #}
+                  <div class="dica-marcador dica-nota" role="tooltip" data-dica-nota hidden>
+                    <p class="dica-marcador__tipo">{{ opcao.rotulo }} · {{ opcao.nivel }}</p>
+                    <p id="nivel-{{ grupo.campo.html_name }}-{{ opcao.valor }}">{{ opcao.texto }}</p>
+                  </div>
+                </div>
               {% endfor %}
             </div>
-            <label class="notas__sem"><input type="radio" name="{{ grupo.campo.html_name }}" value=""{% if grupo.sem_nota.marcada %} checked{% endif %}> {{ grupo.sem_nota.rotulo }}</label>
-            <details class="ajuda">
-              <summary>{% translate "O que cada nível significa" %}<span class="sr-only">: {{ grupo.campo.label }}</span></summary>
-              <dl>
-                {% for d in grupo.descricoes %}<dt>{{ d.nota }} · {{ d.nivel }}</dt><dd>{{ d.texto }}</dd>{% endfor %}
-              </dl>
-            </details>
+            {# Sem JavaScript não há dica: as descrições ficam numa lista que abre. #}
+            <noscript>
+              <details class="ajuda">
+                <summary>{% translate "O que cada nível significa" %}<span class="sr-only">: {{ grupo.campo.label }}</span></summary>
+                <dl>
+                  {% for d in grupo.descricoes %}<dt>{{ d.nota }} · {{ d.nivel }}</dt><dd>{{ d.texto }}</dd>{% endfor %}
+                </dl>
+              </details>
+            </noscript>
           </fieldset>
         {% endfor %}
         {% include "componentes/campo.html" with campo=form_notas.comentario %}
@@ -146,4 +155,5 @@
   {% endif %}
   <script type="module" src="{% static 'js/correcao/corrigir.js' %}"></script>
   <script type="module" src="{% static 'js/correcao/detalhe.js' %}"></script>
+  <script type="module" src="{% static 'js/correcao/dica-nota.js' %}"></script>
 {% endblock %}

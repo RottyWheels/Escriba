@@ -9,6 +9,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 23/12/2026 — descrição do nível na própria nota
+
+#### Alterado
+- Na correção, a descrição de cada nível aparece em uma dica ao passar o mouse, clicar, tocar ou
+  focar a nota, no lugar da lista que abria e fechava (ADR 0064).
+- O botão "Sem nota" saiu: nada vem marcado, e zero só existe quando o professor escolhe 0.
+
 ### 23/12/2026 — workflows para a varredura de segurança
 
 #### Adicionado

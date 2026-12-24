@@ -477,6 +477,7 @@
   @media (min-width: 48rem) {
     .notas__opcoes { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   }
+  .notas__item { display: grid; min-width: 0; }
   .notas__opcao {
     position: relative;
     display: grid;
@@ -497,7 +498,6 @@
   .notas__opcao:has(:checked) { background: var(--color-rubrica); box-shadow: 0 3px 0 var(--color-sombra); color: var(--color-sobre-rubrica); }
   .notas__opcao:has(:checked) .notas__nivel { color: var(--color-sobre-rubrica); }
   .notas__opcao:has(:focus-visible) { outline: 3px solid var(--color-foco); outline-offset: 2px; }
-  .notas__sem { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
 
   /* Ajuda da correção: níveis de cada competência e motivos de nota zero (ADR 0054). */
   .ajuda summary { display: flex; align-items: center; gap: 8px; min-height: 44px; font: 600 14px/20px var(--font-ui); text-decoration: underline; cursor: pointer; }
@@ -1143,6 +1143,8 @@
   .dica-marcador__tipo { display: flex; align-items: center; gap: 8px; font-weight: 600; }
   .dica-marcador__tipo .selo-c { vertical-align: baseline; }
   .dica-marcador__texto { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* Descrição do nível de uma nota (ADR 0064). */
+  .dica-nota { gap: 4px; }
   [data-folha][tabindex]:focus-visible, [data-pagina][tabindex]:focus-visible { outline: 3px solid var(--color-foco); outline-offset: 2px; }
   [data-folha]::selection, [data-folha] *::selection { background: var(--color-info-fundo); }
   ::highlight(ocorrencias) { background-color: var(--color-alerta-fundo); text-decoration: underline 2px dashed var(--color-ocre); }

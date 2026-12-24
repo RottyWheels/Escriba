@@ -12,7 +12,8 @@ from .models import (
     MarcadorTipo,
 )
 
-ESCALA = [("", _("Sem nota")), *[(nota, str(nota)) for nota in NOTAS_VALIDAS]]
+# Não há opção "sem nota": nenhum botão marcado quer dizer "ainda não avaliei" (ADR 0064).
+ESCALA = [(nota, str(nota)) for nota in NOTAS_VALIDAS]
 # O nome de cada nível, escrito embaixo da nota no botão (ADR 0035).
 NIVEIS = dict(
     zip(
@@ -154,7 +155,8 @@ class FormularioDeNotas(forms.Form):
                 {
                     "valor": str(valor),
                     "rotulo": rotulo,
-                    "nivel": NIVEIS.get(valor, ""),
+                    "nivel": NIVEIS[valor],
+                    "texto": descricoes[valor],
                     "marcada": str(valor) == atual,
                 }
                 for valor, rotulo in ESCALA
@@ -162,8 +164,7 @@ class FormularioDeNotas(forms.Form):
             grupos.append(
                 {
                     "campo": campo,
-                    "sem_nota": opcoes[0],
-                    "opcoes": opcoes[1:],
+                    "opcoes": opcoes,
                     "descricoes": descricoes_em_ordem(descricoes),
                 }
             )
