@@ -443,16 +443,19 @@ def test_notas_sao_botoes_de_opcao_com_o_nivel():
     grupos = FormularioDeNotas(initial={"nota_c1": 160, "nota_c2": 0}).campos_de_nota()
     assert [o["valor"] for o in grupos[0]["opcoes"]] == ["0", "40", "80", "120", "160", "200"]
     assert [str(o["nivel"]) for o in grupos[0]["opcoes"] if o["marcada"]] == ["Bom"]
-    # Zero é uma nota; sem nota é outra coisa.
+    # Zero é uma nota; competência ainda não avaliada não tem botão marcado (ADR 0065).
     assert [o["valor"] for o in grupos[1]["opcoes"] if o["marcada"]] == ["0"]
-    assert not grupos[1]["sem_nota"]["marcada"]
-    assert grupos[2]["sem_nota"]["marcada"]
+    assert not [o for o in grupos[2]["opcoes"] if o["marcada"]]
 
 
 # ------------------------------------------- níveis e motivos de nota zero (ADR 0054)
 def test_tela_mostra_os_niveis_e_os_motivos_de_zero(professor, redacao):
     html = professor.get(_url("corrigir", redacao)).content.decode()
-    assert html.count("O que cada nível significa") == 5
+    # Uma dica por nota, ligada ao botão para o leitor de tela (ADR 0065).
+    assert html.count('role="tooltip" data-dica-nota') == 30
+    assert 'aria-describedby="nivel-nota_c1-200"' in html
+    assert 'id="nivel-nota_c1-200"' in html
+    assert "Sem nota" not in html
     assert "Articula as partes do texto de forma precária." in html
     assert "Quando a redação recebe zero" in html
     for motivo in MOTIVOS.values():
