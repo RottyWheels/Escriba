@@ -198,8 +198,8 @@ if (formNotas) {
   // pontos a uma competência retira o motivo. O servidor aplica a mesma regra.
   const motivo = formNotas.querySelector('[name="motivo_zero"]');
   const marcar = (grupo, valor) => {
-    const radio = [...grupo.querySelectorAll("input")].find((r) => r.value === valor);
-    radio.checked = true;
+    // Valor vazio é "ainda não avaliei": nenhum botão marcado.
+    for (const radio of grupo.querySelectorAll("input")) radio.checked = radio.value === valor;
   };
   const marcadas = () => grupos.map((grupo) => grupo.querySelector("input:checked")?.value ?? "");
   let antes = motivo?.value ? null : marcadas();
