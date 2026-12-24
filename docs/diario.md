@@ -740,6 +740,11 @@ em "Minha conta", folha da redação escura e contornos dourados (ADR 0062). As 
 tokens, então os componentes não mudaram. A logo do tema claro que aparecia na página inicial
 foi trocada pela versão escura, como a do cabeçalho.
 
+## 23/12/2026 (quarta-feira), 22h50: escolhas do modo escuro aprovadas
+
+O responsável pelo projeto revisou e aprovou as escolhas feitas na implementação do modo
+escuro; o ADR 0062 foi atualizado.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
