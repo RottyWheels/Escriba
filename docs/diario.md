@@ -752,6 +752,13 @@ nível das notas e nos emails, apesar da regra de 14px. O responsável pelo proj
 aumento (ADR 0063). O catálogo `/design/` passou a mostrar os cinco tipos de marcador usados
 na correção, e não mais as competências do ENEM.
 
+## 23/12/2026 — Workflows para a varredura de segurança (noite)
+
+- O Edwu pediu uma varredura do repositório inteiro com o Claude Security. O plugin precisa dos
+  workflows do Claude Code, que não estavam ligados nas sessões na nuvem. A branch
+  `claude/project-thread-zft6id` adiciona `.claude/settings.json` com `enableWorkflows`, para a
+  varredura ser feita em uma sessão nova. Nada muda no sistema.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
