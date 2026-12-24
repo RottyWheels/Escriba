@@ -1,6 +1,6 @@
 # ADR 0062: Modo escuro
 
-- **Status:** Aceita (o Edwu aprovou a proposta em 23/12/2026); as escolhas do item 5, feitas na implementação, aguardam revisão
+- **Status:** Aceita (o Edwu aprovou a proposta em 23/12/2026); as escolhas do item 5, feitas na implementação, foram aprovadas por ele em 23/12/2026
 - **Data:** 2026-12-23
 - **Tipo:** Produto e implementação
 - **Decisões relacionadas:** ADR 0013, 0027, 0046, 0053

@@ -9,6 +9,11 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 23/12/2026 — escolhas do modo escuro aprovadas
+
+#### Alterado
+- O ADR 0062 registra a aprovação das escolhas feitas na implementação. Sem mudança no sistema.
+
 ### 23/12/2026 — modo escuro
 
 #### Adicionado
