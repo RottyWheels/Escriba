@@ -9,6 +9,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 25/12/2026 — ADR 0069 aceito
+
+#### Alterado
+- As decisões sobre planilha, fila de professores, envio trocado, PDF e auditoria (ADR 0069)
+  passam a aceitas.
+
 ### 25/12/2026 — planilha, fila de professores, correção e PDF
 
 #### Segurança
