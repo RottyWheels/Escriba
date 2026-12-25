@@ -60,6 +60,8 @@ __all__ = [
 logger = logging.getLogger(__name__)
 
 TIPO_REPETICAO = "repeticao"
+# Cada marcador pesa nas telas de correção e de resultado (ADR 0066).
+MAXIMO_DE_MARCADORES = 500
 # Arredondamento do navegador (porcentagem com duas casas): até isto além da borda, a
 # área é encolhida para caber, em vez de recusada.
 FOLGA = 1e-6
@@ -105,6 +107,18 @@ def _caber(inicio: float, tamanho: float) -> float:
 
 
 # ---------------------------------------------------------------- marcadores
+def _checar_quantidade(correcao: Correcao, novos: int) -> None:
+    if correcao.marcadores.count() + novos > MAXIMO_DE_MARCADORES:
+        raise ErroDeRegra(
+            _(
+                "Uma correção aceita até %(limite)s marcadores, contando cada ocorrência de uma "
+                "repetição. Apague algum ou escolha um trecho que se repete menos."
+            )
+            % {"limite": MAXIMO_DE_MARCADORES},
+            codigo="marcadores_demais",
+        )
+
+
 def tipos_de_marcador() -> dict[str, MarcadorTipo]:
     """Os tipos de marcador por código, para quem marca de fora do módulo."""
     return {tipo.codigo: tipo for tipo in MarcadorTipo.objects.all()}
@@ -129,6 +143,7 @@ def marcar_trecho(
     comentario = _comentario(comentario, TAMANHO_MAXIMO_COMENTARIO_MARCADOR)
     correcao = _correcao_para_editar(professor, redacao)
     if tipo.codigo != TIPO_REPETICAO:
+        _checar_quantidade(correcao, 1)
         return [
             Marcador.objects.create(
                 correcao=correcao, tipo=tipo, inicio=inicio, fim=fim, comentario=comentario
@@ -138,6 +153,7 @@ def marcar_trecho(
     if (inicio, fim) not in posicoes:
         # O trecho selecionado não é palavra inteira: marca só ele.
         posicoes = [(inicio, fim)]
+    _checar_quantidade(correcao, len(posicoes))
     grupo = uuid.uuid4()
     return Marcador.objects.bulk_create(
         Marcador(
@@ -178,6 +194,7 @@ def marcar_area(
     largura, altura = _caber(x, largura), _caber(y, altura)
     comentario = _comentario(comentario, TAMANHO_MAXIMO_COMENTARIO_MARCADOR)
     correcao = _correcao_para_editar(professor, redacao)
+    _checar_quantidade(correcao, 1)
     return Marcador.objects.create(
         correcao=correcao,
         tipo=tipo,

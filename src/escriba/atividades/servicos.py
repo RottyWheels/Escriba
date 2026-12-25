@@ -103,6 +103,10 @@ _FORMATOS = {"image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WEBP"}
 _QUALIDADE = {"image/jpeg": 90, "image/webp": 90}
 
 
+# Uma imagem pequena em bytes pode ter pixels demais para a memória (ADR 0066).
+MAXIMO_DE_PIXELS = 40_000_000
+
+
 def _sem_metadados(arquivo, tipo: str) -> ContentFile:
     """Regrava a imagem sem os blocos de metadados (ADR 0030), como o EXIF com o local
     da foto. A orientação do EXIF é aplicada nos pixels antes, para a imagem não girar.
@@ -111,6 +115,11 @@ def _sem_metadados(arquivo, tipo: str) -> ContentFile:
     arquivo.seek(0)
     try:
         with Image.open(arquivo) as original:
+            if original.width * original.height > MAXIMO_DE_PIXELS:
+                raise ErroDeRegra(
+                    _("A imagem tem pixels demais. Reduza a largura e a altura e envie de novo."),
+                    codigo="imagem_com_pixels_demais",
+                )
             original.load()
             imagem = ImageOps.exif_transpose(original)
             imagem.info.pop("exif", None)
@@ -328,7 +337,25 @@ def excluir_texto(autor, texto_motivador: TextoMotivador) -> None:
 
 
 # --------------------------------------------------------------- atividades
+# Datas muito distantes não podem ser lidas de volta do banco (ADR 0066).
+PRAZO_MAIS_DISTANTE = timedelta(days=2 * 365)
+INICIO_MAIS_ANTIGO = timedelta(days=365)
+
+
+def _checar_prazo_maximo(prazo_em, agora) -> None:
+    if prazo_em > agora + PRAZO_MAIS_DISTANTE:
+        raise ErroDeRegra(
+            _("O prazo pode ir até dois anos a partir de hoje."), codigo="prazo_distante"
+        )
+
+
+def _checar_inicio_minimo(inicio_em, agora) -> None:
+    if inicio_em < agora - INICIO_MAIS_ANTIGO:
+        raise ErroDeRegra(_("O início pode ser, no máximo, um ano atrás."), codigo="inicio_antigo")
+
+
 def _checar_datas(inicio_em, prazo_em, agora) -> None:
+    _checar_prazo_maximo(prazo_em, agora)
     if prazo_em <= agora:
         raise ErroDeRegra(_("O prazo precisa ser depois de agora."), codigo="prazo_no_passado")
     if inicio_em >= prazo_em:
@@ -393,7 +420,9 @@ def criar_atividade(
     tema = tema.strip()
     if not tema:
         raise ErroDeRegra(_("Escreva o tema da atividade."), codigo="tema_vazio")
-    _checar_datas(inicio_em, prazo_em, timezone.now())
+    agora = timezone.now()
+    _checar_inicio_minimo(inicio_em, agora)
+    _checar_datas(inicio_em, prazo_em, agora)
     turma_ids = _checar_turmas(autor, turmas)
     texto_ids = _checar_textos(autor, textos)
     atividade = Atividade.objects.create(
@@ -429,6 +458,7 @@ def editar_atividade(
     if politicas.pode_mudar_turmas_e_inicio(atual, agora):
         if not tema:
             raise ErroDeRegra(_("Escreva o tema da atividade."), codigo="tema_vazio")
+        _checar_inicio_minimo(inicio_em, agora)
         _checar_datas(inicio_em, prazo_em, agora)
         turma_ids = _checar_turmas(autor, turmas)
         atual.tema, atual.inicio_em = tema, inicio_em
@@ -519,6 +549,7 @@ def estender_prazo(professor, atividade: Atividade, aluno_id: int, prazo_em: dat
     """Dá a um aluno um prazo depois do da atividade (ADR 0058). Quem chama confere
     antes se a correção da redação dele já começou (`redacoes.estender_prazo`)."""
     atual = _travar_para_o_prazo(professor, atividade, aluno_id)
+    _checar_prazo_maximo(prazo_em, timezone.now())
     if prazo_em <= timezone.now():
         raise ErroDeRegra(_("O prazo precisa ser depois de agora."), codigo="prazo_no_passado")
     if prazo_em <= atual.prazo_em:

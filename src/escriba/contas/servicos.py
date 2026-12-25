@@ -10,6 +10,7 @@ checam de novo o estado da linha, travada com `select_for_update()`, e levantam
 """
 
 import logging
+import uuid
 
 from allauth.account.models import EmailAddress
 from allauth.mfa.models import Authenticator
@@ -46,6 +47,8 @@ Usuario = get_user_model()
 logger = logging.getLogger(__name__)
 
 VERSAO_TERMOS = "2026-12"
+# Domínio reservado para o endereço das contas excluídas; ninguém o cadastra (ADR 0066).
+DOMINIO_ANONIMO = "anonimo.invalid"
 
 
 class ErroDeRegra(Exception):
@@ -657,7 +660,8 @@ def _anonimizar(usuario) -> None:
         gerente = getattr(usuario, relacao, None)
         if gerente is not None:
             gerente.all().delete()
-    usuario.email = f"anonimo-{usuario.pk}@anonimo.invalid"
+    # O trecho aleatório impede que alguém cadastre antes o endereço que a conta vai ter.
+    usuario.email = f"anonimo-{usuario.pk}-{uuid.uuid4().hex[:12]}@{DOMINIO_ANONIMO}"
     usuario.nome = "Conta excluída"
     usuario.matricula = None
     usuario.is_active = False

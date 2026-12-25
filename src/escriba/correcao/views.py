@@ -6,6 +6,7 @@ recebe 404; ação proibida sobre uma redação visível recebe 403. As ações 
 POST e voltam para a tela da correção com uma mensagem (PRG).
 """
 
+from allauth.core import ratelimit
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
@@ -285,6 +286,11 @@ class ResultadoPdfView(ResultadoMixin, View):
     def get(self, request, *args, **kwargs):
         if self.redacao.formato != "pdf":
             raise Http404
+        # `limit_get`: sem ele o allauth não conta pedidos GET.
+        if recusa := ratelimit.consume_or_429(
+            request, action="pdf_marcado", user=request.user, limit_get=True
+        ):
+            return recusa
         try:
             conteudo = servicos.pdf_marcado(self.redacao, self.correcao)
         except ErroDeRegra as erro:
@@ -334,13 +340,15 @@ class CompararView(RedacaoMixin, TemplateView):
             lados.append(_contexto_da_correcao(redacao, correcao))
         antes, depois = lados
         textos = antes["redacao"].texto, depois["redacao"].texto
+        diferencas = comparacao.diferencas(*textos) if all(textos) else None
         return {
             **super().get_context_data(**kwargs),
             "redacao": self.redacao,
             "e_autor": self.redacao.aluno_id == user.pk,
             "lados": lados,
             "notas": comparacao.notas_lado_a_lado(antes["correcao"], depois["correcao"]),
-            "diferencas": comparacao.diferencas(*textos) if all(textos) else None,
+            "diferencas": diferencas,
+            "sem_destaque": all(textos) and diferencas is None,
         }
 
 

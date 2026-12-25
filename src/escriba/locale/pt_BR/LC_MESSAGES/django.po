@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:12-0300\n"
+"POT-Creation-Date: 2026-12-25 00:18-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -139,6 +139,9 @@ msgstr ""
 msgid "A imagem precisa ser PNG, JPEG ou WebP."
 msgstr ""
 
+msgid "A imagem tem pixels demais. Reduza a largura e a altura e envie de novo."
+msgstr ""
+
 msgid "Não foi possível ler a imagem. Envie outro arquivo."
 msgstr ""
 
@@ -165,6 +168,12 @@ msgid "Só professor aprovado duplica textos motivadores."
 msgstr ""
 
 msgid "Este texto está em uso numa atividade e não pode ser excluído."
+msgstr ""
+
+msgid "O prazo pode ir até dois anos a partir de hoje."
+msgstr ""
+
+msgid "O início pode ser, no máximo, um ano atrás."
 msgstr ""
 
 msgid "O prazo precisa ser depois de agora."
@@ -358,6 +367,9 @@ msgid "Atividade criada."
 msgstr ""
 
 msgid "Atividade atualizada."
+msgstr ""
+
+msgid "Use outro email."
 msgstr ""
 
 msgid "Contas e turmas"
@@ -2558,6 +2570,10 @@ msgstr ""
 msgid "O comentário passa de %(limite)s caracteres."
 msgstr ""
 
+#, python-format
+msgid "Uma correção aceita até %(limite)s marcadores, contando cada ocorrência de uma repetição. Apague algum ou escolha um trecho que se repete menos."
+msgstr ""
+
 msgid "Esta redação foi enviada em PDF: marque uma área da página."
 msgstr ""
 
@@ -2826,6 +2842,9 @@ msgid "Notas das duas versões"
 msgstr ""
 
 msgid "Variação"
+msgstr ""
+
+msgid "Os textos são grandes ou repetitivos demais para destacar o que mudou. Compare as duas versões abaixo."
 msgstr ""
 
 msgid "O que mudou no texto"
@@ -3423,6 +3442,11 @@ msgid "caso de abuso"
 msgstr ""
 
 msgid "casos de abuso"
+msgstr ""
+
+msgid ""
+"\n"
+"[cópia cortada: o restante continua na correção]"
 msgstr ""
 
 msgid "Escolha o assunto."
@@ -4087,6 +4111,9 @@ msgstr ""
 msgid "O PDF está protegido por senha. Envie uma versão sem senha."
 msgstr ""
 
+msgid "O PDF fica grande demais depois de processado. Exporte o texto de novo como PDF."
+msgstr ""
+
 msgid "Não conseguimos ler este PDF. Confira se ele abre no seu aparelho e não tem senha, ou exporte de novo."
 msgstr ""
 
@@ -4101,6 +4128,9 @@ msgstr ""
 
 #, python-format
 msgid "A redação passa de %(limite)s caracteres."
+msgstr ""
+
+msgid "O sistema está processando outro PDF. Tente de novo em alguns segundos."
 msgstr ""
 
 msgid "Envie a redação como texto ou como PDF, um dos dois."
@@ -4384,6 +4414,9 @@ msgid "Nenhuma redação recebida ainda. Elas aparecem aqui quando os alunos env
 msgstr ""
 
 msgid "Redação enviada. Você pode editar até o prazo, se a correção não tiver começado."
+msgstr ""
+
+msgid "Muitos envios de PDF seguidos. Tente de novo mais tarde."
 msgstr ""
 
 msgid "Rascunho salvo. A redação ainda não foi enviada."

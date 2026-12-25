@@ -26,14 +26,16 @@ Vale a mesma regra de quando se pode enviar; some no envio.
 
 import hashlib
 import logging
+import time
 import unicodedata
 import uuid
+from contextlib import contextmanager
 from datetime import timedelta
 
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -94,6 +96,10 @@ __all__ = [
 ]
 
 logger = logging.getLogger(__name__)
+
+# Trava do PostgreSQL que deixa um só processo de PDF rodar por vez (ADR 0066).
+TRAVA_DO_PDF = 6606
+ESPERA_PELO_PDF = 3  # segundos
 
 TAMANHO_MAXIMO_PDF = pdf.TAMANHO_MAXIMO_PDF
 MAXIMO_DE_PAGINAS = pdf.MAXIMO_DE_PAGINAS
@@ -182,6 +188,28 @@ def _apagar_depois_do_commit(nome: str | None) -> None:
         transaction.on_commit(lambda: default_storage.delete(nome))
 
 
+@contextmanager
+def _vez_do_pdf():
+    """Um processo de PDF por vez em todo o sistema (ADR 0066), para sobrar worker para o
+    resto do site. Espera um pouco; se continuar ocupado, pede para tentar de novo.
+
+    A trava vale até o fim da transação, e não da sessão: assim também funciona atrás de
+    um pooler que troca de conexão entre transações, como o do ambiente de teste."""
+    fim = time.monotonic() + ESPERA_PELO_PDF
+    with transaction.atomic(), connection.cursor() as cursor:
+        while True:
+            cursor.execute("SELECT pg_try_advisory_xact_lock(%s)", [TRAVA_DO_PDF])
+            if cursor.fetchone()[0]:
+                break
+            if time.monotonic() >= fim:
+                raise ErroDeRegra(
+                    _("O sistema está processando outro PDF. Tente de novo em alguns segundos."),
+                    codigo="pdf_ocupado",
+                )
+            time.sleep(0.2)
+        yield
+
+
 def _conteudo(texto: str | None, arquivo) -> dict:
     """Confere o envio (texto OU PDF) e devolve as colunas do conteúdo. O PDF é
     sanitizado aqui, fora da transação, e só a versão limpa é guardada."""
@@ -199,7 +227,9 @@ def _conteudo(texto: str | None, arquivo) -> dict:
             "pdf_paginas": None,
             "hash_conteudo": _hash(texto.encode()),
         }
-    limpo = pdf.sanitizar(pdf.ler_arquivo(arquivo))
+    dados = pdf.ler_arquivo(arquivo)
+    with _vez_do_pdf():
+        limpo = pdf.sanitizar(dados)
     return {
         "formato": Formato.PDF,
         "texto": None,
@@ -600,7 +630,11 @@ def abrir_pdf(redacao: Redacao):
 def desenhar_areas(redacao: Redacao, areas: list[dict]) -> bytes:
     """PDF da redação com as áreas desenhadas por cima (RF33), no processo isolado."""
     with abrir_pdf(redacao) as arquivo:
-        return pdf.desenhar(arquivo.read(), areas)
+        dados = arquivo.read()
+    if not areas:
+        return dados  # nada a desenhar: o PDF guardado já é o sanitizado
+    with _vez_do_pdf():
+        return pdf.desenhar(dados, areas)
 
 
 def registrar_acesso(user, redacao: Redacao) -> None:
