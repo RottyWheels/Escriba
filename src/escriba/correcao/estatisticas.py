@@ -157,7 +157,7 @@ def resumo(notas: list[int]) -> dict | None:
 
 
 def blocos(valor: float) -> list[bool]:
-    """Os cinco blocos de 40 pontos de uma competência: preenche a partir da metade (ADR 0071)."""
+    """Os cinco blocos de 40 pontos de uma competência: preenche a partir da metade (ADR 0072)."""
     return [valor >= 40 * i - 20 for i in range(1, 6)]
 
 
@@ -211,7 +211,7 @@ def _percentual(valor: float, maximo: float) -> float:
 
 
 def linha_do_tempo(pontos: list[dict]) -> dict | None:
-    """Posições do gráfico de linha (ADRs 0070 e 0071), em porcentagem da área: de 0 a 1000
+    """Posições do gráfico de linha (ADRs 0070 e 0072), em porcentagem da área: de 0 a 1000
     na altura, com os pontos igualmente espaçados na ordem recebida. Cada ponto traz `data`,
     `valor` e o que mais o template quiser mostrar. Os números da posição saem como texto
     para a tradução não trocar o ponto por vírgula no SVG. Nulo com menos de dois."""

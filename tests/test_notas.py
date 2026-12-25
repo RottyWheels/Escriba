@@ -218,7 +218,7 @@ def test_tela_da_turma_mostra_notas_e_tabelas(entrar, cenario):
     for nome in ("Ana", "Bia", "Tema um", "Tema dois"):
         assert nome in html
     assert "Caio" not in html
-    # as tabelas têm legenda e a barra não é lida (ADR 0071)
+    # as tabelas têm legenda e a barra não é lida (ADR 0072)
     assert html.count("<caption") >= 2
     assert 'aria-hidden="true" focusable="false"' in html
     assert "style=" not in html.split("<main", 1)[1]

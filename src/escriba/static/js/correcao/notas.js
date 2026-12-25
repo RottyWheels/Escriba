@@ -1,4 +1,4 @@
-// Telas de notas (ADR 0071). Sem JavaScript tudo continua legível: os gráficos têm tabela,
+// Telas de notas (ADR 0072). Sem JavaScript tudo continua legível: os gráficos têm tabela,
 // os comentários ficam à vista e a tabela de alunos vem em ordem alfabética.
 
 // Gráfico: cada ponto vira um botão que mostra o detalhe embaixo.

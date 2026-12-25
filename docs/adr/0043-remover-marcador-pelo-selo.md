@@ -31,4 +31,4 @@ O Edwu pediu para tirar a lista "Marcadores (N)" da coluna direita da tela de co
 
 ## Revisões
 
-- 25/12/2026: na tela de resultado, a lista de marcadores voltou a ficar visível, ao lado do texto (ADR 0071).
+- 25/12/2026: na tela de resultado, a lista de marcadores voltou a ficar visível, ao lado do texto (ADR 0072).

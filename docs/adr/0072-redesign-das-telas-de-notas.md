@@ -1,4 +1,4 @@
-# ADR 0071: Redesign das telas de notas
+# ADR 0072: Redesign das telas de notas
 
 - **Status:** Aceita (o Edwu aprovou o protótipo em 25/12/2026)
 - **Data:** 2026-12-25

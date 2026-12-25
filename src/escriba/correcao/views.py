@@ -279,7 +279,7 @@ class ResultadoView(ResultadoMixin, TemplateView):
         }
 
     def _painel_da_nota(self) -> dict:
-        """ADR 0071: os blocos por competência, os tipos marcados e, só para o autor, a
+        """ADR 0072: os blocos por competência, os tipos marcados e, só para o autor, a
         diferença para a redação anterior."""
         correcao, user = self.correcao, self.request.user
         notas = correcao.notas() if correcao else []

@@ -32,4 +32,4 @@ O Edwu pediu um painel para o aluno acompanhar a própria evolução. O painel d
 ## Revisões
 
 - 25/12/2026: a nota de cada redação ganhou um gráfico de linha acima da tabela (ADR 0070).
-- 25/12/2026: a evolução do aluno ganhou novo desenho (ADR 0071).
+- 25/12/2026: a evolução do aluno ganhou novo desenho (ADR 0072).

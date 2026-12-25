@@ -38,4 +38,4 @@ a linha.
 
 ## Revisões
 
-- 25/12/2026: o gráfico passou a ter pontos selecionáveis e linha da média (ADR 0071).
+- 25/12/2026: o gráfico passou a ter pontos selecionáveis e linha da média (ADR 0072).

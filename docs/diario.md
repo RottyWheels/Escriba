@@ -840,7 +840,7 @@ O responsável pelo projeto revisou e aprovou as escolhas do último lote de seg
 - O autor notou que não dava para ver a senha digitada; os campos de senha ganharam o botão
   "Mostrar".
 - O autor pediu o redesign das telas de notas, aprovou o protótipo e ele entrou na mesma
-  branch (ADR 0071).
+  branch (ADR 0072).
 - A revisão de segurança das mudanças foi manual: o plugin claude-security não roda no
   ambiente em que o código foi escrito.
 

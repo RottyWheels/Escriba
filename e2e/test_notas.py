@@ -1,4 +1,4 @@
-"""Telas de notas (ADR 0071): o gráfico, o filtro de marcações e a tabela de alunos."""
+"""Telas de notas (ADR 0072): o gráfico, o filtro de marcações e a tabela de alunos."""
 
 from datetime import timedelta
 

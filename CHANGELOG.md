@@ -22,7 +22,7 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 - As telas de notas do aluno e do professor foram redesenhadas: nota principal em
   destaque, gráfico com pontos selecionáveis, competências em blocos, comentários ao lado
   do texto com filtro por tipo de marcação e tabela de alunos com cores, busca e ordenação
-  (ADR 0071).
+  (ADR 0072).
 
 #### Corrigido
 - Em "Suas redações", as datas e o link "Ver a correção" não quebram mais no meio.
