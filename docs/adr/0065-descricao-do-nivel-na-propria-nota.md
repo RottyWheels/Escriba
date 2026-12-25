@@ -1,6 +1,6 @@
 # ADR 0065: Descrição do nível na própria nota, sem o botão "Sem nota"
 
-- **Status:** Aceita (o Edwu pediu em 23/12/2026); escolhas da implementação aguardam revisão
+- **Status:** Aceita (o Edwu pediu em 23/12/2026 e aprovou as escolhas da implementação em 25/12/2026)
 - **Data:** 2026-12-23
 - **Tipo:** Produto e acessibilidade
 - **Decisões relacionadas:** ADR 0005, 0035, 0054

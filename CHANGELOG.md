@@ -9,6 +9,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 25/12/2026 — ADRs 0045 e 0065 aceitos
+
+#### Alterado
+- As decisões sobre o painel de evolução do aluno (ADR 0045), sem comparação com a turma, e
+  sobre a descrição do nível na própria nota (ADR 0065) passam a aceitas.
+
 ### 25/12/2026 — aviso no lugar do gráfico e testes de login estáveis
 
 #### Alterado
