@@ -9,6 +9,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 25/12/2026 — limites contra a derrubada do site
+
+#### Segurança
+- Tetos para o PDF depois de processado, os marcadores, a imagem, as datas, a cópia na denúncia e a
+  comparação de versões; um processo de PDF por vez, com limite de envios e downloads (ADR 0066).
+- Atrás do proxy, cada visitante volta a ter o próprio limite de tentativas.
+- O endereço das contas excluídas não pode mais ser cadastrado antes por outra pessoa.
+
 ### 23/12/2026 — descrição do nível na própria nota
 
 #### Alterado
