@@ -8,6 +8,11 @@ urlpatterns = [
     path("termos/", views.termos, name="termos"),
     path("privacidade/", views.privacidade, name="privacidade"),
     path("seguranca-e-riscos/", views.seguranca_e_riscos, name="seguranca_e_riscos"),
+    path(
+        "cadastro/descartar/<str:token>/",
+        views.DescartarCadastroView.as_view(),
+        name="descartar_cadastro",
+    ),
     path("painel/", views.PainelView.as_view(), name="painel"),
     path("conta/excluir/", views.ExcluirContaView.as_view(), name="excluir_conta"),
     # aluno

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 00:18-0300\n"
+"POT-Creation-Date: 2026-12-25 09:38-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -143,6 +143,13 @@ msgid "A imagem tem pixels demais. Reduza a largura e a altura e envie de novo."
 msgstr ""
 
 msgid "Não foi possível ler a imagem. Envie outro arquivo."
+msgstr ""
+
+#, python-format
+msgid "Seu banco chegou ao limite de %(limite)s textos motivadores. Exclua um que nenhuma atividade usa para criar outro."
+msgstr ""
+
+msgid "Suas imagens chegaram ao limite de 500 MB. Exclua um texto com imagem que nenhuma atividade usa ou envie uma imagem menor."
 msgstr ""
 
 msgid "Dê um título ao texto motivador."
@@ -428,9 +435,6 @@ msgstr ""
 msgid "Informe a matrícula ou o SIAPE."
 msgstr ""
 
-msgid "Já existe uma conta com esta matrícula."
-msgstr ""
-
 msgid "Para criar uma conta de aluno, é preciso ter 12 anos ou mais."
 msgstr ""
 
@@ -677,10 +681,16 @@ msgstr ""
 msgid "Esta conta não pode ser excluída por aqui."
 msgstr ""
 
+msgid "[Escriba] Não foi possível criar a conta"
+msgstr ""
+
 msgid "Esta conta não pode ser corrigida por aqui."
 msgstr ""
 
 msgid "Informe o nome."
+msgstr ""
+
+msgid "Já existe uma conta com esta matrícula."
 msgstr ""
 
 msgid "Páginas sobre o Escriba"
@@ -1389,6 +1399,18 @@ msgstr ""
 msgid "Dados da conta (acesso e exclusão)"
 msgstr ""
 
+msgid "Refazer o cadastro"
+msgstr ""
+
+msgid "O cadastro que ficou pela metade será apagado, e você poderá criar a conta de novo com o mesmo email. Confira antes a matrícula ou o SIAPE."
+msgstr ""
+
+msgid "Apagar e criar de novo"
+msgstr ""
+
+msgid "Este link não vale mais. Tente criar a conta de novo."
+msgstr ""
+
 msgid "Criar conta"
 msgstr ""
 
@@ -1553,7 +1575,7 @@ msgstr ""
 msgid "<strong>Rascunhos:</strong> até a redação ser enviada ou o rascunho ser descartado. Os que sobram são apagados 30 dias depois do prazo da atividade ou, numa reescrita, 30 dias depois do último salvamento."
 msgstr ""
 
-msgid "<strong>Conta, redações e correções:</strong> enquanto a conta existir. Não apagamos contas só por ficarem paradas. Quando você exclui a conta, eles saem do sistema na hora, como explicado acima."
+msgid "<strong>Conta, redações e correções:</strong> enquanto a conta existir. Não apagamos contas só por ficarem paradas. Uma conta que não confirma o email é apagada depois de 3 dias. Quando você exclui a conta, eles saem do sistema na hora, como explicado acima."
 msgstr ""
 
 msgid "<strong>Cópias de segurança:</strong> o que foi apagado ainda pode ficar nas cópias de segurança por até 30 dias, até elas serem substituídas."
@@ -2150,6 +2172,9 @@ msgid "Nome corrigido"
 msgstr ""
 
 msgid "Matrícula corrigida"
+msgstr ""
+
+msgid "Cadastro apagado. Você já pode criar a conta de novo."
 msgstr ""
 
 msgid "Turma criada. Passe o código de entrada aos alunos."
@@ -3982,6 +4007,9 @@ msgstr ""
 msgid "Rascunhos"
 msgstr ""
 
+msgid "Contas não confirmadas"
+msgstr ""
+
 msgid "expurgo"
 msgstr ""
 
@@ -4515,6 +4543,9 @@ msgstr ""
 msgid "Confirmar email"
 msgstr ""
 
+msgid "Se o email não for confirmado em 3 dias, a conta é apagada e você precisa criar outra."
+msgstr ""
+
 msgid "Redefinição de senha"
 msgstr ""
 
@@ -4608,6 +4639,30 @@ msgid "Você já pode ver a correção no Escriba."
 msgstr ""
 
 msgid "O Escriba nunca pede a sua senha por email."
+msgstr ""
+
+msgid "Não foi possível criar a conta"
+msgstr ""
+
+msgid "A matrícula ou o SIAPE informado já está em uso."
+msgstr ""
+
+msgid "A conta não foi criada, porque a matrícula ou o SIAPE informado já está em uso. Se você já tem uma conta com outro endereço, entre por ele. Se você errou o número, apague este cadastro pelo botão abaixo e faça outro."
+msgstr ""
+
+msgid "Se você acha que outra pessoa está usando o seu número, fale com a gente:"
+msgstr ""
+
+msgid "página de denúncia e contato"
+msgstr ""
+
+msgid "Se não foi você, pode ignorar este email."
+msgstr ""
+
+msgid "A conta não foi criada, porque a matrícula ou o SIAPE informado já está em uso. Se você já tem uma conta com outro endereço, entre por ele."
+msgstr ""
+
+msgid "Se você errou o número, apague este cadastro e faça outro:"
 msgstr ""
 
 msgid "Verificação em duas etapas redefinida"
