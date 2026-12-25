@@ -9,6 +9,12 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 25/12/2026 — ADRs 0067 e 0068 aceitos
+
+#### Alterado
+- As decisões de privacidade (ADR 0067) e de proteção do cadastro e cota de textos (ADR 0068)
+  passam a aceitas.
+
 ### 25/12/2026 — privacidade no navegador, nos arquivos e na auditoria
 
 #### Segurança
