@@ -95,5 +95,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0066](0066-limites-contra-derrubada-do-site.md) | Limites contra a derrubada do site: PDF, comparação de versões, marcadores, imagens, datas, cópia na denúncia, proxy e contas excluídas |
 | [0067](0067-privacidade-no-navegador-nos-arquivos-e-na-auditoria.md) | Privacidade no navegador, nos arquivos e na auditoria: páginas sem cache, limpeza ao sair, metadados de PDF e imagens, acessos registrados e senha do `popular_dev` |
 | [0068](0068-protecao-do-cadastro-e-cota-de-textos.md) | Cadastro não revela matrícula em uso (aviso por email), conta sem email confirmado apagada em 3 dias e cota de 200 textos e 500 MB por professor |
+| [0069](0069-planilha-fila-envio-trocado-pdf-e-auditoria.md) | Planilha de notas, fila de professores só com email confirmado, envio trocado durante a correção, ações no PDF, contadores de limite e auditoria de downloads (proposta) |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".

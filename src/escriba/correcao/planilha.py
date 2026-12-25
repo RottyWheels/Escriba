@@ -9,6 +9,7 @@ Nomes de turma e de aluno e temas são digitados por pessoas. Cada um deles é g
 célula de texto, nunca como fórmula (injeção de fórmulas em planilhas).
 """
 
+import re
 from collections import Counter
 from io import BytesIO
 
@@ -16,7 +17,6 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from openpyxl import Workbook
-from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 
@@ -30,6 +30,11 @@ _FORMATO_DE_DATA = "dd/mm/yyyy hh:mm"
 # Começos que um programa de planilha lê como fórmula se o texto for digitado de novo ou
 # salvo como CSV.
 _COMECOS_DE_FORMULA = ("=", "+", "-", "@", "\t", "\r", "\n", "\uff1d", "\uff0b", "\uff0d", "\uff20")
+
+# Fora do XML 1.0: um só destes num nome deixaria o arquivo ilegível (ADR 0069).
+_FORA_DO_XML = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
+# O Excel lê `_xHHHH_` como o caractere de código HHHH; `_x005F_` é o próprio sublinhado.
+_ESCAPE_DO_EXCEL = re.compile(r"_(?=x[0-9A-Fa-f]{4}_)")
 
 
 def _cabecalho() -> list[tuple[str, int]]:
@@ -70,8 +75,8 @@ def _escrever(celula, valor) -> None:
         if hasattr(valor, "year"):
             celula.number_format = _FORMATO_DE_DATA
         return
-    texto = ILLEGAL_CHARACTERS_RE.sub("", valor)
-    celula.value = texto
+    texto = _FORA_DO_XML.sub("", valor)
+    celula.value = _ESCAPE_DO_EXCEL.sub("_x005F_", texto)
     celula.data_type = "s"  # o openpyxl trataria um texto iniciado por "=" como fórmula
     if texto.lstrip(" ").startswith(_COMECOS_DE_FORMULA):
         celula.quotePrefix = True  # continua texto mesmo se a célula for editada

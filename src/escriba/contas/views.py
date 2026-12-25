@@ -6,6 +6,7 @@ sem permissão recebe 403 (mixin); objeto fora do escopo `visiveis_para` recebe
 """
 
 from allauth.account.decorators import reauthentication_required
+from allauth.account.models import EmailAddress
 from allauth.core import ratelimit
 from allauth.mfa.models import Authenticator
 from allauth.mfa.utils import is_mfa_enabled
@@ -14,7 +15,7 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_not_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Count, Exists, OuterRef, Prefetch, Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -91,6 +92,7 @@ class DescartarCadastroView(TemplateView):
 # Quantas redações corrigidas o gráfico do aluno mostra.
 BARRAS_NO_PAINEL = 6
 # O que dá para abrir no alto de cada painel; "?abrir=" volta ao mesmo lugar.
+PENDENTES_POR_PAGINA = 25
 BLOCOS_DO_PAINEL = {"redacoes", "pedidos", "encerrando", "professores", "vencidas", "perto"}
 
 
@@ -118,19 +120,21 @@ class PainelView(PoliticaMixin, TemplateView):
         return next((nome for nome, n in contagens.items() if n), "")
 
     def _do_administrador(self, user) -> dict:
-        pendentes = list(_professores_pendentes(user).order_by("criado_em"))
+        fila = _professores_pendentes(user).order_by("criado_em", "pk")
+        total_pendentes = fila.count()
         denuncias = consultar_indicadores("denuncias")
         contas = Usuario.objects.visiveis_para(user).filter(is_active=True)
-        decisoes = len(pendentes) + denuncias["vencidas"] + denuncias["perto_do_prazo"]
+        decisoes = total_pendentes + denuncias["vencidas"] + denuncias["perto_do_prazo"]
         sem_mfa = servicos.contas_sem_mfa()
         expurgos = ultimos_expurgos()
         return {
-            "professores": pendentes,
+            "professores": fila[:PENDENTES_POR_PAGINA],
+            "total_pendentes": total_pendentes,
             "denuncias": denuncias,
             "decisoes": decisoes,
             "aberto": self._aberto(
                 {
-                    "professores": len(pendentes),
+                    "professores": total_pendentes,
                     "vencidas": denuncias["vencidas"],
                     "perto": denuncias["perto_do_prazo"],
                 }
@@ -376,20 +380,26 @@ class PedirTurmaView(AlunoMixin, FormView):
 
 # ---------------------------------------------------------- administração
 def _professores_pendentes(admin):
-    # Fica de fora o cadastro com SIAPE repetido, que não se confirma (ADR 0068).
-    return (
-        Usuario.objects.visiveis_para(admin)
-        .filter(perfil=Perfil.PROFESSOR, is_active=True, professor_aprovado_em__isnull=True)
-        .exclude(matricula__isnull=True, emailaddress__verified=False, last_login__isnull=True)
+    """Só quem já confirmou o email do cadastro (ADR 0069). O cadastro com SIAPE repetido
+    não se confirma e fica de fora (ADR 0068)."""
+    confirmado = EmailAddress.objects.filter(
+        user=OuterRef("pk"), email__iexact=OuterRef("email"), verified=True
+    )
+    return Usuario.objects.visiveis_para(admin).filter(
+        Exists(confirmado),
+        perfil=Perfil.PROFESSOR,
+        is_active=True,
+        professor_aprovado_em__isnull=True,
     )
 
 
 class ProfessoresPendentesView(AdministradorMixin, ListView):
     template_name = "contas/professores_pendentes.html"
     context_object_name = "professores"
+    paginate_by = PENDENTES_POR_PAGINA
 
     def get_queryset(self):
-        return _professores_pendentes(self.request.user).order_by("criado_em")
+        return _professores_pendentes(self.request.user).order_by("criado_em", "pk")
 
 
 class DecisaoDeProfessorView(AdministradorMixin, View):

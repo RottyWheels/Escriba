@@ -63,8 +63,6 @@ class AdaptadorDeConta(DefaultAccountAdapter):
         user.versao_termos = VERSAO_TERMOS
         if commit:
             user.save()
-            if user.perfil == Perfil.PROFESSOR and user.matricula:
-                servicos.avisar_professor_pendente(user)
         return user
 
 

@@ -68,7 +68,7 @@ FOLGA = 1e-6
 
 
 # ------------------------------------------------------------------ correção
-def _correcao_para_editar(professor, redacao) -> Correcao:
+def _correcao_para_editar(professor, redacao, versao_lida: str | None = None) -> Correcao:
     """Trava (ou cria) a correção da redação e passa a redação para "em correção"."""
     if politicas.aguarda_o_prazo(professor, redacao):
         raise ErroDeRegra(politicas.mensagem_do_prazo(redacao), codigo="prazo_em_aberto")
@@ -77,6 +77,16 @@ def _correcao_para_editar(professor, redacao) -> Correcao:
             _("Só o professor da turma corrige esta redação."), codigo="sem_permissao"
         )
     redacao = redacoes.iniciar_correcao(redacao)
+    # Só depois da trava: daqui em diante o aluno não troca mais o envio (ADR 0069). As
+    # telas sempre mandam o hash; sem ele ficam os comandos do servidor.
+    if versao_lida is not None and versao_lida != redacao.hash_conteudo:
+        raise ErroDeRegra(
+            _(
+                "O aluno trocou o envio depois que você abriu a redação. Confira o conteúdo "
+                "desta página e repita."
+            ),
+            codigo="envio_trocado",
+        )
     if not politicas.pode_editar(professor, redacao):
         raise ErroDeRegra(
             _("A correção está concluída. Reabra para ajustar."), codigo="correcao_concluida"
@@ -126,7 +136,14 @@ def tipos_de_marcador() -> dict[str, MarcadorTipo]:
 
 @transaction.atomic
 def marcar_trecho(
-    professor, redacao, *, tipo: MarcadorTipo, inicio: int, fim: int, comentario: str = ""
+    professor,
+    redacao,
+    *,
+    tipo: MarcadorTipo,
+    inicio: int,
+    fim: int,
+    comentario: str = "",
+    versao_lida: str | None = None,
 ) -> list[Marcador]:
     """Marca um trecho do texto (RF21, RF22 e RF24). Na repetição (RF23), marca todas as
     ocorrências do trecho, ligadas pelo mesmo grupo."""
@@ -141,7 +158,7 @@ def marcar_trecho(
     if not texto[inicio:fim].strip():
         raise ErroDeRegra(_("Selecione um trecho com alguma palavra."), codigo="trecho_vazio")
     comentario = _comentario(comentario, TAMANHO_MAXIMO_COMENTARIO_MARCADOR)
-    correcao = _correcao_para_editar(professor, redacao)
+    correcao = _correcao_para_editar(professor, redacao, versao_lida)
     if tipo.codigo != TIPO_REPETICAO:
         _checar_quantidade(correcao, 1)
         return [
@@ -180,6 +197,7 @@ def marcar_area(
     largura: float,
     altura: float,
     comentario: str = "",
+    versao_lida: str | None = None,
 ) -> Marcador:
     """Marca uma área de uma página do PDF (RF32), em coordenadas entre 0 e 1."""
     if redacao.formato != "pdf":
@@ -193,7 +211,7 @@ def marcar_area(
         raise ErroDeRegra(_("Marque uma área dentro da página."), codigo="area_invalida")
     largura, altura = _caber(x, largura), _caber(y, altura)
     comentario = _comentario(comentario, TAMANHO_MAXIMO_COMENTARIO_MARCADOR)
-    correcao = _correcao_para_editar(professor, redacao)
+    correcao = _correcao_para_editar(professor, redacao, versao_lida)
     _checar_quantidade(correcao, 1)
     return Marcador.objects.create(
         correcao=correcao,
@@ -223,7 +241,13 @@ def excluir_marcador(professor, marcador: Marcador) -> int:
 # --------------------------------------------------------------------- notas
 @transaction.atomic
 def salvar_notas(
-    professor, redacao, *, notas: dict, comentario: str = "", motivo_zero: str = ""
+    professor,
+    redacao,
+    *,
+    notas: dict,
+    comentario: str = "",
+    motivo_zero: str = "",
+    versao_lida: str | None = None,
 ) -> Correcao:
     """Notas das cinco competências (vazias valem como "ainda não dei") e comentário
     geral (RF25). Com um motivo de nota zero, as cinco ficam 0 (ADR 0054). Mudança de
@@ -241,7 +265,7 @@ def salvar_notas(
                 _("Cada competência vale 0, 40, 80, 120, 160 ou 200."), codigo="nota_invalida"
             )
     comentario = _comentario(comentario, TAMANHO_MAXIMO_COMENTARIO)
-    correcao = _correcao_para_editar(professor, redacao)
+    correcao = _correcao_para_editar(professor, redacao, versao_lida)
     antes = correcao.notas()
     for campo in COMPETENCIAS:
         setattr(correcao, campo, notas.get(campo))

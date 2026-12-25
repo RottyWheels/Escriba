@@ -34,4 +34,11 @@
       {% endfor %}
     </tbody>
   </table>
+  {% if page_obj.has_other_pages %}
+    <nav class="mt-4 flex flex-wrap gap-4" aria-label="{% translate "Páginas" %}">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">{% translate "Anterior" %}</a>{% endif %}
+      <span>{% blocktranslate with number=page_obj.number num_pages=page_obj.paginator.num_pages %}Página {{ number }} de {{ num_pages }}{% endblocktranslate %}</span>
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">{% translate "Próxima" %}</a>{% endif %}
+    </nav>
+  {% endif %}
 {% endblock %}

@@ -59,6 +59,7 @@
     <div class="menu-selecao" data-menu-selecao role="group" aria-label="{% translate "Marcar o trecho selecionado" %}" data-dica="{% translate "Menu de marcadores aberto junto da seleção. Pressione Alt+M para escolher o tipo, ou Esc para fechar." %}" hidden>
       <form method="post" action="{% url 'correcao:marcar' redacao.pk %}" class="grid gap-2" data-form-marcador="{{ redacao.formato }}">
         {% csrf_token %}
+        <input type="hidden" name="versao_lida" value="{{ redacao.hash_conteudo }}">
         {% if redacao.formato == "pdf" %}
           <input type="hidden" name="pagina"><input type="hidden" name="x"><input type="hidden" name="y"><input type="hidden" name="largura"><input type="hidden" name="altura">
         {% else %}
@@ -90,6 +91,7 @@
     {% if pode_editar %}
       <form method="post" action="{% url 'correcao:notas' redacao.pk %}" id="form-notas" class="mt-3 grid max-w-3xl gap-4" data-form-notas>
         {% csrf_token %}
+        <input type="hidden" name="versao_lida" value="{{ redacao.hash_conteudo }}">
         <div class="grid gap-1">
           {% include "componentes/campo.html" with campo=form_notas.motivo_zero %}
           <details class="ajuda">
