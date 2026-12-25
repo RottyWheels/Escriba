@@ -821,6 +821,12 @@ professor escolhia os textos sem ler o conteúdo, e a proposta aprovada em prot�
 ADR 0071. O professor escolhe a temática, copia um tema ou escreve um novo com os
 textos e define turmas e prazo. O banco de textos motivadores saiu.
 
+## 25/12/2026 (sexta-feira), 15h35: ADRs 0045 e 0065 aceitos
+
+O responsável pelo projeto aprovou o painel de evolução sem a média da turma. Aprovou também
+os dois efeitos da nota com descrição em dica: uma nota marcada pode ser trocada, mas não
+volta a ficar em branco, e no toque ler a descrição marca a nota.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
