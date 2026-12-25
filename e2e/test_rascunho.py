@@ -6,7 +6,7 @@ from tests.fabricas import SENHA, criar_aluno, criar_atividade, criar_professor,
 
 from escriba.redacoes.models import Rascunho, Redacao
 
-from .conftest import criar_com_totp, entrar, verificar_acessibilidade
+from .conftest import criar_com_totp, entrar, sair, verificar_acessibilidade
 
 pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
 
@@ -61,3 +61,30 @@ def test_rascunho_sobrevive_a_aba_fechada_e_some_no_envio(site):
     expect(page.get_by_text("Aguardando correção")).to_be_visible()
     assert Redacao.objects.get().texto == "Escrito depois de voltar."
     assert not Rascunho.objects.exists()
+
+
+def test_sair_apaga_o_texto_guardado_e_voltar_nao_mostra_a_pagina(site):
+    """ADR 0067: depois de sair, nada da redação fica no navegador."""
+    professor, _segredo = criar_com_totp(criar_professor)
+    turma = criar_turma(professor)
+    atividade = criar_atividade(professor, turmas=[turma])
+    aluno = criar_aluno(turma)
+    page = site.page
+
+    entrar(site, aluno.email, SENHA)
+    expect(page).not_to_have_url(f"{site.url}/contas/login/")
+    site(f"/atividades/{atividade.pk}/redacao/")
+    page.get_by_label("Texto da redação").fill("Frase que não pode ficar no computador.")
+    page.evaluate("sessionStorage.setItem('escriba:rascunho:0:antigo', 'sobra')")
+    sair(site)
+    expect(page).to_have_url(f"{site.url}/")
+
+    assert page.evaluate("Object.keys(sessionStorage)") == []
+    for _ in range(50):
+        if Rascunho.objects.filter(texto="Frase que não pode ficar no computador.").exists():
+            break
+        page.wait_for_timeout(100)
+    assert Rascunho.objects.get().texto == "Frase que não pode ficar no computador."
+    page.go_back()
+    expect(page.get_by_text("Frase que não pode ficar no computador.")).to_have_count(0)
+    expect(page.get_by_label("Texto da redação")).to_have_count(0)

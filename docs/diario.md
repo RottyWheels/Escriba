@@ -784,6 +784,13 @@ site, esgotar memória ou disco, ou travar telas de uma turma. Os apontamentos f
 código e o responsável pelo projeto pediu primeiro as correções de disponibilidade. Entraram os
 tetos do ADR 0066, com testes, e ele aprovou os valores.
 
+## 25/12/2026 (sexta-feira), 9h45: privacidade
+
+Segundo lote da varredura de segurança: metadados nos arquivos enviados, páginas e texto que
+ficavam no navegador depois de sair, acessos sem registro na auditoria, o tema de atividade
+futura na exportação de dados e a senha das contas de exemplo. As escolhas estão no ADR 0067,
+que aguarda a revisão do responsável pelo projeto.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

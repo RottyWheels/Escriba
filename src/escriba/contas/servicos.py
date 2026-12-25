@@ -32,7 +32,7 @@ from escriba.nucleo.servicos import (
     registrar_evento,
 )
 
-from . import mixins, politicas
+from . import mixins, politicas, trilha
 from .models import (
     Bloqueio,
     Campus,
@@ -687,6 +687,11 @@ def buscar_conta(admin, termo: str):
     if conta is None or not politicas.pode_atender_pedido(admin, conta):
         return None
     return conta
+
+
+def registrar_consulta_de_conta(admin, conta) -> None:
+    """Para as telas de outros módulos que mostram o cadastro de uma conta (ADR 0067)."""
+    trilha.registrar_consulta_de_conta(admin, conta)
 
 
 def dados_da_conta(usuario) -> dict:

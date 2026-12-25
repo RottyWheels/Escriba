@@ -23,6 +23,13 @@ def auditar_falha_de_login(sender, credentials, request=None, **kwargs):
     registrar_evento(TipoEvento.LOGIN_FALHOU, alvo=alvo)
 
 
+@receiver(auth.user_logged_out, dispatch_uid="contas_marcar_saida")
+def marcar_saida(sender, request, user, **kwargs):
+    """Para a resposta mandar o navegador limpar o que guardou (ADR 0067)."""
+    if request is not None:
+        request.sessao_encerrada = True
+
+
 def _auditar_mfa(tipo):
     def receptor(sender, request=None, user=None, authenticator=None, **kwargs):
         registrar_evento(

@@ -9,6 +9,17 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 25/12/2026 — privacidade no navegador, nos arquivos e na auditoria
+
+#### Segurança
+- O navegador não guarda as páginas, e ao sair apaga o texto que a aba tinha guardado.
+- PDFs e imagens enviados saem sem metadados como autor e local da foto.
+- A auditoria passa a registrar a leitura do resultado pelo professor e todas as telas do
+  administrador com o cadastro de uma conta.
+- A exportação de dados não mostra o tema de atividade que ainda não começou.
+- Fora do DEBUG, o `popular_dev` exige uma senha própria e a aplica às contas de exemplo
+  (ADR 0067).
+
 ### 25/12/2026 — limites contra a derrubada do site
 
 #### Segurança

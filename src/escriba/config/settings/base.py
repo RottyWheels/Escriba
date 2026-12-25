@@ -51,6 +51,8 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
+    # Páginas sem cache no navegador (ADR 0067).
+    "escriba.nucleo.middleware.PaginasSemCacheMiddleware",
     # Antes do CSRF, que já leria o corpo (ADR 0060).
     "escriba.nucleo.middleware.LimiteDaRequisicaoMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
