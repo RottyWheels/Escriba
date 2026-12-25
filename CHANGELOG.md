@@ -13,7 +13,7 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 #### Alterado
 - A atividade nova é criada em três passos: temática, tema e turmas com prazo, com abertura na
-  hora ou agendada e prévia de como o aluno vê (ADR 0071, proposto).
+  hora ou agendada e prévia de como o aluno vê (ADR 0071).
 - Cada tema tem uma temática, e dá para copiar o tema inteiro de uma atividade anterior, sua ou
   de outro professor (depois de aberta).
 

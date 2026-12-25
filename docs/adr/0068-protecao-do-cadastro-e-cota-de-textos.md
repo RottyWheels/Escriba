@@ -53,4 +53,4 @@ Uma revisão de segurança apontou três problemas: o cadastro dizia na tela que
 
 ## Revisões
 
-- 2026-12-25: o ADR 0071 (proposto) acaba com o limite de 200 textos; a cota de 500 MB passa a somar as imagens dos textos em uso.
+- 2026-12-25: o ADR 0071 acaba com o limite de 200 textos; a cota de 500 MB passa a somar as imagens dos textos em uso.

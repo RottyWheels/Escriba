@@ -1,6 +1,6 @@
 # ADR 0071: Criar atividade em passos e reaproveitar temas
 
-- **Status:** Proposta (o fluxo foi combinado em 25/12/2026; as escolhas de implementação aguardam a revisão do responsável pelo projeto)
+- **Status:** Aceita (o responsável pelo projeto aprovou o fluxo e as escolhas de implementação em 25/12/2026)
 - **Data:** 2026-12-25
 - **Tipo:** Produto, dados e privacidade
 - **Decisões relacionadas:** ADR 0017 e 0018 (substitui em parte: banco de textos, escopo do texto motivador e posição digitada), 0068 (substitui o limite de 200 textos), 0025, 0037, 0060

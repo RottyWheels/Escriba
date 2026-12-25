@@ -818,7 +818,7 @@ O responsável pelo projeto revisou e aprovou as escolhas do último lote de seg
 
 A pedido do responsável pelo projeto, a tela de nova atividade foi refeita: ele apontou que o
 professor escolhia os textos sem ler o conteúdo, e a proposta aprovada em protótipo virou o
-ADR 0071 (proposto). O professor escolhe a temática, copia um tema ou escreve um novo com os
+ADR 0071. O professor escolhe a temática, copia um tema ou escreve um novo com os
 textos e define turmas e prazo. O banco de textos motivadores saiu.
 
 ## Pendências em aberto
