@@ -1,9 +1,11 @@
 """Avisos do sininho (ADR 0047): serviço, telas, eventos que geram avisos e retenção."""
 
+import re
 from datetime import timedelta
 from io import StringIO
 
 import pytest
+from django.core import mail
 from django.core.management import call_command
 from django.urls import reverse
 from django.utils import timezone
@@ -167,6 +169,9 @@ def test_professor_novo_avisa_os_administradores_ativos_uma_vez():
 def test_cadastro_de_professor_avisa_o_administrador(client):
     admin = criar_administrador()
     client.post(reverse("account_signup"), _cadastro(perfil="professor", declara_idade=None))
+    assert _tipos(admin) == []  # só depois de confirmar o email (ADR 0069)
+    link = re.search(r"/contas/confirm-email/[^/]+/", mail.outbox[0].body).group()
+    client.post(link)
     assert _tipos(admin) == ["professor_pendente"]
 
 

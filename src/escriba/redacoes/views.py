@@ -540,6 +540,11 @@ class RedacaoPdfView(RedacaoMixin, View):
         redacao = self.redacao
         if redacao.formato != Formato.PDF:
             raise Http404
+        # `limit_get`: sem ele o allauth não conta pedidos GET.
+        if recusa := ratelimit.consume_or_429(
+            request, action="pdf_baixado", user=request.user, limit_get=True
+        ):
+            return recusa
         servicos.registrar_acesso_ao_pdf(request.user, redacao)
         resposta = FileResponse(
             servicos.abrir_pdf(redacao),

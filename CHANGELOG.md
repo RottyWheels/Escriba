@@ -9,6 +9,17 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 25/12/2026 — planilha, fila de professores, correção e PDF
+
+#### Segurança
+- A planilha de notas não quebra com caracteres especiais nos nomes, e o cadastro recusa nome que
+  comece como fórmula e matrícula com `@` (ADR 0069).
+- Professor só entra na fila de aprovação depois de confirmar o email; a lista tem páginas.
+- Se o aluno troca o envio enquanto o professor lê, a marcação ou a nota é recusada.
+- Do PDF enviado ficam só as ações de navegação dentro do documento.
+- O download do PDF tem limite, downloads seguidos contam uma vez na auditoria e os contadores de
+  tentativas não são mais descartados cedo.
+
 ### 25/12/2026 — ADRs 0067 e 0068 aceitos
 
 #### Alterado

@@ -1,5 +1,6 @@
 """Eventos de auditoria de login e MFA (ADR 0017), ligados no ContasConfig.ready()."""
 
+from allauth.account import signals as conta
 from allauth.mfa import signals as mfa
 from django.contrib.auth import get_user_model
 from django.contrib.auth import signals as auth
@@ -8,6 +9,7 @@ from django.dispatch import receiver
 from escriba.nucleo.servicos import TipoEvento, registrar_evento
 
 from .models import normalizar_email
+from .servicos import avisar_se_professor_pendente
 
 
 @receiver(auth.user_logged_in, dispatch_uid="contas_auditar_login")
@@ -28,6 +30,11 @@ def marcar_saida(sender, request, user, **kwargs):
     """Para a resposta mandar o navegador limpar o que guardou (ADR 0067)."""
     if request is not None:
         request.sessao_encerrada = True
+
+
+@receiver(conta.email_confirmed, dispatch_uid="contas_avisar_professor_confirmado")
+def avisar_professor_confirmado(sender, request, email_address, **kwargs):
+    avisar_se_professor_pendente(email_address.user)
 
 
 def _auditar_mfa(tipo):

@@ -6,6 +6,7 @@ de autorização (ADR 0017): esquecer o filtro devolve nada, não tudo.
 """
 
 import secrets
+import unicodedata
 
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
@@ -25,6 +26,16 @@ def normalizar_matricula(matricula: str | None) -> str | None:
         return None
     normalizada = "".join(matricula.split()).upper()
     return normalizada or None
+
+
+_COMECOS_DE_FORMULA = tuple("=+-@\uff1d\uff0b\uff0d\uff20")
+
+
+def nome_invalido(nome: str) -> bool:
+    """Caracteres de controle ou que não cabem em XML, e começo de fórmula de planilha
+    (ADR 0069)."""
+    proibidos = any(unicodedata.category(c) == "Cc" or c in "\ufffe\uffff" for c in nome)
+    return proibidos or nome.lstrip().startswith(_COMECOS_DE_FORMULA)
 
 
 def normalizar_email(email: str) -> str:

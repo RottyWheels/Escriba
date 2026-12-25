@@ -13,9 +13,9 @@
   <section class="painel__secao" aria-labelledby="titulo-pendencias" data-seletor data-recolhivel data-inicial="{% if aberto %}bloco-{{ aberto }}{% endif %}">
     <h2 id="titulo-pendencias" class="titulo-2">{% translate "Precisa de você" %}</h2>
     <ul class="ladrilhos">
-      <li><a class="ladrilho{% if professores %} ladrilho--alerta{% endif %}" href="#bloco-professores" data-mostra="bloco-professores">
-        <span class="ladrilho__numero">{{ professores|length }}</span>
-        <span class="ladrilho__nome">{% blocktranslate context "cartão do painel" count n=professores|length %}Professor aguardando aprovação{% plural %}Professores aguardando aprovação{% endblocktranslate %}</span>
+      <li><a class="ladrilho{% if total_pendentes %} ladrilho--alerta{% endif %}" href="#bloco-professores" data-mostra="bloco-professores">
+        <span class="ladrilho__numero">{{ total_pendentes }}</span>
+        <span class="ladrilho__nome">{% blocktranslate context "cartão do painel" count n=total_pendentes %}Professor aguardando aprovação{% plural %}Professores aguardando aprovação{% endblocktranslate %}</span>
       </a></li>
       <li><a class="ladrilho{% if denuncias.vencidas %} ladrilho--alerta{% endif %}" href="#bloco-vencidas" data-mostra="bloco-vencidas">
         <span class="ladrilho__numero">{{ denuncias.vencidas }}</span>

@@ -6,9 +6,8 @@ número de páginas (big-endian) seguidos do PDF sanitizado. Quem chama limita o
 tempo e a memória; aqui o socket é desligado antes de abrir o arquivo.
 
 Remove o conteúdo ativo sem rasterizar (o texto continua selecionável):
-JavaScript, `OpenAction`, `AA`, arquivos embutidos, XFA e as ações que abrem
-programas, enviam dados ou levam para fora (`Launch`, `SubmitForm`,
-`ImportData`, `URI` e afins). Também apaga os metadados, que podem trazer o
+JavaScript, `OpenAction`, `AA`, arquivos embutidos, XFA e toda ação que não seja
+de navegação dentro do próprio documento. Também apaga os metadados, que podem trazer o
 nome de quem fez o arquivo e o local de uma foto (ADR 0067): os do documento, os
 de cada objeto, o autor das anotações e o EXIF, o XMP e os comentários das
 imagens JPEG, sem recomprimir a imagem.
@@ -25,22 +24,11 @@ OK, NAO_E_PDF, PAGINAS_DEMAIS, COM_SENHA, SAIDA_GRANDE = 0, 2, 3, 4, 5
 # Teto do PDF limpo (ADR 0066): o dobro do maior arquivo aceito.
 MAXIMO_DE_SAIDA = 20 * 1024 * 1024
 
-# Ações que executam código, abrem programas ou arquivos, mandam dados ou levam a
-# outro endereço. As de navegação interna (GoTo, Named) ficam.
-ACOES_PROIBIDAS = {
-    "/JavaScript",
-    "/Launch",
-    "/SubmitForm",
-    "/ImportData",
-    "/URI",
-    "/GoToR",
-    "/GoToE",
-    "/RichMediaExecute",
-    "/ResetForm",
-    "/Rendition",
-    "/Sound",
-    "/Movie",
-}
+# Só as ações que andam dentro do próprio documento ficam (ADR 0069). Uma lista do que é
+# proibido deixava passar tipos esquecidos.
+ACOES_PERMITIDAS = {"/GoTo", "/Named"}
+# Uma ação `Named` pode pedir qualquer item de menu do leitor; só as de virar página ficam.
+NOMEADAS_PERMITIDAS = {"/NextPage", "/PrevPage", "/FirstPage", "/LastPage"}
 # Chaves que guardam ações automáticas, código ou arquivos embutidos.
 CHAVES_PROIBIDAS = {"/OpenAction", "/AA", "/JS", "/EF", "/XFA", "/RichMediaContent", "/URI"}
 # Metadados presos a páginas, imagens e outros objetos (ADR 0067).
@@ -68,7 +56,7 @@ ANOTACOES_COM_AUTOR = {
 # não é byte escapado (00), reinício (D0 a D7) nem preenchimento (FF).
 _FIM_DA_VARREDURA = re.compile(rb"\xff(?=[^\x00\xd0-\xd7\xff])")
 # Chaves que apontam para uma ação, que sai se for proibida.
-CHAVES_DE_ACAO = ("/A", "/Next")
+CHAVES_DE_ACAO = ("/A", "/Next", "/PA")
 # Anotações que carregam arquivo, som, vídeo ou conteúdo rico.
 ANOTACOES_PROIBIDAS = {"/FileAttachment", "/Sound", "/Movie", "/Screen", "/RichMedia", "/3D"}
 
@@ -89,9 +77,14 @@ def _acao_proibida(pikepdf, valor, vistos: dict) -> bool:
         if chave is not None:
             vistos[chave] = proibida
         return proibida
-    if isinstance(valor, pikepdf.Dictionary):
+    if isinstance(valor, (pikepdf.Dictionary, pikepdf.Stream)):
+        # Sem `/S` não é ação: é o item seguinte do sumário ou um atributo da estrutura.
         tipo = valor.get("/S")
-        return tipo is not None and str(tipo) in ACOES_PROIBIDAS
+        if tipo is None:
+            return False
+        if str(tipo) not in ACOES_PERMITIDAS:
+            return True
+        return str(tipo) == "/Named" and str(valor.get("/N")) not in NOMEADAS_PERMITIDAS
     return False
 
 

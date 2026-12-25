@@ -637,6 +637,9 @@ def desenhar_areas(redacao: Redacao, areas: list[dict]) -> bytes:
         return pdf.desenhar(dados, areas)
 
 
+JANELA_DO_DOWNLOAD = timedelta(minutes=5)
+
+
 def registrar_acesso(user, redacao: Redacao) -> None:
     """ADR 0007 e 0020: o professor abrir a redação de um aluno fica na trilha."""
     if politicas.e_professor_da_redacao(user, redacao):
@@ -644,8 +647,11 @@ def registrar_acesso(user, redacao: Redacao) -> None:
 
 
 def registrar_acesso_ao_pdf(user, redacao: Redacao) -> None:
-    """ADR 0017: todo download do PDF fica na trilha, de quem quer que seja."""
-    registrar_evento(TipoEvento.REDACAO_PDF_ACESSADO, ator=user, alvo=redacao)
+    """ADR 0017: o download do PDF fica na trilha, de quem quer que seja. Downloads
+    repetidos da mesma pessoa em poucos minutos contam uma vez (ADR 0069)."""
+    registrar_evento(
+        TipoEvento.REDACAO_PDF_ACESSADO, ator=user, alvo=redacao, janela=JANELA_DO_DOWNLOAD
+    )
 
 
 # ------------------------------------------------- acesso aos dados (LGPD)

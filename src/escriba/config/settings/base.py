@@ -126,6 +126,8 @@ ACCOUNT_RATE_LIMITS = {
     "turma_codigo": "10/h/user",
     "pdf_envio": "20/h/user",
     "pdf_marcado": "60/h/user",
+    # Folgado: a tela de correção busca o PDF a cada marcação.
+    "pdf_baixado": "600/h/user",
 }
 # Sem "Lembrar de Mim" e com sessão de no máximo 12 horas (ADR 0030, que corrige o 0022).
 ACCOUNT_SESSION_REMEMBER = False
@@ -190,6 +192,8 @@ CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.db.DatabaseCache",
         "LOCATION": "nucleo_cache",
+        # Com o padrão de 300 entradas, os contadores de tentativas seriam expulsos.
+        "OPTIONS": {"MAX_ENTRIES": 100_000},
     }
 }
 
