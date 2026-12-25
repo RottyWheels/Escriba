@@ -110,3 +110,19 @@ def test_blocos_de_40_pontos_enchem_a_partir_da_metade():
     assert estatisticas.blocos(0) == [False] * 5
     assert estatisticas.blocos(133) == [True, True, True, False, False]
     assert estatisticas.blocos(200) == [True] * 5
+
+
+@pytest.mark.parametrize(("corrigidas", "com_aviso"), [(1, True), (2, False)])
+def test_aviso_no_lugar_do_grafico_de_linha(entrar, cenario, corrigidas, com_aviso):
+    ana = cenario["ana"]
+    for atividade in (cenario["a1"], cenario["a2"])[:corrigidas]:
+        concluir(ana, atividade, [120] * 5)
+    professor = cenario["a1"].autor
+    telas = (
+        (ana, "correcao:minha_evolucao", "O gráfico aparece a partir da segunda redação"),
+        (professor, "correcao:notas_geral", "O gráfico aparece quando houver correção"),
+    )
+    for pessoa, rota, aviso in telas:
+        html = entrar(pessoa).get(reverse(rota)).content.decode()
+        assert (aviso in html) is com_aviso
+        assert ("data-grafico" in html) is not com_aviso
