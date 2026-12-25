@@ -1,4 +1,4 @@
-"""Telas de atividades e textos motivadores: fluxos completos pelo navegador simulado."""
+"""Telas de atividades: fluxos completos pelo navegador simulado."""
 
 from datetime import timedelta
 
@@ -7,7 +7,6 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from django.utils import timezone
 
-from escriba.atividades.formularios import FORMATO_DATA_HORA
 from escriba.atividades.models import Atividade, TextoMotivador
 from escriba.nucleo.models import EventoAuditoria
 
@@ -30,32 +29,143 @@ def midia(settings, tmp_path):
     return tmp_path
 
 
-def _data(valor):
-    return timezone.localtime(valor).strftime(FORMATO_DATA_HORA)
+# --------------------------------------------------------------- formulário
+def _campos_de_data(nome, valor):
+    local = timezone.localtime(valor)
+    return {f"{nome}_0": local.strftime("%Y-%m-%d"), f"{nome}_1": local.strftime("%H:%M")}
 
 
-# ------------------------------------------------------------------ textos
-def test_professor_cria_texto_com_imagem_e_ve_a_imagem(entrar):
-    professor = criar_professor()
-    cliente = entrar(professor)
-    resposta = cliente.post(
-        reverse("atividades:texto_criar"),
-        {
-            "titulo": "Charge",
-            "texto": "Linha 1\n<script>alert(1)</script>",
-            "imagem": SimpleUploadedFile("charge.png", PNG, content_type="image/png"),
-            "imagem_descricao": "Charge sobre o trânsito",
-        },
+def _blocos(*blocos, iniciais=0):
+    """Os campos do conjunto de textos, na ordem dada."""
+    dados = {
+        "textos-TOTAL_FORMS": len(blocos),
+        "textos-INITIAL_FORMS": iniciais,
+        "textos-MIN_NUM_FORMS": 0,
+        "textos-MAX_NUM_FORMS": 10,
+    }
+    for i, bloco in enumerate(blocos):
+        for nome, valor in {"ORDER": i + 1, **bloco}.items():
+            dados[f"textos-{i}-{nome}"] = valor
+    return dados
+
+
+def _de(texto, **campos):
+    return {"origem": texto.pk, "titulo": texto.titulo, "texto": texto.texto, **campos}
+
+
+def _formulario(turmas, blocos, *, iniciais=0, **campos):
+    agora = timezone.now()
+    return {
+        "categoria": "infraestrutura",
+        "tema": "Mobilidade urbana",
+        "abre": "agendar",
+        **_campos_de_data("inicio_em", agora + timedelta(hours=1)),
+        **_campos_de_data("prazo_em", agora + timedelta(days=7)),
+        "turmas": [turma.pk for turma in turmas],
+        **_blocos(*blocos, iniciais=iniciais),
+        **campos,
+    }
+
+
+ESCREVER = "atividades:atividade_escrever"
+
+
+# ------------------------------------------------------------------- passos
+def test_escolhe_a_tematica_e_ve_os_temas_dela(entrar):
+    professor, outro = criar_professor(), criar_professor()
+    meu = criar_atividade(professor, tema="Meu tema de obras", categoria="infraestrutura")
+    alheio = criar_atividade(outro, tema="Tema alheio", categoria="infraestrutura")
+    agora = timezone.now()
+    criar_atividade(
+        outro,
+        tema="Ainda não abriu",
+        categoria="infraestrutura",
+        inicio_em=agora + timedelta(days=1),
+        prazo_em=agora + timedelta(days=2),
     )
+    cliente = entrar(professor)
+    pagina = cliente.get(reverse("atividades:atividade_criar")).content.decode()
+    assert "Qual é a temática?" in pagina
+    assert "2 temas" in pagina
+    assert "Sem temática" not in pagina
+
+    url = reverse("atividades:tema_lista", args=["infraestrutura"])
+    pagina = cliente.get(url).content.decode()
+    assert pagina.index("Seus temas") < pagina.index(meu.tema)
+    assert pagina.index("Temas de outros professores") < pagina.index(alheio.tema)
+    assert "Ainda não abriu" not in pagina
+    assert outro.nome not in pagina
+    assert f"de={alheio.pk}" in pagina
+
+    pagina = cliente.get(url, {"q": "obras"}).content.decode()
+    assert meu.tema in pagina
+    assert alheio.tema not in pagina
+    pagina = cliente.get(url, {"q": "nada disso"}).content.decode()
+    assert "Nenhum tema com essa busca" in pagina
+
+
+def test_tema_antigo_sem_tematica_continua_reaproveitavel(entrar):
+    professor = criar_professor()
+    antiga = criar_atividade(professor, categoria="")
+    cliente = entrar(professor)
+    assert "Sem temática" in cliente.get(reverse("atividades:atividade_criar")).content.decode()
+    url = reverse("atividades:tema_lista", args=["sem-categoria"])
+    assert antiga.tema in cliente.get(url).content.decode()
+
+
+def test_copiar_um_tema_preenche_o_formulario(entrar):
+    professor = criar_professor()
+    criar_turma(professor)
+    original = criar_atividade(criar_professor(), tema="Para copiar", categoria="saude")
+    texto = original.textos.get()
+    cliente = entrar(professor)
+    pagina = cliente.get(reverse(ESCREVER), {"de": original.pk}).content.decode()
+    assert "Para copiar" in pagina
+    assert texto.titulo in pagina
+    assert 'value="saude" selected' in pagina
+    assert "É uma cópia" in pagina
+    for de in ("999999", "abc", "²", "9" * 40):
+        assert cliente.get(reverse(ESCREVER), {"de": de}).status_code == 404
+
+
+def test_professor_cria_atividade_pela_tela_na_ordem_escolhida(entrar):
+    professor = criar_professor()
+    turma = criar_turma(professor)
+    criar_aluno(turma)
+    cliente = entrar(professor)
+    pagina = cliente.get(reverse(ESCREVER), {"categoria": "cultura"}).content.decode()
+    assert 'type="date"' in pagina
+    assert turma.nome in pagina
+    assert "1 aluno" in pagina
+    assert 'value="cultura" selected' in pagina
+
+    blocos = [
+        {"titulo": "Segundo", "texto": "b", "ORDER": 2},
+        {"titulo": "Primeiro", "texto": "Linha 1\n<script>alert(1)</script>", "ORDER": 1},
+        {"titulo": "Tirado", "texto": "c", "DELETE": "on"},
+    ]
+    resposta = cliente.post(reverse(ESCREVER), _formulario([turma], blocos, abre="agora"))
+    atividade = Atividade.objects.get()
+    assert resposta["Location"] == reverse("atividades:atividade_detalhe", args=[atividade.pk])
+    assert [texto.titulo for texto in atividade.textos_em_ordem()] == ["Primeiro", "Segundo"]
+    detalhe = cliente.get(resposta["Location"]).content.decode()
+    assert "<script>alert(1)" not in detalhe
+    assert "Aberta" in detalhe
+    lista = cliente.get(reverse("atividades:atividade_lista")).content.decode()
+    assert atividade.tema in lista
+
+
+def test_imagem_enviada_pela_tela_e_servida(entrar):
+    professor = criar_professor()
+    turma = criar_turma(professor)
+    cliente = entrar(professor)
+    bloco = {
+        "titulo": "Charge",
+        "imagem": SimpleUploadedFile("charge.png", PNG, content_type="image/png"),
+        "imagem_descricao": "Charge sobre o trânsito",
+    }
+    assert cliente.post(reverse(ESCREVER), _formulario([turma], [bloco])).status_code == 302
     texto = TextoMotivador.objects.get()
-    assert resposta.status_code == 302
-    assert resposta["Location"] == reverse("atividades:texto_detalhe", args=[texto.pk])
-
-    pagina = cliente.get(resposta["Location"]).content.decode()
-    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in pagina
-    assert "<script>alert(1)" not in pagina
-    assert 'alt="Charge sobre o trânsito"' in pagina
-
     imagem = cliente.get(reverse("atividades:texto_imagem", args=[texto.pk]))
     assert imagem.status_code == 200
     assert b"".join(imagem.streaming_content).startswith(b"\x89PNG")
@@ -63,152 +173,39 @@ def test_professor_cria_texto_com_imagem_e_ve_a_imagem(entrar):
     assert imagem["X-Content-Type-Options"] == "nosniff"
     assert imagem["Cache-Control"] == "private, no-store"
     assert imagem["Content-Disposition"] == 'inline; filename="imagem.png"'
+    sem_imagem = criar_texto(professor)
+    url = reverse("atividades:texto_imagem", args=[sem_imagem.pk])
+    assert cliente.get(url).status_code == 403
 
 
-def test_imagem_invalida_volta_com_erro_no_formulario(entrar):
-    cliente = entrar(criar_professor())
-    resposta = cliente.post(
-        reverse("atividades:texto_criar"),
-        {
-            "titulo": "Falsa",
-            "imagem": SimpleUploadedFile("x.png", b"<svg/>", content_type="image/png"),
-            "imagem_descricao": "x",
-        },
-    )
-    assert resposta.status_code == 200
-    assert "PNG, JPEG ou WebP" in resposta.content.decode()
-    assert not TextoMotivador.objects.exists()
-
-
-def test_texto_sem_imagem_nao_tem_rota_de_imagem(entrar):
-    texto = criar_texto()
-    cliente = entrar(texto.autor)
-    assert cliente.get(reverse("atividades:texto_imagem", args=[texto.pk])).status_code == 403
-    assert texto.titulo in cliente.get(reverse("atividades:texto_lista")).content.decode()
-
-
-def test_edita_e_exclui_texto_livre(entrar):
-    texto = criar_texto()
-    cliente = entrar(texto.autor)
-    url = reverse("atividades:texto_editar", args=[texto.pk])
-    assert cliente.get(url).status_code == 200
-    resposta = cliente.post(url, {"titulo": "Novo título", "texto": "Novo texto"})
-    assert resposta.status_code == 302
-    texto.refresh_from_db()
-    assert texto.titulo == "Novo título"
-
-    resposta = cliente.post(url, {"titulo": "Novo título", "texto": ""})
-    assert "Escreva um texto" in resposta.content.decode()
-
-    resposta = cliente.post(reverse("atividades:texto_excluir", args=[texto.pk]))
-    assert resposta["Location"] == reverse("atividades:texto_lista")
-    assert not TextoMotivador.objects.filter(pk=texto.pk).exists()
-
-
-def test_texto_em_atividade_iniciada_so_duplica(entrar):
-    """Regra decidida 2 (ADR 0018): editar e excluir dão 403; duplicar cria a cópia."""
-    texto = criar_texto()
-    criar_atividade(texto.autor, textos=[texto])
-    cliente = entrar(texto.autor)
-    assert cliente.get(reverse("atividades:texto_editar", args=[texto.pk])).status_code == 403
-    assert cliente.get(reverse("atividades:texto_excluir", args=[texto.pk])).status_code == 403
-    detalhe = cliente.get(reverse("atividades:texto_detalhe", args=[texto.pk])).content.decode()
-    assert "Duplique para fazer uma versão nova" in detalhe
-
-    resposta = cliente.post(reverse("atividades:texto_duplicar", args=[texto.pk]))
-    copia = TextoMotivador.objects.exclude(pk=texto.pk).get()
-    assert resposta["Location"] == reverse("atividades:texto_detalhe", args=[copia.pk])
-    assert cliente.get(reverse("atividades:texto_editar", args=[copia.pk])).status_code == 200
-
-
-def test_exclusao_que_perdeu_a_vez_mostra_mensagem(entrar, monkeypatch):
-    """Se uma atividade passou a usar o texto entre a página e o envio, o serviço recusa."""
-    from escriba.atividades import views
-
-    texto = criar_texto()
-    cliente = entrar(texto.autor)
-    monkeypatch.setattr(views.TextoExcluirView, "checar_objeto", lambda self: None)
-    criar_atividade(texto.autor, textos=[texto])
-    resposta = cliente.post(reverse("atividades:texto_excluir", args=[texto.pk]), follow=True)
-    assert "em uso" in resposta.content.decode()
-    assert TextoMotivador.objects.filter(pk=texto.pk).exists()
-
-
-def test_professor_edita_texto_com_imagem_e_remove(entrar, midia):
-    professor = criar_professor()
-    cliente = entrar(professor)
-    cliente.post(
-        reverse("atividades:texto_criar"),
-        {
-            "titulo": "Com imagem",
-            "texto": "t",
-            "imagem": SimpleUploadedFile("a.png", PNG),
-            "imagem_descricao": "d",
-        },
-    )
-    texto = TextoMotivador.objects.get()
-    url = reverse("atividades:texto_editar", args=[texto.pk])
-    pagina = cliente.get(url).content.decode()
-    assert "Remover a imagem atual" in pagina
-    resposta = cliente.post(url, {"titulo": "Com imagem", "texto": "t", "remover_imagem": "on"})
-    assert resposta.status_code == 302
-    texto.refresh_from_db()
-    assert not texto.tem_imagem
-
-
-# --------------------------------------------------------------- atividades
-def _formulario(turmas, posicoes, **campos):
-    agora = timezone.now()
-    dados = {
-        "tema": "Mobilidade urbana",
-        "inicio_em": _data(agora + timedelta(hours=1)),
-        "prazo_em": _data(agora + timedelta(days=7)),
-        "turmas": [turma.pk for turma in turmas],
-        **{f"texto_{texto.pk}": posicao for texto, posicao in posicoes},
-    }
-    return {**dados, **campos}
-
-
-def test_professor_cria_atividade_pela_tela_na_ordem_escolhida(entrar):
+@pytest.mark.parametrize(
+    ("blocos", "campos", "mensagem"),
+    [
+        ([{"titulo": "", "texto": "x"}], {}, "Dê um título"),
+        ([{"titulo": "T", "texto": ""}], {}, "Escreva um texto"),
+        ([], {}, "ao menos um texto"),
+        ([{"titulo": "T", "texto": "x"}], {"categoria": ""}, "obrigatório"),
+        (
+            [{"titulo": "T", "texto": "x"}],
+            {"inicio_em_0": "", "inicio_em_1": ""},
+            "em que a atividade abre",
+        ),
+        ([{"titulo": "T", "texto": "x"}], {"turmas": []}, "ao menos uma turma"),
+    ],
+)
+def test_formulario_volta_com_erro(entrar, blocos, campos, mensagem):
     professor = criar_professor()
     turma = criar_turma(professor)
-    primeiro, segundo, fora = (criar_texto(professor) for _ in range(3))
     cliente = entrar(professor)
-    pagina = cliente.get(reverse("atividades:atividade_criar")).content.decode()
-    assert 'type="datetime-local"' in pagina
-    assert turma.nome in pagina
-
-    resposta = cliente.post(
-        reverse("atividades:atividade_criar"),
-        _formulario([turma], [(primeiro, 2), (segundo, 1), (fora, "")]),
-    )
-    atividade = Atividade.objects.get()
-    assert resposta["Location"] == reverse("atividades:atividade_detalhe", args=[atividade.pk])
-    assert list(atividade.textos_em_ordem()) == [segundo, primeiro]
-    detalhe = cliente.get(resposta["Location"]).content.decode()
-    assert detalhe.index(segundo.titulo) < detalhe.index(primeiro.titulo)
-    assert "Agendada" in detalhe
-    lista = cliente.get(reverse("atividades:atividade_lista")).content.decode()
-    assert atividade.tema in lista
-
-
-def test_criar_atividade_sem_texto_volta_com_erro(entrar):
-    professor = criar_professor()
-    turma = criar_turma(professor)
-    texto = criar_texto(professor)
-    cliente = entrar(professor)
-    resposta = cliente.post(
-        reverse("atividades:atividade_criar"), _formulario([turma], [(texto, "")])
-    )
+    resposta = cliente.post(reverse(ESCREVER), {**_formulario([turma], blocos), **campos})
     assert resposta.status_code == 200
-    assert "ao menos um texto" in resposta.content.decode()
+    assert mensagem in resposta.content.decode()
+    assert not Atividade.objects.exists()
 
 
-def test_tela_vazia_aponta_para_criar_turma_e_texto(entrar):
-    cliente = entrar(criar_professor())
-    pagina = cliente.get(reverse("atividades:atividade_criar")).content.decode()
+def test_tela_sem_turma_aponta_para_criar_turma(entrar):
+    pagina = entrar(criar_professor()).get(reverse(ESCREVER)).content.decode()
     assert "Crie uma turma" in pagina
-    assert "Crie um texto motivador" in pagina
 
 
 def test_editar_atividade_agendada_muda_turmas(entrar):
@@ -225,48 +222,50 @@ def test_editar_atividade_agendada_muda_turmas(entrar):
     )
     cliente = entrar(professor)
     url = reverse("atividades:atividade_editar", args=[atividade.pk])
-    assert cliente.get(url).status_code == 200
-    resposta = cliente.post(url, _formulario([nova], [(texto, 1)], tema="Outro tema"))
-    assert resposta.status_code == 302
+    pagina = cliente.get(url).content.decode()
+    assert texto.titulo in pagina
+    assert "data-passos" not in pagina
+    dados = _formulario([nova], [_de(texto)], iniciais=1, tema="Outro tema")
+    assert cliente.post(url, dados).status_code == 302
     atividade.refresh_from_db()
     assert atividade.tema == "Outro tema"
     assert list(atividade.turmas.all()) == [nova]
+    assert list(atividade.textos.all()) == [texto]
 
 
-def test_editar_atividade_iniciada_muda_so_prazo_e_textos(entrar):
+def test_editar_atividade_iniciada_nao_muda_o_tema(entrar):
     professor = criar_professor()
     texto, novo = criar_texto(professor), criar_texto(professor)
     atividade = criar_atividade(professor, textos=[texto])
     cliente = entrar(professor)
     url = reverse("atividades:atividade_editar", args=[atividade.pk])
-    pagina = cliente.get(url).content.decode()
-    assert "A atividade já começou" in pagina
+    assert "A atividade já começou" in cliente.get(url).content.decode()
 
     novo_prazo = timezone.localtime(atividade.prazo_em + timedelta(days=3)).replace(
         second=0, microsecond=0
     )
-    resposta = cliente.post(
-        url,
-        {
-            "tema": "ignorado: o campo está desabilitado",
-            "prazo_em": _data(novo_prazo),
-            f"texto_{texto.pk}": 2,
-            f"texto_{novo.pk}": 1,
-        },
-    )
-    assert resposta.status_code == 302
+    dados = {
+        "categoria": "saude",
+        "tema": "ignorado: o campo está desabilitado",
+        **_campos_de_data("prazo_em", novo_prazo),
+        **_blocos(_de(texto, ORDER=2), _de(novo, ORDER=1), iniciais=2),
+    }
+    assert cliente.post(url, dados).status_code == 302
     atividade.refresh_from_db()
     assert atividade.tema != "ignorado: o campo está desabilitado"
+    assert atividade.categoria == "saude"
     assert atividade.prazo_em == novo_prazo
     assert list(atividade.textos_em_ordem()) == [novo, texto]
     assert EventoAuditoria.objects.filter(
         tipo="atividade_prazo_alterado", alvo_id=atividade.pk
     ).exists()
 
-    resposta = cliente.post(
-        url, {"prazo_em": _data(timezone.now() - timedelta(days=1)), f"texto_{texto.pk}": 1}
-    )
-    assert "depois de agora" in resposta.content.decode()
+    dados = {
+        "categoria": "saude",
+        **_campos_de_data("prazo_em", timezone.now() - timedelta(days=1)),
+        **_blocos(_de(texto), iniciais=1),
+    }
+    assert "depois de agora" in cliente.post(url, dados).content.decode()
 
 
 def test_professor_atual_da_turma_ve_mas_nao_edita(entrar):
@@ -337,3 +336,14 @@ def test_atalho_criar_atividade_na_lista_e_no_painel(entrar):
     pendente = entrar(criar_professor(aprovado=False))
     pagina = pendente.get(reverse("contas:painel")).content.decode()
     assert reverse("atividades:atividade_criar") not in pagina
+
+
+def test_origem_forjada_nao_derruba_a_tela(entrar):
+    professor = criar_professor()
+    turma = criar_turma(professor)
+    cliente = entrar(professor)
+    for valor in ("²", "-1", "9" * 40):
+        bloco = {"origem": valor, "titulo": "T", "texto": "x"}
+        resposta = cliente.post(reverse(ESCREVER), _formulario([turma], [bloco], iniciais=1))
+        assert resposta.status_code == 200
+    assert not Atividade.objects.exists()

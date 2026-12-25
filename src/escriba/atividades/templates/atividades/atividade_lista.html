@@ -7,7 +7,6 @@
   <div class="pagina-topo">
     <h1 class="titulo-1">{% translate "Atividades" %}</h1>
     <div class="pagina-topo__acoes">
-      <a href="{% url 'atividades:texto_lista' %}">{% translate "Textos motivadores" %}</a>
       {% url 'atividades:atividade_criar' as url_criar %}{% include "componentes/botao.html" with variante="principal" texto=_("Criar atividade") href=url_criar %}
     </div>
   </div>

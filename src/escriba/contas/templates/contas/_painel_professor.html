@@ -7,7 +7,6 @@
   <p class="flex flex-wrap gap-3">
     {% url 'atividades:atividade_criar' as url %}{% include "componentes/botao.html" with variante="principal" texto=_("Criar atividade") href=url %}
     {% url 'contas:turma_criar' as url %}{% include "componentes/botao.html" with variante="secundario" texto=_("Criar turma") href=url %}
-    {% url 'atividades:texto_lista' as url %}{% include "componentes/botao.html" with variante="secundario" texto=_("Textos motivadores") href=url %}
     {% url 'correcao:notas_geral' as url %}{% include "componentes/botao.html" with variante="secundario" texto=_("Notas das turmas") href=url %}
   </p>
 

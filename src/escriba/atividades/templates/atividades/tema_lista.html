@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% blocktranslate %}Temas de {{ nome }}{% endblocktranslate %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Nova atividade" %}</h1>
+  {% include "atividades/_trilha.html" with etapa="tema" %}
+  <p class="mt-6"><a class="voltar" href="{% url 'atividades:atividade_criar' %}">{% translate "← Trocar a temática" %}</a></p>
+  <div class="pagina-topo">
+    <h2 class="titulo-2">{% blocktranslate %}Temas de {{ nome }}{% endblocktranslate %}</h2>
+    {% url 'atividades:atividade_escrever' as url_escrever %}
+    <a class="botao botao--principal" href="{{ url_escrever }}?categoria={{ categoria }}">{% translate "Criar tema novo" %}</a>
+  </div>
+  <form method="get" role="search" class="filtros mt-4">
+    <div class="campo">
+      <label class="campo__rotulo" for="busca">{% translate "Buscar nesta temática" %}</label>
+      <input id="busca" type="search" name="q" value="{{ busca }}" maxlength="100">
+    </div>
+    {% include "componentes/botao.html" with variante="secundario" texto=_("Buscar") %}
+  </form>
+  {% for grupo in grupos %}
+    <section class="mt-8" aria-labelledby="grupo-{{ forloop.counter }}">
+      <h3 id="grupo-{{ forloop.counter }}" class="titulo-3">{{ grupo.titulo }}</h3>
+      <ul class="temas mt-3">
+        {% for tema in grupo.temas %}
+          <li class="cartao">
+            <h4 class="titulo-tema" id="tema-{{ tema.atividade.pk }}">{{ tema.atividade.tema }}</h4>
+            <p class="pequeno text-tinta-suave">
+              {% blocktranslate with mes=tema.atividade.inicio_em|date:"F"|lower ano=tema.atividade.inicio_em|date:"Y" %}Usado em {{ mes }} de {{ ano }}{% endblocktranslate %}
+              · {% blocktranslate count total=tema.textos|length %}{{ total }} texto{% plural %}{{ total }} textos{% endblocktranslate %}
+            </p>
+            <details class="ajuda">
+              <summary>{% translate "Ler os textos" %}</summary>
+              {% for texto in tema.textos %}
+                <div class="mt-4">
+                  <h5 class="rotulo">{% blocktranslate with counter=forloop.counter titulo=texto.titulo %}Texto {{ counter }}: {{ titulo }}{% endblocktranslate %}</h5>
+                  {% include "atividades/_texto.html" %}
+                </div>
+              {% endfor %}
+            </details>
+            <p><a class="botao botao--secundario" href="{{ url_escrever }}?categoria={{ categoria }}&amp;de={{ tema.atividade.pk }}" aria-describedby="tema-{{ tema.atividade.pk }}">{% translate "Usar este tema" %}</a></p>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if grupo.cortados %}<p class="pequeno mt-3">{% translate "Há mais temas. Use a busca para achar os outros." %}</p>{% endif %}
+    </section>
+  {% empty %}
+    <p class="vazio mt-8">{% if busca %}{% translate "Nenhum tema com essa busca. Tente outra palavra ou crie um tema novo." %}{% else %}{% translate "Ainda não há temas nesta temática. Crie o primeiro." %}{% endif %}</p>
+  {% endfor %}
+{% endblock %}

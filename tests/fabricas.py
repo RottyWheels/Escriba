@@ -99,6 +99,7 @@ def criar_atividade(
     autor = autor or criar_professor()
     agora = timezone.now()
     campos.setdefault("tema", f"Tema {next(_sequencia)}")
+    campos.setdefault("categoria", "educacao")
     atividade = Atividade.objects.create(
         autor=autor,
         inicio_em=inicio_em or agora - timedelta(days=1),

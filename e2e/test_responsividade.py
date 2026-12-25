@@ -51,9 +51,10 @@ def test_telas_do_professor_cabem_em_360px(site):
 
     for caminho in [
         f"/atividades/{atividade.pk}/",
-        f"/textos/{texto.pk}/",
-        "/textos/novo/",
-        "/textos/",
+        "/atividades/nova/",
+        "/atividades/nova/temas/educacao/",
+        f"/atividades/nova/tema/?de={atividade.pk}",
+        "/atividades/nova/tema/#escrever",
         "/redacoes/",
         "/atividades/",
         "/turmas/",

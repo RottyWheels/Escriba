@@ -9,6 +9,17 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 25/12/2026 — criar atividade em passos
+
+#### Alterado
+- A atividade nova é criada em três passos: temática, tema e turmas com prazo, com abertura na
+  hora ou agendada e prévia de como o aluno vê (ADR 0071).
+- Cada tema tem uma temática, e dá para copiar o tema inteiro de uma atividade anterior, sua ou
+  de outro professor (depois de aberta).
+
+#### Removido
+- A tela "Textos motivadores": os textos são escritos na própria atividade.
+
 ### 25/12/2026 — ADR 0069 aceito
 
 #### Alterado

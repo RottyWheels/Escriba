@@ -9,7 +9,7 @@ from escriba.contas import servicos as contas
 
 
 def pode_gerenciar_atividades(user) -> bool:
-    """Banco de textos e atividades: só professor aprovado (RF07, RF08 e RF34)."""
+    """Temas e atividades: só professor aprovado (RF07 e RF08)."""
     return contas.e_professor_aprovado(user)
 
 
@@ -25,19 +25,8 @@ def pode_editar_atividade(user, atividade) -> bool:
 
 def pode_mudar_turmas_e_inicio(atividade, agora) -> bool:
     """Turmas, tema e início mudam só antes de a atividade começar; depois, só o
-    prazo (regra decidida 3) e os textos (RF09)."""
+    prazo (regra decidida 3), os textos (RF09) e a temática (ADR 0071)."""
     return agora < atividade.inicio_em
-
-
-def pode_editar_texto(user, texto, *, em_uso_iniciado: bool) -> bool:
-    """Regra decidida 2: editável até começar uma atividade que o usa; depois, só
-    duplicar."""
-    return e_autor(user, texto) and not em_uso_iniciado
-
-
-def pode_excluir_texto(user, texto, *, em_uso: bool) -> bool:
-    """Texto que alguma atividade usa não sai do banco (o vínculo é PROTECT)."""
-    return e_autor(user, texto) and not em_uso
 
 
 def pode_ver_atividades_da_turma(user) -> bool:

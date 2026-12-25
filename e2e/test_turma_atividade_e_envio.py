@@ -1,10 +1,8 @@
 """Turma, entrada do aluno, atividade e envio da redação em texto e em PDF (RF05 a RF19)."""
 
 import re
-from datetime import timedelta
 
 import pytest
-from django.utils import timezone
 from playwright.sync_api import expect
 from tests import pdfs
 from tests.fabricas import SENHA, criar_atividade, criar_campus, criar_professor
@@ -14,10 +12,6 @@ from escriba.contas.models import Turma
 from .conftest import criar_com_totp, entrar, link_do_email, sair, verificar_acessibilidade
 
 pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
-
-
-def _data(momento) -> str:
-    return timezone.localtime(momento).strftime("%Y-%m-%dT%H:%M")
 
 
 def test_professor_monta_a_turma_e_o_aluno_envia_a_redacao(site, mailoutbox, tmp_path):
@@ -41,26 +35,40 @@ def test_professor_monta_a_turma_e_o_aluno_envia_a_redacao(site, mailoutbox, tmp
     codigo = page.locator("code").inner_text()
     url_turma = page.url.removeprefix(site.url)
 
-    # Texto motivador e atividade
-    site("/textos/novo/")
-    verificar_acessibilidade(page, "novo texto motivador")
-    page.get_by_label("Título").fill("Dados sobre leitura no Brasil")
+    # Atividade nova: temática, tema com o texto motivador, turmas e prazo (ADR 0071)
+    site("/atividades/nova/")
+    verificar_acessibilidade(page, "escolher a temática")
+    page.get_by_role("link", name=re.compile("^Educação")).click()
+    verificar_acessibilidade(page, "temas da temática")
+    page.get_by_role("link", name="Criar tema novo").click()
+    page.get_by_role("button", name="Continuar para turmas e prazo").click()
+    expect(page.get_by_text("Falta: o tema, o título do texto 1")).to_be_visible()
+    verificar_acessibilidade(page, "tema e textos")
+    page.get_by_label("Tema da redação").fill("Desafios para a formação de leitores no Brasil")
+    page.get_by_label("Título do texto").fill("Dados sobre leitura no Brasil")
     page.get_by_label("Texto", exact=True).fill(
         "Metade dos brasileiros não leu um livro no último ano."
     )
-    page.get_by_role("button", name="Salvar").click()
-    expect(page.get_by_role("heading", name="Dados sobre leitura no Brasil")).to_be_visible()
-    site("/atividades/nova/")
-    verificar_acessibilidade(page, "nova atividade")
-    agora = timezone.now()
-    page.get_by_label("Tema").fill("Desafios para a formação de leitores no Brasil")
-    page.get_by_label("Início").fill(_data(agora - timedelta(minutes=5)))
-    page.get_by_label("Prazo").fill(_data(agora + timedelta(days=7)))
+    # Um segundo texto, criado e tirado, não vai para a atividade.
+    page.get_by_role("button", name="Adicionar texto").click()
+    page.get_by_role("button", name="Tirar").last.click()
+    page.get_by_role("button", name="Continuar para turmas e prazo").click()
+    expect(page).to_have_url(re.compile("#quando$"))
     page.get_by_label("3º A").check()
-    page.get_by_label("Dados sobre leitura no Brasil").fill("1")
-    page.get_by_role("button", name="Salvar").or_(
-        page.get_by_role("button", name="Criar")
-    ).first.click()
+    page.get_by_role("button", name="1 semana").click()
+    expect(page.get_by_text("Os alunos entregam até")).to_be_visible()
+    verificar_acessibilidade(page, "turmas e prazo")
+    page.get_by_role("button", name="Ver como o aluno").click()
+    expect(page.get_by_role("dialog")).to_contain_text("Metade dos brasileiros")
+    verificar_acessibilidade(page, "prévia do aluno")
+    page.get_by_role("button", name="Fechar").click()
+    # Voltar do navegador leva ao tema sem perder o que foi escrito.
+    page.go_back()
+    expect(page.get_by_label("Título do texto").first).to_have_value(
+        "Dados sobre leitura no Brasil"
+    )
+    page.go_forward()
+    page.get_by_role("button", name="Criar atividade").click()
     expect(page.get_by_text("Aberta")).to_be_visible()
     verificar_acessibilidade(page, "atividade")
     sair(site)

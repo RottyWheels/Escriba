@@ -9,10 +9,8 @@ test_politicas.py confere as demais.
 import pytest
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
-from escriba.atividades import servicos as atividades
 from escriba.atividades.urls import urlpatterns as rotas_de_atividades
 from escriba.contas.urls import urlpatterns as rotas_de_contas
 from escriba.correcao import servicos as correcao
@@ -124,22 +122,19 @@ MATRIZ = [
         "post",
         ACAO_DO_ADMIN,
     ),
-    # atividades e textos motivadores
-    ("atividades:texto_lista", lambda c: [], "get", SO_PROFESSOR),
-    ("atividades:texto_criar", lambda c: [], "get", SO_PROFESSOR),
-    ("atividades:texto_detalhe", lambda c: [c["texto_livre"].pk], "get", DA_TURMA),
-    ("atividades:texto_editar", lambda c: [c["texto_livre"].pk], "get", DA_TURMA),
-    ("atividades:texto_duplicar", lambda c: [c["texto_livre"].pk], "post", ACAO_NA_TURMA),
-    ("atividades:texto_excluir", lambda c: [c["texto_livre"].pk], "get", DA_TURMA),
+    # atividades e temas
     # A imagem segue o escopo do texto: quem não o vê recebe 404.
     (
         "atividades:texto_imagem",
         lambda c: [c["texto"].pk],
         "get",
-        _matriz(404, aluno=200, professor=200),
+        # A atividade do texto já abriu: outro professor lê, para copiar o tema (ADR 0071).
+        _matriz(404, aluno=200, professor=200, outro_professor=200),
     ),
     ("atividades:atividade_lista", lambda c: [], "get", SO_PROFESSOR),
     ("atividades:atividade_criar", lambda c: [], "get", SO_PROFESSOR),
+    ("atividades:tema_lista", lambda c: ["educacao"], "get", SO_PROFESSOR),
+    ("atividades:atividade_escrever", lambda c: [], "get", SO_PROFESSOR),
     (
         "atividades:atividade_detalhe",
         lambda c: [c["atividade"].pk],
@@ -243,9 +238,9 @@ FORA_DO_ESCOPO = [
     ("contas:aluno_turmas", lambda c: [c["professor"].pk], "administrador"),
     ("contas:campus_editar", lambda c: [999_999], "administrador"),
     ("contas:campus_excluir", lambda c: [999_999], "administrador"),
-    # atividade de outra turma, para o aluno; texto que não existe
+    # atividade de outra turma, para o aluno; temática que não existe
     ("atividades:atividade_detalhe", lambda c: [c["atividade_de_outra"].pk], "aluno"),
-    ("atividades:texto_detalhe", lambda c: [999_999], "professor"),
+    ("atividades:tema_lista", lambda c: ["inventada"], "professor"),
     # redação de colega, atividade de outra turma e redação que não existe
     ("redacoes:detalhe", lambda c: [c["redacao_de_colega"].pk], "aluno"),
     ("redacoes:pdf", lambda c: [c["redacao_de_colega"].pk], "aluno"),
@@ -274,10 +269,12 @@ def cenario(settings, tmp_path):
     outro_professor = criar_professor()
     turma = criar_turma(professor)
     outra_turma = criar_turma(outro_professor)
-    texto = atividades.criar_texto(
+    texto = criar_texto(
         professor,
         titulo="Charge",
-        imagem=SimpleUploadedFile("c.png", png()),
+        imagem_nome=default_storage.save("textos_motivadores/matriz.png", ContentFile(png())),
+        imagem_tipo="image/png",
+        imagem_tamanho=len(png()),
         imagem_descricao="Charge sobre o tema",
     )
     aluno = criar_aluno(turma)
@@ -321,7 +318,6 @@ def cenario(settings, tmp_path):
         "administrador": administrador,
         "turma": turma,
         "texto": texto,
-        "texto_livre": criar_texto(professor),
         "atividade": atividade,
         "redacao": criar_redacao(
             aluno,

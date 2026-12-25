@@ -2,6 +2,6 @@
 {% if texto.texto %}<div class="max-w-prose font-texto text-lg leading-8 wrap-anywhere [&_p+p]:mt-4">{{ texto.texto|linebreaks }}</div>{% endif %}
 {% if texto.tem_imagem %}
   <figure class="mt-2">
-    <img src="{% url 'atividades:texto_imagem' texto.pk %}" alt="{{ texto.imagem_descricao }}" class="max-w-full rounded-sm border border-linha">
+    <img src="{% url 'atividades:texto_imagem' texto.pk %}" alt="{{ texto.imagem_descricao }}" class="max-w-full rounded-sm border border-linha" loading="lazy">
   </figure>
 {% endif %}
