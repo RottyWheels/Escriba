@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:22-0300\n"
+"POT-Creation-Date: 2026-12-25 12:51-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -4649,6 +4649,15 @@ msgid "Minha conta"
 msgstr ""
 
 msgid "Escriba · software livre sob a licença MIT ·"
+msgstr ""
+
+msgid "Mostrar"
+msgstr ""
+
+msgid "Ocultar"
+msgstr ""
+
+msgid "senha"
 msgstr ""
 
 msgid "Automático"

@@ -837,6 +837,8 @@ O responsável pelo projeto revisou e aprovou as escolhas do último lote de seg
   na tabela "Suas redações", apontadas pelo autor.
 - Na mesma branch entraram os gráficos de linha da evolução do aluno e da turma, que os
   ADRs 0044 e 0045 tinham deixado para depois (ADR 0070).
+- O autor notou que não dava para ver a senha digitada; os campos de senha ganharam o botão
+  "Mostrar".
 - A revisão de segurança das mudanças foi manual: o plugin claude-security não roda no
   ambiente em que o código foi escrito.
 

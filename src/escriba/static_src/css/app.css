@@ -1079,6 +1079,10 @@
 
   /* Campo: componentes/campo.html (estiliza o widget que o Django renderiza) */
   /* minmax(0, 1fr): uma opção longa no select não alarga o campo nem a página. */
+  /* Campo de senha com o botão "Mostrar" (static/js/senha.js). */
+  .senha-campo, .allauth div.senha-campo { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; }
+  .senha-campo input { flex: 1; min-width: 0; }
+  .senha-campo .botao { flex: none; min-width: 6.5rem; justify-content: center; }
   .campo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 28rem; min-width: 0; }
   .campo__rotulo { font: 700 15px/20px var(--font-ui); color: var(--color-tinta); }
   .campo :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {

@@ -17,6 +17,7 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
   dias que faltam para o prazo e botão para esconder o material de apoio.
 - Na reescrita, a correção da versão anterior aparece ao lado da folha.
 - A evolução do aluno e a da turma ganham um gráfico de linha acima da tabela (ADR 0070).
+- Os campos de senha ganham o botão "Mostrar", que exibe e oculta o que foi digitado.
 
 #### Corrigido
 - Em "Suas redações", as datas e o link "Ver a correção" não quebram mais no meio.
