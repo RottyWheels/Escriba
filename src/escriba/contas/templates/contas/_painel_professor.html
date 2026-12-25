@@ -33,15 +33,15 @@
         <div data-filtro-grupo="lista-para-corrigir">
           {% if turmas_na_lista|length > 1 %}
             <div class="chips mt-3" role="group" aria-label="{% translate "Filtrar por turma" %}" data-chips hidden>
-              <button type="button" class="botao botao--secundario" data-filtro="" aria-pressed="true">{% translate "Todas" %}</button>
-              {% for turma in turmas_na_lista %}<button type="button" class="botao botao--secundario" data-filtro="{{ turma.pk }}" aria-pressed="false">{{ turma.nome }}</button>{% endfor %}
+              <button type="button" data-filtro="" aria-pressed="true">{% translate "Todas" %}</button>
+              {% for turma in turmas_na_lista %}<button type="button" data-filtro="{{ turma.pk }}" aria-pressed="false">{{ turma.nome }}</button>{% endfor %}
             </div>
           {% endif %}
           <ul class="linhas mt-2" id="lista-para-corrigir">
             {% for redacao in para_corrigir %}
               <li data-item-filtro="{{ redacao.turma_id }}">
                 <span><strong>{{ redacao.aluno.nome }}</strong><span class="linhas__meta">{{ redacao.turma.nome }} · {{ redacao.atividade.tema }} · {% translate "enviada em" %} {{ redacao.enviado_em|date:"d/m" }}{% if redacao.reescrita %} · {% translate "reescrita" %}{% endif %}</span></span>
-                <a class="botao botao--principal" href="{% url 'correcao:corrigir' redacao.pk %}">{% if redacao.status == "em_correcao" %}{% translate "Continuar" %}{% else %}{% translate "Corrigir" %}{% endif %}<span class="sr-only"> {% blocktranslate with nome=redacao.aluno.nome tema=redacao.atividade.tema %}a redação de {{ nome }}: {{ tema }}{% endblocktranslate %}</span></a>
+                <a class="botao botao--secundario" href="{% url 'correcao:corrigir' redacao.pk %}">{% if redacao.status == "em_correcao" %}{% translate "Continuar" %}{% else %}{% translate "Corrigir" %}{% endif %}<span class="sr-only"> {% blocktranslate with nome=redacao.aluno.nome tema=redacao.atividade.tema %}a redação de {{ nome }}: {{ tema }}{% endblocktranslate %}</span></a>
               </li>
             {% endfor %}
           </ul>

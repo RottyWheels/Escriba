@@ -870,3 +870,13 @@ volta a ficar em branco, e no toque ler a descrição marca a nota.
   antes de abrir outra tela. A regra de login não mudou.
 - A revisão de segurança foi manual: o plugin claude-security não roda no ambiente em que o
   código foi escrito.
+
+## 25/12/2026 — ajustes dos painéis e página inicial
+
+- O autor pediu uma auditoria visual e aprovou os ajustes propostos para os painéis e uma
+  página inicial que mostra uma redação corrigida. As escolhas estão no ADR 0073, que
+  ele revisou e aprovou no mesmo dia.
+- Na comparação das telas apareceram dois efeitos do redesign das notas (ADR 0072) nos
+  painéis, por classes de CSS com o mesmo nome. Foram corrigidos.
+- O Docker não sobe na máquina usada, com a virtualização desligada. As telas foram conferidas
+  com os templates renderizados e dados fictícios; os testes ficaram para o CI.

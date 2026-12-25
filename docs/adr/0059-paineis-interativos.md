@@ -43,3 +43,4 @@ As páginas iniciais eram listas de links: nenhum número, nada para decidir ali
 ## Revisões
 
 - 2026-12-22: criado.
+- 2026-12-25: o ADR 0073 muda o título, os filtros, a cor das competências e o botão das linhas.

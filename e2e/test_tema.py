@@ -29,12 +29,10 @@ def test_automatico_segue_o_aparelho(site):
     page.emulate_media(color_scheme="light")
     site("/")
     assert _fundo(page) == FUNDO_CLARO
-    assert "escuro" not in _logo(page, ".abertura img")
 
     page.emulate_media(color_scheme="dark")
     site("/")
     assert _fundo(page) == FUNDO_ESCURO
-    assert "escuro" in _logo(page, ".abertura img")
     assert "escuro" in _logo(page, ".topo__marca img")
     verificar_acessibilidade(page, "página inicial no escuro")
     site("/contas/login/")

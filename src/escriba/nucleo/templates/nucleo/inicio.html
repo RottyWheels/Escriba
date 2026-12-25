@@ -4,19 +4,30 @@
 {% block titulo %}{% translate "Início" %}{% endblock %}
 
 {% block conteudo %}
-  <section class="abertura" aria-labelledby="titulo-inicio">
-    {% include "componentes/logo.html" with claro="img/escriba-simbolo.svg" escuro="img/escriba-simbolo-escuro.svg" alt="" largura=80 altura=80 %}
-    <h1 id="titulo-inicio" class="titulo-1">{% translate "Escriba" %}</h1>
-    <p class="introducao mt-0">
-      {% translate "Plataforma de apoio à correção de redações. Em construção." %}
-    </p>
-    {% if user.is_authenticated %}
-      {% url 'contas:painel' as url_painel %}{% include "componentes/botao.html" with variante="principal" texto=_("Painel") href=url_painel %}
-    {% else %}
-      <div class="flex flex-wrap gap-3">
-        {% url 'account_login' as url_entrar %}{% include "componentes/botao.html" with variante="principal" texto=_("Entrar") href=url_entrar %}
-        {% url 'account_signup' as url_cadastro %}{% include "componentes/botao.html" with variante="secundario" texto=_("Criar conta") href=url_cadastro %}
+  <div class="inicio">
+    <section class="inicio__texto" aria-labelledby="titulo-inicio">
+      <h1 id="titulo-inicio" class="titulo-1">{% translate "Redações corrigidas trecho por trecho" %}</h1>
+      <p class="introducao mt-0">
+        {% translate "O professor marca o texto e dá nota às cinco competências do ENEM. O aluno vê onde errou e o que melhorar." %}
+      </p>
+      {% if user.is_authenticated %}
+        {% url 'contas:painel' as url_painel %}{% include "componentes/botao.html" with variante="principal" texto=_("Painel") href=url_painel %}
+      {% else %}
+        <div class="flex flex-wrap gap-3">
+          {% url 'account_login' as url_entrar %}{% include "componentes/botao.html" with variante="principal" texto=_("Entrar") href=url_entrar %}
+          {% url 'account_signup' as url_cadastro %}{% include "componentes/botao.html" with variante="secundario" texto=_("Criar conta") href=url_cadastro %}
+        </div>
+      {% endif %}
+      <p class="pequeno text-tinta-suave">{% translate "Plataforma em construção" %}</p>
+    </section>
+
+    {# Exemplo com os mesmos componentes da correção: cor, sublinhado e sigla. O texto é inventado. #}
+    <figure class="inicio__folha" aria-label="{% translate "Exemplo de redação corrigida" %}">
+      <div class="folha">
+        <p>{% translate "O" %} <mark class="marca marca--ortografia">{% translate "disperdício" %}<span class="selo-c" aria-hidden="true">1 {% translate "ORT" %}</span><span class="sr-only"> {% translate "(Ortografia)" %}</span></mark> {% translate "de alimentos começa no campo." %} <mark class="marca marca--gramatica">{% translate "As frutas estraga" %}<span class="selo-c" aria-hidden="true">2 {% translate "GRA" %}</span><span class="sr-only"> {% translate "(Gramática)" %}</span></mark> {% translate "antes de chegar ao mercado, porque as estradas são ruins." %}</p>
+        <p class="mt-8"><mark class="marca marca--repeticao">{% translate "Porém, porém" %}<span class="selo-c" aria-hidden="true">3 {% translate "REP" %}</span><span class="sr-only"> {% translate "(Repetição)" %}</span></mark> {% translate "a perda não para aí." %} <mark class="marca marca--argumentacao">{% translate "Um terço da comida do mundo não chega ao prato" %}<span class="selo-c" aria-hidden="true">4 {% translate "ARG" %}</span><span class="sr-only"> {% translate "(Argumentação)" %}</span></mark>{% translate ", e boa parte some dentro de casa." %}</p>
       </div>
-    {% endif %}
-  </section>
+      <figcaption class="inicio__comentario"><span class="selo-c marca--gramatica ml-0 mr-1" aria-hidden="true">2 {% translate "GRA" %}</span> {% translate "Concordância: “as frutas estragam”." %}</figcaption>
+    </figure>
+  </div>
 {% endblock %}
