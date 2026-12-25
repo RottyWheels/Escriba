@@ -782,7 +782,7 @@ deu lugar a uma dica em cada nota (ADR 0065). Falta o teste com o NVDA.
 Uma varredura de segurança do repositório apontou pontos em que um único usuário podia parar o
 site, esgotar memória ou disco, ou travar telas de uma turma. Os apontamentos foram conferidos no
 código e o responsável pelo projeto pediu primeiro as correções de disponibilidade. Entraram os
-tetos do ADR 0066, com testes. Os valores aguardam a revisão dele.
+tetos do ADR 0066, com testes, e ele aprovou os valores.
 
 ## Pendências em aberto
 

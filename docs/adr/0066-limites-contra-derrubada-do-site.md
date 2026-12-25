@@ -1,6 +1,6 @@
 # ADR 0066: Limites contra a derrubada do site
 
-- **Status:** Proposta (o Edwu aprovou as correções em 25/12/2026; os valores abaixo aguardam revisão)
+- **Status:** Aceita (o Edwu aprovou as correções e os valores em 25/12/2026)
 - **Data:** 2026-12-25
 - **Tipo:** Segurança e disponibilidade
 - **Decisões relacionadas:** ADR 0017, 0020, 0030, 0051, 0058, 0060
