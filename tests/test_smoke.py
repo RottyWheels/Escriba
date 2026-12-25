@@ -44,6 +44,16 @@ def test_pagina_inicial_acessivel(client):
     assert '<main id="conteudo"' in html
 
 
+def test_pagina_inicial_mostra_uma_redacao_corrigida(client):
+    """A folha de exemplo diz o tipo de cada marcação por extenso, não só pela cor (ADR 0073)."""
+    html = client.get("/").content.decode()
+    assert html.count("<h1") == 1
+    assert "Redações corrigidas trecho por trecho" in html
+    assert 'aria-label="Exemplo de redação corrigida"' in html
+    for tipo in ("Ortografia", "Gramática", "Repetição", "Argumentação"):
+        assert f"({tipo})" in html
+
+
 def test_csp_bloqueia(client):
     resposta = client.get("/")
     politica = resposta["Content-Security-Policy"]

@@ -16,9 +16,9 @@
   <section class="painel__secao" aria-labelledby="titulo-redacoes" data-seletor data-inicial="aba-{{ aba }}">
     <h2 id="titulo-redacoes" class="titulo-2">{% translate "Suas redações" %}</h2>
     <p class="chips">
-      <a class="botao botao--secundario" href="#aba-para_fazer" data-mostra="aba-para_fazer">{% translate "Para fazer" %} ({{ para_fazer|length }})</a>
-      <a class="botao botao--secundario" href="#aba-em_correcao" data-mostra="aba-em_correcao">{% translate "Em correção" %} ({{ em_correcao|length }})</a>
-      <a class="botao botao--secundario" href="#aba-corrigidas" data-mostra="aba-corrigidas">{% translate "Corrigidas" %} ({{ corrigidas|length }})</a>
+      <a href="#aba-para_fazer" data-mostra="aba-para_fazer">{% translate "Para fazer" %} ({{ para_fazer|length }})</a>
+      <a href="#aba-em_correcao" data-mostra="aba-em_correcao">{% translate "Em correção" %} ({{ em_correcao|length }})</a>
+      <a href="#aba-corrigidas" data-mostra="aba-corrigidas">{% translate "Corrigidas" %} ({{ corrigidas|length }})</a>
     </p>
 
     <div class="bloco" id="aba-para_fazer">
@@ -69,7 +69,7 @@
       <div class="evolucao">
         <div class="bloco">
           <p class="rotulo">{% translate "Nota de cada redação (escolha uma barra)" %}</p>
-          <ul class="colunas">
+          <ul class="barras-notas">
             {% for r in barras %}
               <li><a class="coluna" href="#competencias-{{ forloop.counter }}" data-mostra="competencias-{{ forloop.counter }}">
                 <span class="coluna__nota">{{ r.final }}</span>
@@ -85,7 +85,7 @@
             <h3 class="rotulo">{% blocktranslate with tema=r.tema %}{{ tema }}: por competência{% endblocktranslate %}</h3>
             <dl class="competencias">
               {% for c in r.por_competencia %}
-                <div class="competencias__c{{ forloop.counter }}">
+                <div{% if c.mais_fraca %} class="competencias__fraca"{% endif %}>
                   <dt>{{ c.nome }}{% if c.mais_fraca %} <span class="etiqueta etiqueta--em-correcao">{% translate "mais fraca" %}</span>{% endif %}</dt>
                   <dd>{{ c.nota }} / 200</dd>
                   <dd class="competencias__barra">{% include "correcao/_barra.html" with percentual=c.percentual %}</dd>

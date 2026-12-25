@@ -4,7 +4,7 @@
 {% block titulo %}{% translate "Painel" %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">{% blocktranslate with nome=user.nome %}Olá, {{ nome }}{% endblocktranslate %}</h1>
+  <h1 class="titulo-1">{% translate "Painel" %}</h1>
 
   {% if user.perfil == "professor" and user.professor_pendente %}
     <div class="mt-6">{% include "componentes/aviso.html" with tipo="info" texto=_("Seu cadastro de professor está aguardando a aprovação do administrador. Você recebe um email com a decisão.") %}</div>

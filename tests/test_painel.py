@@ -178,8 +178,11 @@ def test_aluno_ve_a_competencia_mais_fraca_de_cada_redacao(entrar):
         encerrar_prazo(redacao.atividade)
         concluida(redacao, notas)
 
-    barras = entrar(aluno).get(reverse(PAINEL)).context["barras"]
+    resposta = entrar(aluno).get(reverse(PAINEL))
+    barras = resposta.context["barras"]
 
+    # Só a mais fraca tem cor própria (ADR 0073).
+    assert resposta.content.decode().count('class="competencias__fraca"') == 1
     fracas = [[c["mais_fraca"] for c in b["por_competencia"]] for b in barras]
     assert fracas == [[False, False, True, False, False], [False] * 5]
     assert barras[0]["topo"] == 36
@@ -205,3 +208,11 @@ def test_aluno_nao_ve_redacao_nem_nota_de_colega(entrar):
 
     assert contexto["corrigidas"] == []
     assert contexto["barras"] == []
+
+
+@pytest.mark.parametrize(
+    "fabrica", [criar_aluno, criar_professor, criar_administrador], ids=lambda f: f.__name__
+)
+def test_titulo_do_painel_e_o_nome_da_tela(entrar, fabrica):
+    pagina = entrar(fabrica()).get(reverse(PAINEL)).content.decode()
+    assert '<h1 class="titulo-1">Painel</h1>' in pagina

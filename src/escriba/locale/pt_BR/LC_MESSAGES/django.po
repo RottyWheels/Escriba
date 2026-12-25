@@ -1672,10 +1672,6 @@ msgstr ""
 msgid "Painel"
 msgstr ""
 
-#, python-format
-msgid "Olá, %(nome)s"
-msgstr ""
-
 msgid "Seu cadastro de professor está aguardando a aprovação do administrador. Você recebe um email com a decisão."
 msgstr ""
 
@@ -4334,13 +4330,73 @@ msgstr ""
 msgid "Você não tem avisos."
 msgstr ""
 
-msgid "Escriba"
+msgid "Redações corrigidas trecho por trecho"
 msgstr ""
 
-msgid "Plataforma de apoio à correção de redações. Em construção."
+msgid "O professor marca o texto e dá nota às cinco competências do ENEM. O aluno vê onde errou e o que melhorar."
 msgstr ""
 
 msgid "Entrar"
+msgstr ""
+
+msgid "Plataforma em construção"
+msgstr ""
+
+msgid "Exemplo de redação corrigida"
+msgstr ""
+
+msgid "O"
+msgstr ""
+
+msgid "disperdício"
+msgstr ""
+
+msgid "ORT"
+msgstr ""
+
+msgid "(Ortografia)"
+msgstr ""
+
+msgid "de alimentos começa no campo."
+msgstr ""
+
+msgid "As frutas estraga"
+msgstr ""
+
+msgid "GRA"
+msgstr ""
+
+msgid "(Gramática)"
+msgstr ""
+
+msgid "antes de chegar ao mercado, porque as estradas são ruins."
+msgstr ""
+
+msgid "Porém, porém"
+msgstr ""
+
+msgid "REP"
+msgstr ""
+
+msgid "(Repetição)"
+msgstr ""
+
+msgid "a perda não para aí."
+msgstr ""
+
+msgid "Um terço da comida do mundo não chega ao prato"
+msgstr ""
+
+msgid "ARG"
+msgstr ""
+
+msgid "(Argumentação)"
+msgstr ""
+
+msgid ", e boa parte some dentro de casa."
+msgstr ""
+
+msgid "Concordância: “as frutas estragam”."
 msgstr ""
 
 msgid "Redações"
@@ -4896,6 +4952,9 @@ msgid "Conta de aluno."
 msgstr ""
 
 msgid "Trocar o perfil"
+msgstr ""
+
+msgid "Escriba"
 msgstr ""
 
 msgid "· Escriba"
