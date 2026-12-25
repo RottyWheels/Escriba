@@ -7,6 +7,8 @@ importa os modelos de contas (contrato do import-linter); as perguntas sobre o
 perfil passam por `escriba.contas.servicos`.
 """
 
+from datetime import UTC, datetime
+
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Length
@@ -18,6 +20,9 @@ from escriba.contas import servicos as contas
 
 TAMANHO_MAXIMO_TEXTO = 20_000
 TIPOS_DE_IMAGEM = ["image/png", "image/jpeg", "image/webp"]
+# Fora deste intervalo o banco guarda datas que o Python não lê de volta (ADR 0066).
+PRIMEIRA_DATA = datetime(2000, 1, 1, tzinfo=UTC)
+ULTIMA_DATA = datetime(2100, 1, 1, tzinfo=UTC)
 
 
 # ------------------------------------------------------- texto motivador
@@ -174,6 +179,10 @@ class Atividade(models.Model):
                 condition=models.Q(inicio_em__lt=models.F("prazo_em")),
                 name="atividades_atividade_inicio_antes_do_prazo",
             ),
+            models.CheckConstraint(
+                condition=models.Q(inicio_em__gte=PRIMEIRA_DATA, prazo_em__lt=ULTIMA_DATA),
+                name="atividades_atividade_datas_legiveis",
+            ),
             models.CheckConstraint(condition=~models.Q(tema=""), name="atividades_atividade_tema"),
         ]
 
@@ -261,6 +270,10 @@ class PrazoIndividual(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["atividade", "aluno"], name="atividades_prazo_individual_unico"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(prazo_em__gte=PRIMEIRA_DATA, prazo_em__lt=ULTIMA_DATA),
+                name="atividades_prazo_individual_data_legivel",
             ),
         ]
 

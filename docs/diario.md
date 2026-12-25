@@ -777,6 +777,13 @@ ENEM começa em 200 e é descontada foi conferida na cartilha de 2026 e não pro
 vem marcado. O botão "Sem nota" saiu sem mudar o sentido de "não avaliado", e a lista de níveis
 deu lugar a uma dica em cada nota (ADR 0065). Falta o teste com o NVDA.
 
+## 25/12/2026 (sexta-feira), 0h30: limites contra a derrubada do site
+
+Uma varredura de segurança do repositório apontou pontos em que um único usuário podia parar o
+site, esgotar memória ou disco, ou travar telas de uma turma. Os apontamentos foram conferidos no
+código e o responsável pelo projeto pediu primeiro as correções de disponibilidade. Entraram os
+tetos do ADR 0066, com testes, e ele aprovou os valores.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

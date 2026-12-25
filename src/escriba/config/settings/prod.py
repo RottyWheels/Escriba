@@ -20,6 +20,9 @@ CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
 # O Caddy termina o TLS e avisa o protocolo; sem isso o redirect entra em loop.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# Um proxy na frente: os limites por IP usam o endereço que ele põe em X-Forwarded-For,
+# e não o do próprio proxy, que é o mesmo para todo mundo (ADR 0066).
+ALLAUTH_TRUSTED_PROXY_COUNT = 1
 SECURE_SSL_REDIRECT = True
 # O healthcheck do contêiner fala HTTP direto com o gunicorn.
 SECURE_REDIRECT_EXEMPT = [r"^healthz$"]

@@ -280,7 +280,8 @@ def test_excluir_professor_anonimiza_e_arquiva_as_turmas():
     servicos.excluir_conta(professor)
     professor.refresh_from_db()
     turma.refresh_from_db()
-    assert professor.email == f"anonimo-{professor.pk}@anonimo.invalid"
+    assert professor.email.startswith(f"anonimo-{professor.pk}-")
+    assert professor.email.endswith("@anonimo.invalid")
     assert professor.nome == "Conta excluída"
     assert professor.matricula is None
     assert not professor.is_active

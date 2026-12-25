@@ -3,11 +3,13 @@
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.mfa.adapter import DefaultMFAAdapter
 from allauth.mfa.models import Authenticator
+from django import forms
 from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from . import politicas, servicos
 from .bloqueio import mensagem_de_bloqueio
@@ -16,6 +18,13 @@ from .servicos import VERSAO_TERMOS
 
 
 class AdaptadorDeConta(DefaultAccountAdapter):
+    def clean_email(self, email):
+        """O domínio das contas excluídas é reservado (ADR 0066)."""
+        email = super().clean_email(email)
+        if email.strip().lower().endswith(f"@{servicos.DOMINIO_ANONIMO}"):
+            raise forms.ValidationError(_("Use outro email."), code="email_reservado")
+        return email
+
     def get_login_redirect_url(self, request):
         """Depois do login, a página de atividades do perfil (RF04). Quem ainda não tem
         atividades para ver (administrador, professor pendente, aluno sem turma

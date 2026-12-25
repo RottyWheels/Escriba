@@ -28,7 +28,9 @@
     </div>
   </section>
 
-  {% if diferencas %}
+  {% if sem_destaque %}
+    <p class="pequeno mt-8 text-tinta-suave">{% translate "Os textos são grandes ou repetitivos demais para destacar o que mudou. Compare as duas versões abaixo." %}</p>
+  {% elif diferencas %}
     <section class="mt-8" aria-labelledby="titulo-diferencas">
       <h2 id="titulo-diferencas" class="titulo-2">{% translate "O que mudou no texto" %}</h2>
       <p class="pequeno mt-1 text-tinta-suave">{% translate "Riscado saiu; sublinhado entrou." %}</p>

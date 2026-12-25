@@ -33,7 +33,12 @@ ASSINATURA = b"%PDF-"
 _SCRIPT = Path(__file__).with_name("_sanitizador.py")
 _DESENHADOR = Path(__file__).with_name("_desenhador.py")
 # Código de saída do sanitizador -> código do erro de regra.
-_ERROS = {2: "pdf_invalido", 3: "pdf_com_paginas_demais", 4: "pdf_com_senha"}
+_ERROS = {
+    2: "pdf_invalido",
+    3: "pdf_com_paginas_demais",
+    4: "pdf_com_senha",
+    5: "pdf_grande_demais",
+}
 
 
 def _erro_do_sanitizador(codigo: str | None) -> ErroDeRegra:
@@ -44,6 +49,9 @@ def _erro_do_sanitizador(codigo: str | None) -> ErroDeRegra:
         "pdf_com_paginas_demais": _("O PDF passa de %(limite)s páginas.")
         % {"limite": MAXIMO_DE_PAGINAS},
         "pdf_com_senha": _("O PDF está protegido por senha. Envie uma versão sem senha."),
+        "pdf_grande_demais": _(
+            "O PDF fica grande demais depois de processado. Exporte o texto de novo como PDF."
+        ),
     }
     if codigo is None:
         return ErroDeRegra(
