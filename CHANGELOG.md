@@ -9,6 +9,17 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 25/12/2026 — tela de escrever redação redesenhada
+
+#### Alterado
+- A tela de envio vira uma mesa de escrita: textos motivadores ao lado de uma folha
+  pautada, barra fixa com linhas, rascunho e envio, um formato por vez (texto ou PDF),
+  dias que faltam para o prazo e botão para esconder o material de apoio.
+- Na reescrita, a correção da versão anterior aparece ao lado da folha.
+
+#### Corrigido
+- Em "Suas redações", as datas e o link "Ver a correção" não quebram mais no meio.
+
 ### 25/12/2026 — ADR 0069 aceito
 
 #### Alterado

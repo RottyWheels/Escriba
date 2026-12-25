@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:35-0300\n"
+"POT-Creation-Date: 2026-12-25 11:22-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2648,11 +2648,31 @@ msgstr ""
 msgid "Comentário geral: %(texto)s"
 msgstr ""
 
-msgid "no trecho"
+#, python-format
+msgid "Versão %(versao)s: %(nota)s de 1000"
+msgstr ""
+
+msgid "Nota zero:"
+msgstr ""
+
+msgid "Notas por competência"
+msgstr ""
+
+#, python-format
+msgid "C%(numero)s"
+msgstr ""
+
+msgid "Comentário geral:"
 msgstr ""
 
 #, python-format
 msgid "na página %(pagina)s"
+msgstr ""
+
+msgid "Ver a correção completa"
+msgstr ""
+
+msgid "no trecho"
 msgstr ""
 
 msgid "todas as ocorrências"
@@ -2831,12 +2851,6 @@ msgid "Não foi possível mostrar o PDF aqui. Baixe o arquivo para ver."
 msgstr ""
 
 msgid "Para ver as páginas aqui, o navegador precisa de JavaScript. Você pode baixar o PDF."
-msgstr ""
-
-msgid "Nota zero:"
-msgstr ""
-
-msgid "Notas por competência"
 msgstr ""
 
 #, python-format
@@ -4250,24 +4264,27 @@ msgstr ""
 msgid "Enviar redação"
 msgstr ""
 
-msgid "Tema:"
+msgid "Voltar para Atividades"
 msgstr ""
 
 msgid "A reescrita não tem prazo."
 msgstr ""
 
 #, python-format
-msgid "Prazo: %(prazo_em)s."
-msgstr ""
-
-msgid "Ver os textos motivadores"
-msgstr ""
-
-#, python-format
 msgid "A versão %(anterior)s e a correção dela continuam guardadas."
 msgstr ""
 
-msgid "Ver a correção anterior"
+msgid "O prazo termina hoje."
+msgstr ""
+
+#, python-format
+msgid "Falta %(dias)s dia."
+msgid_plural "Faltam %(dias)s dias."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Prazo: %(prazo_em)s."
 msgstr ""
 
 #, python-format
@@ -4278,6 +4295,18 @@ msgid ", em PDF"
 msgstr ""
 
 msgid ". O novo envio substitui o anterior."
+msgstr ""
+
+msgid "Material de apoio"
+msgstr ""
+
+msgid "Correção anterior e textos"
+msgstr ""
+
+msgid "Correção anterior"
+msgstr ""
+
+msgid "Esta atividade não tem textos motivadores."
 msgstr ""
 
 msgid "Rascunho ainda não enviado"
@@ -4294,6 +4323,12 @@ msgid "Descartar e voltar ao texto anterior"
 msgstr ""
 
 msgid "Descartar rascunho"
+msgstr ""
+
+msgid "Mostrar o material de apoio"
+msgstr ""
+
+msgid "Esconder o material de apoio"
 msgstr ""
 
 msgid "Salvando rascunho…"
@@ -4317,11 +4352,14 @@ msgid "Palavras: {n}."
 msgstr ""
 
 #, python-brace-format
-msgid "Linhas: cerca de {n} de {limite} (estimativa para a folha do ENEM)."
+msgid "Linhas: cerca de {n} de {limite}."
 msgstr ""
 
 #, python-brace-format
 msgid "O texto passou do limite de {limite} linhas do ENEM."
+msgstr ""
+
+msgid "A conta de linhas é uma estimativa para a folha do ENEM."
 msgstr ""
 
 msgid "Entrar de novo (abre em outra aba)"

@@ -23,7 +23,7 @@ def test_rascunho_sobrevive_a_aba_fechada_e_some_no_envio(site):
     site(f"/atividades/{atividade.pk}/redacao/")
     campo = page.get_by_label("Texto da redação")
     campo.fill("A mobilidade urbana importa.")
-    expect(page.get_by_text("Palavras: 4. Linhas: cerca de 1 de 30")).to_be_visible()
+    expect(page.get_by_text("Linhas: cerca de 1 de 30. Palavras: 4.")).to_be_visible()
     expect(page.get_by_text("Ainda não enviado.")).to_be_visible()
 
     campo.fill("palavra\n" * 31)

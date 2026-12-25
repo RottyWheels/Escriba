@@ -271,3 +271,43 @@ def test_reescrita_em_pdf_e_exclusao_da_conta(cenario, django_capture_on_commit_
 )
 def test_diferencas(antes, depois, esperado):
     assert comparacao.diferencas(antes, depois) == esperado
+
+
+def test_tela_de_reescrita_mostra_a_correcao_anterior_ao_lado(cenario, entrar):
+    original = cenario["redacao"]
+    encerrar_prazo(cenario["atividade"])
+    original.refresh_from_db()
+    correcao.marcar_trecho(
+        cenario["professor"],
+        original,
+        tipo=tipo("gramatica"),
+        inicio=9,
+        fim=15,
+        comentario="Concordância.",
+    )
+    _corrigir(cenario, original)
+
+    pagina = entrar(cenario["aluno"]).get(_url("reescrever", original)).content.decode()
+
+    assert "Versão 1: 600 de 1000" in pagina
+    assert "Comentário da versão 1" in pagina
+    assert "Concordância." in pagina
+    assert "pararam" in pagina
+
+
+def test_resumo_da_correcao_so_para_o_autor_e_so_concluida(cenario):
+    """RN14: nem rascunho de correção, nem a redação de outra pessoa."""
+    original = cenario["redacao"]
+    encerrar_prazo(cenario["atividade"])
+    original.refresh_from_db()
+    correcao.salvar_notas(
+        cenario["professor"], original, notas=dict.fromkeys(correcao.COMPETENCIAS, 120)
+    )
+    aluno = cenario["aluno"]
+    assert correcao.resumo_para_reescrita(aluno, original) == {"correcao": None}
+
+    correcao.concluir(cenario["professor"], original)
+    original.refresh_from_db()
+    assert correcao.resumo_para_reescrita(aluno, original)["correcao"] is not None
+    for outro in (criar_aluno(cenario["turma"]), cenario["professor"]):
+        assert correcao.resumo_para_reescrita(outro, original) == {"correcao": None}

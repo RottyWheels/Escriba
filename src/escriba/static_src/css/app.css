@@ -954,6 +954,112 @@
     .botao:hover, .botao:active { transform: none; }
   }
 
+  /*
+   * Mesa de escrita (tela de envio): material de apoio ao lado da folha e, na folha, o
+   * texto pautado com uma barra fixa de linhas, rascunho e envio.
+   */
+  .escrita-tema { display: block; max-width: 34ch; overflow-wrap: anywhere; text-wrap: balance; font: 700 clamp(24px, 1rem + 1.8vw, 34px)/1.2 var(--font-texto); }
+  .escrita { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+  .escrita-apoio,
+  .escrita-folha {
+    min-width: 0;
+    background: var(--color-folha);
+    border: 3px solid var(--color-contorno);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-relevo);
+  }
+  .escrita-apoio__rolo { display: grid; gap: 24px; padding: 16px 20px; }
+  .escrita-apoio__abrir { width: 100%; min-height: 48px; padding: 0 20px; border: 0; background: transparent; color: var(--color-tinta); font: 700 15px/20px var(--font-ui); text-align: left; cursor: pointer; }
+  .escrita-apoio__abrir::after { content: "\25BE" / ""; margin-left: 8px; }
+  .escrita-apoio__abrir[aria-expanded="true"]::after { content: "\25B4" / ""; }
+  .escrita-apoio__abrir[hidden] { display: none; }
+  .escrita-abas { display: flex; background: var(--color-papiro-escuro); border-bottom: 3px solid var(--color-contorno); }
+  .escrita-abas[hidden] { display: none; }
+  .escrita-abas button { flex: 1; min-height: 48px; border: 0; background: transparent; color: var(--color-tinta); font: 700 15px/20px var(--font-ui); cursor: pointer; }
+  .escrita-abas button[aria-selected="true"] { background: var(--color-folha); text-decoration: underline; text-decoration-color: var(--color-rubrica); text-decoration-thickness: 3px; text-underline-offset: 7px; }
+  .escrita-notas { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 400 15px/20px var(--font-ui); }
+
+  .escrita-folha { border-top: 7px solid var(--color-friso); }
+  .escrita-folha__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 16px; border-bottom: 2px solid var(--color-contorno); }
+  /* Formato: dois rádios de verdade com cara de botão único; o escolhido inverte. */
+  .escrita-formato { display: flex; flex-wrap: wrap; min-width: 0; margin: 0; padding: 0; border: 2px solid var(--color-contorno); border-radius: var(--radius-lg); overflow: hidden; }
+  .escrita-formato label { display: flex; flex: 1; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; font: 700 15px/20px var(--font-ui); white-space: nowrap; cursor: pointer; }
+  .escrita-formato label:has(:checked) { background: var(--color-tinta); color: var(--color-folha); }
+  .escrita-formato label:has(:checked) input { accent-color: var(--color-folha); }
+  .escrita-formato label:has(:focus-visible) { outline: 3px solid var(--color-foco); outline-offset: -5px; }
+  .escrita-esconder { display: none; }
+
+  .escrita-texto textarea {
+    display: block;
+    width: 100%;
+    min-height: 512px;
+    field-sizing: content;
+    resize: vertical;
+    padding: 0 28px 32px;
+    border: 0;
+    color: var(--color-tinta);
+    background: repeating-linear-gradient(to bottom, transparent 0 31px, var(--color-linha) 31px 32px) local, var(--color-folha);
+    font: 400 18px/32px var(--font-texto);
+  }
+  .escrita-texto textarea:focus-visible { outline-offset: -3px; }
+  .escrita-texto--erro textarea { box-shadow: inset 4px 0 0 var(--color-erro); }
+  .escrita-texto__notas { display: grid; gap: 4px; padding: 8px 16px; border-top: 1px solid var(--color-linha); }
+  .escrita-pdf { padding: 32px 16px; }
+  .escrita-pdf .campo { max-width: none; padding: 32px 16px; border: 3px dashed var(--color-borda); border-radius: var(--radius-lg); }
+  /* Um formato por vez, só com CSS. O campo com erro continua à vista. */
+  .escrita-folha:has(input[value="texto"]:checked) .escrita-pdf:not(:has(.campo--erro)),
+  .escrita-folha:has(input[value="pdf"]:checked) :is(.escrita-texto:not(.escrita-texto--erro), .escrita-medida, .escrita-salvar) { display: none; }
+
+  .escrita-barra {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 10px 16px;
+    background: var(--color-papiro-escuro);
+    border-top: 3px solid var(--color-contorno);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+  }
+  .escrita-barra__estado { display: grid; flex: 1 1 16rem; gap: 2px; min-width: 0; }
+  .escrita-barra__estado p:empty { display: none; }
+  .escrita-barra__acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-left: auto; }
+  .escrita-medida p { font-size: 14px; }
+  .escrita-progresso { display: none; }
+  /* O que recebe o foco não fica escondido atrás da barra (WCAG 2.4.11). */
+  html:has(.escrita-barra) { scroll-padding-bottom: 11rem; }
+  @media (max-width: 47.999rem) {
+    .escrita-apoio--fechado :is(.escrita-apoio__rolo, .escrita-abas) { display: none; }
+    .escrita-texto textarea { min-height: 384px; padding-inline: 14px; }
+    .escrita-formato { width: 100%; }
+    .escrita-formato label { justify-content: center; padding: 0 8px; }
+    .escrita-barra { padding: 8px 10px; }
+    .escrita-barra__acoes { width: 100%; }
+    .escrita-barra__acoes .botao { flex: 1; justify-content: center; padding-inline: 8px; }
+  }
+  @media (min-width: 48rem) {
+    .escrita { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); }
+    .escrita--foco { grid-template-columns: minmax(0, 46rem); justify-content: center; }
+    .escrita--foco .escrita-apoio { display: none; }
+    .escrita-apoio { position: sticky; top: 16px; display: flex; flex-direction: column; max-height: calc(100dvh - 32px); overflow: hidden; }
+    .escrita-apoio__rolo { overflow-y: auto; }
+    .escrita-apoio__abrir { display: none; }
+    .escrita-esconder:not([hidden]) { display: inline-flex; }
+    .escrita-progresso:not([hidden]) { display: block; width: 100%; max-width: 19rem; height: 10px; border: 2px solid var(--color-contorno); border-radius: 5px; background: var(--color-folha); appearance: none; overflow: hidden; }
+    .escrita-progresso::-webkit-progress-bar { background: var(--color-folha); }
+    .escrita-progresso::-webkit-progress-value { background: var(--color-friso); }
+    .escrita-progresso::-moz-progress-bar { background: var(--color-friso); }
+    .escrita-progresso--excesso::-webkit-progress-value { background: var(--color-alerta); }
+    .escrita-progresso--excesso::-moz-progress-bar { background: var(--color-alerta); }
+  }
+  @media (min-width: 64rem) {
+    .escrita { grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); }
+    .escrita--foco { grid-template-columns: minmax(0, 46rem); }
+  }
+
   /* Campo: componentes/campo.html (estiliza o widget que o Django renderiza) */
   /* minmax(0, 1fr): uma opção longa no select não alarga o campo nem a página. */
   .campo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 28rem; min-width: 0; }
