@@ -11,12 +11,14 @@ checam de novo o estado da linha, travada com `select_for_update()`, e levantam
 
 import logging
 import uuid
+from datetime import timedelta
 
 from allauth.account.models import EmailAddress
 from allauth.mfa.models import Authenticator
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
+from django.core import signing
 from django.db import transaction
 from django.db.models import Count, F, ProtectedError, Q
 from django.urls import reverse
@@ -24,12 +26,14 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from escriba.nucleo.servicos import (
+    Expurgo,
     TipoAviso,
     TipoEvento,
     avisar,
     enviar_email,
     executar_ganchos_exclusao,
     registrar_evento,
+    registrar_expurgo,
 )
 
 from . import mixins, politicas
@@ -49,6 +53,8 @@ logger = logging.getLogger(__name__)
 VERSAO_TERMOS = "2026-12"
 # Domínio reservado para o endereço das contas excluídas; ninguém o cadastra (ADR 0066).
 DOMINIO_ANONIMO = "anonimo.invalid"
+# Conta que não confirma o email neste prazo é apagada (ADR 0068).
+PRAZO_PARA_CONFIRMAR = timedelta(days=3)
 
 
 class ErroDeRegra(Exception):
@@ -171,6 +177,12 @@ def contas_sem_mfa() -> dict[str, int]:
 
 def _travar(usuario):
     return Usuario.objects.select_for_update().get(pk=usuario.pk)
+
+
+def travar_conta(usuario) -> None:
+    """Trava a linha da conta até o fim da transação, para os outros módulos
+    contarem o que é dela sem que dois pedidos passem juntos (ADR 0068)."""
+    _travar(usuario)
 
 
 # ------------------------------------------------------------------ campus
@@ -667,6 +679,124 @@ def _anonimizar(usuario) -> None:
     usuario.is_active = False
     usuario.set_unusable_password()
     usuario.save()
+
+
+# ------------------------------------- contas sem email confirmado (ADR 0068)
+def _nao_confirmadas():
+    """Alunos e professores criados há mais tempo que o prazo, que nunca entraram
+    e não confirmaram nenhum email. Contas excluídas (anonimizadas) e bloqueadas ficam."""
+    return (
+        Usuario.objects.filter(
+            perfil__in=[Perfil.ALUNO, Perfil.PROFESSOR],
+            last_login__isnull=True,
+            criado_em__lt=timezone.now() - PRAZO_PARA_CONFIRMAR,
+        )
+        .exclude(email__endswith=f"@{DOMINIO_ANONIMO}")
+        .exclude(pk__in=EmailAddress.objects.filter(verified=True).values("user_id"))
+        .exclude(pk__in=Bloqueio.objects.values("usuario_id"))
+    )
+
+
+def _apagar_nao_confirmada(pk: int) -> bool:
+    """Apaga uma conta, conferindo de novo com as linhas travadas: a pessoa pode ter
+    confirmado o email no meio do caminho. Conta com algo que não pode sumir (uma
+    turma, por exemplo) fica."""
+    try:
+        with transaction.atomic():
+            usuario = Usuario.objects.select_for_update().filter(pk=pk).first()
+            enderecos = list(EmailAddress.objects.select_for_update().filter(user_id=pk))
+            if (
+                usuario is None
+                or any(endereco.verified for endereco in enderecos)
+                or not _nao_confirmadas().filter(pk=pk).exists()
+            ):
+                return False
+            registrar_evento(TipoEvento.CONTA_EXCLUIDA, alvo=usuario)
+            if usuario.perfil == Perfil.ALUNO:
+                executar_ganchos_exclusao(usuario.pk)
+            usuario.delete()
+    except ProtectedError:
+        logger.warning("Conta não confirmada %s não pôde ser apagada", pk)
+        return False
+    return True
+
+
+def expurgar_contas_nao_confirmadas(*, simular: bool = False) -> int:
+    """Apaga as contas que não confirmaram o email no prazo. Devolve quantas foram
+    (ou seriam) apagadas."""
+    ids = list(_nao_confirmadas().values_list("pk", flat=True))
+    if simular:
+        return len(ids)
+    quantidade = sum(_apagar_nao_confirmada(pk) for pk in ids)
+    registrar_expurgo(Expurgo.CONTAS)
+    return quantidade
+
+
+def liberar_cadastro_vencido(*, email: str = "", matricula: str = "") -> None:
+    """No cadastro, apaga na hora a conta vencida e não confirmada que prende o email
+    ou a matrícula informados, sem esperar o comando agendado."""
+    filtro = Q(pk__in=[])
+    if email:
+        filtro |= Q(email=email.strip().lower())
+    if matricula:
+        filtro |= Q(matricula=matricula)
+    for pk in _nao_confirmadas().filter(filtro).values_list("pk", flat=True):
+        _apagar_nao_confirmada(pk)
+
+
+# Matrícula repetida no cadastro: a conta nasce sem matrícula e sem como confirmar o
+# email. Na tela e no login ela se comporta como um cadastro aceito (ADR 0068).
+_SAL_DO_DESCARTE = "escriba.contas.descartar-cadastro"
+
+
+def cadastro_sem_matricula(usuario) -> bool:
+    return (
+        usuario.perfil in (Perfil.ALUNO, Perfil.PROFESSOR)
+        and usuario.matricula is None
+        and usuario.last_login is None
+        and not EmailAddress.objects.filter(user=usuario, verified=True).exists()
+    )
+
+
+def avisar_matricula_em_uso(usuario) -> None:
+    """Explica por email por que o cadastro não valeu, com o link para descartá-lo."""
+    token = signing.dumps(usuario.pk, salt=_SAL_DO_DESCARTE)
+    enviar_email(
+        "matricula_em_uso",
+        usuario.email,
+        _("[Escriba] Não foi possível criar a conta"),
+        {
+            "email": usuario.email,
+            "url_descartar": settings.SITE_URL + reverse("contas:descartar_cadastro", args=[token]),
+            "url_contato": f"{settings.SITE_URL}{reverse('denuncias:nova')}",
+        },
+    )
+
+
+def cadastro_para_descartar(token: str):
+    """A conta do link do aviso, ou None se o link não vale mais."""
+    try:
+        pk = signing.loads(token, salt=_SAL_DO_DESCARTE, max_age=PRAZO_PARA_CONFIRMAR)
+    except signing.BadSignature:
+        return None
+    usuario = Usuario.objects.filter(pk=pk, is_active=True).first()
+    if usuario is None or not cadastro_sem_matricula(usuario):
+        return None
+    return usuario
+
+
+@transaction.atomic
+def descartar_cadastro(token: str) -> bool:
+    """Apaga o cadastro que ficou sem matrícula, para a pessoa refazer com o número certo."""
+    usuario = cadastro_para_descartar(token)
+    if usuario is None:
+        return False
+    usuario = _travar(usuario)
+    registrar_evento(TipoEvento.CONTA_EXCLUIDA, alvo=usuario)
+    if usuario.perfil == Perfil.ALUNO:
+        executar_ganchos_exclusao(usuario.pk)
+    usuario.delete()
+    return True
 
 
 # ------------------------------------- pedidos de acesso e exclusão (RF36)

@@ -1,11 +1,15 @@
 """Cadastro, login e MFA obrigatório com o django-allauth (ADR 0017 e 0020)."""
 
+import re
+
 import pytest
+from allauth.account.models import EmailAddress
 from allauth.mfa import signals as mfa
 from allauth.mfa.adapter import get_adapter as adaptador_mfa
 from allauth.mfa.models import Authenticator
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.test import Client
 from django.urls import reverse
 
 from escriba.nucleo.models import EventoAuditoria
@@ -84,10 +88,72 @@ def test_cadastro_invalido(client, mudancas, campo):
     assert not Usuario.objects.exists()
 
 
-def test_cadastro_com_matricula_repetida(client):
+def _sem_o_email(resposta, email):
+    return (
+        resposta.redirect_chain,
+        [str(m).replace(email, "X") for m in resposta.context["messages"]],
+    )
+
+
+@pytest.mark.parametrize("perfil", ["aluno", "professor"])
+def test_cadastro_com_matricula_repetida_se_comporta_como_um_aceito(client, perfil):
+    """Na tela do cadastro e no login com os mesmos dados (ADR 0068)."""
     criar_aluno(matricula="2026INF01")
-    resposta = client.post(reverse("account_signup"), _cadastro())
-    assert "matricula" in resposta.context["form"].errors
+    criar_administrador()
+    casos = {
+        "ana@escola.edu.br": (client, "2026INF01"),
+        "outra@escola.edu.br": (Client(), "2026INF02"),
+    }
+    vistos = []
+    for email, (cliente, matricula) in casos.items():
+        dados = _cadastro(email=email, matricula=matricula, perfil=perfil)
+        cadastrar = cliente.post(reverse("account_signup"), dados, follow=True)
+        entrar = Client().post(
+            reverse("account_login"), {"login": email, "password": SENHA}, follow=True
+        )
+        vistos.append((_sem_o_email(cadastrar, email), _sem_o_email(entrar, email)))
+    assert vistos[0] == vistos[1]
+    repetida = Usuario.objects.get(email="ana@escola.edu.br")
+    assert repetida.matricula is None
+    assert not EmailAddress.objects.get(user=repetida).verified
+    (aviso,) = [m for m in mail.outbox if m.to == ["ana@escola.edu.br"]]
+    assert aviso.subject == "[Escriba] Não foi possível criar a conta"
+    assert "já está em uso" in aviso.body
+    assert "2026INF01" not in aviso.body
+    assert "confirm-email" not in aviso.body
+
+
+def test_link_do_aviso_descarta_o_cadastro_e_libera_o_email(client):
+    criar_aluno(matricula="2026INF01")
+    client.post(reverse("account_signup"), _cadastro())
+    (html, _tipo) = mail.outbox[0].alternatives[0]
+    link = re.search(r"/cadastro/descartar/[^\"]+/", html).group()
+    visitante = Client()
+    assert "Apagar e criar de novo" in visitante.get(link).content.decode()
+    assert Usuario.objects.filter(email="ana@escola.edu.br").exists()  # o GET não apaga
+    assert visitante.post(link)["Location"] == reverse("account_signup")
+    assert not Usuario.objects.filter(email="ana@escola.edu.br").exists()
+    assert "não vale mais" in visitante.post(link).content.decode()
+
+
+def test_link_de_descarte_nao_apaga_conta_de_verdade(client):
+    from django.core import signing
+
+    aluno = criar_aluno()
+    token = signing.dumps(aluno.pk, salt="escriba.contas.descartar-cadastro")
+    for tentativa in (token, "inventado"):
+        client.post(reverse("contas:descartar_cadastro", args=[tentativa]))
+    assert Usuario.objects.filter(pk=aluno.pk).exists()
+
+
+def test_siape_repetido_nao_entra_na_fila_do_administrador(client, entrar):
+    criar_professor(matricula="1234567")
+    client.post(
+        reverse("account_signup"),
+        _cadastro(perfil="professor", matricula="1234567", declara_idade=None),
+    )
+    fila = entrar(criar_administrador()).get(reverse("contas:professores_pendentes"))
+    assert not fila.context["professores"]
 
 
 def test_tela_de_cadastro_mostra_termos(client):

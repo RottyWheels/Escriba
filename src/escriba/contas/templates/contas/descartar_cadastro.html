@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Refazer o cadastro" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Refazer o cadastro" %}</h1>
+  {% if vale %}
+    <p class="introducao">{% translate "O cadastro que ficou pela metade será apagado, e você poderá criar a conta de novo com o mesmo email. Confira antes a matrícula ou o SIAPE." %}</p>
+    <form method="post" class="mt-6 flex flex-wrap items-center gap-4">
+      {% csrf_token %}
+      <button type="submit" class="botao botao--primario">{% translate "Apagar e criar de novo" %}</button>
+    </form>
+  {% else %}
+    <p class="introducao">{% translate "Este link não vale mais. Tente criar a conta de novo." %}</p>
+    <p class="mt-6"><a href="{% url 'account_signup' %}" class="botao botao--secundario">{% translate "Criar conta" %}</a></p>
+  {% endif %}
+{% endblock %}

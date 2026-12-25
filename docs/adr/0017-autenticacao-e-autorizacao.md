@@ -3,7 +3,7 @@
 - **Status:** Aceita
 - **Data:** 2026-12-12
 - **Tipo:** Segurança
-- **Decisões relacionadas:** ADR 0001, 0006, 0007, 0011, 0012, 0013, 0015, 0016, 0018
+- **Decisões relacionadas:** ADR 0001, 0006, 0007, 0011, 0012, 0013, 0015, 0016, 0018, 0068
 
 ## Contexto
 
@@ -99,3 +99,4 @@ A segurança é a primeira característica motora (ADR 0001). No sistema antigo,
 - 2026-12-13: no visualizador do PDF (ADR 0024), o PDF.js roda com `isEvalSupported: false` e `enableXfa: false`; `enableScripting` é opção do visualizador completo e não se aplica à biblioteca usada, que não executa scripts do PDF (o QuickJS nem é servido). As cores dos marcadores vêm de classes CSS, para não liberar `unsafe-inline`. O PDF com as marcações é desenhado num processo isolado igual ao do sanitizador (decisão do Edwu).
 - 2026-12-13: o formulário público de denúncia aceita até 5 envios por hora por IP, com o limitador do allauth, e tem um campo-armadilha escondido contra robôs, sem CAPTCHA (decisão do Edwu, ADR 0026).
 - 2026-12-16: o isolamento do sanitizador no deploy passa a ser um container separado, sem rede e sem volumes (ADR 0040), no lugar do socket desligado só no Python.
+- 2026-12-25: a revisão de 12/12 sobre matrícula ou SIAPE repetido deixa de valer: a tela não avisa mais, e a explicação vai por email (ADR 0068, decisão do Edwu).

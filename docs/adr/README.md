@@ -93,5 +93,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0064](0064-vocabulario-da-interface.md) | Vocabulário da interface: email, Criar conta, verificação em duas etapas e Situação; erros e telas vazias com o próximo passo |
 | [0065](0065-descricao-do-nivel-na-propria-nota.md) | Descrição do nível em uma dica na própria nota (mouse, toque e teclado) e fim do botão "Sem nota"; nada vem marcado |
 | [0066](0066-limites-contra-derrubada-do-site.md) | Limites contra a derrubada do site: PDF, comparação de versões, marcadores, imagens, datas, cópia na denúncia, proxy e contas excluídas |
+| [0068](0068-protecao-do-cadastro-e-cota-de-textos.md) | Cadastro não revela matrícula em uso (aviso por email), conta sem email confirmado apagada em 3 dias e cota de 200 textos e 500 MB por professor |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".
