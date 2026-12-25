@@ -148,7 +148,11 @@ class MarcarView(CorrecaoMixin, View):
             if not form.is_valid():
                 raise forms.ValidationError(_primeiro_erro(form), code="dados_invalidos")
             dados = form.cleaned_data
-            comum = {"tipo": dados["tipo"], "comentario": dados["comentario"]}
+            comum = {
+                "tipo": dados["tipo"],
+                "comentario": dados["comentario"],
+                "versao_lida": request.POST.get("versao_lida"),
+            }
             if redacao.formato == "pdf":
                 criados = [servicos.marcar_area(request.user, redacao, **comum, **form.area())]
             else:
@@ -207,6 +211,7 @@ class NotasView(CorrecaoMixin, View):
                 notas=form.notas(),
                 comentario=form.cleaned_data["comentario"],
                 motivo_zero=form.cleaned_data["motivo_zero"],
+                versao_lida=request.POST.get("versao_lida"),
             )
             if concluir:
                 servicos.concluir(request.user, self.redacao)

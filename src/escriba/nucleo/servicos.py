@@ -53,21 +53,36 @@ def _id(objeto: models.Model | int | None) -> int | None:
     return objeto.pk
 
 
+def _ha_evento(tipo, ator, alvo: models.Model, janela: timedelta) -> bool:
+    return EventoAuditoria.objects.filter(
+        tipo=tipo,
+        ator_id=_id(ator),
+        alvo_tipo=alvo._meta.label_lower,
+        alvo_id=_id(alvo),
+        criado_em__gt=timezone.now() - janela,
+    ).exists()
+
+
 def registrar_evento(
     tipo: TipoEvento,
     *,
     ator: models.Model | int | None = None,
     alvo: models.Model | None = None,
     dados: dict[str, int | None] | None = None,
+    janela: timedelta | None = None,
 ) -> None:
     """Grava um evento na trilha de auditoria (ADR 0007 e 0018).
 
     `dados` aceita só ids (inteiros ou nulo): a auditoria não guarda dados pessoais.
+
+    Com `janela`, não repete o mesmo tipo, ator e alvo dentro dela (ADR 0069).
     """
     dados = dados or {}
     for chave, valor in dados.items():
         if valor is not None and (not isinstance(valor, int) or isinstance(valor, bool)):
             raise TypeError(f"A auditoria guarda só ids; '{chave}' não é um id.")
+    if janela is not None and alvo is not None and _ha_evento(tipo, ator, alvo, janela):
+        return
     EventoAuditoria.objects.create(
         tipo=TipoEvento(tipo),
         ator_id=_id(ator),

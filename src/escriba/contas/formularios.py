@@ -10,7 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from escriba.nucleo.servicos import TipoEvento
 
 from . import servicos
-from .models import Campus, Perfil, Turma, normalizar_matricula
+from .models import Campus, Perfil, Turma, nome_invalido, normalizar_matricula
 from .trilha import TIPOS_DE_ALVO
 
 Usuario = get_user_model()
@@ -89,6 +89,15 @@ class FormularioDeCadastro(SignupForm):
         if perfil == Perfil.PROFESSOR:
             del self.fields["declara_idade"]
 
+    def clean_nome(self) -> str:
+        nome = self.cleaned_data["nome"]
+        if nome_invalido(nome):
+            raise forms.ValidationError(
+                _("O nome não pode começar com =, +, - ou @ nem ter caracteres de controle."),
+                code="nome_invalido",
+            )
+        return nome
+
     def clean_email(self) -> str:
         servicos.liberar_cadastro_vencido(email=self.cleaned_data["email"])
         return super().clean_email()
@@ -97,6 +106,11 @@ class FormularioDeCadastro(SignupForm):
         matricula = normalizar_matricula(self.cleaned_data["matricula"])
         if not matricula:
             raise forms.ValidationError(_("Informe a matrícula ou o SIAPE."), code="sem_matricula")
+        if "@" in matricula:
+            # Um email aqui confundiria a busca do atendimento (ADR 0069).
+            raise forms.ValidationError(
+                _("A matrícula ou o SIAPE não pode ter @."), code="matricula_invalida"
+            )
         servicos.liberar_cadastro_vencido(matricula=matricula)
         # Não vira erro do formulário: a conta nasce sem matrícula e não se confirma,
         # para a tela não revelar quem tem conta (ADR 0068).

@@ -43,6 +43,7 @@ from .models import (
     Perfil,
     Turma,
     VinculoTurma,
+    nome_invalido,
     normalizar_codigo,
     normalizar_matricula,
 )
@@ -276,6 +277,13 @@ def avisar_professor_pendente(professor) -> None:
         url=reverse("contas:professores_pendentes"),
         chave=f"professor-pendente:{professor.pk}",
     )
+
+
+def avisar_se_professor_pendente(conta) -> None:
+    """Só depois de o email ser confirmado o professor entra na fila (ADR 0069)."""
+    pendente = conta.perfil == Perfil.PROFESSOR and conta.professor_aprovado_em is None
+    if pendente and conta.is_active and conta.matricula:
+        avisar_professor_pendente(conta)
 
 
 def alunos_do_professor(professor, turmas):
@@ -635,6 +643,7 @@ def verificar_email(admin, conta) -> None:
         endereco.primary = True
     endereco.save()
     registrar_evento(TipoEvento.EMAIL_VERIFICADO, ator=admin, alvo=conta)
+    avisar_se_professor_pendente(conta)
 
 
 # --------------------------------------------------- exclusão de conta (LGPD)
@@ -810,10 +819,11 @@ def conta_para_atendimento(admin, pk: int):
 
 def buscar_conta(admin, termo: str):
     """Pelo email ou pela matrícula (SIAPE) exatos: quem atende já sabe qual é a conta."""
-    filtro = Q(email__iexact=termo.strip())
-    if matricula := normalizar_matricula(termo):
-        filtro |= Q(matricula=matricula)
-    conta = Usuario.objects.visiveis_para(admin).filter(filtro).first()
+    contas = Usuario.objects.visiveis_para(admin)
+    # O email vem primeiro: a matrícula de uma conta pode ser igual ao email de outra.
+    conta = contas.filter(email__iexact=termo.strip()).first()
+    if conta is None and (matricula := normalizar_matricula(termo)):
+        conta = contas.filter(matricula=matricula).first()
     if conta is None or not politicas.pode_atender_pedido(admin, conta):
         return None
     return conta
@@ -886,6 +896,13 @@ def corrigir_dados_da_conta(admin, usuario, *, nome: str, matricula: str) -> boo
         raise ErroDeRegra(_("Informe o nome."), codigo="sem_nome")
     if not matricula:
         raise ErroDeRegra(_("Informe a matrícula ou o SIAPE."), codigo="sem_matricula")
+    if "@" in matricula and matricula != usuario.matricula:
+        raise ErroDeRegra(_("A matrícula ou o SIAPE não pode ter @."), codigo="matricula_invalida")
+    if nome != usuario.nome and nome_invalido(nome):
+        raise ErroDeRegra(
+            _("O nome não pode começar com =, +, - ou @ nem ter caracteres de controle."),
+            codigo="nome_invalido",
+        )
     if Usuario.objects.filter(matricula=matricula).exclude(pk=usuario.pk).exists():
         raise ErroDeRegra(_("Já existe uma conta com esta matrícula."), codigo="matricula_em_uso")
     mudou_nome, mudou_matricula = nome != usuario.nome, matricula != usuario.matricula
