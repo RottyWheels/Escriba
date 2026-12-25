@@ -1163,3 +1163,58 @@
     .so-toque { display: inline; }
   }
 }
+
+/* Criar atividade em passos: temática, tema, turmas e prazo (ADR 0071). */
+@layer components {
+  .trilha { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font: 700 15px/20px var(--font-ui); }
+  .trilha li { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 2px solid var(--color-linha); border-radius: 6px; color: var(--color-tinta-suave); }
+  .trilha li a { display: flex; align-items: center; min-height: 40px; color: inherit; }
+  .trilha li[aria-current] { border-color: var(--color-contorno); background: var(--color-folha); color: var(--color-tinta); box-shadow: var(--shadow-relevo); }
+  .voltar { display: inline-flex; align-items: center; min-height: 44px; }
+  .passo { margin-top: 24px; }
+  .nova-atividade [hidden] { display: none; }
+  .nova-atividade .campo, .nova-atividade .campo--largo { max-width: 40rem; }
+  .nova-atividade .campo--largo { max-width: none; }
+
+  .tematicas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 16px; }
+  .tematicas > li { display: grid; }
+  .tematica { display: grid; align-content: center; gap: 4px; min-height: 88px; padding: 16px; background: var(--color-folha); color: var(--color-tinta); border: 3px solid var(--color-contorno); border-radius: var(--radius-lg); box-shadow: var(--shadow-relevo); text-decoration: none; }
+  .tematica:hover { background: var(--color-papiro-escuro); }
+  .tematica__nome { font: 700 18px/24px var(--font-ui); }
+  .tematica__dica { font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
+  .temas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .titulo-tema { font: 700 20px/28px var(--font-texto); overflow-wrap: anywhere; }
+  .vazio { padding: 28px 20px; border: 3px dashed var(--color-borda); border-radius: var(--radius-lg); text-align: center; color: var(--color-tinta-suave); }
+
+  .blocos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .bloco-texto { min-width: 0; margin: 0; }
+  .bloco-texto__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .bloco-texto__acoes { display: flex; flex-wrap: wrap; gap: 4px; }
+  .bloco-texto__imagem { max-width: min(100%, 22rem); border: 1px solid var(--color-linha); border-radius: var(--radius-sm); }
+
+  .tempo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: stretch; }
+  .marco { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; margin: 0; padding: 20px 16px; background: var(--color-folha); border: 3px solid var(--color-contorno); border-radius: var(--radius-lg); box-shadow: var(--shadow-relevo); }
+  .marco__nome { font: 700 15px/20px var(--font-ui); color: var(--color-tinta-suave); }
+  .marco__campos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .marco__campos input { min-height: 44px; padding: 0 10px; border: 2px solid var(--color-borda); border-radius: 6px; background: transparent; color: var(--color-tinta); font: 400 16px/24px var(--font-ui); }
+  .folhinha { display: grid; justify-items: center; width: 144px; overflow: hidden; border: 3px solid var(--color-contorno); border-radius: var(--radius-lg); background: var(--color-papiro); }
+  .folhinha__mes { justify-self: stretch; padding: 4px; text-align: center; background: var(--color-tinta); color: var(--color-folha); font: 700 15px/20px var(--font-ui); }
+  .folhinha--prazo .folhinha__mes { background: var(--color-rubrica); color: var(--color-sobre-rubrica); }
+  .folhinha__dia { font: 700 56px/1.15 var(--font-texto); }
+  .folhinha__semana { padding-bottom: 8px; font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
+  .segmentos { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; border-radius: 999px; background: var(--color-papiro-escuro); }
+  .segmentos label { position: relative; display: flex; cursor: pointer; }
+  .segmentos input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .segmentos span, .segmentos button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid transparent; border-radius: 999px; background: transparent; color: var(--color-tinta); font: 700 15px/20px var(--font-ui); cursor: pointer; }
+  .segmentos input:checked + span, .segmentos button[aria-pressed="true"] { background: var(--color-folha); border-color: var(--color-contorno); }
+  .segmentos input:focus-visible + span, .segmentos button:focus-visible { outline: 3px solid var(--color-foco); outline-offset: 2px; }
+  .segmentos input:disabled + span { opacity: 0.6; cursor: default; }
+  .tempo__fio { display: flex; align-items: center; justify-content: center; text-align: center; font: 700 15px/20px var(--font-ui); color: var(--color-tinta-suave); }
+  .tempo__frase { margin: 20px 0 4px; text-align: center; font: 700 19px/28px var(--font-texto); }
+  @media (min-width: 800px) { .tempo { grid-template-columns: minmax(0, 1fr) 6rem minmax(0, 1fr); } }
+
+  .barra-fim { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 40px; padding: 12px 0; background: var(--color-papiro); border-top: 3px solid var(--color-contorno); }
+  .previa { width: min(680px, calc(100vw - 32px)); max-height: 85vh; margin: auto; padding: 24px; background: var(--color-papiro); color: var(--color-tinta); border: 3px solid var(--color-contorno); border-radius: var(--radius-lg); }
+  .previa::backdrop { background: rgb(0 0 0 / 0.55); }
+  .previa__paragrafo { margin-top: 8px; font: 400 18px/32px var(--font-texto); white-space: pre-wrap; overflow-wrap: anywhere; }
+}

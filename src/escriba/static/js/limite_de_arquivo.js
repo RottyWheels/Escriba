@@ -41,4 +41,6 @@ function vigiar(campo) {
 
 if (typeof document !== "undefined") {
   document.querySelectorAll("input[type=file][data-limite-bytes]").forEach(vigiar);
+  // Campos criados depois, como um bloco de texto novo (ADR 0071).
+  document.addEventListener("arquivo-novo", (evento) => vigiar(evento.target));
 }

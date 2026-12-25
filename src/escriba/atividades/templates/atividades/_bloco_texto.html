@@ -1,0 +1,25 @@
+{% load i18n %}<fieldset class="cartao bloco-texto" data-bloco>
+  <legend class="sr-only">{% translate "Texto motivador" %}</legend>
+  <div class="bloco-texto__topo">
+    <p class="rotulo" aria-hidden="true">{% translate "Texto" %} <span data-numero>{{ numero }}</span></p>
+    <div class="bloco-texto__acoes" data-com-js hidden>
+      <button type="button" class="botao botao--discreto" data-subir>{% translate "↑ Subir" %}</button>
+      <button type="button" class="botao botao--discreto" data-descer>{% translate "↓ Descer" %}</button>
+      <button type="button" class="botao botao--discreto" data-tirar>{% translate "Tirar" %}</button>
+    </div>
+  </div>
+  {{ bloco.origem }}
+  <input type="hidden" name="{{ bloco.ORDER.html_name }}" value="{{ bloco.ORDER.value|default_if_none:'' }}" data-ordem>
+  <label class="opcao" data-sem-js>{{ bloco.DELETE }} {% translate "Tirar este texto" %}</label>
+  {% for erro in bloco.non_field_errors %}{% include "componentes/aviso.html" with tipo="erro" texto=erro %}{% endfor %}
+  {% include "componentes/campo.html" with campo=bloco.titulo %}
+  {% include "componentes/campo.html" with campo=bloco.texto %}
+  {% if gravado.tem_imagem %}
+    <figure data-imagem-atual>
+      <img src="{% url 'atividades:texto_imagem' gravado.pk %}" alt="{{ gravado.imagem_descricao }}" class="bloco-texto__imagem" loading="lazy">
+    </figure>
+    <label class="opcao">{{ bloco.remover_imagem }} {{ bloco.remover_imagem.label }}</label>
+  {% endif %}
+  {% include "componentes/campo.html" with campo=bloco.imagem %}
+  {% include "componentes/campo.html" with campo=bloco.imagem_descricao %}
+</fieldset>

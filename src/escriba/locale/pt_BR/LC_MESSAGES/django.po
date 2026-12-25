@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:35-0300\n"
+"POT-Creation-Date: 2026-12-25 13:54-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -18,7 +18,7 @@ msgstr ""
 msgid "Atividades"
 msgstr ""
 
-msgid "Título"
+msgid "Título do texto"
 msgstr ""
 
 msgid "Texto"
@@ -43,31 +43,88 @@ msgstr ""
 msgid "Obrigatória com imagem: é o que o leitor de tela lê para quem não a vê."
 msgstr ""
 
-msgid "Remover a imagem atual"
+msgid "Remover a imagem"
 msgstr ""
 
-msgid "Envie outra só para trocar a atual. PNG, JPEG ou WebP, até 5 MB."
+msgid "Dê um título ao texto motivador."
 msgstr ""
 
-msgid "Tema"
+msgid "Temática"
+msgstr ""
+
+msgid "Escolha a temática"
+msgstr ""
+
+msgid "Tema da redação"
+msgstr ""
+
+msgid "Escreva o tema como o aluno vai ler."
+msgstr ""
+
+msgid "Abre"
+msgstr ""
+
+msgid "Agora"
+msgstr ""
+
+msgid "Agendar"
 msgstr ""
 
 msgid "Início"
 msgstr ""
 
+msgid "Dia da abertura"
+msgstr ""
+
+msgid "Hora da abertura"
+msgstr ""
+
 msgid "Prazo"
+msgstr ""
+
+msgid "Dia do prazo"
+msgstr ""
+
+msgid "Hora do prazo"
 msgstr ""
 
 msgid "Turmas"
 msgstr ""
 
-msgid "Só as suas turmas ativas."
+msgid "Escolha ao menos uma turma."
 msgstr ""
 
-msgid "Posição na atividade (1 é o primeiro). Em branco: fica de fora."
+msgid "Diga o dia e a hora em que a atividade abre."
 msgstr ""
 
-msgid "A atividade já começou: este campo não muda mais."
+msgid "Cidadania e direitos"
+msgstr ""
+
+msgid "Cultura"
+msgstr ""
+
+msgid "Educação"
+msgstr ""
+
+msgid "Infraestrutura"
+msgstr ""
+
+msgid "Meio ambiente"
+msgstr ""
+
+msgid "Saúde pública"
+msgstr ""
+
+msgid "Segurança pública"
+msgstr ""
+
+msgid "Tecnologia"
+msgstr ""
+
+msgid "Trabalho e economia"
+msgstr ""
+
+msgid "Outros"
 msgstr ""
 
 msgid "autor"
@@ -104,6 +161,9 @@ msgid "textos motivadores"
 msgstr ""
 
 msgid "tema"
+msgstr ""
+
+msgid "temática"
 msgstr ""
 
 msgid "início"
@@ -146,16 +206,6 @@ msgid "Não foi possível ler a imagem. Envie outro arquivo."
 msgstr ""
 
 #, python-format
-msgid "Seu banco chegou ao limite de %(limite)s textos motivadores. Exclua um que nenhuma atividade usa para criar outro."
-msgstr ""
-
-msgid "Suas imagens chegaram ao limite de 500 MB. Exclua um texto com imagem que nenhuma atividade usa ou envie uma imagem menor."
-msgstr ""
-
-msgid "Dê um título ao texto motivador."
-msgstr ""
-
-#, python-format
 msgid "O texto passa de %(limite)s caracteres."
 msgstr ""
 
@@ -165,16 +215,20 @@ msgstr ""
 msgid "Descreva a imagem para quem usa leitor de tela."
 msgstr ""
 
-msgid "Só professor aprovado cria textos motivadores."
+msgid "A imagem deste tema não está mais disponível. Envie outra ou tire o texto."
 msgstr ""
 
-msgid "Este texto já está numa atividade iniciada. Duplique-o para fazer outro."
+msgid "Um dos textos não está mais disponível. Recarregue a página."
 msgstr ""
 
-msgid "Só professor aprovado duplica textos motivadores."
+msgid "Suas imagens chegaram ao limite de 500 MB. Envie uma imagem menor."
 msgstr ""
 
-msgid "Este texto está em uso numa atividade e não pode ser excluído."
+msgid "Escreva ao menos um texto motivador."
+msgstr ""
+
+#, python-format
+msgid "Uma atividade leva até %(limite)s textos motivadores."
 msgstr ""
 
 msgid "O prazo pode ir até dois anos a partir de hoje."
@@ -189,16 +243,10 @@ msgstr ""
 msgid "O início precisa ser antes do prazo."
 msgstr ""
 
-msgid "Escolha ao menos uma turma."
-msgstr ""
-
 msgid "Escolha só turmas suas que não estejam arquivadas."
 msgstr ""
 
-msgid "Escolha ao menos um texto motivador."
-msgstr ""
-
-msgid "Escolha só textos do seu banco."
+msgid "Escolha a temática da atividade."
 msgstr ""
 
 msgid "Só professor aprovado cria atividades."
@@ -210,7 +258,7 @@ msgstr ""
 msgid "Só quem criou a atividade pode editá-la."
 msgstr ""
 
-msgid "A atividade já começou: só o prazo e os textos motivadores podem mudar."
+msgid "A atividade já começou: o tema, o início e as turmas não mudam."
 msgstr ""
 
 msgid "Só o professor da turma do aluno muda o prazo dele."
@@ -238,6 +286,21 @@ msgstr ""
 msgid "Terminou o prazo estendido de um aluno na atividade “%(tema)s”."
 msgstr ""
 
+msgid "Texto motivador"
+msgstr ""
+
+msgid "↑ Subir"
+msgstr ""
+
+msgid "↓ Descer"
+msgstr ""
+
+msgid "Tirar"
+msgstr ""
+
+msgid "Tirar este texto"
+msgstr ""
+
 msgid "Agendada"
 msgstr ""
 
@@ -245,6 +308,18 @@ msgid "Aberta"
 msgstr ""
 
 msgid "Encerrada"
+msgstr ""
+
+msgid "Etapas"
+msgstr ""
+
+msgid "1. Temática"
+msgstr ""
+
+msgid "2. Tema"
+msgstr ""
+
+msgid "3. Turmas e prazo"
 msgstr ""
 
 msgid "Situação"
@@ -269,28 +344,181 @@ msgstr ""
 msgid "Editar atividade"
 msgstr ""
 
-msgid "Criar atividade"
+msgid "Nova atividade"
 msgstr ""
 
 #, python-format
 msgid "Editar %(tema)s"
 msgstr ""
 
+msgid "As imagens juntas passam de 11 MB. Salve com menos imagens e acrescente as outras editando a atividade."
+msgstr ""
+
+#, python-brace-format
+msgid "Falta: {lista}."
+msgstr ""
+
+msgid "o tema"
+msgstr ""
+
+msgid "a temática"
+msgstr ""
+
+#, python-brace-format
+msgid "o título do texto {n}"
+msgstr ""
+
+#, python-brace-format
+msgid "escrever o texto {n} ou enviar uma imagem"
+msgstr ""
+
+#, python-brace-format
+msgid "descrever a imagem do texto {n}"
+msgstr ""
+
+msgid "um texto motivador"
+msgstr ""
+
+msgid "uma turma"
+msgstr ""
+
+msgid "quando a atividade abre"
+msgstr ""
+
+msgid "o prazo"
+msgstr ""
+
+msgid "1 texto"
+msgstr ""
+
+#, python-brace-format
+msgid "{n} textos"
+msgstr ""
+
+msgid "1 turma"
+msgstr ""
+
+#, python-brace-format
+msgid "{n} turmas"
+msgstr ""
+
+#, python-brace-format
+msgid "prazo {dia} às {hora}"
+msgstr ""
+
+#, python-brace-format
+msgid "Os alunos entregam até {dia}, às {hora}."
+msgstr ""
+
+msgid "1 dia →"
+msgstr ""
+
+#, python-brace-format
+msgid "{n} dias →"
+msgstr ""
+
+#, python-brace-format
+msgid "Texto {n}: {titulo}"
+msgstr ""
+
+msgid "← Voltar aos temas"
+msgstr ""
+
+msgid "Tema e textos"
+msgstr ""
+
+msgid "É uma cópia: mudar aqui não altera o original."
+msgstr ""
+
+msgid "A atividade já começou: o tema, o início e as turmas não mudam mais."
+msgstr ""
+
+msgid "O aluno lê de cima para baixo."
+msgstr ""
+
+msgid "Adicionar texto"
+msgstr ""
+
+msgid "Texto adicionado."
+msgstr ""
+
+msgid "Texto tirado."
+msgstr ""
+
+msgid "Texto movido."
+msgstr ""
+
+msgid "Continuar para turmas e prazo"
+msgstr ""
+
+msgid "← Voltar ao tema"
+msgstr ""
+
+msgid "Turmas e prazo"
+msgstr ""
+
+msgid "Depois que a atividade abrir, outros professores poderão ver e copiar este tema."
+msgstr ""
+
+msgid "Editar tema e textos"
+msgstr ""
+
+msgid "Ver como o aluno"
+msgstr ""
+
+msgid "Para quem"
+msgstr ""
+
+#, python-format
+msgid "%(total)s aluno"
+msgid_plural "%(total)s alunos"
+msgstr[0] ""
+msgstr[1] ""
+
 #, python-format
 msgid "Você não tem turmas ativas. <a href=\"%(url_turma)s\" class=\"underline\">Crie uma turma</a> primeiro."
 msgstr ""
 
-msgid "Dê a posição de cada texto que entra na atividade (1, 2, 3…). Deixe em branco os que ficam de fora."
+msgid "Quando"
 msgstr ""
 
-#, python-format
-msgid "Seu banco está vazio. <a href=\"%(url_texto)s\" class=\"underline\">Crie um texto motivador</a> primeiro."
+msgid "Abertura"
+msgstr ""
+
+msgid "Prazo de entrega"
+msgstr ""
+
+msgid "Entrega até"
+msgstr ""
+
+msgid "1 semana"
+msgstr ""
+
+msgid "2 semanas"
+msgstr ""
+
+msgid "30 dias"
+msgstr ""
+
+msgid "Depois que a atividade abre, o tema, o início e as turmas não mudam mais."
 msgstr ""
 
 msgid "Salvar"
 msgstr ""
 
+msgid "Criar atividade"
+msgstr ""
+
+msgid "É assim que o aluno vê"
+msgstr ""
+
+msgid "Fechar"
+msgstr ""
+
 msgid "Atividades criadas por você e as das suas turmas"
+msgstr ""
+
+msgid "Tema"
 msgstr ""
 
 msgid "(de outro professor)"
@@ -299,75 +527,69 @@ msgstr ""
 msgid "Você ainda não criou atividades."
 msgstr ""
 
-msgid "Duplicar no meu banco"
+msgid "Qual é a temática?"
 msgstr ""
 
-msgid "Excluir"
-msgstr ""
-
-msgid "Este texto está numa atividade que já começou e não pode mais ser editado. Duplique para fazer uma versão nova."
-msgstr ""
-
-msgid "Usado nas atividades"
-msgstr ""
-
-msgid "Nenhuma."
-msgstr ""
-
-msgid "Excluir texto motivador"
+msgid "Escolha uma para ver os temas dela, seus e de outros professores."
 msgstr ""
 
 #, python-format
-msgid "Excluir %(titulo)s?"
-msgstr ""
+msgid "%(total)s tema"
+msgid_plural "%(total)s temas"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "A exclusão não pode ser desfeita. A imagem, se houver, também é apagada."
-msgstr ""
-
-msgid "Sim, excluir"
-msgstr ""
-
-msgid "Cancelar"
-msgstr ""
-
-msgid "Editar texto motivador"
-msgstr ""
-
-msgid "Novo texto motivador"
+msgid "Nenhum tema ainda"
 msgstr ""
 
 #, python-format
-msgid "Editar %(titulo)s"
+msgid "Temas de %(nome)s"
 msgstr ""
 
-msgid "Imagem atual"
+msgid "← Trocar a temática"
 msgstr ""
 
-msgid "Seus textos motivadores"
+msgid "Criar tema novo"
 msgstr ""
 
-msgid "Seu banco pessoal: os textos ficam aqui para usar em várias atividades."
+msgid "Buscar nesta temática"
 msgstr ""
 
-msgid "e"
+msgid "Buscar"
 msgstr ""
 
-msgid "imagem"
+#, python-format
+msgid "Usado em %(mes)s de %(ano)s"
 msgstr ""
 
-msgid "Seu banco está vazio. Crie um texto motivador para usar nas atividades."
+#, python-format
+msgid "%(total)s texto"
+msgid_plural "%(total)s textos"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Ler os textos"
 msgstr ""
 
-msgid "Texto motivador salvo no seu banco."
+msgid "Usar este tema"
 msgstr ""
 
-msgid "Texto motivador atualizado."
+msgid "Há mais temas. Use a busca para achar os outros."
 msgstr ""
 
-msgid "Cópia criada no seu banco. Ela pode ser editada."
+msgid "Nenhum tema com essa busca. Tente outra palavra ou crie um tema novo."
 msgstr ""
 
-msgid "Texto motivador excluído."
+msgid "Ainda não há temas nesta temática. Crie o primeiro."
+msgstr ""
+
+msgid "Sem temática"
+msgstr ""
+
+msgid "Seus temas"
+msgstr ""
+
+msgid "Temas de outros professores"
 msgstr ""
 
 msgid "Atividade criada."
@@ -1233,9 +1455,6 @@ msgstr ""
 msgid "Buscar por nome, email ou matrícula"
 msgstr ""
 
-msgid "Buscar"
-msgstr ""
-
 msgid "Nome"
 msgstr ""
 
@@ -1277,9 +1496,6 @@ msgstr ""
 msgid "Eventos da trilha de auditoria"
 msgstr ""
 
-msgid "Quando"
-msgstr ""
-
 msgid "Detalhes"
 msgstr ""
 
@@ -1294,6 +1510,9 @@ msgid "Excluir %(nome)s?"
 msgstr ""
 
 msgid "A exclusão não pode ser desfeita. Só é possível excluir um campus sem turmas."
+msgstr ""
+
+msgid "Sim, excluir"
 msgstr ""
 
 msgid "Voltar"
@@ -1316,6 +1535,9 @@ msgid "Campi cadastrados"
 msgstr ""
 
 msgid "Renomear"
+msgstr ""
+
+msgid "Excluir"
 msgstr ""
 
 msgid "Nenhum campus cadastrado. Os professores só conseguem criar turmas depois que houver um campus."
@@ -1501,6 +1723,9 @@ msgid "Do aluno: a turma e as redações que ele envia, em texto ou PDF, com as 
 msgstr ""
 
 msgid "Do professor: as turmas, as atividades, os textos motivadores e as correções que ele faz."
+msgstr ""
+
+msgid "Depois que uma atividade abre, os outros professores aprovados podem ver e copiar o tema dela, com a temática, os textos motivadores e as imagens, sem o nome de quem criou."
 msgstr ""
 
 msgid "Das denúncias: o que você contou, uma cópia dos comentários da correção que você denunciar e, se você não tem conta, seu nome e seu email."
@@ -1818,6 +2043,9 @@ msgid "A exclusão não pode ser desfeita. Só é possível excluir uma turma se
 msgstr ""
 
 msgid "Sim, arquivar"
+msgstr ""
+
+msgid "Cancelar"
 msgstr ""
 
 #, python-format
@@ -2664,9 +2892,6 @@ msgstr ""
 
 #, python-format
 msgid "o marcador %(numero)s"
-msgstr ""
-
-msgid "Fechar"
 msgstr ""
 
 msgid "Legenda dos marcadores"
