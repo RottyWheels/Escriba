@@ -1,0 +1,3 @@
+{% extends "account/email/email_confirmation_message.txt" %}{% load i18n %}{% block content %}{{ block.super }}
+
+{% translate "Se o email não for confirmado em 3 dias, a conta é apagada e você precisa criar outra." %}{% endblock content %}

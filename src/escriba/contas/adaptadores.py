@@ -24,6 +24,15 @@ class AdaptadorDeConta(DefaultAccountAdapter):
             raise forms.ValidationError(_("Use outro email."), code="email_reservado")
         return email
 
+    def send_confirmation_mail(self, request, emailconfirmation, signup: bool) -> None:
+        """Cadastro com matrícula em uso não recebe o link de confirmação, e sim a
+        explicação (ADR 0068). Todo o resto segue igual a um cadastro aceito."""
+        endereco = emailconfirmation.email_address
+        if servicos.cadastro_sem_matricula(endereco.user):
+            servicos.avisar_matricula_em_uso(endereco.user)
+            return
+        super().send_confirmation_mail(request, emailconfirmation, signup)
+
     def get_login_redirect_url(self, request):
         """Depois do login, a página de atividades do perfil (RF04). Quem ainda não tem
         atividades para ver (administrador, professor pendente, aluno sem turma
@@ -49,12 +58,12 @@ class AdaptadorDeConta(DefaultAccountAdapter):
         dados = form.cleaned_data
         user.nome = dados["nome"]
         user.perfil = dados["perfil"]
-        user.matricula = dados["matricula"]
+        user.matricula = None if form.matricula_em_uso else dados["matricula"]
         user.aceitou_termos_em = timezone.now()
         user.versao_termos = VERSAO_TERMOS
         if commit:
             user.save()
-            if user.perfil == Perfil.PROFESSOR:
+            if user.perfil == Perfil.PROFESSOR and user.matricula:
                 servicos.avisar_professor_pendente(user)
         return user
 

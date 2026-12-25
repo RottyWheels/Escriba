@@ -1,0 +1,11 @@
+{% extends "email/base.txt" %}{% load i18n %}{% block conteudo %}{% blocktranslate %}Você, ou outra pessoa, tentou criar uma conta no Escriba com o endereço {{ email }}.{% endblocktranslate %}
+
+{% translate "A conta não foi criada, porque a matrícula ou o SIAPE informado já está em uso. Se você já tem uma conta com outro endereço, entre por ele." %}
+
+{% translate "Se você errou o número, apague este cadastro e faça outro:" %}
+{{ url_descartar }}
+
+{% translate "Se você acha que outra pessoa está usando o seu número, fale com a gente:" %}
+{{ url_contato }}
+
+{% translate "Se não foi você, pode ignorar este email." %}{% endblock %}

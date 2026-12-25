@@ -209,6 +209,8 @@ MATRIZ = [
     # canal de denúncia (ADR 0020): formulário público; cada um vê as próprias denúncias,
     # e o administrador trata a fila
     ("denuncias:nova", lambda c: [], "get", _matriz(200, anonimo=200)),
+    # descarte do cadastro pelo link do email (ADR 0068): público, vale pela assinatura
+    ("contas:descartar_cadastro", lambda c: ["invalido"], "get", _matriz(200, anonimo=200)),
     ("denuncias:minhas", lambda c: [], "get", _matriz(200, administrador=403)),
     (
         "denuncias:detalhe",
