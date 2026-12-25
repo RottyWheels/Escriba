@@ -128,7 +128,11 @@ class TextoDuplicarView(ProfessorMixin, TextoMixin, View):
     http_method_names = ["post"]
 
     def post(self, request, *args, **kwargs):
-        copia = servicos.duplicar_texto(request.user, self.texto)
+        try:
+            copia = servicos.duplicar_texto(request.user, self.texto)
+        except ErroDeRegra as erro:
+            messages.error(request, str(erro))
+            return redirect("atividades:texto_detalhe", pk=self.texto.pk)
         messages.success(request, _("Cópia criada no seu banco. Ela pode ser editada."))
         return redirect("atividades:texto_detalhe", pk=copia.pk)
 

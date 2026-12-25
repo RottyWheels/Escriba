@@ -13,4 +13,5 @@
 <p style="margin:0;">{% translate "Para confirmar que o endereço está certo, clique no botão abaixo." %}</p>
 {% include "email/_botao.html" with url=activate_url texto=_("Confirmar email") %}
 {% endif %}
+<p style="margin:16px 0 0 0;">{% translate "Se o email não for confirmado em 3 dias, a conta é apagada e você precisa criar outra." %}</p>
 {% endblock %}

@@ -151,6 +151,7 @@ class Expurgo(models.TextChoices):
     DENUNCIAS = "denuncias", _("Denúncias")
     AVISOS = "avisos", _("Avisos")
     RASCUNHOS = "rascunhos", _("Rascunhos")
+    CONTAS = "contas", _("Contas não confirmadas")
 
 
 class ExecucaoDeExpurgo(models.Model):

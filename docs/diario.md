@@ -784,6 +784,15 @@ site, esgotar memória ou disco, ou travar telas de uma turma. Os apontamentos f
 código e o responsável pelo projeto pediu primeiro as correções de disponibilidade. Entraram os
 tetos do ADR 0066, com testes, e ele aprovou os valores.
 
+## 25/12/2026 (sexta-feira): proteção do cadastro e cota de textos
+
+O responsável pelo projeto decidiu as três questões que a revisão de segurança tinha deixado para
+ele: o cadastro não revela na tela que uma matrícula está em uso, conta sem email confirmado é
+apagada em 3 dias e cada professor tem cota no banco de textos (ADR 0068). A primeira versão do
+aviso reaproveitava o caminho do allauth para email repetido, que também mandava um aviso de "conta
+já existente" a quem não tinha conta; o teste do limite de envios mostrou o segundo email, e o
+adaptador passou a trocá-lo pelo aviso certo.
+
 ## 25/12/2026 (sexta-feira), 9h45: privacidade
 
 Segundo lote da varredura de segurança: metadados nos arquivos enviados, páginas e texto que
@@ -796,7 +805,7 @@ que aguarda a revisão do responsável pelo projeto.
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
   foram revistos no ADR 0030); passkey, revisão dos textos de termos, privacidade e riscos;
   agendamento diário de `excluir_denuncias_vencidas`, `expurgar_auditoria`,
-  `expurgar_avisos`, `expurgar_rascunhos` e `enviar_resumo_diario` (de manhã), e de hora em
+  `expurgar_avisos`, `expurgar_rascunhos`, `expurgar_contas_nao_confirmadas` e `enviar_resumo_diario` (de manhã), e de hora em
   hora de `avisar_prazos`, no deploy.
 - No deploy: rotação dos logs do servidor em 6 meses e descarte de backups e snapshots em 30
   dias, como promete a política de privacidade (ADR 0037).

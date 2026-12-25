@@ -20,6 +20,14 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 - Fora do DEBUG, o `popular_dev` exige uma senha própria e a aplica às contas de exemplo
   (ADR 0067).
 
+### 25/12/2026 — proteção do cadastro e cota de textos
+
+#### Segurança
+- A tela de cadastro não diz mais que uma matrícula ou SIAPE já tem conta; a explicação vai por
+  email (ADR 0068).
+- Conta que não confirma o email em 3 dias é apagada (comando `expurgar_contas_nao_confirmadas`).
+- Cada professor tem cota de 200 textos motivadores e 500 MB de imagens.
+
 ### 25/12/2026 — limites contra a derrubada do site
 
 #### Segurança

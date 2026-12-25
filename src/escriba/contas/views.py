@@ -71,6 +71,23 @@ def seguranca_e_riscos(request: HttpRequest) -> HttpResponse:
     return render(request, "contas/seguranca_e_riscos.html", {"versao": VERSAO_TERMOS})
 
 
+@method_decorator(login_not_required, name="dispatch")
+class DescartarCadastroView(TemplateView):
+    """Do link do aviso de matrícula em uso (ADR 0068): o GET só pergunta; o POST apaga."""
+
+    template_name = "contas/descartar_cadastro.html"
+
+    def get_context_data(self, **kwargs):
+        cadastro = servicos.cadastro_para_descartar(self.kwargs["token"])
+        return {**super().get_context_data(**kwargs), "vale": cadastro is not None}
+
+    def post(self, request, *args, **kwargs):
+        if not servicos.descartar_cadastro(kwargs["token"]):
+            return self.get(request, *args, **kwargs)
+        messages.success(request, _("Cadastro apagado. Você já pode criar a conta de novo."))
+        return redirect("account_signup")
+
+
 # Quantas redações corrigidas o gráfico do aluno mostra.
 BARRAS_NO_PAINEL = 6
 # O que dá para abrir no alto de cada painel; "?abrir=" volta ao mesmo lugar.
@@ -359,8 +376,11 @@ class PedirTurmaView(AlunoMixin, FormView):
 
 # ---------------------------------------------------------- administração
 def _professores_pendentes(admin):
-    return Usuario.objects.visiveis_para(admin).filter(
-        perfil=Perfil.PROFESSOR, is_active=True, professor_aprovado_em__isnull=True
+    # Fica de fora o cadastro com SIAPE repetido, que não se confirma (ADR 0068).
+    return (
+        Usuario.objects.visiveis_para(admin)
+        .filter(perfil=Perfil.PROFESSOR, is_active=True, professor_aprovado_em__isnull=True)
+        .exclude(matricula__isnull=True, emailaddress__verified=False, last_login__isnull=True)
     )
 
 

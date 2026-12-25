@@ -45,6 +45,8 @@ from .models import (
 )
 
 __all__ = [
+    "COTA_DE_IMAGENS",
+    "MAXIMO_DE_TEXTOS",
     "TAMANHO_MAXIMO_IMAGEM",
     "TAMANHO_MAXIMO_TEXTO",
     "ErroDeRegra",
@@ -70,6 +72,9 @@ __all__ = [
 TAMANHO_MAXIMO_IMAGEM = 5 * 1024 * 1024  # 5 MiB
 PASTA_DAS_IMAGENS = "textos_motivadores"
 _EXTENSOES = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
+# Cota do banco de textos de cada professor (ADR 0068).
+MAXIMO_DE_TEXTOS = 200
+COTA_DE_IMAGENS = 500 * 1024 * 1024  # 500 MiB
 
 
 # ---------------------------------------------------------------- imagens
@@ -206,6 +211,36 @@ def dados_do_usuario(usuario_id: int) -> tuple[dict, dict[str, str]]:
 
 
 # ------------------------------------------------------ textos motivadores
+def _checar_cota(autor, *, texto_novo: bool, bytes_novos: int, no_lugar_de=None) -> None:
+    """Quantidade de textos e soma das imagens do professor (ADR 0068). Chame dentro
+    da transação: a conta fica travada, para dois envios não passarem juntos.
+    `no_lugar_de` é o texto cuja imagem vai ser trocada."""
+    contas.travar_conta(autor)
+    textos = TextoMotivador.objects.filter(autor=autor)
+    if texto_novo and textos.count() >= MAXIMO_DE_TEXTOS:
+        raise ErroDeRegra(
+            _(
+                "Seu banco chegou ao limite de %(limite)s textos motivadores. Exclua um que "
+                "nenhuma atividade usa para criar outro."
+            )
+            % {"limite": MAXIMO_DE_TEXTOS},
+            codigo="cota_de_textos",
+        )
+    if not bytes_novos:
+        return
+    if no_lugar_de is not None:
+        textos = textos.exclude(pk=no_lugar_de.pk)
+    usado = textos.aggregate(total=models.Sum("imagem_tamanho"))["total"] or 0
+    if usado + bytes_novos > COTA_DE_IMAGENS:
+        raise ErroDeRegra(
+            _(
+                "Suas imagens chegaram ao limite de 500 MB. Exclua um texto com imagem que "
+                "nenhuma atividade usa ou envie uma imagem menor."
+            ),
+            codigo="cota_de_imagens",
+        )
+
+
 def _limpar(titulo: str, texto: str, descricao: str) -> tuple[str, str, str]:
     titulo, descricao = titulo.strip(), descricao.strip()
     texto = texto.replace("\r\n", "\n").strip()
@@ -241,9 +276,13 @@ def criar_texto(
     tipo = _validar_imagem(imagem) if imagem is not None else None
     if imagem is not None:
         imagem = _sem_metadados(imagem, tipo)
-    nome = _guardar(imagem, tipo) if imagem is not None else None
+    nome = None
     try:
         with transaction.atomic():
+            _checar_cota(
+                autor, texto_novo=True, bytes_novos=imagem.size if imagem is not None else 0
+            )
+            nome = _guardar(imagem, tipo) if imagem is not None else None
             return TextoMotivador.objects.create(
                 autor=autor,
                 titulo=titulo,
@@ -286,6 +325,8 @@ def editar_texto(
                     _("Este texto já está numa atividade iniciada. Duplique-o para fazer outro."),
                     codigo="texto_em_atividade_iniciada",
                 )
+            if imagem is not None:
+                _checar_cota(autor, texto_novo=False, bytes_novos=imagem.size, no_lugar_de=atual)
             nome_antigo = atual.imagem_nome
             if nome_novo is not None:
                 atual.imagem_nome, atual.imagem_tipo = nome_novo, tipo
@@ -314,11 +355,12 @@ def duplicar_texto(autor, original: TextoMotivador) -> TextoMotivador:
             _("Só professor aprovado duplica textos motivadores."), codigo="sem_permissao"
         )
     nome = None
-    if original.imagem_nome is not None:
-        with abrir_imagem(original) as arquivo:
-            nome = _guardar(File(arquivo), original.imagem_tipo)
     try:
         with transaction.atomic():
+            _checar_cota(autor, texto_novo=True, bytes_novos=original.imagem_tamanho or 0)
+            if original.imagem_nome is not None:
+                with abrir_imagem(original) as arquivo:
+                    nome = _guardar(File(arquivo), original.imagem_tipo)
             return TextoMotivador.objects.create(
                 autor=autor,
                 titulo=f"{original.titulo} (cópia)"[:150],

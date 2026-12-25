@@ -22,6 +22,7 @@ COMANDOS = {
     Expurgo.DENUNCIAS: "excluir_denuncias_vencidas",
     Expurgo.AVISOS: "expurgar_avisos",
     Expurgo.RASCUNHOS: "expurgar_rascunhos",
+    Expurgo.CONTAS: "expurgar_contas_nao_confirmadas",
 }
 
 
@@ -65,7 +66,7 @@ def test_cada_comando_registra_a_execucao_mesmo_sem_apagar_nada(expurgo, comando
 
 
 def test_expurgo_que_nunca_rodou_aparece_sem_data():
-    assert [linha["executado_em"] for linha in ultimos_expurgos()] == [None, None, None, None]
+    assert [linha["executado_em"] for linha in ultimos_expurgos()] == [None] * len(Expurgo)
 
 
 def test_tela_mostra_os_contadores_sem_nomes_nem_emails(entrar):

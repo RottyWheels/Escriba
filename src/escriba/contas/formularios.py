@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 
 from escriba.nucleo.servicos import TipoEvento
 
+from . import servicos
 from .models import Campus, Perfil, Turma, normalizar_matricula
 from .trilha import TIPOS_DE_ALVO
 
@@ -64,6 +65,7 @@ class FormularioDeCadastro(SignupForm):
         # Rótulos sem os dois-pontos do Django e campos sem o placeholder do allauth, que
         # só repetia o rótulo.
         kwargs.setdefault("label_suffix", "")
+        self.matricula_em_uso = False
         super().__init__(*args, **kwargs)
         for campo in self.fields.values():
             campo.widget.attrs.pop("placeholder", None)
@@ -87,14 +89,18 @@ class FormularioDeCadastro(SignupForm):
         if perfil == Perfil.PROFESSOR:
             del self.fields["declara_idade"]
 
+    def clean_email(self) -> str:
+        servicos.liberar_cadastro_vencido(email=self.cleaned_data["email"])
+        return super().clean_email()
+
     def clean_matricula(self) -> str:
         matricula = normalizar_matricula(self.cleaned_data["matricula"])
         if not matricula:
             raise forms.ValidationError(_("Informe a matrícula ou o SIAPE."), code="sem_matricula")
-        if Usuario.objects.filter(matricula=matricula).exists():
-            raise forms.ValidationError(
-                _("Já existe uma conta com esta matrícula."), code="matricula_em_uso"
-            )
+        servicos.liberar_cadastro_vencido(matricula=matricula)
+        # Não vira erro do formulário: a conta nasce sem matrícula e não se confirma,
+        # para a tela não revelar quem tem conta (ADR 0068).
+        self.matricula_em_uso = Usuario.objects.filter(matricula=matricula).exists()
         return matricula
 
     def clean(self):
