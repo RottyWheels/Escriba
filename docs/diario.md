@@ -851,3 +851,16 @@ textos e define turmas e prazo. O banco de textos motivadores saiu.
 - A revisão de segurança das mudanças foi manual: o plugin claude-security não roda no
   ambiente em que o código foi escrito.
 
+
+## 25/12/2026, 15h25 — aviso no lugar do gráfico e testes de login estáveis
+
+- O autor não via o gráfico de linha de um aluno com uma única redação corrigida. O gráfico
+  precisa de dois pontos, e a tela não explicava. Agora há um aviso no lugar dele, na
+  evolução do aluno e na evolução por atividade do professor.
+- O CI falhava às vezes no login com "Código incorreto". O sistema só aceita o código do
+  período de 30 segundos em que o recebe, e o teste podia gerá-lo no fim de um período e
+  enviá-lo no seguinte. A causa foi reproduzida forçando essa virada. O teste passa a
+  esperar o período novo quando faltam menos de 10 segundos, e espera o login terminar
+  antes de abrir outra tela. A regra de login não mudou.
+- A revisão de segurança foi manual: o plugin claude-security não roda no ambiente em que o
+  código foi escrito.

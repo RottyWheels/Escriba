@@ -283,8 +283,6 @@ def test_comentario_aparece_na_dica_do_trecho_marcado(site):
     )
     encerrar_prazo(redacao.atividade)
     entrar(site, professor.email, SENHA, segredo)
-    # Sem esperar o fim do login, o redirecionamento dele pode passar por cima da visita.
-    page.wait_for_url(f"{site.url}/atividades/")
     site(f"/redacoes/{redacao.pk}/correcao/")
 
     menu = page.get_by_role("group", name="Marcar o trecho selecionado")

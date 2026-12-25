@@ -30,7 +30,7 @@
       <section class="cartao" aria-labelledby="titulo-notas">
         <h2 id="titulo-notas" class="titulo-3">{% translate "Nota de cada redação" %}</h2>
         <p class="pequeno text-tinta-suave">{% translate "Da atividade mais antiga para a mais recente, pelo prazo. A variação compara com a redação anterior." %}</p>
-        {% if grafico %}{% include "correcao/_linha.html" with com_link=True %}{% endif %}
+        {% if grafico %}{% include "correcao/_linha.html" with com_link=True %}{% else %}<p class="mt-3">{% translate "O gráfico aparece a partir da segunda redação corrigida." %}</p>{% endif %}
         <details class="ver-tabela"{% if not grafico %} open{% endif %}>
           <summary>{% translate "Ver em tabela" %}</summary>
       <div class="overflow-x-auto mt-3">
