@@ -40,6 +40,7 @@ from .models import (
     ANOS_DE_GUARDA,
     AVISO_ANTES_DO_PRAZO,
     PRAZO_DE_RESPOSTA,
+    TAMANHO_MAXIMO_CONTEUDO,
     TAMANHO_MAXIMO_RESPOSTA,
     TAMANHO_MAXIMO_TEXTO,
     Denuncia,
@@ -78,7 +79,15 @@ def alvo_da_correcao(user, redacao_id: int) -> Alvo | None:
     if achado is None:
         return None
     correcao_id, conteudo = achado
-    return Alvo(tipo=ALVO_CORRECAO, id=correcao_id, conteudo=conteudo)
+    return Alvo(tipo=ALVO_CORRECAO, id=correcao_id, conteudo=_cortar(conteudo))
+
+
+def _cortar(conteudo: str) -> str:
+    """A cópia tem tamanho máximo: a fila do administrador carrega várias de uma vez."""
+    if len(conteudo) <= TAMANHO_MAXIMO_CONTEUDO:
+        return conteudo
+    aviso = _("\n[cópia cortada: o restante continua na correção]")
+    return conteudo[: TAMANHO_MAXIMO_CONTEUDO - len(aviso)] + aviso
 
 
 def _texto(texto: str, limite: int, *, codigo: str, vazio: str) -> str:

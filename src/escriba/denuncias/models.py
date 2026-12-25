@@ -14,6 +14,8 @@ from django.utils.translation import gettext_lazy as _
 
 TAMANHO_MAXIMO_TEXTO = 5000
 TAMANHO_MAXIMO_RESPOSTA = 5000
+# Cópia do conteúdo denunciado (ADR 0066).
+TAMANHO_MAXIMO_CONTEUDO = 20_000
 TAMANHO_PROTOCOLO = 10
 # Prazos do ADR 0026: resposta em até 15 dias (LGPD, art. 19), com destaque na fila a
 # partir do 10º dia; a denúncia respondida fica guardada por 5 anos.
@@ -136,6 +138,10 @@ class Denuncia(models.Model):
             models.CheckConstraint(
                 condition=LessThanOrEqual(Length("resposta"), TAMANHO_MAXIMO_RESPOSTA),
                 name="nucleo_denuncia_resposta_tamanho",
+            ),
+            models.CheckConstraint(
+                condition=LessThanOrEqual(Length("conteudo"), TAMANHO_MAXIMO_CONTEUDO),
+                name="nucleo_denuncia_conteudo_tamanho",
             ),
         ]
         indexes = [models.Index(fields=["status", "criado_em"], name="nucleo_denuncia_status_idx")]
