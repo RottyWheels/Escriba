@@ -598,6 +598,7 @@ class RedefinirMFAView(AdministradorMixin, TemplateView):
             raise PermissionDenied
 
     def get_context_data(self, **kwargs):
+        trilha.registrar_consulta_de_conta(self.request.user, self.conta)
         return {**super().get_context_data(**kwargs), "conta": self.conta}
 
     def post(self, request, *args, **kwargs):
@@ -633,6 +634,7 @@ class VerificarEmailView(AdministradorMixin, TemplateView):
             raise PermissionDenied
 
     def get_context_data(self, **kwargs):
+        trilha.registrar_consulta_de_conta(self.request.user, self.conta)
         return {**super().get_context_data(**kwargs), "conta": self.conta}
 
     def post(self, request, *args, **kwargs):
@@ -812,6 +814,7 @@ class TurmasDoAlunoView(AlunoDoAdminMixin, FormView):
         return {**super().get_form_kwargs(), "turmas": turmas}
 
     def get_context_data(self, **kwargs):
+        trilha.registrar_consulta_de_conta(self.request.user, self.aluno)
         return {**super().get_context_data(**kwargs), "aluno": self.aluno}
 
     def form_valid(self, form):

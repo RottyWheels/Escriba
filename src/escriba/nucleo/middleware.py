@@ -22,3 +22,21 @@ class LimiteDaRequisicaoMiddleware:
             # Sem request no template: sessão e usuário ainda não existem aqui.
             return HttpResponse(render_to_string("413.html"), status=413)
         return self.get_response(request)
+
+
+class PaginasSemCacheMiddleware:
+    """O navegador não guarda as páginas do sistema (ADR 0067): depois de sair, o botão
+    Voltar pede a página de novo, em vez de mostrar a redação e as notas. Quando a
+    sessão se encerra, o navegador também apaga o que as telas guardaram nele. Os
+    arquivos estáticos saem antes daqui, pelo WhiteNoise, e continuam em cache."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        resposta = self.get_response(request)
+        if not resposta.has_header("Cache-Control"):
+            resposta["Cache-Control"] = "private, no-store"
+        if getattr(request, "sessao_encerrada", False):
+            resposta["Clear-Site-Data"] = '"storage"'
+        return resposta

@@ -8,13 +8,16 @@ tempo e a memória; aqui o socket é desligado antes de abrir o arquivo.
 Remove o conteúdo ativo sem rasterizar (o texto continua selecionável):
 JavaScript, `OpenAction`, `AA`, arquivos embutidos, XFA e as ações que abrem
 programas, enviam dados ou levam para fora (`Launch`, `SubmitForm`,
-`ImportData`, `URI` e afins). Também apaga os metadados do documento, que
-podem trazer o nome de quem fez o arquivo.
+`ImportData`, `URI` e afins). Também apaga os metadados, que podem trazer o
+nome de quem fez o arquivo e o local de uma foto (ADR 0067): os do documento, os
+de cada objeto, o autor das anotações e o EXIF, o XMP e os comentários das
+imagens JPEG, sem recomprimir a imagem.
 
 Códigos de saída: 0 ok; 2 não é PDF ou está corrompido; 3 páginas demais;
 4 protegido por senha; 5 o PDF limpo passa do tamanho máximo.
 """
 
+import re
 import socket
 import sys
 
@@ -40,6 +43,30 @@ ACOES_PROIBIDAS = {
 }
 # Chaves que guardam ações automáticas, código ou arquivos embutidos.
 CHAVES_PROIBIDAS = {"/OpenAction", "/AA", "/JS", "/EF", "/XFA", "/RichMediaContent", "/URI"}
+# Metadados presos a páginas, imagens e outros objetos (ADR 0067).
+CHAVES_PRIVADAS = {"/Metadata", "/PieceInfo", "/LastModified"}
+# Anotações em que `/T` é o nome de quem anotou. Em um campo de formulário (Widget),
+# `/T` é o nome do campo e fica.
+ANOTACOES_COM_AUTOR = {
+    "/Text",
+    "/FreeText",
+    "/Line",
+    "/Square",
+    "/Circle",
+    "/Polygon",
+    "/PolyLine",
+    "/Highlight",
+    "/Underline",
+    "/Squiggly",
+    "/StrikeOut",
+    "/Stamp",
+    "/Caret",
+    "/Ink",
+    "/Redact",
+}
+# Em um JPEG, o primeiro marcador depois dos dados comprimidos: `FF` seguido de algo que
+# não é byte escapado (00), reinício (D0 a D7) nem preenchimento (FF).
+_FIM_DA_VARREDURA = re.compile(rb"\xff(?=[^\x00\xd0-\xd7\xff])")
 # Chaves que apontam para uma ação, que sai se for proibida.
 CHAVES_DE_ACAO = ("/A", "/Next")
 # Anotações que carregam arquivo, som, vídeo ou conteúdo rico.
@@ -90,6 +117,84 @@ def _filtrar_anotacoes(pikepdf, anotacoes, vistos: dict) -> None:
         del anotacoes[posicao]
 
 
+def _segmento_que_fica(marcador: int, conteudo: bytes) -> bytes | None:
+    """O conteúdo de um segmento do JPEG a manter, ou None para tirar. Saem os
+    comentários e os blocos de aplicativo (EXIF, XMP, IPTC, miniaturas), menos os que
+    mudam as cores da imagem: JFIF, perfil ICC e Adobe."""
+    if marcador == 0xFE:
+        return None
+    if not 0xE0 <= marcador <= 0xEF:
+        return conteudo
+    if marcador == 0xE0 and conteudo.startswith(b"JFIF\x00") and len(conteudo) >= 14:
+        return conteudo[:12] + b"\x00\x00"  # sem a miniatura
+    if marcador == 0xE2 and conteudo.startswith(b"ICC_PROFILE\x00"):
+        return conteudo
+    if marcador == 0xEE and conteudo.startswith(b"Adobe"):
+        return conteudo
+    return None
+
+
+def limpar_jpeg(dados: bytes) -> bytes | None:
+    """O mesmo JPEG sem os metadados e sem o que houver depois do fim da imagem. Os dados
+    comprimidos são copiados como estão. None se não der para ler a estrutura."""
+    if not dados.startswith(b"\xff\xd8"):
+        return None
+    saida, posicao, tamanho_total = bytearray(b"\xff\xd8"), 2, len(dados)
+    while True:
+        # Como a libjpeg, pula bytes soltos e o preenchimento antes de um marcador.
+        posicao = dados.find(b"\xff", posicao)
+        if posicao < 0:
+            break
+        while posicao < tamanho_total and dados[posicao] == 0xFF:
+            posicao += 1
+        if posicao >= tamanho_total:
+            break
+        marcador = dados[posicao]
+        posicao += 1
+        if marcador == 0xD9:  # fim da imagem
+            break
+        if marcador <= 0x01 or 0xD0 <= marcador <= 0xD8:  # sem conteúdo
+            continue
+        tamanho = int.from_bytes(dados[posicao : posicao + 2], "big")
+        if tamanho < 2 or posicao + tamanho > tamanho_total:
+            return None
+        conteudo = _segmento_que_fica(marcador, dados[posicao + 2 : posicao + tamanho])
+        posicao += tamanho
+        if conteudo is not None:
+            saida += bytes((0xFF, marcador)) + (len(conteudo) + 2).to_bytes(2, "big") + conteudo
+        if marcador == 0xDA:  # depois do cabeçalho vêm os dados comprimidos
+            fim = _FIM_DA_VARREDURA.search(dados, posicao)
+            saida += dados[posicao : fim.start() if fim else tamanho_total]
+            posicao = fim.start() if fim else tamanho_total
+    saida += b"\xff\xd9"
+    return bytes(saida)
+
+
+def _limpar_imagem_jpeg(pikepdf, pdf, imagem) -> None:
+    """Limpa o JPEG guardado num fluxo do PDF, inclusive atrás de outros filtros."""
+    filtro = imagem.get("/Filter")
+    filtros = list(filtro) if isinstance(filtro, pikepdf.Array) else [filtro]
+    if not filtros or str(filtros[-1]) != "/DCTDecode":
+        return
+    parametros = imagem.get("/DecodeParms")
+    parametros = list(parametros) if isinstance(parametros, pikepdf.Array) else [parametros]
+    try:
+        dados = imagem.read_raw_bytes()
+        if len(filtros) > 1:  # desfaz o que vem antes do JPEG num fluxo provisório
+            provisorio = pikepdf.Stream(pdf, dados)
+            provisorio.Filter = pikepdf.Array(filtros[:-1])
+            if parametros[:-1] and any(p is not None for p in parametros[:-1]):
+                provisorio.DecodeParms = pikepdf.Array(parametros[:-1])
+            dados = provisorio.read_bytes()
+    except (pikepdf.PdfError, pikepdf.DataDecodingError):
+        return  # fluxo que não se lê também não se mostra
+    limpo = limpar_jpeg(dados)
+    if limpo is None:
+        return
+    ultimo = parametros[-1] if len(parametros) == len(filtros) else None
+    imagem.write(limpo, filter=pikepdf.Name.DCTDecode, decode_parms=ultimo)
+
+
 def _limpar(pikepdf, objeto, vistos: dict) -> None:
     """Percorre o objeto e os filhos diretos; os indiretos vêm de `pdf.objects`."""
     if isinstance(objeto, pikepdf.Array):
@@ -100,10 +205,14 @@ def _limpar(pikepdf, objeto, vistos: dict) -> None:
     if not isinstance(objeto, (pikepdf.Dictionary, pikepdf.Stream)):
         return
     for chave in list(objeto.keys()):
-        if chave in CHAVES_PROIBIDAS or (
-            chave in CHAVES_DE_ACAO and _acao_proibida(pikepdf, objeto[chave], vistos)
+        if (
+            chave in CHAVES_PROIBIDAS
+            or chave in CHAVES_PRIVADAS
+            or (chave in CHAVES_DE_ACAO and _acao_proibida(pikepdf, objeto[chave], vistos))
         ):
             del objeto[chave]
+    if "/T" in objeto and str(objeto.get("/Subtype", "")) in ANOTACOES_COM_AUTOR:
+        del objeto["/T"]
     if "/Annots" in objeto and isinstance(objeto["/Annots"], pikepdf.Array):
         _filtrar_anotacoes(pikepdf, objeto["/Annots"], vistos)
     for chave in list(objeto.keys()):
@@ -134,11 +243,12 @@ def sanitizar(dados: bytes, max_paginas: int) -> tuple[int, bytes]:
             for chave in ("/JavaScript", "/EmbeddedFiles"):
                 if chave in raiz.Names:
                     del raiz.Names[chave]
-        if "/Metadata" in raiz:
-            del raiz["/Metadata"]
         vistos: dict = {}
-        for objeto in pdf.objects:
+        # A lista é copiada: limpar uma imagem pode criar um objeto provisório.
+        for objeto in list(pdf.objects):
             _limpar(pikepdf, objeto, vistos)
+            if isinstance(objeto, pikepdf.Stream):
+                _limpar_imagem_jpeg(pikepdf, pdf, objeto)
         _limpar(pikepdf, raiz, vistos)
         saida = io.BytesIO()
         # Sem /Info nem XMP: os metadados não vão junto (minimização da LGPD).

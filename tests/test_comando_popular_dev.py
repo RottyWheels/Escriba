@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from escriba.atividades.models import Atividade, TextoMotivador
 from escriba.correcao.models import Correcao, Marcador
+from escriba.denuncias.management.commands.popular_dev import SENHA_DE_TESTE
 from escriba.redacoes.models import Redacao
 
 from .fabricas import criar_professor, criar_turma
@@ -87,3 +88,24 @@ def test_ambiente_de_teste_online_aprova_professor_e_cria_a_turma(settings):
     assert turma.nome == "Turma de teste"
     assert turma.vinculos.aprovados().count() == 6
     assert turma.vinculos.first().aluno.check_password("outra-senha-de-teste-9")
+
+
+def test_fora_do_debug_a_senha_precisa_ser_propria(settings):
+    settings.DEBUG = False
+    turma = criar_turma()
+    for senha in (None, SENHA_DE_TESTE, "curta"):
+        with pytest.raises(CommandError):
+            _popular(turma.professor, permitir_sem_debug=True, senha=senha)
+    assert not turma.vinculos.exists()
+
+
+def test_senha_informada_troca_a_das_contas_de_exemplo_que_ja_existem(settings):
+    settings.DEBUG = True
+    turma = criar_turma()
+    _popular(turma.professor)
+    settings.DEBUG = False
+
+    saida = _popular(turma.professor, permitir_sem_debug=True, senha="uma-senha-nova-e-longa-7")
+
+    assert all(v.aluno.check_password("uma-senha-nova-e-longa-7") for v in turma.vinculos.all())
+    assert "uma-senha-nova-e-longa-7" not in saida
