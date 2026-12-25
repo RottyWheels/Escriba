@@ -12,13 +12,15 @@ programas, enviam dados ou levam para fora (`Launch`, `SubmitForm`,
 podem trazer o nome de quem fez o arquivo.
 
 Códigos de saída: 0 ok; 2 não é PDF ou está corrompido; 3 páginas demais;
-4 protegido por senha.
+4 protegido por senha; 5 o PDF limpo passa do tamanho máximo.
 """
 
 import socket
 import sys
 
-OK, NAO_E_PDF, PAGINAS_DEMAIS, COM_SENHA = 0, 2, 3, 4
+OK, NAO_E_PDF, PAGINAS_DEMAIS, COM_SENHA, SAIDA_GRANDE = 0, 2, 3, 4, 5
+# Teto do PDF limpo (ADR 0066): o dobro do maior arquivo aceito.
+MAXIMO_DE_SAIDA = 20 * 1024 * 1024
 
 # Ações que executam código, abrem programas ou arquivos, mandam dados ou levam a
 # outro endereço. As de navegação interna (GoTo, Named) ficam.
@@ -48,9 +50,18 @@ def _sem_rede(*_args, **_kwargs):
     raise OSError("rede desligada na sanitização")
 
 
-def _acao_proibida(pikepdf, valor) -> bool:
+def _acao_proibida(pikepdf, valor, vistos: dict) -> bool:
     if isinstance(valor, pikepdf.Array):
-        return any(_acao_proibida(pikepdf, item) for item in valor)
+        # A mesma lista pode ser apontada por milhares de objetos: olha uma vez só.
+        chave = valor.objgen if valor.is_indirect else None
+        if chave in vistos:
+            return vistos[chave]
+        if chave is not None:
+            vistos[chave] = False  # lista que aponta para si mesma não volta a ser aberta
+        proibida = any(_acao_proibida(pikepdf, item, vistos) for item in valor)
+        if chave is not None:
+            vistos[chave] = proibida
+        return proibida
     if isinstance(valor, pikepdf.Dictionary):
         tipo = valor.get("/S")
         return tipo is not None and str(tipo) in ACOES_PROIBIDAS
@@ -61,34 +72,44 @@ def _composto(pikepdf, objeto) -> bool:
     return isinstance(objeto, (pikepdf.Array, pikepdf.Dictionary, pikepdf.Stream))
 
 
-def _limpar(pikepdf, objeto) -> None:
+def _filtrar_anotacoes(pikepdf, anotacoes, vistos: dict) -> None:
+    """Tira as anotações proibidas da própria lista. Copiar a lista para cada objeto que
+    aponta para ela multiplicaria o tamanho do PDF (ADR 0066)."""
+    if anotacoes.is_indirect:
+        chave = ("anotacoes", anotacoes.objgen)
+        if chave in vistos:
+            return
+        vistos[chave] = True
+    proibidas = [
+        posicao
+        for posicao, anotacao in enumerate(anotacoes)
+        if isinstance(anotacao, pikepdf.Dictionary)
+        and str(anotacao.get("/Subtype", "")) in ANOTACOES_PROIBIDAS
+    ]
+    for posicao in reversed(proibidas):
+        del anotacoes[posicao]
+
+
+def _limpar(pikepdf, objeto, vistos: dict) -> None:
     """Percorre o objeto e os filhos diretos; os indiretos vêm de `pdf.objects`."""
     if isinstance(objeto, pikepdf.Array):
         for item in objeto:
             if _composto(pikepdf, item) and not item.is_indirect:
-                _limpar(pikepdf, item)
+                _limpar(pikepdf, item, vistos)
         return
     if not isinstance(objeto, (pikepdf.Dictionary, pikepdf.Stream)):
         return
     for chave in list(objeto.keys()):
         if chave in CHAVES_PROIBIDAS or (
-            chave in CHAVES_DE_ACAO and _acao_proibida(pikepdf, objeto[chave])
+            chave in CHAVES_DE_ACAO and _acao_proibida(pikepdf, objeto[chave], vistos)
         ):
             del objeto[chave]
     if "/Annots" in objeto and isinstance(objeto["/Annots"], pikepdf.Array):
-        anotacoes = [
-            anotacao
-            for anotacao in objeto["/Annots"]
-            if not (
-                isinstance(anotacao, pikepdf.Dictionary)
-                and str(anotacao.get("/Subtype", "")) in ANOTACOES_PROIBIDAS
-            )
-        ]
-        objeto["/Annots"] = pikepdf.Array(anotacoes)
+        _filtrar_anotacoes(pikepdf, objeto["/Annots"], vistos)
     for chave in list(objeto.keys()):
         filho = objeto[chave]
         if _composto(pikepdf, filho) and not filho.is_indirect:
-            _limpar(pikepdf, filho)
+            _limpar(pikepdf, filho, vistos)
 
 
 def sanitizar(dados: bytes, max_paginas: int) -> tuple[int, bytes]:
@@ -115,14 +136,17 @@ def sanitizar(dados: bytes, max_paginas: int) -> tuple[int, bytes]:
                     del raiz.Names[chave]
         if "/Metadata" in raiz:
             del raiz["/Metadata"]
+        vistos: dict = {}
         for objeto in pdf.objects:
-            _limpar(pikepdf, objeto)
-        _limpar(pikepdf, raiz)
+            _limpar(pikepdf, objeto, vistos)
+        _limpar(pikepdf, raiz, vistos)
         saida = io.BytesIO()
         # Sem /Info nem XMP: os metadados não vão junto (minimização da LGPD).
         if "/Info" in pdf.trailer:
             del pdf.trailer["/Info"]
         pdf.save(saida, encryption=False, fix_metadata_version=False)
+        if saida.tell() > MAXIMO_DE_SAIDA:
+            raise SystemExit(SAIDA_GRANDE)
         return paginas, saida.getvalue()
 
 

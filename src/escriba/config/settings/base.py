@@ -117,8 +117,14 @@ ACCOUNT_REAUTHENTICATION_REQUIRED = True
 ACCOUNT_LOGOUT_REDIRECT_URL = "inicio"
 ACCOUNT_EMAIL_SUBJECT_PREFIX = "[Escriba] "
 # Limites no mesmo cache do allauth: formulário público de denúncia (ADR 0020) e
-# tentativas de código de turma por aluno (ADR 0030).
-ACCOUNT_RATE_LIMITS = {"denuncia": "5/h/ip", "turma_codigo": "10/h/user"}
+# tentativas de código de turma por aluno (ADR 0030); envio de PDF e PDF marcado, que
+# rodam um processo a cada pedido (ADR 0066).
+ACCOUNT_RATE_LIMITS = {
+    "denuncia": "5/h/ip",
+    "turma_codigo": "10/h/user",
+    "pdf_envio": "20/h/user",
+    "pdf_marcado": "60/h/user",
+}
 # Sem "Lembrar de Mim" e com sessão de no máximo 12 horas (ADR 0030, que corrige o 0022).
 ACCOUNT_SESSION_REMEMBER = False
 SESSION_COOKIE_AGE = 12 * 60 * 60

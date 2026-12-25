@@ -1,19 +1,33 @@
 """Comparação entre duas versões de uma redação (ADR 0051). Funções puras."""
 
 import re
+from collections import Counter
 from difflib import SequenceMatcher
 
 from .formularios import NOMES_DAS_COMPETENCIAS
 
+# Tetos do destaque (ADR 0066). O custo da comparação cresce com o número de pares de
+# palavras iguais entre os dois textos; uma redação comum fica muito abaixo deles.
+MAXIMO_DE_PALAVRAS = 4000
+MAXIMO_DE_PARES = 200_000
 
-def diferencas(antes: str, depois: str) -> list[tuple[str, str]]:
-    """O texto novo, palavra por palavra, em trechos ("igual" | "removido" | "inserido")."""
-    a, b = (re.findall(r"\s+|\S+", texto) for texto in (antes, depois))
+
+def diferencas(antes: str, depois: str) -> list[tuple[str, str]] | None:
+    """O texto novo, palavra por palavra, em trechos ("igual" | "removido" | "inserido").
+    `None` se os textos passam dos tetos e o destaque não é feito."""
+    # Cada pedaço é uma palavra com o espaço que vem depois; compara-se só a palavra.
+    a, b = (re.findall(r"^\s+|\S+\s*", texto) for texto in (antes, depois))
+    palavras_a, palavras_b = ([pedaco.strip() for pedaco in lado] for lado in (a, b))
+    if max(len(a), len(b)) > MAXIMO_DE_PALAVRAS:
+        return None
+    contagem = Counter(palavras_b)
+    if sum(contagem[palavra] for palavra in palavras_a) > MAXIMO_DE_PARES:
+        return None
     trechos = []
-    comparador = SequenceMatcher(None, a, b, autojunk=False)
+    comparador = SequenceMatcher(None, palavras_a, palavras_b, autojunk=False)
     for operacao, i1, i2, j1, j2 in comparador.get_opcodes():
         if operacao == "equal":
-            trechos.append(("igual", "".join(a[i1:i2])))
+            trechos.append(("igual", "".join(b[j1:j2])))
             continue
         if i2 > i1:
             trechos.append(("removido", "".join(a[i1:i2])))

@@ -5,6 +5,7 @@ sem permissão recebe 403 (mixin); objeto fora do escopo `visiveis_para` recebe
 404; ação proibida sobre um objeto visível recebe 403.
 """
 
+from allauth.core import ratelimit
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
@@ -197,8 +198,15 @@ class EnviarView(AtividadeAbertaMixin, FormView):
         return servicos.enviar(self.request.user, self.atividade, **envio)
 
     def form_valid(self, form):
+        envio = form.envio()
+        # Cada PDF roda um processo no servidor: limite por usuário (ADR 0066).
+        if envio.get("arquivo") and not ratelimit.consume(
+            self.request, action="pdf_envio", user=self.request.user
+        ):
+            form.add_error(None, _("Muitos envios de PDF seguidos. Tente de novo mais tarde."))
+            return self.form_invalid(form)
         try:
-            redacao = self.gravar(form.envio())
+            redacao = self.gravar(envio)
         except ErroDeRegra as erro:
             form.add_error(None, forms.ValidationError(erro.mensagem, code=erro.codigo))
             return self.form_invalid(form)
