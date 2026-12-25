@@ -87,6 +87,7 @@ escrito em cada linha e a barra só o reforça, então nada depende da cor nem d
   <section class="mt-8" aria-labelledby="titulo-evolucao">
     <h2 id="titulo-evolucao" class="titulo-2">{% translate "Evolução por atividade" %}</h2>
     <p class="mt-2 text-tinta-suave">{% translate "Da atividade mais antiga para a mais recente, pelo prazo. A média usa só as correções concluídas." %}</p>
+    {% if grafico %}{% include "correcao/_linha.html" %}{% endif %}
     <div class="overflow-x-auto mt-3">
     <table class="tabela">
       <caption class="sr-only">{% translate "Média da nota final em cada atividade" %}</caption>

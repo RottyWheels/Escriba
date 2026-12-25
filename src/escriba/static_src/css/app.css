@@ -584,6 +584,23 @@
   .barra__preenchimento { fill: var(--color-azul-egipcio); }
 
   /*
+   * Gráfico de linha da evolução (ADR 0070). Os rótulos ficam fora do SVG, para não
+   * encolherem no celular; o traço não estica junto com o desenho (non-scaling-stroke).
+   */
+  .linha-grafico { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; margin-top: 16px; padding: 16px; background: var(--color-folha); border: 3px solid var(--color-contorno); border-radius: var(--radius-lg); box-shadow: var(--shadow-relevo); font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
+  .linha-grafico__escala { display: flex; flex-direction: column; justify-content: space-between; margin-block: -3px; text-align: right; font-variant-numeric: tabular-nums; }
+  .linha-grafico svg { display: block; width: 100%; height: 200px; overflow: visible; }
+  .linha-grafico svg * { vector-effect: non-scaling-stroke; fill: none; }
+  .linha-grafico__grade { stroke: var(--color-linha); stroke-width: 1; }
+  .linha-grafico__linha { stroke: var(--color-azul-egipcio); stroke-width: 2; stroke-linejoin: round; }
+  /* Pontos são traços de comprimento zero com ponta redonda: continuam redondos ao esticar. */
+  .linha-grafico__anel { stroke: var(--color-folha); stroke-width: 12; stroke-linecap: round; }
+  .linha-grafico__ponto { stroke: var(--color-azul-egipcio); stroke-width: 8; stroke-linecap: round; }
+  .linha-grafico__alvo { stroke: transparent; stroke-width: 24; stroke-linecap: round; }
+  .linha-grafico__datas { grid-column: 2; display: flex; justify-content: space-between; gap: 16px; }
+  .linha-grafico__datas span:last-child { text-align: right; }
+
+  /*
    * Listagens no celular: cada linha vira um cartão, com o nome da coluna (data-rotulo)
    * antes do valor (ADR 0033). Os role="..." no HTML mantêm a tabela para o leitor de tela,
    * porque alguns navegadores tiram a semântica quando o display muda.

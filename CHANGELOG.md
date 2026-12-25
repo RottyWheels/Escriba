@@ -16,6 +16,7 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
   pautada, barra fixa com linhas, rascunho e envio, um formato por vez (texto ou PDF),
   dias que faltam para o prazo e botão para esconder o material de apoio.
 - Na reescrita, a correção da versão anterior aparece ao lado da folha.
+- A evolução do aluno e a da turma ganham um gráfico de linha acima da tabela (ADR 0070).
 
 #### Corrigido
 - Em "Suas redações", as datas e o link "Ver a correção" não quebram mais no meio.

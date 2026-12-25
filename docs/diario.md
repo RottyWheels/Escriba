@@ -835,6 +835,8 @@ O responsável pelo projeto revisou e aprovou as escolhas do último lote de seg
   fixa com linhas, rascunho e envio, e decidiu que a mudança visual não precisa de ADR.
 - Junto veio a correção anterior ao lado da folha na reescrita, e a das quebras de linha
   na tabela "Suas redações", apontadas pelo autor.
+- Na mesma branch entraram os gráficos de linha da evolução do aluno e da turma, que os
+  ADRs 0044 e 0045 tinham deixado para depois (ADR 0070).
 - A revisão de segurança das mudanças foi manual: o plugin claude-security não roda no
   ambiente em que o código foi escrito.
 

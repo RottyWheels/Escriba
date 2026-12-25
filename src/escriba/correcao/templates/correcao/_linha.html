@@ -1,0 +1,23 @@
+{% load i18n %}
+{% comment %}
+Gráfico de linha da evolução (ADR 0070), de 0 a 1000. Fica fora da leitura de tela porque a
+tabela logo abaixo traz os mesmos valores. O <title> de cada ponto é a dica do mouse.
+{% endcomment %}<div class="linha-grafico" aria-hidden="true">
+  <div class="linha-grafico__escala"><span>1000</span><span>500</span><span>0</span></div>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+    <path class="linha-grafico__grade" d="M0 4H100M0 50H100M0 96H100"/>
+    <polyline class="linha-grafico__linha" points="{{ grafico.caminho }}"/>
+    {% for p in grafico.pontos %}
+      <g>
+        <title>{{ p.data|date:"d/m/Y" }}: {{ p.valor }}</title>
+        <path class="linha-grafico__alvo" d="M{{ p.x }} {{ p.y }}h0"/>
+        <path class="linha-grafico__anel" d="M{{ p.x }} {{ p.y }}h0"/>
+        <path class="linha-grafico__ponto" d="M{{ p.x }} {{ p.y }}h0"/>
+      </g>
+    {% endfor %}
+  </svg>
+  <div class="linha-grafico__datas">
+    <span>{{ grafico.primeiro.data|date:"d/m/Y" }}<br><strong class="text-tinta">{{ grafico.primeiro.valor }}</strong></span>
+    <span>{{ grafico.ultimo.data|date:"d/m/Y" }}<br><strong class="text-tinta">{{ grafico.ultimo.valor }}</strong></span>
+  </div>
+</div>

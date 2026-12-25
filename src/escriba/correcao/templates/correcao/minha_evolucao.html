@@ -29,6 +29,7 @@
     <section class="mt-8" aria-labelledby="titulo-notas">
       <h2 id="titulo-notas" class="titulo-2">{% translate "Nota de cada redação" %}</h2>
       <p class="mt-2 text-tinta-suave">{% translate "Da atividade mais antiga para a mais recente, pelo prazo. A variação compara com a redação anterior." %}</p>
+      {% if grafico %}{% include "correcao/_linha.html" %}{% endif %}
       <div class="overflow-x-auto mt-3">
       <table class="tabela">
         <caption class="sr-only">{% translate "Nota final de cada redação corrigida, de 0 a 1000" %}</caption>

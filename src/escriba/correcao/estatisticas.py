@@ -197,6 +197,29 @@ def _percentual(valor: float, maximo: float) -> float:
     return round(100 * valor / maximo, 1) if maximo else 0
 
 
+def linha_do_tempo(pontos: list[tuple[datetime, float]]) -> dict | None:
+    """Coordenadas do gráfico de linha (ADR 0070), num quadro de 100 por 100: de 0 a 1000
+    na altura, com os pontos igualmente espaçados na ordem recebida. Os números saem como
+    texto para a tradução não trocar o ponto por vírgula no SVG. Nulo com menos de dois."""
+    if len(pontos) < 2:
+        return None
+    coordenadas = [
+        {
+            "x": f"{2 + 96 * i / (len(pontos) - 1):.2f}",
+            "y": f"{96 - 92 * valor / NOTA_MAXIMA:.2f}",
+            "data": data,
+            "valor": valor,
+        }
+        for i, (data, valor) in enumerate(pontos)
+    ]
+    return {
+        "pontos": coordenadas,
+        "caminho": " ".join(f"{p['x']},{p['y']}" for p in coordenadas),
+        "primeiro": coordenadas[0],
+        "ultimo": coordenadas[-1],
+    }
+
+
 def por_atividade(itens: list[dict], situacao: dict) -> list[dict]:
     """Uma linha por atividade, da mais antiga para a mais nova (evolução da turma)."""
     grupos: dict[int, list[dict]] = defaultdict(list)
@@ -296,6 +319,7 @@ def painel(professor, filtro: Filtro, turmas) -> dict:
         "competencias": medias_por_competencia(itens),
         "distribuicao": distribuicao(notas),
         "atividades": atividades,
+        "grafico": linha_do_tempo([(a["prazo_em"], a["media"]) for a in atividades]),
         "alunos": por_aluno(itens, atividades),
         "turmas": por_turma(turmas, itens, situacao["turmas"]),
         "sem_dados": not itens,
@@ -375,6 +399,7 @@ def evolucao_do_aluno(aluno) -> dict:
             "tendencia": tendencia(notas),
         },
         "redacoes": redacoes_,
+        "grafico": linha_do_tempo([(item["prazo_em"], item["final"]) for item in itens]),
         "competencias": competencias,
         "mais_fraca_agora": _mais_fraca(ultima["competencias"]),
         "uma_so": len(itens) == 1,
