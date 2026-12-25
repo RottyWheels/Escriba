@@ -127,7 +127,13 @@ def _sem_metadados(arquivo, tipo: str) -> ContentFile:
                 )
             original.load()
             imagem = ImageOps.exif_transpose(original)
-            imagem.info.pop("exif", None)
+            # O que a gravação copiaria sozinha (EXIF, XMP, comentário) fica de fora; só o
+            # que muda a aparência continua (ADR 0067).
+            imagem.info = {
+                chave: imagem.info[chave]
+                for chave in ("icc_profile", "transparency")
+                if chave in imagem.info
+            }
             saida = io.BytesIO()
             opcoes = {"quality": _QUALIDADE[tipo]} if tipo in _QUALIDADE else {}
             imagem.save(saida, format=_FORMATOS[tipo], **opcoes)
@@ -185,8 +191,13 @@ def dados_do_usuario(usuario_id: int) -> tuple[dict, dict[str, str]]:
         }
         for atividade in Atividade.objects.filter(autor_id=usuario_id).order_by("criado_em", "id")
     ]
+    # O aluno ainda não vê a atividade que não começou, e o pacote vai para ele (ADR 0067).
+    agora = timezone.now()
     prazos = [
-        {"tema": linha.atividade.tema, "prazo_em": linha.prazo_em.isoformat()}
+        {
+            "tema": linha.atividade.tema if linha.atividade.inicio_em <= agora else None,
+            "prazo_em": linha.prazo_em.isoformat(),
+        }
         for linha in PrazoIndividual.objects.filter(aluno_id=usuario_id)
         .select_related("atividade")
         .order_by("prazo_em", "id")

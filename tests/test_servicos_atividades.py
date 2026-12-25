@@ -470,3 +470,28 @@ def test_professor_anonimizado_mantem_atividades_textos_e_imagens(midia):
     # O aluno da turma (arquivada) segue lendo a atividade.
     aluno = criar_aluno(turma)
     assert atividade in Atividade.objects.visiveis_para(aluno)
+
+
+@pytest.mark.parametrize(
+    ("formato", "opcoes"),
+    [("JPEG", {"comment": b"Rua Tal, 123"}), ("WEBP", {"xmp": b"<x>Rua Tal, 123</x>"})],
+)
+def test_imagem_guardada_nao_leva_comentario_nem_xmp(formato, opcoes):
+    saida = io.BytesIO()
+    Image.new("RGB", (4, 2)).save(saida, format=formato, **opcoes)
+    assert b"Rua Tal" in saida.getvalue()
+    texto = servicos.criar_texto(
+        criar_professor(), titulo="T", imagem=_imagem(saida.getvalue()), imagem_descricao="d"
+    )
+    with servicos.abrir_imagem(texto) as arquivo:
+        assert b"Rua Tal" not in arquivo.read()
+
+
+def test_png_com_transparencia_continua_transparente():
+    saida = io.BytesIO()
+    Image.new("P", (4, 2)).save(saida, format="PNG", transparency=0)
+    texto = servicos.criar_texto(
+        criar_professor(), titulo="T", imagem=_imagem(saida.getvalue()), imagem_descricao="d"
+    )
+    with servicos.abrir_imagem(texto) as arquivo, Image.open(arquivo) as imagem:
+        assert imagem.info["transparency"] == 0

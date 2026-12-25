@@ -12,7 +12,9 @@ auditoria valem como na tela; a atividade encerrada é criada com o relógio rec
 Para um ambiente de teste online (sem DEBUG), como o da Vercel, há opções extras:
 `--permitir-sem-debug` libera o comando, `--aprovar-professor` aprova um professor
 pendente, `--criar-turma NOME` cria a turma se o professor ainda não tiver essa e
-`--senha` troca a senha das contas de aluno. Nunca use em produção.
+`--senha` define a senha das contas de aluno, inclusive das que já existem. Sem DEBUG,
+`--senha` é obrigatória e não pode ser a padrão, que está neste arquivo (ADR 0067).
+Nunca use em produção.
 Fica em `denuncias`, a camada acima de `correcao`, porque usa atividades e correção e
 `correcao` não importa `atividades` (ADR 0011, 0018 e 0038).
 """
@@ -23,6 +25,8 @@ from unittest import mock
 from allauth.account.models import EmailAddress
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -274,7 +278,7 @@ class Command(BaseCommand):
             action="store_true",
             help="cria a turma (nome em --turma) se o professor ainda não a tiver",
         )
-        parser.add_argument("--senha", default=SENHA_DE_TESTE, help="senha das contas de aluno")
+        parser.add_argument("--senha", help="senha das contas de aluno (obrigatória fora do DEBUG)")
 
     def handle(
         self,
@@ -284,12 +288,15 @@ class Command(BaseCommand):
         permitir_sem_debug=False,
         aprovar_professor=False,
         criar_turma=False,
-        senha=SENHA_DE_TESTE,
+        senha=None,
         **opcoes,
     ):
         if not settings.DEBUG and not permitir_sem_debug:
             raise CommandError("popular_dev só roda no ambiente de desenvolvimento (DEBUG).")
-        self.senha = senha
+        if not settings.DEBUG:
+            self._exigir_senha_propria(senha)
+        self.trocar_senha = senha is not None
+        self.senha = senha or SENHA_DE_TESTE
         professor = self._professor(professor, aprovar_professor)
         if criar_turma:
             turma = self._criar_turma(professor, turma)
@@ -299,6 +306,17 @@ class Command(BaseCommand):
                 self._popular(professor, turma)
         except contas.ErroDeRegra as erro:
             raise CommandError(erro.mensagem) from erro
+
+    def _exigir_senha_propria(self, senha):
+        if not senha or senha == SENHA_DE_TESTE:
+            raise CommandError(
+                "Fora do DEBUG, informe --senha com uma senha só sua: a padrão está no "
+                "repositório, que é público."
+            )
+        try:
+            validate_password(senha)
+        except ValidationError as erro:
+            raise CommandError(" ".join(erro.messages)) from erro
 
     def _professor(self, email, aprovar=False):
         professor = get_user_model().objects.filter(email=email.strip().lower()).first()
@@ -358,7 +376,8 @@ class Command(BaseCommand):
         for aluno, _texto in alunos:
             if aluno is not None:
                 self.stdout.write(f"  {aluno.email}  ({aluno.nome})")
-        self.stdout.write(self.style.SUCCESS(f"Senha das contas novas: {self.senha}"))
+        if settings.DEBUG:
+            self.stdout.write(self.style.SUCCESS(f"Senha das contas de aluno: {self.senha}"))
 
     def _enviar(self, aluno, atividade, texto):
         """A redação enviada agora; None se o aluno saiu da turma ou já tinha enviado."""
@@ -409,6 +428,9 @@ class Command(BaseCommand):
         if turma.pk not in contas.turmas_aprovadas_ids(aluno):
             self.stdout.write(f"{email} não está mais na turma; deixei como está.")
             return None
+        if self.trocar_senha and not aluno.check_password(self.senha):
+            aluno.set_password(self.senha)
+            aluno.save(update_fields=["password", "atualizado_em"])
         return aluno
 
     def _atividade(self, professor, turma, tema, textos_motivadores, inicio):

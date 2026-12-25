@@ -83,6 +83,7 @@ class ContaAtendidaView(_ContaMixin, FormView):
         return {**super().get_form_kwargs(), "conta": self.conta}
 
     def get_context_data(self, **kwargs):
+        contas.registrar_consulta_de_conta(self.request.user, self.conta)
         return {**super().get_context_data(**kwargs), "conta": self.conta}
 
     def form_valid(self, form):
@@ -108,6 +109,7 @@ class CorrigirDadosView(_ContaMixin, FormView):
         return {"nome": self.conta.nome, "matricula": self.conta.matricula}
 
     def get_context_data(self, **kwargs):
+        contas.registrar_consulta_de_conta(self.request.user, self.conta)
         return {**super().get_context_data(**kwargs), "conta": self.conta}
 
     def form_valid(self, form):

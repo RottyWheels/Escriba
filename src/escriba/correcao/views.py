@@ -256,6 +256,10 @@ class ResultadoMixin(RedacaoMixin):
 class ResultadoView(ResultadoMixin, TemplateView):
     template_name = "correcao/resultado.html"
 
+    def get(self, request, *args, **kwargs):
+        redacoes.registrar_acesso(request.user, self.redacao)
+        return super().get(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
         return {
             **super().get_context_data(**kwargs),

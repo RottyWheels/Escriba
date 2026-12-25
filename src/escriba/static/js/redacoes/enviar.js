@@ -151,6 +151,16 @@ function iniciar(caixa) {
     }
     parar();
   });
+  // Sair: manda o que falta enquanto há sessão e não guarda mais nada na aba. O `sair.js`
+  // apaga o que já estava guardado.
+  for (const saida of document.querySelectorAll("form[data-sair]")) {
+    saida.addEventListener("submit", () => {
+      if (!enviando && campo.value !== salvo) {
+        requisicao(campo.value, { keepalive: true }).catch(() => {});
+      }
+      parar();
+    });
+  }
   // Descartar também encerra: a saída da página não pode recriar o rascunho.
   document.querySelector("[data-descartar]")?.addEventListener("submit", parar);
 

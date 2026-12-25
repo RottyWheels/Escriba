@@ -22,7 +22,7 @@
   </form>
 </li>
 <li>
-  <form method="post" action="{% url 'account_logout' %}">
+  <form method="post" action="{% url 'account_logout' %}" data-sair>
     {% csrf_token %}
     <button type="submit">{% translate "Sair" %}</button>
   </form>

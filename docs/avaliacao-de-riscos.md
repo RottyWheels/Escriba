@@ -83,6 +83,7 @@ Escala: B (baixa), M (média), A (alta).
 - 13/12/2026: prazos de resposta (15 dias) e de retenção (denúncias por 5 anos; auditoria por no mínimo 6 meses) e o controlador definidos pelo Edwu (ADR 0026). Continua rascunho.
 - 13/12/2026: comandos de exclusão das denúncias vencidas e de expurgo da auditoria, e o prazo de 15 dias destacado na fila. Continua rascunho.
 - 15/12/2026: atendimento a pedidos de dados, CSP em modo de bloqueio, logs com IP e os riscos R10 a R12. Continua rascunho.
+- 25/12/2026: a limpeza de metadados passou a cobrir os PDFs enviados (ADR 0067).
 - 15/12/2026: R11 e R12 reduzidos pelo ADR 0030 (imagem sem metadados, sessão de 12 horas). Continua rascunho.
 - 22/12/2026: email ao aluno quando a correção fica pronta e o risco R13 (ADR 0052). Continua rascunho.
 - 22/12/2026: revisão final dos textos contra o sistema (rascunho automático, avisos, várias turmas, reescrita, emails, planilha, prazo estendido e painel de administração); riscos R14 e R15. Continua rascunho até a revisão jurídica.
