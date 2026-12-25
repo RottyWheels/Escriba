@@ -48,6 +48,8 @@ def test_prod_seguro_por_padrao(monkeypatch):
     assert prod.SECURE_SSL_REDIRECT is True
     assert prod.SESSION_COOKIE_SECURE is True
     assert prod.CSRF_COOKIE_SECURE is True
+    # Sem isto, todos os visitantes dividem o mesmo limite por IP (ADR 0066).
+    assert prod.ALLAUTH_TRUSTED_PROXY_COUNT == 1
     assert prod.SECURE_PROXY_SSL_HEADER == ("HTTP_X_FORWARDED_PROTO", "https")
     assert prod.SECURE_HSTS_PRELOAD is False
     assert prod.DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql"
