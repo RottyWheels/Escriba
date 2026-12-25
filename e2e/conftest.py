@@ -86,6 +86,8 @@ def verificar_acessibilidade(page: Page, tela: str) -> None:
 
 # ------------------------------------------------------------------- TOTP
 _ultimo_codigo: dict[str, str] = {}
+# O servidor só aceita o código do período em que o recebe (MFA_TOTP_TOLERANCE = 0).
+_FOLGA_TOTP = 10
 
 
 def _hotp(segredo: str, contador: int) -> str:
@@ -100,11 +102,13 @@ def codigo_totp(segredo: str) -> str:
     """Código TOTP de 6 dígitos (RFC 6238, 30 s), como o aplicativo autenticador gera.
 
     O allauth não aceita o mesmo código duas vezes; se o código atual já foi usado
-    neste teste, espera o próximo período.
+    neste teste, espera o próximo período. Também espera quando o período está no fim:
+    o código venceria entre ser gerado aqui e chegar ao servidor ("Código incorreto").
     """
     while True:
-        codigo = _hotp(segredo, int(time.time()) // 30)
-        if _ultimo_codigo.get(segredo) != codigo:
+        agora = time.time()
+        codigo = _hotp(segredo, int(agora) // 30)
+        if 30 - agora % 30 >= _FOLGA_TOTP and _ultimo_codigo.get(segredo) != codigo:
             _ultimo_codigo[segredo] = codigo
             return codigo
         time.sleep(1)
@@ -143,6 +147,8 @@ def entrar(site, email: str, senha: str, segredo: str | None = None) -> None:
     if segredo:
         page.get_by_label("Código", exact=False).fill(codigo_totp(segredo))
         page.get_by_role("button", name=re.compile("Entrar|Confirmar|Autenticar", re.I)).click()
+    # Sem esperar o fim do login, o redirecionamento dele pode passar por cima da próxima visita.
+    page.wait_for_url(lambda url: not re.search(r"/contas/(login|2fa/authenticate)/", url))
 
 
 def sair(site) -> None:

@@ -75,7 +75,7 @@ escrito em cada linha e a barra só o reforça, então nada depende da cor nem d
   <section class="cartao mt-8" aria-labelledby="titulo-evolucao">
     <h2 id="titulo-evolucao" class="titulo-3">{% translate "Evolução por atividade" %}</h2>
     <p class="pequeno text-tinta-suave">{% translate "Da atividade mais antiga para a mais recente, pelo prazo. A média usa só as correções concluídas." %}</p>
-    {% if grafico %}{% include "correcao/_linha.html" %}{% endif %}
+    {% if grafico %}{% include "correcao/_linha.html" %}{% else %}<p class="mt-3">{% translate "O gráfico aparece quando houver correção concluída em pelo menos duas atividades." %}</p>{% endif %}
     <details class="ver-tabela"{% if not grafico %} open{% endif %}>
       <summary>{% translate "Ver em tabela" %}</summary>
     <div class="overflow-x-auto mt-3">

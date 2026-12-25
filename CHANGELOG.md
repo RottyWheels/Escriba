@@ -9,6 +9,16 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 25/12/2026 — aviso no lugar do gráfico e testes de login estáveis
+
+#### Alterado
+- Com uma nota só, a evolução do aluno diz que o gráfico aparece a partir da segunda
+  redação corrigida; o painel de notas do professor diz o mesmo sobre a segunda atividade.
+
+#### Corrigido
+- Testes ponta a ponta que às vezes falhavam no CI com "Código incorreto". A regra de
+  login do sistema não mudou.
+
 ### 25/12/2026 — tela de escrever redação redesenhada
 
 #### Alterado
