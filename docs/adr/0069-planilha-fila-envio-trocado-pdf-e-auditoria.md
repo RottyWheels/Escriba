@@ -1,6 +1,6 @@
 # ADR 0069: Planilha, fila de professores, envio trocado, ações no PDF e auditoria de downloads
 
-- **Status:** Proposta (o Edwu pediu as correções em 25/12/2026; as escolhas abaixo aguardam a revisão dele)
+- **Status:** Aceita (o Edwu pediu as correções e aprovou as escolhas em 25/12/2026)
 - **Data:** 2026-12-25
 - **Tipo:** Segurança
 - **Decisões relacionadas:** ADR 0007, 0017, 0047, 0056, 0067, 0068

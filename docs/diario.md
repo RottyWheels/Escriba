@@ -810,6 +810,10 @@ O responsável pelo projeto pediu a correção de todos os apontamentos que não
 Entraram as mudanças do ADR 0069, que aguarda a revisão dele. A falha conhecida no Pillow segue
 sem versão corrigida publicada; ela está no `ImageMath`, que o projeto não usa.
 
+## 25/12/2026 (sexta-feira), 10h45: ADR 0069 aceito
+
+O responsável pelo projeto revisou e aprovou as escolhas do último lote de segurança.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022
