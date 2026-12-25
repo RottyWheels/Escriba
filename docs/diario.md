@@ -833,3 +833,21 @@ textos e define turmas e prazo. O banco de textos motivadores saiu.
 - Verificação manual com o NVDA antes de deploys que mudem as telas de marcação (ADR 0016).
 - Frases do allauth que aparecem em inglês, como "sign in" no cadastro (ADR 0027).
 - Próximos passos: o deploy no Lightsail.
+
+## 25/12/2026 — Redesign da tela de escrever redação
+
+- A tela em que o aluno escreve era uma coluna só: para reler os textos motivadores era
+  preciso sair dela, e a contagem de linhas ficava abaixo da caixa de texto. O autor
+  aprovou um protótipo com o material de apoio ao lado de uma folha pautada e uma barra
+  fixa com linhas, rascunho e envio, e decidiu que a mudança visual não precisa de ADR.
+- Junto veio a correção anterior ao lado da folha na reescrita, e a das quebras de linha
+  na tabela "Suas redações", apontadas pelo autor.
+- Na mesma branch entraram os gráficos de linha da evolução do aluno e da turma, que os
+  ADRs 0044 e 0045 tinham deixado para depois (ADR 0070).
+- O autor notou que não dava para ver a senha digitada; os campos de senha ganharam o botão
+  "Mostrar".
+- O autor pediu o redesign das telas de notas, aprovou o protótipo e ele entrou na mesma
+  branch (ADR 0072).
+- A revisão de segurança das mudanças foi manual: o plugin claude-security não roda no
+  ambiente em que o código foi escrito.
+

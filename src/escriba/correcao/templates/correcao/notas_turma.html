@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block titulo %}{% blocktranslate with nome=turma.nome %}Notas: {{ nome }}{% endblocktranslate %}{% endblock %}
 
@@ -14,3 +14,5 @@
   {% if not invalido and not sem_dados %}{% include "correcao/_notas_exportar.html" %}{% endif %}
   {% include "correcao/_notas_conteudo.html" with mostra_alunos=True %}
 {% endblock %}
+
+{% block scripts %}<script type="module" src="{% static 'js/correcao/notas.js' %}"></script>{% endblock %}

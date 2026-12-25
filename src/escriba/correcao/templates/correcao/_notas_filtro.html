@@ -1,11 +1,11 @@
 {% load i18n %}
-<form method="get" class="cartao mt-6" aria-labelledby="titulo-filtro">
+<form method="get" class="cartao filtro-notas mt-6" aria-labelledby="titulo-filtro">
   <h2 id="titulo-filtro" class="titulo-3">{% translate "Filtrar" %}</h2>
   {% if form.com_turmas %}
     <fieldset class="campo">
       <legend class="campo__rotulo">{{ form.turmas.label }}</legend>
       <p class="campo__dica">{% translate "Sem nenhuma marcada, entram todas as turmas." %}</p>
-      <ul class="lista-links">
+      <ul class="chips">
         {% for caixa in form.turmas %}<li class="opcao">{{ caixa.tag }} <label for="{{ caixa.id_for_label }}">{{ caixa.choice_label }}</label></li>{% endfor %}
       </ul>
     </fieldset>

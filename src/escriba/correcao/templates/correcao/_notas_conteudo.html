@@ -11,55 +11,43 @@ escrito em cada linha e a barra só o reforça, então nada depende da cor nem d
 {% else %}
   <section class="mt-8" aria-labelledby="titulo-resumo">
     <h2 id="titulo-resumo" class="titulo-2">{% translate "Resumo" %}</h2>
-    <dl class="ficha ficha--compacta mt-3">
+    <dl class="ladrilhos-notas mt-3">
+      <div><dt>{% translate "Média da nota final" %}</dt><dd>{{ resumo.media|floatformat:1 }}</dd><dd class="pequeno">{% translate "de 1000" %}</dd></div>
+      <div><dt>{% translate "Mediana" %}</dt><dd>{{ resumo.mediana|floatformat:1 }}</dd><dd class="pequeno">{% blocktranslate with maior=resumo.maior menor=resumo.menor %}de {{ menor }} a {{ maior }}{% endblocktranslate %}</dd></div>
       <div><dt>{% translate "Correções concluídas" %}</dt><dd>{{ resumo.quantidade }}</dd></div>
-      <div><dt>{% translate "Média da nota final" %}</dt><dd>{{ resumo.media|floatformat:1 }} / 1000</dd></div>
-      <div><dt>{% translate "Mediana" %}</dt><dd>{{ resumo.mediana|floatformat:1 }}</dd></div>
-      <div><dt>{% translate "Maior nota" %}</dt><dd>{{ resumo.maior }}</dd></div>
-      <div><dt>{% translate "Menor nota" %}</dt><dd>{{ resumo.menor }}</dd></div>
+      <div><dt>{% translate "A corrigir" %}</dt><dd>{{ a_corrigir }}</dd>{% if a_corrigir %}<dd class="pequeno"><a href="{% url 'redacoes:lista' %}">{% translate "Abrir as redações" %}</a></dd>{% endif %}</div>
     </dl>
   </section>
 
-  <section class="mt-8" aria-labelledby="titulo-competencias">
-    <h2 id="titulo-competencias" class="titulo-2">{% translate "Média por competência" %}</h2>
-    {% for c in competencias %}{% if c.mais_fraca %}
-      <p class="mt-2">{% blocktranslate with rotulo=c.rotulo media=c.media|floatformat:1 %}Mais fraca: {{ rotulo }} (média {{ media }} de 200).{% endblocktranslate %}</p>
-    {% endif %}{% endfor %}
-    <div class="overflow-x-auto mt-3">
-    <table class="tabela">
-      <caption class="sr-only">{% translate "Média de cada competência, de 0 a 200" %}</caption>
-      <thead><tr><th scope="col">{% translate "Competência" %}</th><th scope="col" class="text-right">{% translate "Média" %}</th><th scope="col">{% translate "Proporção do máximo (200)" %}</th></tr></thead>
-      <tbody>
+  <div class="notas-dois mt-8">
+    <section class="cartao" aria-labelledby="titulo-competencias">
+      <h2 id="titulo-competencias" class="titulo-3">{% translate "Média por competência" %}</h2>
+      <p class="pequeno text-tinta-suave">{% translate "De 0 a 200." %}</p>
+      <ul class="medias">
         {% for c in competencias %}
-          <tr>
-            <th scope="row" class="font-normal">{{ c.rotulo }}{% if c.mais_fraca %} <span class="etiqueta etiqueta--em-correcao">{% translate "mais fraca" %}</span>{% endif %}</th>
-            <td class="text-right">{{ c.media|floatformat:1 }}</td>
-            <td class="grafico-celula">{% include "correcao/_barra.html" with percentual=c.percentual %}</td>
-          </tr>
+          <li>
+            <span>{{ c.rotulo }}{% if c.mais_fraca %} <span class="etiqueta etiqueta--em-correcao">{% translate "mais fraca" %}</span>{% endif %}</span>
+            <strong>{{ c.media|floatformat:1 }}</strong>
+            {% include "correcao/_barra.html" with percentual=c.percentual %}
+          </li>
         {% endfor %}
-      </tbody>
-    </table>
-    </div>
-  </section>
+      </ul>
+    </section>
 
-  <section class="mt-8" aria-labelledby="titulo-distribuicao">
-    <h2 id="titulo-distribuicao" class="titulo-2">{% translate "Distribuição da nota final" %}</h2>
-    <div class="overflow-x-auto mt-3">
-    <table class="tabela">
-      <caption class="sr-only">{% translate "Quantas redações caem em cada faixa de nota final" %}</caption>
-      <thead><tr><th scope="col">{% translate "Faixa" %}</th><th scope="col" class="text-right">{% translate "Redações" %}</th><th scope="col">{% translate "Parte do total" %}</th></tr></thead>
-      <tbody>
+    <section class="cartao" aria-labelledby="titulo-distribuicao">
+      <h2 id="titulo-distribuicao" class="titulo-3">{% translate "Distribuição da nota final" %}</h2>
+      <p class="pequeno text-tinta-suave">{% translate "Quantas redações em cada faixa." %}</p>
+      <ul class="colunas">
         {% for f in distribuicao %}
-          <tr>
-            <th scope="row" class="font-normal">{% blocktranslate with inicio=f.inicio fim=f.fim %}{{ inicio }} a {{ fim }}{% endblocktranslate %}</th>
-            <td class="text-right">{{ f.quantidade }} <span class="pequeno text-tinta-suave">({{ f.percentual|floatformat:0 }}%)</span></td>
-            <td class="grafico-celula">{% include "correcao/_barra.html" with percentual=f.percentual %}</td>
-          </tr>
+          <li>
+            <strong>{{ f.quantidade }}<span class="sr-only"> {% translate "redações" %} ({{ f.percentual|floatformat:0 }}%)</span></strong>
+            <svg width="100%" height="160" aria-hidden="true"><rect x="0" y="{{ f.topo|unlocalize }}%" width="100%" height="{{ f.altura|unlocalize }}%"/></svg>
+            <span class="pequeno">{% blocktranslate with inicio=f.inicio fim=f.fim %}{{ inicio }} a {{ fim }}{% endblocktranslate %}</span>
+          </li>
         {% endfor %}
-      </tbody>
-    </table>
-    </div>
-  </section>
+      </ul>
+    </section>
+  </div>
 
   {% if turmas|length > 1 %}
     <section class="mt-8" aria-labelledby="titulo-turmas-notas">
@@ -84,9 +72,12 @@ escrito em cada linha e a barra só o reforça, então nada depende da cor nem d
     </section>
   {% endif %}
 
-  <section class="mt-8" aria-labelledby="titulo-evolucao">
-    <h2 id="titulo-evolucao" class="titulo-2">{% translate "Evolução por atividade" %}</h2>
-    <p class="mt-2 text-tinta-suave">{% translate "Da atividade mais antiga para a mais recente, pelo prazo. A média usa só as correções concluídas." %}</p>
+  <section class="cartao mt-8" aria-labelledby="titulo-evolucao">
+    <h2 id="titulo-evolucao" class="titulo-3">{% translate "Evolução por atividade" %}</h2>
+    <p class="pequeno text-tinta-suave">{% translate "Da atividade mais antiga para a mais recente, pelo prazo. A média usa só as correções concluídas." %}</p>
+    {% if grafico %}{% include "correcao/_linha.html" %}{% endif %}
+    <details class="ver-tabela"{% if not grafico %} open{% endif %}>
+      <summary>{% translate "Ver em tabela" %}</summary>
     <div class="overflow-x-auto mt-3">
     <table class="tabela">
       <caption class="sr-only">{% translate "Média da nota final em cada atividade" %}</caption>
@@ -104,14 +95,18 @@ escrito em cada linha e a barra só o reforça, então nada depende da cor nem d
       </tbody>
     </table>
     </div>
+    </details>
   </section>
 
   {% if mostra_alunos %}
-    <section class="mt-8" aria-labelledby="titulo-alunos">
+    <section class="mt-8" aria-labelledby="titulo-alunos" data-alunos>
       <h2 id="titulo-alunos" class="titulo-2">{% translate "Alunos" %}</h2>
       <p class="mt-2 text-tinta-suave">{% translate "A tendência compara a última nota com a anterior. Colunas na ordem das atividades acima." %}</p>
+      <p class="mt-2 text-tinta-suave">{% translate "Quanto mais forte o fundo, maior a nota." %}</p>
+      <p class="campo mt-3" data-busca hidden><label class="campo__rotulo" for="busca-aluno">{% translate "Buscar aluno" %}</label><input type="search" id="busca-aluno"></p>
+      <p data-sem-resultado role="status" hidden>{% translate "Nenhum aluno com esse nome." %}</p>
       <div class="overflow-x-auto mt-3">
-      <table class="tabela">
+      <table class="tabela tabela--calor">
         <caption class="sr-only">{% translate "Notas finais de cada aluno por atividade" %}</caption>
         <thead>
           <tr>
@@ -125,8 +120,8 @@ escrito em cada linha e a barra só o reforça, então nada depende da cor nem d
           {% for aluno in alunos %}
             <tr>
               <th scope="row" class="font-normal">{{ aluno.nome }}</th>
-              {% for nota in aluno.colunas %}<td class="text-right">{% if nota is None %}<span aria-label="{% translate "sem nota" %}">—</span>{% else %}{{ nota }}{% endif %}</td>{% endfor %}
-              <td class="text-right font-semibold">{{ aluno.media|floatformat:1 }}</td>
+              {% for nota, degrau in aluno.celulas %}<td class="text-right{% if degrau %} calor-{{ degrau }}{% endif %}">{% if nota is None %}<span aria-label="{% translate "sem nota" %}">—</span>{% else %}{{ nota }}{% endif %}</td>{% endfor %}
+              <td class="text-right font-semibold" data-ordem="{{ aluno.media|unlocalize }}">{{ aluno.media|floatformat:1 }}</td>
               <td>{% if aluno.tendencia == "subiu" %}<span aria-hidden="true">▲</span> {% translate "Subiu" %}{% elif aluno.tendencia == "caiu" %}<span aria-hidden="true">▼</span> {% translate "Caiu" %}{% elif aluno.tendencia == "estavel" %}<span aria-hidden="true">■</span> {% translate "Estável" %}{% else %}<span class="pequeno text-tinta-suave">{% translate "só uma nota" %}</span>{% endif %}</td>
             </tr>
           {% endfor %}

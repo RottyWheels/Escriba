@@ -16,6 +16,7 @@ function iniciar(caixa) {
   const estado = caixa.querySelector("[data-estado]");
   const alerta = caixa.querySelector("[data-alerta]");
   const entrar = caixa.querySelector("[data-entrar]");
+  const progresso = caixa.querySelector("[data-progresso]");
 
   let salvo = campo.value; // o que o servidor já tem
   let pausa;
@@ -37,9 +38,11 @@ function iniciar(caixa) {
   function contar() {
     const linhas = estimarLinhas(campo.value);
     const excesso = linhas > LIMITE_DE_LINHAS;
+    progresso.value = Math.min(linhas, LIMITE_DE_LINHAS);
+    progresso.classList.toggle("escrita-progresso--excesso", excesso);
     contador.textContent = [
-      caixa.dataset.palavras.replace("{n}", contarPalavras(campo.value)),
       caixa.dataset.linhas.replace("{n}", linhas).replace("{limite}", LIMITE_DE_LINHAS),
+      caixa.dataset.palavras.replace("{n}", contarPalavras(campo.value)),
     ].join(" ");
     avisar("excesso", excesso ? caixa.dataset.excesso.replace("{limite}", LIMITE_DE_LINHAS) : "");
   }
@@ -176,6 +179,7 @@ function iniciar(caixa) {
   });
 
   contador.hidden = false;
+  progresso.hidden = false;
   campo.setAttribute(
     "aria-describedby",
     `${campo.getAttribute("aria-describedby") ?? ""} ${contador.id}`.trim(),

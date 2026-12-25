@@ -185,7 +185,7 @@ def test_professor_corrige_texto_e_pdf_e_o_aluno_ve_o_resultado(site):
     expect(page.get_by_role("link", name="Denunciar esta correção")).to_be_visible()
     verificar_acessibilidade(page, "resultado em texto")
     site(f"/redacoes/{em_pdf.pk}/resultado/")
-    expect(page.get_by_text("1000")).to_be_visible()
+    expect(page.locator(".nota-grande")).to_have_text("1000")
     expect(page.locator("[data-pagina='1'] .area-pdf")).to_have_count(1)
     page.wait_for_function(PAGINAS_DESENHADAS)
     verificar_acessibilidade(page, "resultado em PDF")

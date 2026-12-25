@@ -1,0 +1,22 @@
+{% load i18n %}
+{% comment %}Resumo da correção anterior, na tela de reescrita. Sem os ids da tela de resultado.{% endcomment %}
+{% if correcao %}
+  <h3 class="titulo-3">{% blocktranslate with versao=redacao.versao nota=correcao.nota_final|default_if_none:"—" %}Versão {{ versao }}: {{ nota }} de 1000{% endblocktranslate %}</h3>
+  {% if motivo_zero %}<p class="pequeno"><strong>{% translate "Nota zero:" %} {{ motivo_zero.rotulo }}.</strong> {{ motivo_zero.texto }}</p>{% endif %}
+  <ul class="escrita-notas" aria-label="{% translate "Notas por competência" %}">
+    {% for numero, nota in notas %}<li>{% blocktranslate %}C{{ numero }}{% endblocktranslate %} <strong>{{ nota|default_if_none:"—" }}</strong></li>{% endfor %}
+  </ul>
+  {% if correcao.comentario %}<p class="whitespace-pre-wrap"><strong>{% translate "Comentário geral:" %}</strong> {{ correcao.comentario }}</p>{% endif %}
+  {% if marcadores %}
+    <ol class="grid gap-3">
+      {% for marcador in marcadores %}
+        <li>
+          <p><span class="selo-c marca--{{ marcador.tipo.codigo }} ml-0 mr-1" aria-hidden="true">{{ marcador.numero }} {{ marcador.tipo.sigla }}</span><strong>{{ marcador.tipo.nome }}</strong></p>
+          {% if marcador.no_texto %}<p class="font-texto"><span class="marca marca--{{ marcador.tipo.codigo }}">{{ marcador.trecho }}</span></p>{% else %}<p class="pequeno text-tinta-suave">{% blocktranslate with pagina=marcador.pagina %}na página {{ pagina }}{% endblocktranslate %}</p>{% endif %}
+          {% if marcador.comentario %}<p class="whitespace-pre-wrap">{{ marcador.comentario }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+  <p><a href="{% url 'correcao:resultado' redacao.pk %}">{% translate "Ver a correção completa" %}</a></p>
+{% endif %}

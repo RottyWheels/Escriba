@@ -7,7 +7,7 @@
   {% if marcadores %}
     <ol class="mt-3 grid gap-3">
       {% for marcador in marcadores %}
-        <li{% if not sem_ids %} id="marcador-{{ marcador.numero }}"{% endif %} class="cartao cartao--compacto">
+        <li{% if not sem_ids %} id="marcador-{{ marcador.numero }}"{% endif %} class="cartao cartao--compacto comentario marca--{{ marcador.tipo.codigo }}" data-tipo="{{ marcador.tipo.codigo }}">
           <p><span class="selo-c marca--{{ marcador.tipo.codigo }} ml-0 mr-1" aria-hidden="true">{{ marcador.numero }} {{ marcador.tipo.sigla }}</span><strong>{{ marcador.tipo.nome }}</strong>
             {% if marcador.no_texto %}<span class="text-tinta-suave">{% translate "no trecho" %}</span> “{{ marcador.trecho }}”{% else %}<span class="text-tinta-suave">{% blocktranslate with pagina=marcador.pagina %}na página {{ pagina }}{% endblocktranslate %}</span>{% endif %}
           </p>

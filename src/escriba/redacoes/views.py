@@ -184,10 +184,14 @@ class EnviarView(AtividadeAbertaMixin, FormView):
         return {"formato": redacao.formato, "texto": redacao.texto or ""}
 
     def get_context_data(self, **kwargs):
+        prazo = self.prazo
         return {
             **super().get_context_data(**kwargs),
             "atividade": self.atividade,
-            "prazo": atividades.prazo_do_aluno(self.atividade, self.request.user.pk),
+            "prazo": prazo,
+            # Dias de calendário no fuso do site; na reescrita o prazo já passou.
+            "dias_restantes": max((timezone.localdate(prazo) - timezone.localdate()).days, 0),
+            "textos": self.atividade.textos_em_ordem(),
             "redacao": self.redacao,
             "rascunho": self.rascunho,
             "url_rascunho": reverse("redacoes:rascunho", args=[self.atividade.pk]),

@@ -36,3 +36,5 @@ O Edwu pediu telas para o professor acompanhar as notas da turma e de todas as t
 ## Revisões
 
 - 22/12/2026: o item 7 (sem exportação) foi substituído pelo ADR 0056.
+- 25/12/2026: a evolução por atividade ganhou um gráfico de linha acima da tabela (ADR 0070).
+- 25/12/2026: o painel ganhou novo desenho (ADR 0072).

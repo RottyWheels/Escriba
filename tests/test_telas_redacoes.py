@@ -320,3 +320,27 @@ def test_lista_de_redacoes_em_paginas_mantem_os_filtros(entrar, cenario, monkeyp
     assert "3 redações" in primeira.content.decode()
     segunda = cliente.get(lista, {"turma": turma.pk, "page": 2})
     assert [r.aluno.nome for r in segunda.context["redacoes"]] == ["Caio"]
+
+
+@pytest.mark.parametrize(
+    ("dias", "esperado"),
+    [(0, "O prazo termina hoje."), (1, "Falta 1 dia."), (7, "Faltam 7 dias.")],
+)
+def test_tela_de_escrita_diz_quantos_dias_faltam(entrar, cenario, monkeypatch, dias, esperado):
+    agora = timezone.localtime().replace(hour=12, minute=0, second=0, microsecond=0)
+    monkeypatch.setattr(timezone, "now", lambda: agora)
+    atividade = criar_atividade(
+        cenario["turma"].professor,
+        turmas=[cenario["turma"]],
+        inicio_em=agora - timedelta(days=1),
+        prazo_em=agora + timedelta(days=dias, hours=1),
+    )
+    pagina = entrar(cenario["aluno"]).get(_url_enviar(atividade)).content.decode()
+    assert esperado in pagina
+
+
+def test_tela_de_escrita_traz_os_textos_motivadores(entrar, cenario):
+    texto = cenario["atividade"].textos_em_ordem().first()
+    pagina = entrar(cenario["aluno"]).get(_url_enviar(cenario["atividade"])).content.decode()
+    assert f"Texto 1: {texto.titulo}" in pagina
+    assert texto.texto in pagina

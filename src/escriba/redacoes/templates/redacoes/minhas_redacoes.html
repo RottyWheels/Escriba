@@ -14,9 +14,9 @@
       {% for redacao in redacoes %}
         <tr role="row">
           <td role="cell" data-rotulo="{% translate "Atividade" %}"><a href="{% url 'redacoes:detalhe' redacao.pk %}">{{ redacao.atividade.tema }}</a>{% if redacao.reescrita %} <span class="pequeno text-tinta-suave">{% blocktranslate with versao=redacao.versao %}(versão {{ versao }}){% endblocktranslate %}</span>{% endif %}</td>
-          <td role="cell" data-rotulo="{% translate "Último envio" %}">{{ redacao.enviado_em|date:"d/m/Y H:i" }}</td>
-          <td role="cell" data-rotulo="{% translate "Primeiro envio" %}">{{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</td>
-          <td role="cell" data-rotulo="{% translate "Situação" %}">{% include "redacoes/_status.html" with redacao=redacao %}{% if redacao.status == "concluida" %} <a href="{% url 'correcao:resultado' redacao.pk %}">{% translate "Ver a correção" %}</a>{% endif %}</td>
+          <td role="cell" class="md:whitespace-nowrap" data-rotulo="{% translate "Último envio" %}">{{ redacao.enviado_em|date:"d/m/Y H:i" }}</td>
+          <td role="cell" class="md:whitespace-nowrap" data-rotulo="{% translate "Primeiro envio" %}">{{ redacao.primeiro_envio_em|date:"d/m/Y H:i" }}</td>
+          <td role="cell" class="md:whitespace-nowrap" data-rotulo="{% translate "Situação" %}">{% include "redacoes/_status.html" with redacao=redacao %}{% if redacao.status == "concluida" %} <a class="whitespace-nowrap" href="{% url 'correcao:resultado' redacao.pk %}">{% translate "Ver a correção" %}</a>{% endif %}</td>
         </tr>
       {% empty %}
         <tr role="row"><td role="cell" colspan="4">{% translate "Você ainda não enviou nenhuma redação." %} <a href="{% url 'redacoes:minhas_atividades' %}">{% translate "Ver as atividades abertas" %}</a></td></tr>
