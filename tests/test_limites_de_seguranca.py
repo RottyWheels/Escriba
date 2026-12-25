@@ -1,6 +1,7 @@
 """Limites que impedem um usuário de derrubar o site (ADR 0066)."""
 
 import io
+import os
 from datetime import timedelta
 
 import pikepdf
@@ -18,6 +19,7 @@ from escriba.contas.adaptadores import AdaptadorDeConta
 from escriba.contas.servicos import ErroDeRegra
 from escriba.correcao import comparacao
 from escriba.correcao import servicos as correcao
+from escriba.denuncias import servicos as denuncias
 from escriba.redacoes import pdf
 from escriba.redacoes import servicos as redacoes
 
@@ -59,6 +61,16 @@ def test_pdf_limpo_grande_demais_e_recusado(monkeypatch):
     monkeypatch.setattr(pdf, "_rodar", lambda *a: Resultado())
     with pytest.raises(ErroDeRegra) as erro:
         pdf.sanitizar(pdfs.simples())
+    assert erro.value.codigo == "pdf_grande_demais"
+
+
+def test_sanitizador_recusa_saida_acima_do_teto():
+    """O teto vale dentro do processo filho. O conteúdo aleatório não encolhe ao
+    comprimir; a entrada passa dos 10 MB do envio, conferidos antes, em `ler_arquivo`."""
+    documento = pdfs.novo(1)
+    documento.Root.X = documento.make_stream(os.urandom(21 * 1024 * 1024))
+    with pytest.raises(ErroDeRegra) as erro:
+        pdf.sanitizar(_salvar(documento))
     assert erro.value.codigo == "pdf_grande_demais"
 
 
@@ -192,3 +204,32 @@ def test_envio_de_pdf_tem_limite(settings, tmp_path, entrar):
     ]
     assert respostas[0].status_code == 302
     assert "Muitos envios de PDF" in respostas[1].content.decode()
+
+
+@pytest.mark.django_db
+def test_copia_da_correcao_na_denuncia_e_cortada():
+    professor = criar_professor()
+    turma = criar_turma(professor)
+    atividade = criar_atividade(professor, turmas=[turma])
+    aluno = criar_aluno(turma)
+    redacao = redacoes.enviar(aluno, atividade, texto="palavra " * 30)
+    encerrar_prazo(atividade)
+    redacao.refresh_from_db()
+    tipo = correcao.tipos_de_marcador()["ortografia"]
+    for numero in range(25):
+        correcao.marcar_trecho(
+            professor,
+            redacao,
+            tipo=tipo,
+            inicio=numero * 8,
+            fim=numero * 8 + 7,
+            comentario="x" * 1000,
+        )
+    correcao.salvar_notas(professor, redacao, notas=dict.fromkeys(correcao.COMPETENCIAS, 120))
+    correcao.concluir(professor, redacao)
+
+    alvo = denuncias.alvo_da_correcao(aluno, redacao.pk)
+    denuncia = denuncias.registrar(aluno, tipo="violacao", texto="Ofensa.", alvo=alvo)
+    denuncia.refresh_from_db()
+    assert len(denuncia.conteudo) == 20_000
+    assert denuncia.conteudo.endswith("[cópia cortada: o restante continua na correção]")
