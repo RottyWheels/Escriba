@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Escriba\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 12:51-0300\n"
+"POT-Creation-Date: 2026-12-25 13:52-0300\n"
 "PO-Revision-Date: 2026-12-13 00:00-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2692,6 +2692,22 @@ msgstr ""
 msgid "Legenda dos marcadores"
 msgstr ""
 
+msgid "Gráfico das notas, de 0 a 1000"
+msgstr ""
+
+#, python-format
+msgid "A linha tracejada é a média: %(media)s."
+msgstr ""
+
+#, python-format
+msgid "%(n)s corrigida"
+msgid_plural "%(n)s corrigidas"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Ver a correção"
+msgstr ""
+
 #, python-format
 msgid "Marcadores (%(marcadores)s)"
 msgstr ""
@@ -2720,53 +2736,41 @@ msgstr ""
 msgid "Resumo"
 msgstr ""
 
-msgid "Correções concluídas"
+msgid "Média da nota final"
 msgstr ""
 
-msgid "Média da nota final"
+msgid "de 1000"
 msgstr ""
 
 msgid "Mediana"
 msgstr ""
 
-msgid "Maior nota"
+#, python-format
+msgid "de %(menor)s a %(maior)s"
 msgstr ""
 
-msgid "Menor nota"
+msgid "Correções concluídas"
+msgstr ""
+
+msgid "A corrigir"
+msgstr ""
+
+msgid "Abrir as redações"
 msgstr ""
 
 msgid "Média por competência"
 msgstr ""
 
-#, python-format
-msgid "Mais fraca: %(rotulo)s (média %(media)s de 200)."
-msgstr ""
-
-msgid "Média de cada competência, de 0 a 200"
-msgstr ""
-
-msgid "Competência"
-msgstr ""
-
-msgid "Média"
-msgstr ""
-
-msgid "Proporção do máximo (200)"
+msgid "De 0 a 200."
 msgstr ""
 
 msgid "Distribuição da nota final"
 msgstr ""
 
-msgid "Quantas redações caem em cada faixa de nota final"
+msgid "Quantas redações em cada faixa."
 msgstr ""
 
-msgid "Faixa"
-msgstr ""
-
-msgid "Redações"
-msgstr ""
-
-msgid "Parte do total"
+msgid "redações"
 msgstr ""
 
 #, python-format
@@ -2779,10 +2783,10 @@ msgstr ""
 msgid "Média da nota final de cada turma"
 msgstr ""
 
-msgid "Proporção do máximo (1000)"
+msgid "Média"
 msgstr ""
 
-msgid "A corrigir"
+msgid "Proporção do máximo (1000)"
 msgstr ""
 
 msgid "sem correções concluídas"
@@ -2794,10 +2798,22 @@ msgstr ""
 msgid "Da atividade mais antiga para a mais recente, pelo prazo. A média usa só as correções concluídas."
 msgstr ""
 
+msgid "Ver em tabela"
+msgstr ""
+
 msgid "Média da nota final em cada atividade"
 msgstr ""
 
 msgid "A tendência compara a última nota com a anterior. Colunas na ordem das atividades acima."
+msgstr ""
+
+msgid "Quanto mais forte o fundo, maior a nota."
+msgstr ""
+
+msgid "Buscar aluno"
+msgstr ""
+
+msgid "Nenhum aluno com esse nome."
 msgstr ""
 
 msgid "Notas finais de cada aluno por atividade"
@@ -2851,6 +2867,9 @@ msgid "Não foi possível mostrar o PDF aqui. Baixe o arquivo para ver."
 msgstr ""
 
 msgid "Para ver as páginas aqui, o navegador precisa de JavaScript. Você pode baixar o PDF."
+msgstr ""
+
+msgid "Competência"
 msgstr ""
 
 #, python-format
@@ -3033,16 +3052,19 @@ msgstr ""
 msgid "Ver suas redações"
 msgstr ""
 
-msgid "Redações corrigidas"
+msgid "Última nota"
 msgstr ""
 
-msgid "Última nota"
+msgid "Da primeira à última"
 msgstr ""
 
 msgid "Melhor nota"
 msgstr ""
 
-msgid "Da primeira à última"
+msgid "Menor nota"
+msgstr ""
+
+msgid "Redações corrigidas"
 msgstr ""
 
 msgid "Com a segunda redação corrigida você passa a ver como suas notas mudam."
@@ -3071,17 +3093,18 @@ msgstr ""
 msgid "Por competência"
 msgstr ""
 
+msgid "Média das suas redações, de 0 a 200. Cada bloco vale 40 pontos."
+msgstr ""
+
 #, python-format
-msgid "Na última correção, o ponto mais fraco foi: %(rotulo)s (%(nota)s de 200)."
+msgid "Primeira %(primeira)s, última %(ultima)s"
 msgstr ""
 
-msgid "Média de cada competência, de 0 a 200, e quanto mudou da primeira à última correção"
+msgid "Onde treinar agora"
 msgstr ""
 
-msgid "Primeira"
-msgstr ""
-
-msgid "Última"
+#, python-format
+msgid "Na última correção você ficou com %(nota)s de 200. O nível de %(proximo)s pontos diz:"
 msgstr ""
 
 msgid "Acompanhe as notas de todas as turmas que você leciona. Só as correções concluídas entram nas médias, e as reescritas ficam de fora."
@@ -3119,16 +3142,36 @@ msgstr ""
 msgid "O aluno ainda não vê esta correção."
 msgstr ""
 
+#, python-format
+msgid "%(n)s a mais que a anterior"
+msgstr ""
+
+#, python-format
+msgid "%(n)s a menos que a anterior"
+msgstr ""
+
+msgid "Igual à anterior"
+msgstr ""
+
 msgid "Editar reescrita"
 msgstr ""
 
 msgid "Reescrever"
 msgstr ""
 
+msgid "Sem comentário geral."
+msgstr ""
+
+msgid "O que diz a grade"
+msgstr ""
+
 msgid "Redação marcada"
 msgstr ""
 
 msgid "Baixar o PDF com as marcações"
+msgstr ""
+
+msgid "Mostrar só um tipo de marcação"
 msgstr ""
 
 msgid "Algo nesta correção desrespeitou você?"
@@ -4069,6 +4112,9 @@ msgstr ""
 msgid "Entrar"
 msgstr ""
 
+msgid "Redações"
+msgstr ""
+
 msgid "Como você vai enviar"
 msgstr ""
 
@@ -4138,9 +4184,6 @@ msgid "enviado em"
 msgstr ""
 
 msgid "no resumo diário em"
-msgstr ""
-
-msgid "redações"
 msgstr ""
 
 msgid "salvo em"
@@ -4400,9 +4443,6 @@ msgstr ""
 
 #, python-format
 msgid "(versão %(versao)s)"
-msgstr ""
-
-msgid "Ver a correção"
 msgstr ""
 
 msgid "Você ainda não enviou nenhuma redação."

@@ -1,23 +1,34 @@
-{% load i18n %}
+{% load i18n l10n %}
 {% comment %}
-Gráfico de linha da evolução (ADR 0070), de 0 a 1000. Fica fora da leitura de tela porque a
-tabela logo abaixo traz os mesmos valores. O <title> de cada ponto é a dica do mouse.
-{% endcomment %}<div class="linha-grafico" aria-hidden="true">
-  <div class="linha-grafico__escala"><span>1000</span><span>500</span><span>0</span></div>
-  <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
-    <path class="linha-grafico__grade" d="M0 4H100M0 50H100M0 96H100"/>
-    <polyline class="linha-grafico__linha" points="{{ grafico.caminho }}"/>
+Gráfico de linha da evolução (ADRs 0070 e 0071), de 0 a 1000, em SVG sem viewBox: as posições
+são porcentagens, então nada estica. Cada ponto tem nome acessível; com JavaScript
+(static/js/correcao/notas.js) ele vira botão e mostra o detalhe embaixo. Sem JavaScript, o
+ponto do aluno é um link para a correção. `com_link` liga o link.
+{% endcomment %}<figure class="grafico" data-grafico>
+  <div class="grafico__escala" aria-hidden="true"><span>1000</span><span>750</span><span>500</span><span>250</span><span>0</span></div>
+  <svg class="grafico__area" width="100%" height="220" role="group" aria-label="{% translate "Gráfico das notas, de 0 a 1000" %}">
+    <g class="grafico__grade" aria-hidden="true"><line x1="0" x2="100%" y1="4%" y2="4%"/><line x1="0" x2="100%" y1="27%" y2="27%"/><line x1="0" x2="100%" y1="50%" y2="50%"/><line x1="0" x2="100%" y1="73%" y2="73%"/><line x1="0" x2="100%" y1="96%" y2="96%"/></g>
+    <line class="grafico__media" aria-hidden="true" x1="0" x2="100%" y1="{{ grafico.altura_media }}" y2="{{ grafico.altura_media }}"/>
+    {% for s in grafico.segmentos %}<line class="grafico__linha" aria-hidden="true" x1="{{ s.x1 }}" y1="{{ s.y1 }}" x2="{{ s.x2 }}" y2="{{ s.y2 }}"/>{% endfor %}
     {% for p in grafico.pontos %}
-      <g>
+      <a class="grafico__ponto" data-ponto="{{ forloop.counter }}"{% if com_link %} href="{% url 'correcao:resultado' p.redacao_id %}"{% endif %} aria-label="{{ p.tema }}, {{ p.data|date:"d/m/Y" }}: {{ p.valor }}">
         <title>{{ p.data|date:"d/m/Y" }}: {{ p.valor }}</title>
-        <path class="linha-grafico__alvo" d="M{{ p.x }} {{ p.y }}h0"/>
-        <path class="linha-grafico__anel" d="M{{ p.x }} {{ p.y }}h0"/>
-        <path class="linha-grafico__ponto" d="M{{ p.x }} {{ p.y }}h0"/>
-      </g>
+        <circle class="grafico__alvo" cx="{{ p.x }}" cy="{{ p.y }}" r="16"/>
+        <circle class="grafico__bola" cx="{{ p.x }}" cy="{{ p.y }}" r="7"/>
+      </a>
     {% endfor %}
   </svg>
-  <div class="linha-grafico__datas">
-    <span>{{ grafico.primeiro.data|date:"d/m/Y" }}<br><strong class="text-tinta">{{ grafico.primeiro.valor }}</strong></span>
-    <span>{{ grafico.ultimo.data|date:"d/m/Y" }}<br><strong class="text-tinta">{{ grafico.ultimo.valor }}</strong></span>
+  <div class="grafico__datas" aria-hidden="true">
+    <span>{{ grafico.primeiro.data|date:"d/m/Y" }}</span>
+    <span>{{ grafico.ultimo.data|date:"d/m/Y" }}</span>
   </div>
-</div>
+  <figcaption class="grafico__legenda">{% blocktranslate with media=grafico.media %}A linha tracejada é a média: {{ media }}.{% endblocktranslate %}</figcaption>
+  <div class="grafico__detalhes" aria-live="polite">
+    {% for p in grafico.pontos %}
+      <p class="grafico__detalhe" data-detalhe="{{ forloop.counter }}" hidden>
+        <span><strong>{{ p.valor }}</strong> · {{ p.tema }} <span class="pequeno text-tinta-suave">{{ p.data|date:"d/m/Y" }}{% if p.corrigidas %} · {% blocktranslate count n=p.corrigidas %}{{ n }} corrigida{% plural %}{{ n }} corrigidas{% endblocktranslate %}{% endif %}</span></span>
+        {% if com_link %}<a href="{% url 'correcao:resultado' p.redacao_id %}">{% translate "Ver a correção" %}</a>{% endif %}
+      </p>
+    {% endfor %}
+  </div>
+</figure>

@@ -35,3 +35,7 @@ a linha.
 - Revê a alternativa "gráfico de linha" recusada nos ADRs 0044 e 0045.
 - No toque não há dica; os valores estão na tabela.
 - Falta a conferência com o NVDA.
+
+## Revisões
+
+- 25/12/2026: o gráfico passou a ter pontos selecionáveis e linha da média (ADR 0071).

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block titulo %}{% translate "Notas das turmas" %}{% endblock %}
 
@@ -15,3 +15,5 @@
     {% if not invalido and not sem_dados %}{% include "correcao/_notas_andamento.html" %}{% endif %}
   {% endif %}
 {% endblock %}
+
+{% block scripts %}<script type="module" src="{% static 'js/correcao/notas.js' %}"></script>{% endblock %}

@@ -90,8 +90,11 @@ def test_distribuicao_poe_cada_nota_na_sua_faixa():
     faixas = estatisticas.distribuicao([0, 200, 201, 600, 601, 1000])
     assert [f["quantidade"] for f in faixas] == [2, 1, 1, 1, 1]
     assert estatisticas.distribuicao([]) == [
-        {"inicio": i, "fim": f, "quantidade": 0, "percentual": 0} for i, f in estatisticas.FAIXAS
+        {"inicio": i, "fim": f, "quantidade": 0, "percentual": 0, "altura": 0, "topo": 100}
+        for i, f in estatisticas.FAIXAS
     ]
+    # A faixa mais cheia ocupa a altura toda do desenho.
+    assert [f["altura"] for f in faixas] == [100, 50, 50, 50, 50]
 
 
 @pytest.mark.parametrize(
@@ -211,15 +214,19 @@ def test_tela_da_turma_mostra_notas_e_tabelas(entrar, cenario):
     html = resposta.content.decode()
     assert resposta.status_code == 200
     assert "Notas da turma 3A" in html
-    assert "790,0 / 1000" in html
+    assert "790,0</dd>" in html
     for nome in ("Ana", "Bia", "Tema um", "Tema dois"):
         assert nome in html
     assert "Caio" not in html
-    # cada gráfico é uma tabela com legenda e a barra não é lida
-    assert html.count("<caption") >= 4
+    # as tabelas têm legenda e a barra não é lida (ADR 0071)
+    assert html.count("<caption") >= 2
     assert 'aria-hidden="true" focusable="false"' in html
     assert "style=" not in html.split("<main", 1)[1]
-    assert "Mais fraca: Competência 5" in html
+    assert "competência 5" in html.lower()
+    assert "mais fraca" in html
+    # a tabela de alunos colore a nota e o gráfico tem um ponto por atividade
+    assert "calor-" in html
+    assert html.count('data-ponto="') == 2
 
 
 def test_tela_geral_compara_as_turmas(entrar, cenario):
@@ -249,7 +256,7 @@ def test_tela_geral_filtra_por_turma_escolhida(entrar, cenario):
         .get(reverse("correcao:notas_geral"), {"turmas": [cenario["outra"].pk]})
         .content.decode()
     )
-    assert "160,0 / 1000" in html
+    assert "160,0</dd>" in html
     assert "Comparação entre turmas" not in html
 
 
@@ -258,7 +265,7 @@ def test_filtro_invalido_mostra_erro_e_nenhum_dado(entrar, cenario):
     cliente = entrar(cenario["professor"])
     html = cliente.get(url, {"atividade": "999999"}).content.decode()
     assert "Corrija os filtros" in html
-    assert "/ 1000" not in html
+    assert "ladrilhos-notas" not in html
     html = cliente.get(url, {"de": "2026-12-10", "ate": "2026-12-01"}).content.decode()
     assert "não pode ser anterior" in html
     assert "Corrija os filtros" in html

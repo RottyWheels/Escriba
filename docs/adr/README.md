@@ -97,5 +97,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0068](0068-protecao-do-cadastro-e-cota-de-textos.md) | Cadastro não revela matrícula em uso (aviso por email), conta sem email confirmado apagada em 3 dias e cota de 200 textos e 500 MB por professor |
 | [0069](0069-planilha-fila-envio-trocado-pdf-e-auditoria.md) | Planilha de notas, fila de professores só com email confirmado, envio trocado durante a correção, ações no PDF, contadores de limite e auditoria de downloads |
 | [0070](0070-graficos-de-linha-na-evolucao.md) | Gráficos de linha na evolução do aluno e da turma, em SVG sem biblioteca, com rótulos fora do desenho e a tabela logo abaixo |
+| [0071](0071-redesign-das-telas-de-notas.md) | Redesign das telas de notas: nota principal em destaque, gráfico com pontos selecionáveis, competências em blocos, comentários à vista ao lado do texto e tabela de alunos com busca e ordenação |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".

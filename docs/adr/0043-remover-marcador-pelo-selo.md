@@ -28,3 +28,7 @@ O Edwu pediu para tirar a lista "Marcadores (N)" da coluna direita da tela de co
 - Remover passa de um clique para dois (abrir o selo e remover), e é menos evidente; a instrução acima da redação diz como fazer.
 - Editar um marcador continua não existindo: para mudar o comentário, remove-se e marca-se de novo.
 - Falta a verificação manual com o NVDA (ADR 0016).
+
+## Revisões
+
+- 25/12/2026: na tela de resultado, a lista de marcadores voltou a ficar visível, ao lado do texto (ADR 0071).

@@ -19,6 +19,11 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 - A evolução do aluno e a da turma ganham um gráfico de linha acima da tabela (ADR 0070).
 - Os campos de senha ganham o botão "Mostrar", que exibe e oculta o que foi digitado.
 
+- As telas de notas do aluno e do professor foram redesenhadas: nota principal em
+  destaque, gráfico com pontos selecionáveis, competências em blocos, comentários ao lado
+  do texto com filtro por tipo de marcação e tabela de alunos com cores, busca e ordenação
+  (ADR 0071).
+
 #### Corrigido
 - Em "Suas redações", as datas e o link "Ver a correção" não quebram mais no meio.
 

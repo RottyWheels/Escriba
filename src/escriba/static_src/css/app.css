@@ -583,22 +583,90 @@
   .barra { display: block; background: var(--color-papiro-escuro); border: 1px solid var(--color-borda); border-radius: 3px; }
   .barra__preenchimento { fill: var(--color-azul-egipcio); }
 
-  /*
-   * Gráfico de linha da evolução (ADR 0070). Os rótulos ficam fora do SVG, para não
-   * encolherem no celular; o traço não estica junto com o desenho (non-scaling-stroke).
-   */
-  .linha-grafico { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; margin-top: 16px; padding: 16px; background: var(--color-folha); border: 3px solid var(--color-contorno); border-radius: var(--radius-lg); box-shadow: var(--shadow-relevo); font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
-  .linha-grafico__escala { display: flex; flex-direction: column; justify-content: space-between; margin-block: -3px; text-align: right; font-variant-numeric: tabular-nums; }
-  .linha-grafico svg { display: block; width: 100%; height: 200px; overflow: visible; }
-  .linha-grafico svg * { vector-effect: non-scaling-stroke; fill: none; }
-  .linha-grafico__grade { stroke: var(--color-linha); stroke-width: 1; }
-  .linha-grafico__linha { stroke: var(--color-azul-egipcio); stroke-width: 2; stroke-linejoin: round; }
-  /* Pontos são traços de comprimento zero com ponta redonda: continuam redondos ao esticar. */
-  .linha-grafico__anel { stroke: var(--color-folha); stroke-width: 12; stroke-linecap: round; }
-  .linha-grafico__ponto { stroke: var(--color-azul-egipcio); stroke-width: 8; stroke-linecap: round; }
-  .linha-grafico__alvo { stroke: transparent; stroke-width: 24; stroke-linecap: round; }
-  .linha-grafico__datas { grid-column: 2; display: flex; justify-content: space-between; gap: 16px; }
-  .linha-grafico__datas span:last-child { text-align: right; }
+  /* Telas de notas (ADRs 0070 e 0071). */
+  .notas-duo { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .notas-dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .nota-grande { font: 700 clamp(56px, 3rem + 2vw, 72px)/1 var(--font-texto); font-variant-numeric: tabular-nums; }
+  .delta { display: inline-block; margin-top: 10px; padding: 4px 12px; border: 2px solid var(--color-contorno); border-radius: 20px; font: 700 14px/20px var(--font-ui); }
+  .numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--color-linha); }
+  .numeros > div { display: flex; flex-direction: column-reverse; }
+  .numeros dt { font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
+  .numeros dd { font: 700 22px/28px var(--font-ui); font-variant-numeric: tabular-nums; }
+
+  /* Os rótulos ficam fora do SVG, para não encolherem no celular. */
+  .grafico { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; margin-top: 12px; font: 400 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
+  .grafico__escala { display: flex; flex-direction: column; justify-content: space-between; height: 220px; padding-block: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .grafico__area { display: block; overflow: visible; }
+  .grafico__grade line { stroke: var(--color-linha); }
+  .grafico__media { stroke: var(--color-borda); stroke-dasharray: 6 5; }
+  .grafico__linha { stroke: var(--color-azul-egipcio); stroke-width: 2.5; stroke-linecap: round; }
+  .grafico__alvo { fill: transparent; }
+  .grafico__bola { fill: var(--color-azul-egipcio); stroke: var(--color-folha); stroke-width: 2; }
+  .grafico__ponto { cursor: pointer; outline: none; }
+  .grafico__ponto[aria-pressed="true"] .grafico__bola { stroke: var(--color-tinta); stroke-width: 4; }
+  .grafico__ponto:focus-visible .grafico__alvo { stroke: var(--color-foco); stroke-width: 3; }
+  .grafico__datas { grid-column: 2; display: flex; justify-content: space-between; gap: 16px; }
+  .grafico__legenda, .grafico__detalhes { grid-column: 1 / -1; }
+  .grafico__detalhe { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; margin-top: 8px; padding: 10px 14px; border-radius: var(--radius-md); background: var(--color-papiro-escuro); color: var(--color-tinta); }
+  .grafico__detalhe[hidden] { display: none; }
+  .ver-tabela { margin-top: 12px; min-width: 0; }
+  .ver-tabela > summary { padding-block: 10px; cursor: pointer; font-weight: 700; }
+
+  .competencias-blocos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 12px; }
+  .competencia { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 14px; background: var(--color-folha); border: 3px solid var(--color-contorno); border-radius: var(--radius-lg); }
+  .competencia--fraca { background: var(--color-alerta-fundo); }
+  .competencia > h3 { min-height: 60px; }
+  .competencia__nota { font: 700 30px/1 var(--font-texto); }
+  .competencia summary { cursor: pointer; min-height: 32px; }
+  .niveis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; align-self: stretch; }
+  .niveis i { height: 12px; border: 1px solid var(--color-borda); border-radius: 3px; }
+  .niveis .niveis__cheio { background: var(--color-azul-egipcio); border-color: var(--color-azul-egipcio); }
+  .treinar { border-left: 8px solid var(--color-alerta); }
+
+  .leitura { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: 24px; align-items: start; }
+  .leitura__texto, .leitura__comentarios { min-width: 0; }
+  /* Alinha o título da lista com o topo do texto (a lista traz mt-8 das outras telas). */
+  .leitura__comentarios { margin-top: -2rem; }
+  .leitura__comentarios h2 { font: 700 19px/26px var(--font-ui); }
+  .leitura__comentarios .comentario { border-left: 10px solid var(--cor); text-decoration: none; }
+  .leitura__comentarios .comentario[hidden] { display: none; }
+  .leitura__texto .apagada { opacity: 1; background: transparent; text-decoration-color: transparent; box-shadow: none; }
+  .leitura__texto .area-pdf.apagada { opacity: 0.15; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips[hidden] { display: none; }
+  .chips > button, .chips > li { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 2px solid var(--color-contorno); border-radius: 22px; background: var(--color-folha); color: var(--color-tinta); font: 700 15px/20px var(--font-ui); }
+  .chips > button { cursor: pointer; }
+  .chips > button[aria-pressed="true"], .chips > li:has(:checked) { background: var(--color-papiro-escuro); box-shadow: inset 0 0 0 2px var(--color-contorno); }
+  .chips label { min-height: 40px; display: inline-flex; align-items: center; }
+
+  .filtro-notas { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; }
+  .filtro-notas > h2, .filtro-notas > fieldset { flex-basis: 100%; }
+  .filtro-notas > .grid { flex: 1 1 18rem; }
+  .ladrilhos-notas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .ladrilhos-notas > div { min-width: 0; padding: 16px; background: var(--color-folha); border: 3px solid var(--color-contorno); border-radius: var(--radius-lg); box-shadow: var(--shadow-relevo); }
+  .ladrilhos-notas dt { font: 600 14px/20px var(--font-ui); color: var(--color-tinta-suave); }
+  .ladrilhos-notas dd:not(.pequeno) { font: 700 40px/1.2 var(--font-texto); font-variant-numeric: tabular-nums; }
+  .medias li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; margin-top: 12px; }
+  .medias .barra { grid-column: 1 / -1; }
+  .colunas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 12px; text-align: center; }
+  .colunas li { display: flex; flex-direction: column; gap: 4px; }
+  .colunas svg { display: block; border-bottom: 2px solid var(--color-contorno); }
+  .colunas rect { fill: var(--color-azul-egipcio); }
+
+  .tabela--calor .calor-1 { background: color-mix(in srgb, var(--color-azul-egipcio) 6%, transparent); }
+  .tabela--calor .calor-2 { background: color-mix(in srgb, var(--color-azul-egipcio) 12%, transparent); }
+  .tabela--calor .calor-3 { background: color-mix(in srgb, var(--color-azul-egipcio) 20%, transparent); }
+  .tabela--calor .calor-4 { background: color-mix(in srgb, var(--color-azul-egipcio) 28%, transparent); }
+  .tabela--calor .calor-5 { background: color-mix(in srgb, var(--color-azul-egipcio) 38%, transparent); }
+  .ordenar { min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+  [aria-sort="ascending"] .ordenar::after { content: " ↑" / ""; }
+  [aria-sort="descending"] .ordenar::after { content: " ↓" / ""; }
+
+  @media (max-width: 63.999rem) {
+    .notas-duo, .notas-dois, .leitura { grid-template-columns: minmax(0, 1fr); }
+    .leitura__comentarios { margin-top: 0; }
+    .ladrilhos-notas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 
   /*
    * Listagens no celular: cada linha vira um cartão, com o nome da coluna (data-rotulo)
