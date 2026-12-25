@@ -21,7 +21,7 @@ def test_imagem_grande_demais_nao_sai_do_navegador(site, tmp_path):
 
     entrar(site, professor.email, SENHA, segredo)
     page.wait_for_url(f"{site.url}/atividades/")
-    site("/textos/novo/")
+    site("/atividades/nova/tema/")
     campo = page.locator("input[type=file]")
 
     campo.set_input_files(grande)

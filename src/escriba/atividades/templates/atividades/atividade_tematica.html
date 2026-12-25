@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block titulo %}{% translate "Nova atividade" %}{% endblock %}
+
+{% block conteudo %}
+  <h1 class="titulo-1">{% translate "Nova atividade" %}</h1>
+  {% include "atividades/_trilha.html" with etapa="tematica" %}
+  <h2 class="titulo-2 mt-8">{% translate "Qual é a temática?" %}</h2>
+  <p class="introducao">{% translate "Escolha uma para ver os temas dela, seus e de outros professores." %}</p>
+  <ul class="tematicas mt-4">
+    {% for tematica in tematicas %}
+      <li>
+        <a class="tematica" href="{% url 'atividades:tema_lista' tematica.chave %}">
+          <span class="tematica__nome">{{ tematica.nome }}</span>
+          <span class="tematica__dica">{% if tematica.temas %}{% blocktranslate count total=tematica.temas %}{{ total }} tema{% plural %}{{ total }} temas{% endblocktranslate %}{% else %}{% translate "Nenhum tema ainda" %}{% endif %}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

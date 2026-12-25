@@ -5,10 +5,12 @@ sem permissão recebe 403 (mixin); objeto fora do escopo `visiveis_para` recebe
 404; ação proibida sobre um objeto visível recebe 403.
 """
 
+from collections import Counter
+
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.http import FileResponse
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.utils.functional import cached_property
@@ -19,9 +21,17 @@ from escriba.contas import servicos as contas
 from escriba.contas.servicos import PoliticaMixin
 
 from . import politicas, servicos
-from .formularios import FormularioDeAtividade, FormularioDeTexto
+from .formularios import ConjuntoDeTextos, FormularioDeAtividade
 from .models import Atividade, TextoMotivador
-from .servicos import ErroDeRegra
+from .servicos import Categoria, ErroDeRegra
+
+TEMAS_POR_GRUPO = 60
+
+
+def _e_numero(valor) -> bool:
+    """Só algarismos de 0 a 9: `isdigit` sozinho aceita "²", que `int` recusa."""
+    texto = str(valor or "")
+    return texto.isascii() and texto.isdigit()
 
 
 class ProfessorMixin(PoliticaMixin):
@@ -32,32 +42,13 @@ class ProfessorMixin(PoliticaMixin):
 
 
 # ------------------------------------------------------ textos motivadores
-class TextoListaView(ProfessorMixin, ListView):
-    """Banco pessoal de textos motivadores (RF34)."""
+class TextoImagemView(PoliticaMixin, View):
+    """Serve a imagem só a quem vê o texto (ADR 0017 e 0071): professor aprovado (o dele,
+    o da turma ou o de atividade já aberta) e aluno aprovado depois do início da
+    atividade. Nunca fica em cache compartilhado."""
 
-    template_name = "atividades/texto_lista.html"
-    context_object_name = "textos"
-
-    def get_queryset(self):
-        return TextoMotivador.objects.filter(autor=self.request.user)
-
-
-class TextoCriarView(ProfessorMixin, FormView):
-    form_class = FormularioDeTexto
-    template_name = "atividades/texto_form.html"
-
-    def form_valid(self, form):
-        try:
-            texto = servicos.criar_texto(self.request.user, **form.cleaned_data)
-        except ErroDeRegra as erro:
-            form.add_error(None, forms.ValidationError(erro.mensagem, code=erro.codigo))
-            return self.form_invalid(form)
-        messages.success(self.request, _("Texto motivador salvo no seu banco."))
-        return redirect("atividades:texto_detalhe", pk=texto.pk)
-
-
-class TextoMixin(PoliticaMixin):
-    """Busca o texto pelo escopo do usuário: fora dele dá 404."""
+    politica_autorizacao = "quem vê o texto (escopo visiveis_para)"
+    http_method_names = ["get"]
 
     @cached_property
     def texto(self) -> TextoMotivador:
@@ -67,108 +58,6 @@ class TextoMixin(PoliticaMixin):
 
     def checar_objeto(self) -> None:
         self.texto  # noqa: B018  (404 se o texto estiver fora do escopo)
-
-
-class TextoDetalheView(ProfessorMixin, TextoMixin, TemplateView):
-    template_name = "atividades/texto_detalhe.html"
-
-    def get_context_data(self, **kwargs):
-        user, texto = self.request.user, self.texto
-        em_uso = texto.atividades.exists()
-        return {
-            **super().get_context_data(**kwargs),
-            "texto": texto,
-            "pode_editar": politicas.pode_editar_texto(
-                user, texto, em_uso_iniciado=texto.em_uso_iniciado()
-            ),
-            "pode_excluir": politicas.pode_excluir_texto(user, texto, em_uso=em_uso),
-            "atividades": Atividade.objects.visiveis_para(user).filter(textos=texto),
-        }
-
-
-class TextoEditarView(ProfessorMixin, TextoMixin, FormView):
-    politica_autorizacao = "autor do texto, antes de uma atividade que o usa começar"
-    form_class = FormularioDeTexto
-    template_name = "atividades/texto_form.html"
-
-    def checar_objeto(self) -> None:
-        texto = self.texto
-        if not politicas.pode_editar_texto(
-            self.request.user, texto, em_uso_iniciado=texto.em_uso_iniciado()
-        ):
-            raise PermissionDenied
-
-    def get_initial(self):
-        texto = self.texto
-        return {
-            "titulo": texto.titulo,
-            "texto": texto.texto,
-            "imagem_descricao": texto.imagem_descricao or "",
-        }
-
-    def get_form_kwargs(self):
-        return {**super().get_form_kwargs(), "tem_imagem": self.texto.tem_imagem}
-
-    def get_context_data(self, **kwargs):
-        return {**super().get_context_data(**kwargs), "texto": self.texto}
-
-    def form_valid(self, form):
-        try:
-            servicos.editar_texto(self.request.user, self.texto, **form.cleaned_data)
-        except ErroDeRegra as erro:
-            form.add_error(None, forms.ValidationError(erro.mensagem, code=erro.codigo))
-            return self.form_invalid(form)
-        messages.success(self.request, _("Texto motivador atualizado."))
-        return redirect("atividades:texto_detalhe", pk=self.texto.pk)
-
-
-class TextoDuplicarView(ProfessorMixin, TextoMixin, View):
-    """Cópia editável no banco de quem duplica (ADR 0018, regra decidida 2). Só POST."""
-
-    http_method_names = ["post"]
-
-    def post(self, request, *args, **kwargs):
-        try:
-            copia = servicos.duplicar_texto(request.user, self.texto)
-        except ErroDeRegra as erro:
-            messages.error(request, str(erro))
-            return redirect("atividades:texto_detalhe", pk=self.texto.pk)
-        messages.success(request, _("Cópia criada no seu banco. Ela pode ser editada."))
-        return redirect("atividades:texto_detalhe", pk=copia.pk)
-
-
-class TextoExcluirView(ProfessorMixin, TextoMixin, TemplateView):
-    """Confirmação (GET) e exclusão (POST) do texto que nenhuma atividade usa."""
-
-    politica_autorizacao = "autor do texto, se nenhuma atividade o usa"
-    template_name = "atividades/texto_excluir.html"
-
-    def checar_objeto(self) -> None:
-        texto = self.texto
-        if not politicas.pode_excluir_texto(
-            self.request.user, texto, em_uso=texto.atividades.exists()
-        ):
-            raise PermissionDenied
-
-    def get_context_data(self, **kwargs):
-        return {**super().get_context_data(**kwargs), "texto": self.texto}
-
-    def post(self, request, *args, **kwargs):
-        try:
-            servicos.excluir_texto(request.user, self.texto)
-        except ErroDeRegra as erro:
-            messages.error(request, str(erro))
-            return redirect("atividades:texto_detalhe", pk=self.texto.pk)
-        messages.success(request, _("Texto motivador excluído."))
-        return redirect("atividades:texto_lista")
-
-
-class TextoImagemView(TextoMixin, View):
-    """Serve a imagem só a quem vê o texto (ADR 0017): professor dono ou da turma, e
-    aluno aprovado depois do início da atividade. Nunca fica em cache compartilhado."""
-
-    politica_autorizacao = "quem vê o texto (escopo visiveis_para)"
-    http_method_names = ["get"]
 
     def get(self, request, *args, **kwargs):
         texto = self.texto
@@ -197,7 +86,83 @@ class AtividadeListaView(ProfessorMixin, ListView):
         return Atividade.objects.visiveis_para(self.request.user).prefetch_related("turmas")
 
 
+SEM_CATEGORIA = "sem-categoria"
+
+
+def _nome_da_categoria(chave: str) -> str:
+    return _("Sem temática") if chave == SEM_CATEGORIA else Categoria(chave).label
+
+
+class AtividadeCriarView(ProfessorMixin, TemplateView):
+    """Primeiro passo de uma atividade nova: escolher a temática (RF07 e RF11)."""
+
+    template_name = "atividades/atividade_tematica.html"
+
+    def get_context_data(self, **kwargs):
+        contagem = Counter(
+            tema.atividade.categoria or SEM_CATEGORIA
+            for tema in servicos.temas_do_professor(self.request.user)
+        )
+        chaves = [*Categoria.values]
+        if contagem[SEM_CATEGORIA]:
+            chaves.append(SEM_CATEGORIA)
+        return {
+            **super().get_context_data(**kwargs),
+            "tematicas": [
+                {"chave": chave, "nome": _nome_da_categoria(chave), "temas": contagem[chave]}
+                for chave in chaves
+            ],
+        }
+
+
+class TemaListaView(ProfessorMixin, TemplateView):
+    """Segundo passo: os temas da temática, os seus e os de outros professores."""
+
+    template_name = "atividades/tema_lista.html"
+
+    def get_context_data(self, **kwargs):
+        chave = self.kwargs["categoria"]
+        if chave != SEM_CATEGORIA and chave not in Categoria.values:
+            raise Http404
+        busca = self.request.GET.get("q", "").strip()[:100]
+        termo = busca.casefold()
+
+        def combina(tema) -> bool:
+            partes = [tema.atividade.tema]
+            for texto in tema.textos:
+                partes += [texto.titulo, texto.texto]
+            return not termo or any(termo in parte.casefold() for parte in partes)
+
+        temas = [
+            tema
+            for tema in servicos.temas_do_professor(self.request.user)
+            if (tema.atividade.categoria or SEM_CATEGORIA) == chave and combina(tema)
+        ]
+        grupos = [
+            (_("Seus temas"), [tema for tema in temas if tema.proprio]),
+            (_("Temas de outros professores"), [tema for tema in temas if not tema.proprio]),
+        ]
+        return {
+            **super().get_context_data(**kwargs),
+            "chave": chave,
+            "categoria": "" if chave == SEM_CATEGORIA else chave,
+            "nome": _nome_da_categoria(chave),
+            "busca": busca,
+            "grupos": [
+                {
+                    "titulo": titulo,
+                    "temas": lista[:TEMAS_POR_GRUPO],
+                    "cortados": len(lista) > TEMAS_POR_GRUPO,
+                }
+                for titulo, lista in grupos
+                if lista
+            ],
+        }
+
+
 class AtividadeFormMixin:
+    """A atividade e os textos dela num formulário só."""
+
     form_class = FormularioDeAtividade
     template_name = "atividades/atividade_form.html"
     atividade = None
@@ -207,43 +172,127 @@ class AtividadeFormMixin:
             self.atividade, timezone.now()
         )
 
+    def textos_iniciais(self) -> list:
+        return [None]  # um bloco em branco
+
     def get_form_kwargs(self):
-        user = self.request.user
         turmas = (
             self.atividade.turmas.all()
             if self._iniciada()
-            else contas.turmas_ativas_do_professor(user)
+            else contas.turmas_ativas_do_professor(self.request.user)
         )
-        posicoes = {}
-        if self.atividade is not None:
-            posicoes = {
-                texto.pk: posicao
-                for posicao, texto in enumerate(self.atividade.textos_em_ordem(), 1)
-            }
         return {
             **super().get_form_kwargs(),
             "turmas": turmas,
-            "textos": TextoMotivador.objects.filter(autor=user),
-            "posicoes": posicoes,
+            "iniciada": self._iniciada(),
+            "sem_categoria": self.atividade is not None and not self.atividade.categoria,
+        }
+
+    @cached_property
+    def textos(self):
+        if self.request.method == "POST":
+            return ConjuntoDeTextos(self.request.POST, self.request.FILES, prefix="textos")
+        iniciais = [
+            {}
+            if texto is None
+            else {
+                "origem": texto.pk,
+                "titulo": texto.titulo,
+                "texto": texto.texto,
+                "imagem_descricao": texto.imagem_descricao or "",
+            }
+            for texto in self.textos_iniciais()
+        ]
+        return ConjuntoDeTextos(initial=iniciais, prefix="textos")
+
+    def post(self, request, *args, **kwargs):
+        form = self.get_form()
+        validos = [form.is_valid(), self.textos.is_valid()]
+        return self.form_valid(form) if all(validos) else self.form_invalid(form)
+
+    def _blocos(self) -> list:
+        """Cada bloco com o texto gravado de que partiu, para mostrar a imagem atual."""
+        visiveis = TextoMotivador.objects.visiveis_para(self.request.user)
+        ids = [bloco["origem"].value() for bloco in self.textos]
+        gravados = {
+            str(texto.pk): texto
+            for texto in visiveis.filter(pk__in=[i for i in ids if _e_numero(i)])
+        }
+        return [
+            (bloco, gravados.get(str(valor))) for bloco, valor in zip(self.textos, ids, strict=True)
+        ]
+
+    def get_context_data(self, **kwargs):
+        user = self.request.user
+        contexto = super().get_context_data(**kwargs)
+        form = contexto["form"]
+        alunos = contas.alunos_por_turma(user)
+        marcadas = {str(valor) for valor in (form["turmas"].value() or [])}
+        return {
+            **contexto,
+            "textos": self.textos,
+            "blocos": self._blocos(),
+            "turmas": [
+                {
+                    "turma": turma,
+                    "alunos": alunos.get(turma.pk),
+                    "marcada": str(turma.pk) in marcadas,
+                }
+                for turma in form.fields["turmas"].queryset
+            ],
             "iniciada": self._iniciada(),
         }
 
     def _dados(self, form) -> dict:
         dados = {
-            nome: form.cleaned_data[nome] for nome in ("tema", "inicio_em", "prazo_em", "turmas")
+            nome: form.cleaned_data[nome] for nome in ("categoria", "tema", "prazo_em", "turmas")
         }
         if self._iniciada():
             # Campos desabilitados: valem os da atividade (o formulário perde os
             # microssegundos do início, e o serviço veria isso como mudança).
             atividade = self.atividade
             dados.update(
-                tema=atividade.tema, inicio_em=atividade.inicio_em, turmas=atividade.turmas.all()
+                tema=atividade.tema,
+                inicio_em=atividade.inicio_em,
+                turmas=atividade.turmas.all(),
             )
-        return {**dados, "textos": form.textos_escolhidos()}
+        else:
+            dados["inicio_em"] = form.inicio_escolhido()
+        return {**dados, "textos": self.textos.textos_escolhidos()}
 
 
-class AtividadeCriarView(ProfessorMixin, AtividadeFormMixin, FormView):
-    """RF07 e RF11 (botão “Criar atividade” na lista de atividades)."""
+class AtividadeEscreverView(ProfessorMixin, AtividadeFormMixin, FormView):
+    """Terceiro passo: tema e textos (novos ou copiados), turmas e prazo."""
+
+    @cached_property
+    def origem(self):
+        """O tema que está sendo copiado (`?de=`), se houver. Fora do alcance, 404."""
+        de = self.request.GET.get("de", "")
+        if not de:
+            return None
+        tema = servicos.tema_para_copiar(self.request.user, int(de)) if _e_numero(de) else None
+        if tema is None:
+            raise Http404
+        return tema
+
+    def textos_iniciais(self) -> list:
+        return self.origem.textos if self.origem else [None]
+
+    def get_initial(self):
+        categoria = self.request.GET.get("categoria", "")
+        inicial = {"categoria": categoria if categoria in Categoria.values else ""}
+        if self.origem:
+            atividade = self.origem.atividade
+            inicial["tema"] = atividade.tema
+            inicial["categoria"] = atividade.categoria or inicial["categoria"]
+        return inicial
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        categoria = contexto["form"]["categoria"].value() or SEM_CATEGORIA
+        if categoria != SEM_CATEGORIA and categoria not in Categoria.values:
+            categoria = SEM_CATEGORIA
+        return {**contexto, "origem": self.origem, "chave": categoria}
 
     def form_valid(self, form):
         try:
@@ -305,12 +354,17 @@ class AtividadeEditarView(ProfessorMixin, AtividadeMixin, AtividadeFormMixin, Fo
         if not politicas.pode_editar_atividade(self.request.user, self.atividade):
             raise PermissionDenied
 
+    def textos_iniciais(self) -> list:
+        return list(self.atividade.textos_em_ordem())
+
     def get_initial(self):
         atividade = self.atividade
         return {
+            "categoria": atividade.categoria,
             "tema": atividade.tema,
-            "inicio_em": atividade.inicio_em,
-            "prazo_em": atividade.prazo_em,
+            "abre": FormularioDeAtividade.AGENDAR,
+            "inicio_em": timezone.localtime(atividade.inicio_em),
+            "prazo_em": timezone.localtime(atividade.prazo_em),
             "turmas": list(atividade.turmas.values_list("pk", flat=True)),
         }
 
