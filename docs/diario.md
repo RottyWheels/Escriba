@@ -814,6 +814,13 @@ sem versão corrigida publicada; ela está no `ImageMath`, que o projeto não us
 
 O responsável pelo projeto revisou e aprovou as escolhas do último lote de segurança.
 
+## 25/12/2026 (sexta-feira): criar atividade em passos
+
+A pedido do responsável pelo projeto, a tela de nova atividade foi refeita: ele apontou que o
+professor escolhia os textos sem ler o conteúdo, e a proposta aprovada em protótipo virou o
+ADR 0071 (proposto). O professor escolhe a temática, copia um tema ou escreve um novo com os
+textos e define turmas e prazo. O banco de textos motivadores saiu.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

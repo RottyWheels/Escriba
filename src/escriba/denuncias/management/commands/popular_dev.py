@@ -350,7 +350,9 @@ class Command(BaseCommand):
             for n, (nome, texto) in enumerate(ALUNOS, 1)
         ]
         agora = timezone.now()
-        atividade = self._atividade(professor, turma, TEMA, TEXTOS_MOTIVADORES, agora)
+        atividade = self._atividade(
+            professor, turma, atividades.Categoria.TECNOLOGIA, TEMA, TEXTOS_MOTIVADORES, agora
+        )
         enviadas = sum(self._enviar(aluno, atividade, texto) is not None for aluno, texto in alunos)
 
         # Os serviços só aceitam envio antes do prazo e correção depois dele. Para ter as
@@ -358,7 +360,12 @@ class Command(BaseCommand):
         passado = agora - timedelta(days=ABERTA_HA_DIAS)
         with mock.patch("django.utils.timezone.now", return_value=passado):
             encerrada = self._atividade(
-                professor, turma, TEMA_ENCERRADO, TEXTOS_MOTIVADORES_ENCERRADA, passado
+                professor,
+                turma,
+                atividades.Categoria.EDUCACAO,
+                TEMA_ENCERRADO,
+                TEXTOS_MOTIVADORES_ENCERRADA,
+                passado,
             )
             novas = [
                 self._enviar(aluno, encerrada, texto)
@@ -433,21 +440,21 @@ class Command(BaseCommand):
             aluno.save(update_fields=["password", "atualizado_em"])
         return aluno
 
-    def _atividade(self, professor, turma, tema, textos_motivadores, inicio):
+    def _atividade(self, professor, turma, categoria, tema, textos_motivadores, inicio):
         existente = (
             atividades.atividades_visiveis_para(professor).filter(tema=tema, turmas=turma).first()
         )
         if existente is not None:
             return existente
-        textos = [
-            atividades.criar_texto(professor, titulo=titulo, texto=texto)
-            for titulo, texto in textos_motivadores
-        ]
         return atividades.criar_atividade(
             professor,
+            categoria=categoria,
             tema=tema,
             inicio_em=inicio,
             prazo_em=inicio + timedelta(days=DIAS_DE_PRAZO),
             turmas=[turma],
-            textos=textos,
+            textos=[
+                atividades.DadosDeTexto(titulo=titulo, texto=texto)
+                for titulo, texto in textos_motivadores
+            ],
         )

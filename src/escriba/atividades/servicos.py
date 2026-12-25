@@ -19,6 +19,7 @@ gravação no banco falha, o arquivo novo é apagado na hora.
 import io
 import uuid
 from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from django.core.files import File
@@ -40,40 +41,42 @@ from .models import (
     Atividade,
     AtividadeTextoMotivador,
     AtividadeTurma,
+    Categoria,
     PrazoIndividual,
     TextoMotivador,
 )
 
 __all__ = [
     "COTA_DE_IMAGENS",
-    "MAXIMO_DE_TEXTOS",
+    "MAXIMO_DE_TEXTOS_POR_ATIVIDADE",
     "TAMANHO_MAXIMO_IMAGEM",
     "TAMANHO_MAXIMO_TEXTO",
+    "Categoria",
+    "DadosDeTexto",
     "ErroDeRegra",
+    "Tema",
     "abrir_imagem",
     "atividades_visiveis_para",
     "avisar_prazos_encerrados",
     "criar_atividade",
-    "criar_texto",
     "dados_do_usuario",
-    "duplicar_texto",
     "editar_atividade",
-    "editar_texto",
     "estender_prazo",
-    "excluir_texto",
     "prazo_do_aluno",
     "prazos_do_aluno",
     "prazos_estendidos",
     "prazos_estendidos_depois_de",
     "remover_prazo_estendido",
+    "tema_para_copiar",
+    "temas_do_professor",
     "tipo_da_imagem",
 ]
 
 TAMANHO_MAXIMO_IMAGEM = 5 * 1024 * 1024  # 5 MiB
 PASTA_DAS_IMAGENS = "textos_motivadores"
 _EXTENSOES = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
-# Cota do banco de textos de cada professor (ADR 0068).
-MAXIMO_DE_TEXTOS = 200
+MAXIMO_DE_TEXTOS_POR_ATIVIDADE = 10  # ADR 0071
+# Soma das imagens dos textos em uso de cada professor (ADR 0068 e 0071).
 COTA_DE_IMAGENS = 500 * 1024 * 1024  # 500 MiB
 
 
@@ -186,6 +189,7 @@ def dados_do_usuario(usuario_id: int) -> tuple[dict, dict[str, str]]:
     criadas = [
         {
             "tema": atividade.tema,
+            "tematica": atividade.get_categoria_display(),
             "inicio_em": atividade.inicio_em.isoformat(),
             "prazo_em": atividade.prazo_em.isoformat(),
         }
@@ -211,34 +215,17 @@ def dados_do_usuario(usuario_id: int) -> tuple[dict, dict[str, str]]:
 
 
 # ------------------------------------------------------ textos motivadores
-def _checar_cota(autor, *, texto_novo: bool, bytes_novos: int, no_lugar_de=None) -> None:
-    """Quantidade de textos e soma das imagens do professor (ADR 0068). Chame dentro
-    da transação: a conta fica travada, para dois envios não passarem juntos.
-    `no_lugar_de` é o texto cuja imagem vai ser trocada."""
-    contas.travar_conta(autor)
-    textos = TextoMotivador.objects.filter(autor=autor)
-    if texto_novo and textos.count() >= MAXIMO_DE_TEXTOS:
-        raise ErroDeRegra(
-            _(
-                "Seu banco chegou ao limite de %(limite)s textos motivadores. Exclua um que "
-                "nenhuma atividade usa para criar outro."
-            )
-            % {"limite": MAXIMO_DE_TEXTOS},
-            codigo="cota_de_textos",
-        )
-    if not bytes_novos:
-        return
-    if no_lugar_de is not None:
-        textos = textos.exclude(pk=no_lugar_de.pk)
-    usado = textos.aggregate(total=models.Sum("imagem_tamanho"))["total"] or 0
-    if usado + bytes_novos > COTA_DE_IMAGENS:
-        raise ErroDeRegra(
-            _(
-                "Suas imagens chegaram ao limite de 500 MB. Exclua um texto com imagem que "
-                "nenhuma atividade usa ou envie uma imagem menor."
-            ),
-            codigo="cota_de_imagens",
-        )
+@dataclass(frozen=True)
+class DadosDeTexto:
+    """Um texto motivador como veio da tela. `origem` é o texto já gravado de que ele
+    partiu: o da própria atividade ou o do tema copiado."""
+
+    titulo: str = ""
+    texto: str = ""
+    imagem: object = None
+    imagem_descricao: str = ""
+    remover_imagem: bool = False
+    origem: int | None = None
 
 
 def _limpar(titulo: str, texto: str, descricao: str) -> tuple[str, str, str]:
@@ -263,130 +250,163 @@ def _checar_conteudo(texto: str, tem_imagem: bool, descricao: str) -> None:
         )
 
 
-def criar_texto(
-    autor, *, titulo: str, texto: str = "", imagem=None, imagem_descricao: str = ""
-) -> TextoMotivador:
-    """Cria um texto motivador no banco pessoal do professor (RF08 e RF34)."""
-    if not politicas.pode_gerenciar_atividades(autor):
-        raise ErroDeRegra(
-            _("Só professor aprovado cria textos motivadores."), codigo="sem_permissao"
-        )
-    titulo, texto, imagem_descricao = _limpar(titulo, texto, imagem_descricao)
-    _checar_conteudo(texto, imagem is not None, imagem_descricao)
-    tipo = _validar_imagem(imagem) if imagem is not None else None
-    if imagem is not None:
-        imagem = _sem_metadados(imagem, tipo)
-    nome = None
+def _copiar_imagem(origem: TextoMotivador) -> str:
     try:
-        with transaction.atomic():
-            _checar_cota(
-                autor, texto_novo=True, bytes_novos=imagem.size if imagem is not None else 0
-            )
-            nome = _guardar(imagem, tipo) if imagem is not None else None
-            return TextoMotivador.objects.create(
-                autor=autor,
-                titulo=titulo,
-                texto=texto,
-                imagem_nome=nome,
-                imagem_tipo=tipo,
-                imagem_tamanho=imagem.size if imagem is not None else None,
-                imagem_descricao=imagem_descricao if imagem is not None else None,
-            )
-    except BaseException:
-        if nome:
-            default_storage.delete(nome)
-        raise
-
-
-def editar_texto(
-    autor,
-    texto_motivador: TextoMotivador,
-    *,
-    titulo: str,
-    texto: str = "",
-    imagem=None,
-    remover_imagem: bool = False,
-    imagem_descricao: str = "",
-) -> TextoMotivador:
-    """Edita o texto enquanto nenhuma atividade que o usa começou (regra decidida 2
-    do ADR 0018). Imagem nova substitui a antiga; a antiga sai do disco no commit."""
-    titulo, texto, imagem_descricao = _limpar(titulo, texto, imagem_descricao)
-    tipo = _validar_imagem(imagem) if imagem is not None else None
-    if imagem is not None:
-        imagem = _sem_metadados(imagem, tipo)
-    nome_novo = _guardar(imagem, tipo) if imagem is not None else None
-    try:
-        with transaction.atomic():
-            atual = TextoMotivador.objects.select_for_update().get(pk=texto_motivador.pk)
-            if not politicas.pode_editar_texto(
-                autor, atual, em_uso_iniciado=atual.em_uso_iniciado()
-            ):
-                raise ErroDeRegra(
-                    _("Este texto já está numa atividade iniciada. Duplique-o para fazer outro."),
-                    codigo="texto_em_atividade_iniciada",
-                )
-            if imagem is not None:
-                _checar_cota(autor, texto_novo=False, bytes_novos=imagem.size, no_lugar_de=atual)
-            nome_antigo = atual.imagem_nome
-            if nome_novo is not None:
-                atual.imagem_nome, atual.imagem_tipo = nome_novo, tipo
-                atual.imagem_tamanho = imagem.size
-            elif remover_imagem:
-                atual.imagem_nome = atual.imagem_tipo = atual.imagem_tamanho = None
-            tem_imagem = atual.imagem_nome is not None
-            _checar_conteudo(texto, tem_imagem, imagem_descricao)
-            atual.titulo, atual.texto = titulo, texto
-            atual.imagem_descricao = imagem_descricao if tem_imagem else None
-            atual.save()
-            if nome_antigo != atual.imagem_nome:
-                _apagar_depois_do_commit(nome_antigo)
-            return atual
-    except BaseException:
-        if nome_novo:
-            default_storage.delete(nome_novo)
-        raise
-
-
-def duplicar_texto(autor, original: TextoMotivador) -> TextoMotivador:
-    """Cópia no banco pessoal de quem duplica, com arquivo próprio para a imagem: a
-    cópia é editável mesmo que o original esteja em uso (regra decidida 2)."""
-    if not politicas.pode_gerenciar_atividades(autor):
+        with abrir_imagem(origem) as arquivo:
+            return _guardar(File(arquivo), origem.imagem_tipo)
+    except FileNotFoundError as erro:
         raise ErroDeRegra(
-            _("Só professor aprovado duplica textos motivadores."), codigo="sem_permissao"
-        )
-    nome = None
-    try:
-        with transaction.atomic():
-            _checar_cota(autor, texto_novo=True, bytes_novos=original.imagem_tamanho or 0)
-            if original.imagem_nome is not None:
-                with abrir_imagem(original) as arquivo:
-                    nome = _guardar(File(arquivo), original.imagem_tipo)
-            return TextoMotivador.objects.create(
-                autor=autor,
-                titulo=f"{original.titulo} (cópia)"[:150],
-                texto=original.texto,
-                imagem_nome=nome,
-                imagem_tipo=original.imagem_tipo,
-                imagem_tamanho=original.imagem_tamanho,
-                imagem_descricao=original.imagem_descricao,
+            _("A imagem deste tema não está mais disponível. Envie outra ou tire o texto."),
+            codigo="imagem_ilegivel",
+        ) from erro
+
+
+def _texto_gravado(autor, dados: DadosDeTexto, arquivos_novos: list[str]) -> tuple[int, int]:
+    """O id do texto que vai para a atividade e os bytes de imagem acrescentados. O texto
+    do próprio autor que não mudou é o mesmo registro; o resto vira um novo, com arquivo
+    próprio para a imagem (ADR 0071)."""
+    origem = None
+    if dados.origem is not None:
+        origem = TextoMotivador.objects.visiveis_para(autor).filter(pk=dados.origem).first()
+        if origem is None:
+            raise ErroDeRegra(
+                _("Um dos textos não está mais disponível. Recarregue a página."),
+                codigo="texto_motivador_invalido",
             )
-    except BaseException:
-        if nome:
-            default_storage.delete(nome)
-        raise
+    titulo, texto, descricao = _limpar(dados.titulo, dados.texto, dados.imagem_descricao)
+    mantem = (
+        origem is not None
+        and origem.tem_imagem
+        and dados.imagem is None
+        and not dados.remover_imagem
+    )
+    tem_imagem = mantem or dados.imagem is not None
+    _checar_conteudo(texto, tem_imagem, descricao)
+    descricao = descricao if tem_imagem else ""
+    if (
+        origem is not None
+        and origem.autor_id == autor.pk
+        and dados.imagem is None
+        and mantem == origem.tem_imagem
+        and (titulo, texto, descricao)
+        == (origem.titulo, origem.texto, origem.imagem_descricao or "")
+    ):
+        return origem.pk, 0
+    nome = tipo = tamanho = None
+    if dados.imagem is not None:
+        tipo = _validar_imagem(dados.imagem)
+        imagem = _sem_metadados(dados.imagem, tipo)
+        nome, tamanho = _guardar(imagem, tipo), imagem.size
+    elif mantem:
+        tipo, tamanho = origem.imagem_tipo, origem.imagem_tamanho
+        nome = _copiar_imagem(origem)
+    if nome:
+        arquivos_novos.append(nome)
+    novo = TextoMotivador.objects.create(
+        autor=autor,
+        titulo=titulo,
+        texto=texto,
+        imagem_nome=nome,
+        imagem_tipo=tipo,
+        imagem_tamanho=tamanho,
+        imagem_descricao=descricao if tem_imagem else None,
+    )
+    return novo.pk, tamanho or 0
 
 
-@transaction.atomic
-def excluir_texto(autor, texto_motivador: TextoMotivador) -> None:
-    """Apaga o texto que nenhuma atividade usa; a imagem sai do disco no commit."""
-    atual = TextoMotivador.objects.select_for_update().get(pk=texto_motivador.pk)
-    if not politicas.pode_excluir_texto(autor, atual, em_uso=atual.atividades.exists()):
+def _checar_cota(autor) -> None:
+    """Soma das imagens em uso do professor (ADR 0068). Chame dentro da transação, com
+    a conta travada, depois de gravar."""
+    em_uso = TextoMotivador.objects.filter(
+        autor=autor, pk__in=AtividadeTextoMotivador.objects.values("texto_id")
+    )
+    usado = em_uso.aggregate(total=models.Sum("imagem_tamanho"))["total"] or 0
+    if usado > COTA_DE_IMAGENS:
         raise ErroDeRegra(
-            _("Este texto está em uso numa atividade e não pode ser excluído."),
-            codigo="texto_em_uso",
+            _("Suas imagens chegaram ao limite de 500 MB. Envie uma imagem menor."),
+            codigo="cota_de_imagens",
         )
-    _apagar_depois_do_commit(atual.imagem_nome)
-    atual.delete()
+
+
+def _apagar_sem_uso(ids: Iterable[int]) -> None:
+    """Texto que saiu da atividade e nenhuma outra usa é apagado, com a imagem."""
+    for texto in TextoMotivador.objects.filter(pk__in=ids, atividades__isnull=True):
+        _apagar_depois_do_commit(texto.imagem_nome)
+        texto.delete()
+
+
+def _gravar_textos(autor, atividade: Atividade, textos, arquivos_novos: list[str]) -> None:
+    textos = list(textos)
+    if not textos:
+        raise ErroDeRegra(_("Escreva ao menos um texto motivador."), codigo="sem_texto_motivador")
+    if len(textos) > MAXIMO_DE_TEXTOS_POR_ATIVIDADE:
+        raise ErroDeRegra(
+            _("Uma atividade leva até %(limite)s textos motivadores.")
+            % {"limite": MAXIMO_DE_TEXTOS_POR_ATIVIDADE},
+            codigo="textos_demais",
+        )
+    gravados = [_texto_gravado(autor, dados, arquivos_novos) for dados in textos]
+    antes = set(
+        AtividadeTextoMotivador.objects.filter(atividade=atividade).values_list(
+            "texto_id", flat=True
+        )
+    )
+    ids = list(dict.fromkeys(pk for pk, _bytes in gravados))
+    _ordenar_textos(atividade, ids)
+    _apagar_sem_uso(antes - set(ids))
+    if any(bytes_novos for _pk, bytes_novos in gravados):
+        _checar_cota(autor)
+
+
+# ------------------------------------------------------------------ temas
+@dataclass(frozen=True)
+class Tema:
+    """O tema de uma atividade, com os textos, para outra atividade copiar (ADR 0071)."""
+
+    atividade: Atividade
+    textos: list[TextoMotivador]
+    proprio: bool
+
+
+def _temas_para_copiar(professor):
+    """Os seus, abertos ou não, e os de outros professores que já abriram."""
+    if not politicas.pode_gerenciar_atividades(professor):
+        return Atividade.objects.none()
+    return Atividade.objects.filter(
+        models.Q(autor=professor) | models.Q(inicio_em__lte=timezone.now())
+    )
+
+
+def tema_para_copiar(professor, atividade_id: int) -> Tema | None:
+    atividade = _temas_para_copiar(professor).filter(pk=atividade_id).first()
+    if atividade is None:
+        return None
+    return Tema(atividade, list(atividade.textos_em_ordem()), atividade.autor_id == professor.pk)
+
+
+def temas_do_professor(professor) -> list[Tema]:
+    """Os temas que o professor pode copiar, os dele primeiro e os mais novos antes.
+    Temas iguais (mesmo título, temática e textos) aparecem uma vez só."""
+    vinculos = models.Prefetch(
+        "atividadetextomotivador_set",
+        queryset=AtividadeTextoMotivador.objects.select_related("texto").order_by("ordem"),
+    )
+    atividades = sorted(
+        _temas_para_copiar(professor).prefetch_related(vinculos).order_by("-inicio_em", "-id"),
+        key=lambda atividade: atividade.autor_id != professor.pk,
+    )
+    temas, vistos = [], set()
+    for atividade in atividades:
+        textos = [vinculo.texto for vinculo in atividade.atividadetextomotivador_set.all()]
+        marca = (
+            atividade.categoria,
+            atividade.tema.casefold(),
+            tuple((t.titulo, t.texto, t.imagem_descricao, t.imagem_tamanho) for t in textos),
+        )
+        if marca not in vistos:
+            vistos.add(marca)
+            temas.append(Tema(atividade, textos, atividade.autor_id == professor.pk))
+    return temas
 
 
 # --------------------------------------------------------------- atividades
@@ -431,16 +451,7 @@ def _checar_turmas(autor, turmas) -> list[int]:
     return ids
 
 
-def _checar_textos(autor, textos) -> list[int]:
-    ids = list(dict.fromkeys(texto.pk for texto in textos))
-    if not ids:
-        raise ErroDeRegra(_("Escolha ao menos um texto motivador."), codigo="sem_texto_motivador")
-    if TextoMotivador.objects.filter(autor=autor, pk__in=ids).count() != len(ids):
-        raise ErroDeRegra(_("Escolha só textos do seu banco."), codigo="texto_motivador_invalido")
-    return ids
-
-
-def _gravar_textos(atividade: Atividade, ids: list[int]) -> None:
+def _ordenar_textos(atividade: Atividade, ids: list[int]) -> None:
     """Põe os textos na ordem pedida. A unicidade da ordem é adiável (ADR 0018), então
     trocar dois de lugar não esbarra na repetição do meio do caminho."""
     vinculos = {v.texto_id: v for v in AtividadeTextoMotivador.objects.filter(atividade=atividade)}
@@ -456,91 +467,127 @@ def _gravar_textos(atividade: Atividade, ids: list[int]) -> None:
             vinculo.save(update_fields=["ordem"])
 
 
-@transaction.atomic
+def _checar_categoria(categoria: str) -> str:
+    if categoria not in Categoria.values:
+        raise ErroDeRegra(_("Escolha a temática da atividade."), codigo="sem_categoria")
+    return categoria
+
+
 def criar_atividade(
     autor,
     *,
+    categoria: str,
     tema: str,
     inicio_em,
     prazo_em,
     turmas: Iterable,
-    textos: Iterable,
+    textos: Iterable[DadosDeTexto],
 ) -> Atividade:
-    """RF07 e RN03: tema, início, prazo, ao menos uma turma própria e ativa e ao menos
-    um texto do banco do professor, na ordem escolhida."""
+    """RF07 e RN03: temática, tema, início (None abre agora), prazo, ao menos uma turma
+    própria e ativa e ao menos um texto motivador, na ordem em que vieram."""
     if not politicas.pode_gerenciar_atividades(autor):
         raise ErroDeRegra(_("Só professor aprovado cria atividades."), codigo="sem_permissao")
+    categoria = _checar_categoria(categoria)
     tema = tema.strip()
     if not tema:
         raise ErroDeRegra(_("Escreva o tema da atividade."), codigo="tema_vazio")
-    agora = timezone.now()
-    _checar_inicio_minimo(inicio_em, agora)
-    _checar_datas(inicio_em, prazo_em, agora)
-    turma_ids = _checar_turmas(autor, turmas)
-    texto_ids = _checar_textos(autor, textos)
-    atividade = Atividade.objects.create(
-        autor=autor, tema=tema, inicio_em=inicio_em, prazo_em=prazo_em
-    )
-    AtividadeTurma.objects.bulk_create(
-        AtividadeTurma(atividade=atividade, turma_id=turma_id) for turma_id in turma_ids
-    )
-    _gravar_textos(atividade, texto_ids)
-    return atividade
+    arquivos_novos: list[str] = []
+    try:
+        with transaction.atomic():
+            contas.travar_conta(autor)
+            agora = timezone.now()
+            inicio_em = inicio_em or agora
+            _checar_inicio_minimo(inicio_em, agora)
+            _checar_datas(inicio_em, prazo_em, agora)
+            turma_ids = _checar_turmas(autor, turmas)
+            atividade = Atividade.objects.create(
+                autor=autor,
+                categoria=categoria,
+                tema=tema,
+                inicio_em=inicio_em,
+                prazo_em=prazo_em,
+            )
+            AtividadeTurma.objects.bulk_create(
+                AtividadeTurma(atividade=atividade, turma_id=turma_id) for turma_id in turma_ids
+            )
+            _gravar_textos(autor, atividade, textos, arquivos_novos)
+            return atividade
+    except BaseException:
+        for nome in arquivos_novos:
+            default_storage.delete(nome)
+        raise
 
 
-@transaction.atomic
 def editar_atividade(
     autor,
     atividade: Atividade,
     *,
+    categoria: str,
     tema: str,
     inicio_em,
     prazo_em,
     turmas: Iterable,
-    textos: Iterable,
+    textos: Iterable[DadosDeTexto],
 ) -> Atividade:
-    """RF09. Só o autor edita (RN13). Antes do início muda tudo; depois, só o prazo
-    e os textos. O prazo nunca vai para antes de agora, e a mudança é auditada
-    (regra decidida 3 do ADR 0018)."""
-    atual = Atividade.objects.select_for_update().get(pk=atividade.pk)
-    if not politicas.pode_editar_atividade(autor, atual):
-        raise ErroDeRegra(_("Só quem criou a atividade pode editá-la."), codigo="sem_permissao")
-    agora = timezone.now()
-    tema = tema.strip()
-    turmas = list(turmas)
-    if politicas.pode_mudar_turmas_e_inicio(atual, agora):
-        if not tema:
-            raise ErroDeRegra(_("Escreva o tema da atividade."), codigo="tema_vazio")
-        _checar_inicio_minimo(inicio_em, agora)
-        _checar_datas(inicio_em, prazo_em, agora)
-        turma_ids = _checar_turmas(autor, turmas)
-        atual.tema, atual.inicio_em = tema, inicio_em
-        AtividadeTurma.objects.filter(atividade=atual).exclude(turma_id__in=turma_ids).delete()
-        existentes = set(atual.turmas.values_list("pk", flat=True))
-        AtividadeTurma.objects.bulk_create(
-            AtividadeTurma(atividade=atual, turma_id=turma_id)
-            for turma_id in turma_ids
-            if turma_id not in existentes
-        )
-    else:
-        mudou = (
-            tema != atual.tema
-            or inicio_em != atual.inicio_em
-            or {turma.pk for turma in turmas} != set(atual.turmas.values_list("pk", flat=True))
-        )
-        if mudou:
-            raise ErroDeRegra(
-                _("A atividade já começou: só o prazo e os textos motivadores podem mudar."),
-                codigo="atividade_iniciada",
-            )
-        _checar_datas(atual.inicio_em, prazo_em, agora)
-    _gravar_textos(atual, _checar_textos(autor, textos))
-    prazo_antigo = atual.prazo_em
-    atual.prazo_em = prazo_em
-    atual.save()
-    if prazo_em != prazo_antigo:
-        registrar_evento(TipoEvento.ATIVIDADE_PRAZO_ALTERADO, ator=autor, alvo=atual)
-    return atual
+    """RF09. Só o autor edita (RN13). Antes do início muda tudo (início None abre agora);
+    depois, só a temática, o prazo e os textos. O prazo nunca vai para antes de agora, e
+    a mudança é auditada (regra decidida 3 do ADR 0018)."""
+    arquivos_novos: list[str] = []
+    try:
+        with transaction.atomic():
+            contas.travar_conta(autor)
+            atual = Atividade.objects.select_for_update().get(pk=atividade.pk)
+            if not politicas.pode_editar_atividade(autor, atual):
+                raise ErroDeRegra(
+                    _("Só quem criou a atividade pode editá-la."), codigo="sem_permissao"
+                )
+            agora = timezone.now()
+            tema = tema.strip()
+            turmas = list(turmas)
+            # Atividade antiga pode continuar sem temática.
+            if categoria or atual.categoria:
+                atual.categoria = _checar_categoria(categoria)
+            if politicas.pode_mudar_turmas_e_inicio(atual, agora):
+                if not tema:
+                    raise ErroDeRegra(_("Escreva o tema da atividade."), codigo="tema_vazio")
+                inicio_em = inicio_em or agora
+                _checar_inicio_minimo(inicio_em, agora)
+                _checar_datas(inicio_em, prazo_em, agora)
+                turma_ids = _checar_turmas(autor, turmas)
+                atual.tema, atual.inicio_em = tema, inicio_em
+                AtividadeTurma.objects.filter(atividade=atual).exclude(
+                    turma_id__in=turma_ids
+                ).delete()
+                existentes = set(atual.turmas.values_list("pk", flat=True))
+                AtividadeTurma.objects.bulk_create(
+                    AtividadeTurma(atividade=atual, turma_id=turma_id)
+                    for turma_id in turma_ids
+                    if turma_id not in existentes
+                )
+            else:
+                mudou = (
+                    tema != atual.tema
+                    or inicio_em != atual.inicio_em
+                    or {turma.pk for turma in turmas}
+                    != set(atual.turmas.values_list("pk", flat=True))
+                )
+                if mudou:
+                    raise ErroDeRegra(
+                        _("A atividade já começou: o tema, o início e as turmas não mudam."),
+                        codigo="atividade_iniciada",
+                    )
+                _checar_datas(atual.inicio_em, prazo_em, agora)
+            _gravar_textos(autor, atual, textos, arquivos_novos)
+            prazo_antigo = atual.prazo_em
+            atual.prazo_em = prazo_em
+            atual.save()
+            if prazo_em != prazo_antigo:
+                registrar_evento(TipoEvento.ATIVIDADE_PRAZO_ALTERADO, ator=autor, alvo=atual)
+            return atual
+    except BaseException:
+        for nome in arquivos_novos:
+            default_storage.delete(nome)
+        raise
 
 
 # -------------------------------------------------- prazo individual (ADR 0058)

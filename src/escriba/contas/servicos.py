@@ -114,6 +114,17 @@ def turmas_ativas_do_professor(user):
     return Turma.objects.visiveis_para(user).ativas()
 
 
+def alunos_por_turma(professor) -> dict[int, int]:
+    """Quantos alunos aprovados há em cada turma ativa do professor."""
+    linhas = (
+        VinculoTurma.objects.aprovados()
+        .filter(turma__in=turmas_ativas_do_professor(professor))
+        .values("turma_id")
+        .annotate(total=Count("pk"))
+    )
+    return {linha["turma_id"]: linha["total"] for linha in linhas}
+
+
 def turmas_do_professor(user):
     """Todas as turmas do professor aprovado, arquivadas incluídas; vazio para os demais."""
     if not politicas.e_professor_aprovado(user):

@@ -1,0 +1,7 @@
+{% load i18n %}<nav aria-label="{% translate "Etapas" %}">
+  <ol class="trilha">
+    <li{% if etapa == "tematica" %} aria-current="step"{% endif %}>{% if etapa == "tematica" %}{% translate "1. Temática" %}{% else %}<a href="{% url 'atividades:atividade_criar' %}">{% translate "1. Temática" %}</a>{% endif %}</li>
+    <li{% if etapa == "tema" %} aria-current="step"{% endif %} data-trilha="escrever">{% if etapa == "tematica" %}{% translate "2. Tema" %}{% elif etapa == "tema" %}{% translate "2. Tema" %}{% else %}<a href="{% url 'atividades:tema_lista' chave %}">{% translate "2. Tema" %}</a>{% endif %}</li>
+    <li data-trilha="quando">{% translate "3. Turmas e prazo" %}</li>
+  </ol>
+</nav>

@@ -1,4 +1,4 @@
-"""Serviços e políticas do módulo atividades (RF07 a RF09, RF34 e ADR 0018)."""
+"""Serviços e políticas do módulo atividades (RF07 a RF09, ADR 0018 e 0071)."""
 
 import io
 from datetime import timedelta
@@ -46,6 +46,27 @@ def _arquivos(midia):
     return sorted(p.name for p in pasta.iterdir()) if pasta.exists() else []
 
 
+def _de(gravado: TextoMotivador, **campos) -> servicos.DadosDeTexto:
+    """O bloco como a tela o devolve, sem mudança."""
+    return servicos.DadosDeTexto(
+        **{
+            "origem": gravado.pk,
+            "titulo": gravado.titulo,
+            "texto": gravado.texto,
+            "imagem_descricao": gravado.imagem_descricao or "",
+            **campos,
+        }
+    )
+
+
+def _gravar_texto(professor, **campos) -> TextoMotivador:
+    """Um texto escrito numa atividade nova."""
+    campos.setdefault("titulo", "T")
+    bloco = servicos.DadosDeTexto(**campos)
+    atividade = servicos.criar_atividade(professor, **_dados(professor, textos=[bloco]))
+    return atividade.textos_em_ordem().get()
+
+
 # ----------------------------------------------------------------- imagens
 @pytest.mark.parametrize(
     ("conteudo", "tipo"),
@@ -58,7 +79,7 @@ def test_tipo_da_imagem_vem_dos_bytes(conteudo, tipo):
 
 def test_cria_texto_com_imagem_fora_da_pasta_publica(midia):
     professor = criar_professor()
-    texto = servicos.criar_texto(
+    texto = _gravar_texto(
         professor,
         titulo=" Charge ",
         imagem=_imagem(JPEG, "charge.png"),  # extensão errada: vale o conteúdo
@@ -87,9 +108,7 @@ def test_imagem_guardada_nao_leva_metadados(conteudo, tipo, formato):
     professor = criar_professor()
     if tipo == "image/webp":
         conteudo = _com_exif_no_webp()
-    texto = servicos.criar_texto(
-        professor, titulo="T", imagem=_imagem(conteudo), imagem_descricao="d"
-    )
+    texto = _gravar_texto(professor, titulo="T", imagem=_imagem(conteudo), imagem_descricao="d")
     with servicos.abrir_imagem(texto) as arquivo:
         guardada = arquivo.read()
     assert b"Rua Tal" not in guardada
@@ -108,9 +127,7 @@ def _com_exif_no_webp():
 def test_orientacao_do_exif_vai_para_os_pixels():
     professor = criar_professor()
     girada = jpeg(tamanho=(4, 2), exif=exif_com(orientacao=6))  # 90 graus: vira 2x4
-    texto = servicos.criar_texto(
-        professor, titulo="T", imagem=_imagem(girada), imagem_descricao="d"
-    )
+    texto = _gravar_texto(professor, titulo="T", imagem=_imagem(girada), imagem_descricao="d")
     with servicos.abrir_imagem(texto) as arquivo, Image.open(arquivo) as imagem:
         assert imagem.size == (2, 4)
         assert not imagem.getexif()
@@ -119,7 +136,7 @@ def test_orientacao_do_exif_vai_para_os_pixels():
 def test_recusa_imagem_que_nao_abre(midia):
     professor = criar_professor()
     with erro_de_regra("imagem_ilegivel"):
-        servicos.criar_texto(
+        _gravar_texto(
             professor,
             titulo="T",
             imagem=_imagem(b"\x89PNG\r\n\x1a\n" + bytes(32)),
@@ -132,12 +149,10 @@ def test_recusa_imagem_que_nao_abre(midia):
 def test_recusa_imagem_de_tipo_falso_ou_grande_demais(midia, monkeypatch):
     professor = criar_professor()
     with erro_de_regra("imagem_formato_invalido"):
-        servicos.criar_texto(
-            professor, titulo="T", imagem=_imagem(b"<svg></svg>"), imagem_descricao="x"
-        )
+        _gravar_texto(professor, titulo="T", imagem=_imagem(b"<svg></svg>"), imagem_descricao="x")
     monkeypatch.setattr(servicos, "TAMANHO_MAXIMO_IMAGEM", 10)
     with erro_de_regra("imagem_grande"):
-        servicos.criar_texto(professor, titulo="T", imagem=_imagem(), imagem_descricao="x")
+        _gravar_texto(professor, titulo="T", imagem=_imagem(), imagem_descricao="x")
     assert _arquivos(midia) == []
     assert not TextoMotivador.objects.exists()
 
@@ -145,19 +160,13 @@ def test_recusa_imagem_de_tipo_falso_ou_grande_demais(midia, monkeypatch):
 def test_texto_precisa_de_conteudo_titulo_e_descricao_da_imagem():
     professor = criar_professor()
     with erro_de_regra("texto_vazio"):
-        servicos.criar_texto(professor, titulo="T", texto="   ")
+        _gravar_texto(professor, titulo="T", texto="   ")
     with erro_de_regra("texto_sem_titulo"):
-        servicos.criar_texto(professor, titulo=" ", texto="x")
+        _gravar_texto(professor, titulo=" ", texto="x")
     with erro_de_regra("imagem_sem_descricao"):
-        servicos.criar_texto(professor, titulo="T", imagem=_imagem())
+        _gravar_texto(professor, titulo="T", imagem=_imagem())
     with pytest.raises(ErroDeRegra, match="caracteres"):
-        servicos.criar_texto(professor, titulo="T", texto="a" * (servicos.TAMANHO_MAXIMO_TEXTO + 1))
-
-
-def test_so_professor_aprovado_cria_texto():
-    for usuario in (criar_professor(aprovado=False), criar_aluno(criar_turma())):
-        with pytest.raises(ErroDeRegra):
-            servicos.criar_texto(usuario, titulo="T", texto="x")
+        _gravar_texto(professor, titulo="T", texto="a" * (servicos.TAMANHO_MAXIMO_TEXTO + 1))
 
 
 def test_falha_no_banco_apaga_a_imagem_nova(midia, monkeypatch):
@@ -166,139 +175,192 @@ def test_falha_no_banco_apaga_a_imagem_nova(midia, monkeypatch):
 
     monkeypatch.setattr(TextoMotivador.objects, "create", falhar)
     with pytest.raises(RuntimeError):
-        servicos.criar_texto(criar_professor(), titulo="T", imagem=_imagem(), imagem_descricao="x")
+        _gravar_texto(criar_professor(), titulo="T", imagem=_imagem(), imagem_descricao="x")
     assert _arquivos(midia) == []
 
 
-# ----------------------------------------------------- editar e excluir texto
-def test_edita_texto_e_troca_a_imagem_depois_do_commit(midia, django_capture_on_commit_callbacks):
-    professor = criar_professor()
-    texto = servicos.criar_texto(professor, titulo="T", imagem=_imagem(), imagem_descricao="d")
-    antigo = texto.imagem_nome
-    with django_capture_on_commit_callbacks(execute=True):
-        texto = servicos.editar_texto(
-            professor,
-            texto,
-            titulo="Novo",
-            texto="Agora com texto",
-            imagem=_imagem(WEBP),
-            imagem_descricao="Nova descrição",
-        )
-    assert texto.imagem_tipo == "image/webp"
-    assert not default_storage.exists(antigo)
-    assert _arquivos(midia) == [texto.imagem_nome.split("/")[-1]]
+# ------------------------------------------------- textos de uma atividade
+def _agendada(professor, *textos):
+    agora = timezone.now()
+    return criar_atividade(
+        professor,
+        textos=list(textos),
+        inicio_em=agora + timedelta(days=1),
+        prazo_em=agora + timedelta(days=2),
+    )
 
+
+def _editar(professor, atividade, textos, **campos):
+    return servicos.editar_atividade(
+        professor,
+        atividade,
+        **{
+            "categoria": atividade.categoria,
+            "tema": atividade.tema,
+            "inicio_em": atividade.inicio_em,
+            "prazo_em": atividade.prazo_em,
+            "turmas": list(atividade.turmas.all()),
+            "textos": textos,
+            **campos,
+        },
+    )
+
+
+def test_texto_sem_mudanca_continua_o_mesmo_registro():
+    professor = criar_professor()
+    texto = criar_texto(professor)
+    atividade = _agendada(professor, texto)
+    _editar(professor, atividade, [_de(texto)])
+    assert list(atividade.textos_em_ordem()) == [texto]
+    assert TextoMotivador.objects.count() == 1
+
+
+def test_mudar_um_texto_cria_outro_e_nao_altera_quem_usa_o_antigo():
+    professor = criar_professor()
+    texto = criar_texto(professor, titulo="Original")
+    primeira, segunda = criar_atividade(professor, textos=[texto]), _agendada(professor, texto)
+    _editar(professor, segunda, [_de(texto, titulo="Mudado")])
+    assert primeira.textos_em_ordem().get().titulo == "Original"
+    assert segunda.textos_em_ordem().get().titulo == "Mudado"
+
+
+def test_texto_que_ninguem_usa_e_apagado_com_a_imagem(midia, django_capture_on_commit_callbacks):
+    professor = criar_professor()
+    texto = _gravar_texto(professor, imagem=_imagem(), imagem_descricao="d")
+    atividade = texto.atividades.get()
     with django_capture_on_commit_callbacks(execute=True):
-        texto = servicos.editar_texto(
-            professor, texto, titulo="Novo", texto="Agora com texto", remover_imagem=True
-        )
-    assert texto.imagem_nome is None
-    assert texto.imagem_descricao is None
+        _editar(professor, atividade, [_de(texto, imagem=_imagem(WEBP))])
+    novo = atividade.textos_em_ordem().get()
+    assert not TextoMotivador.objects.filter(pk=texto.pk).exists()
+    assert _arquivos(midia) == [novo.imagem_nome.split("/")[-1]]
+    with django_capture_on_commit_callbacks(execute=True):
+        _editar(professor, atividade, [_de(novo, texto="Só texto", remover_imagem=True)])
+    assert atividade.textos_em_ordem().get().imagem_nome is None
     assert _arquivos(midia) == []
 
 
 def test_remover_a_imagem_de_texto_so_de_imagem_e_recusado(midia):
     professor = criar_professor()
-    texto = servicos.criar_texto(professor, titulo="T", imagem=_imagem(), imagem_descricao="d")
+    texto = _gravar_texto(professor, imagem=_imagem(), imagem_descricao="d")
     with erro_de_regra("texto_vazio"):
-        servicos.editar_texto(professor, texto, titulo="T", remover_imagem=True)
-    texto.refresh_from_db()
-    assert texto.imagem_nome is not None
+        _editar(professor, texto.atividades.get(), [_de(texto, remover_imagem=True)])
+    assert TextoMotivador.objects.get().imagem_nome == texto.imagem_nome
 
 
-def test_texto_em_atividade_iniciada_fica_so_leitura(midia):
-    """Regra decidida 2 (ADR 0018)."""
-    professor = criar_professor()
-    texto = criar_texto(professor)
-    agora = timezone.now()
-    criar_atividade(
-        professor,
-        textos=[texto],
-        inicio_em=agora + timedelta(days=1),
-        prazo_em=agora + timedelta(days=2),
-    )
-    servicos.editar_texto(professor, texto, titulo="Ainda pode", texto="x")
-    criar_atividade(professor, textos=[texto])
-    with erro_de_regra("texto_em_atividade_iniciada"):
-        servicos.editar_texto(
-            professor, texto, titulo="Não pode", texto="x", imagem=_imagem(), imagem_descricao="d"
-        )
-    assert _arquivos(midia) == []  # a imagem nova não ficou órfã
-
-
-def test_outro_professor_nao_edita_nem_exclui():
-    texto = criar_texto()
-    outro = criar_professor()
-    with pytest.raises(ErroDeRegra):
-        servicos.editar_texto(outro, texto, titulo="x", texto="x")
-    with pytest.raises(ErroDeRegra):
-        servicos.excluir_texto(outro, texto)
-
-
-def test_duplica_texto_com_copia_propria_da_imagem(midia):
-    professor = criar_professor()
-    original = servicos.criar_texto(
-        professor, titulo="Original", texto="t", imagem=_imagem(), imagem_descricao="d"
-    )
-    criar_atividade(professor, textos=[original])
-    outro = criar_professor()
-    copia = servicos.duplicar_texto(outro, original)
+def test_copia_o_tema_aberto_de_outro_professor(midia):
+    autor, outro = criar_professor(), criar_professor()
+    original = _gravar_texto(autor, texto="t", imagem=_imagem(), imagem_descricao="d")
+    Atividade.objects.filter(textos=original).update(inicio_em=timezone.now() - timedelta(hours=1))
+    atividade = servicos.criar_atividade(outro, **_dados(outro, textos=[_de(original)]))
+    copia = atividade.textos_em_ordem().get()
+    assert copia.pk != original.pk
     assert copia.autor == outro
-    assert copia.titulo == "Original (cópia)"
     assert copia.imagem_nome != original.imagem_nome
     with servicos.abrir_imagem(copia) as arquivo, servicos.abrir_imagem(original) as de_origem:
         assert arquivo.read() == de_origem.read()
-    servicos.editar_texto(outro, copia, titulo="Minha", texto="t", imagem_descricao="d")
-    sem_imagem = servicos.duplicar_texto(outro, criar_texto(outro))
-    assert sem_imagem.imagem_nome is None
-    with pytest.raises(ErroDeRegra):
-        servicos.duplicar_texto(criar_professor(aprovado=False), original)
 
 
-def test_falha_ao_duplicar_apaga_a_copia_da_imagem(midia, monkeypatch):
+def test_tema_de_outro_professor_antes_de_abrir_fica_fora_do_alcance():
+    autor, outro = criar_professor(), criar_professor()
+    texto = criar_texto(autor)
+    agendada = _agendada(autor, texto)
+    assert servicos.tema_para_copiar(outro, agendada.pk) is None
+    assert servicos.temas_do_professor(outro) == []
+    assert texto not in TextoMotivador.objects.visiveis_para(outro)
+    with erro_de_regra("texto_motivador_invalido"):
+        servicos.criar_atividade(outro, **_dados(outro, textos=[_de(texto)]))
+    assert servicos.tema_para_copiar(autor, agendada.pk).proprio
+
+
+def test_temas_iguais_aparecem_uma_vez_e_os_seus_primeiro():
+    professor, outro = criar_professor(), criar_professor()
+    texto = criar_texto(professor)
+    criar_atividade(professor, textos=[texto], tema="Repetido")
+    criar_atividade(professor, textos=[texto], tema="Repetido")
+    criar_atividade(outro, tema="De outro")
+    temas = servicos.temas_do_professor(professor)
+    assert [(tema.atividade.tema, tema.proprio) for tema in temas] == [
+        ("Repetido", True),
+        ("De outro", False),
+    ]
+    assert servicos.temas_do_professor(criar_professor(aprovado=False)) == []
+
+
+def test_falha_ao_copiar_apaga_a_copia_da_imagem(midia, monkeypatch):
     professor = criar_professor()
-    original = servicos.criar_texto(professor, titulo="T", imagem=_imagem(), imagem_descricao="d")
+    original = _gravar_texto(professor, imagem=_imagem(), imagem_descricao="d")
 
     def falhar(**campos):
         raise RuntimeError("banco fora")
 
     monkeypatch.setattr(TextoMotivador.objects, "create", falhar)
     with pytest.raises(RuntimeError):
-        servicos.duplicar_texto(professor, original)
+        _editar(professor, original.atividades.get(), [_de(original, titulo="Outro")])
     assert _arquivos(midia) == [original.imagem_nome.split("/")[-1]]
 
 
-def test_exclui_texto_sem_uso_e_apaga_a_imagem(midia, django_capture_on_commit_callbacks):
+def test_imagem_sumida_do_disco_vira_erro_de_regra(midia):
     professor = criar_professor()
-    texto = servicos.criar_texto(professor, titulo="T", imagem=_imagem(), imagem_descricao="d")
-    em_uso = criar_texto(professor)
-    criar_atividade(professor, textos=[em_uso])
-    with erro_de_regra("texto_em_uso"):
-        servicos.excluir_texto(professor, em_uso)
-    with django_capture_on_commit_callbacks(execute=True):
-        servicos.excluir_texto(professor, texto)
-    assert not TextoMotivador.objects.filter(pk=texto.pk).exists()
-    assert _arquivos(midia) == []
+    original = _gravar_texto(professor, imagem=_imagem(), imagem_descricao="d")
+    default_storage.delete(original.imagem_nome)
+    with erro_de_regra("imagem_ilegivel"):
+        _editar(professor, original.atividades.get(), [_de(original, titulo="Outro")])
+
+
+def test_limite_de_textos_por_atividade():
+    professor = criar_professor()
+    bloco = servicos.DadosDeTexto(titulo="T", texto="x")
+    textos = [bloco] * (servicos.MAXIMO_DE_TEXTOS_POR_ATIVIDADE + 1)
+    with erro_de_regra("textos_demais"):
+        servicos.criar_atividade(professor, **_dados(professor, textos=textos))
+    assert not Atividade.objects.exists()
 
 
 # ---------------------------------------------------------------- atividades
 def _dados(professor, **campos):
     agora = timezone.now()
+    campos.setdefault("categoria", "infraestrutura")
     campos.setdefault("tema", "Desafios da mobilidade urbana")
     campos.setdefault("inicio_em", agora + timedelta(hours=1))
     campos.setdefault("prazo_em", agora + timedelta(days=7))
     campos.setdefault("turmas", [criar_turma(professor)])
-    campos.setdefault("textos", [criar_texto(professor)])
+    if "textos" not in campos:
+        campos["textos"] = [_de(criar_texto(professor))]
     return campos
 
 
 def test_cria_atividade_com_turmas_e_textos_em_ordem():
     professor = criar_professor()
     textos = [criar_texto(professor), criar_texto(professor)]
-    atividade = servicos.criar_atividade(professor, **_dados(professor, textos=textos[::-1]))
+    blocos = [_de(texto) for texto in textos[::-1]]
+    atividade = servicos.criar_atividade(professor, **_dados(professor, textos=blocos))
     assert list(atividade.textos_em_ordem()) == textos[::-1]
     assert atividade.turmas.count() == 1
+    assert atividade.categoria == "infraestrutura"
     assert atividade.situacao() == "agendada"
+
+
+def test_sem_inicio_a_atividade_abre_agora():
+    professor = criar_professor()
+    atividade = servicos.criar_atividade(professor, **_dados(professor, inicio_em=None))
+    assert atividade.situacao() == "aberta"
+
+
+def test_temática_obrigatoria_na_nova_e_opcional_na_antiga():
+    professor = criar_professor()
+    for categoria in ("", "inventada"):
+        with erro_de_regra("sem_categoria"):
+            servicos.criar_atividade(professor, **_dados(professor, categoria=categoria))
+    antiga = criar_atividade(professor, categoria="")
+    blocos = [_de(texto) for texto in antiga.textos.all()]
+    _editar(professor, antiga, blocos)
+    assert antiga.categoria == ""
+    # A temática se escolhe mesmo depois de a atividade abrir, e não volta a ficar vazia.
+    _editar(professor, antiga, blocos, categoria="saude")
+    antiga.refresh_from_db()
+    assert antiga.categoria == "saude"
+    with erro_de_regra("sem_categoria"):
+        _editar(professor, antiga, blocos, categoria="")
 
 
 @pytest.mark.parametrize(
@@ -317,15 +379,13 @@ def test_criar_atividade_valida_os_dados(campos, mensagem):
         servicos.criar_atividade(professor, **_dados(professor, **campos))
 
 
-def test_turma_e_texto_precisam_ser_do_professor():
+def test_turma_precisa_ser_do_professor():
     professor = criar_professor()
     with erro_de_regra("turma_invalida"):
         servicos.criar_atividade(professor, **_dados(professor, turmas=[criar_turma()]))
     arquivada = criar_turma(professor, arquivada=True)
     with erro_de_regra("turma_invalida"):
         servicos.criar_atividade(professor, **_dados(professor, turmas=[arquivada]))
-    with erro_de_regra("texto_motivador_invalido"):
-        servicos.criar_atividade(professor, **_dados(professor, textos=[criar_texto()]))
     pendente = criar_professor(aprovado=False)
     with erro_de_regra("sem_permissao"):
         servicos.criar_atividade(pendente, **_dados(professor))
@@ -344,48 +404,33 @@ def test_antes_do_inicio_muda_tudo_sem_auditar_se_o_prazo_fica():
     assert not EventoAuditoria.objects.filter(tipo="atividade_prazo_alterado").exists()
 
 
-def test_depois_do_inicio_so_prazo_e_textos_mudam():
+def test_depois_do_inicio_o_tema_e_as_turmas_nao_mudam():
     professor = criar_professor()
     primeiro, segundo = criar_texto(professor), criar_texto(professor)
     atividade = criar_atividade(professor, textos=[primeiro, segundo])
-    dados = {
-        "tema": atividade.tema,
-        "inicio_em": atividade.inicio_em,
-        "prazo_em": atividade.prazo_em + timedelta(days=1),
-        "turmas": list(atividade.turmas.all()),
-    }
     terceiro = criar_texto(professor)
-    servicos.editar_atividade(professor, atividade, **dados, textos=[segundo, terceiro, primeiro])
+    prazo = atividade.prazo_em + timedelta(days=1)
+    _editar(professor, atividade, [_de(segundo), _de(terceiro), _de(primeiro)], prazo_em=prazo)
     assert list(atividade.textos_em_ordem()) == [segundo, terceiro, primeiro]
-    servicos.editar_atividade(professor, atividade, **dados, textos=[terceiro])
+    _editar(professor, atividade, [_de(terceiro)])
     assert list(atividade.textos_em_ordem()) == [terceiro]
 
     with pytest.raises(ErroDeRegra, match="já começou"):
-        servicos.editar_atividade(
-            professor, atividade, **{**dados, "tema": "Outro"}, textos=[terceiro]
-        )
+        _editar(professor, atividade, [_de(terceiro)], tema="Outro")
     with pytest.raises(ErroDeRegra, match="já começou"):
-        servicos.editar_atividade(
-            professor, atividade, **{**dados, "turmas": [criar_turma(professor)]}, textos=[terceiro]
-        )
+        _editar(professor, atividade, [_de(terceiro)], turmas=[criar_turma(professor)])
 
 
 def test_prazo_nunca_vai_para_antes_de_agora_e_a_mudanca_e_auditada():
     """Regra decidida 3 (ADR 0018)."""
     professor = criar_professor()
     atividade = criar_atividade(professor)
-    dados = {
-        "tema": atividade.tema,
-        "inicio_em": atividade.inicio_em,
-        "turmas": list(atividade.turmas.all()),
-        "textos": list(atividade.textos.all()),
-    }
+    blocos = [_de(texto) for texto in atividade.textos.all()]
     with erro_de_regra("prazo_no_passado"):
-        servicos.editar_atividade(
-            professor, atividade, **dados, prazo_em=timezone.now() - timedelta(minutes=1)
-        )
+        _editar(professor, atividade, blocos, prazo_em=timezone.now() - timedelta(minutes=1))
+    atividade.refresh_from_db()
     novo_prazo = timezone.now() + timedelta(days=30)
-    servicos.editar_atividade(professor, atividade, **dados, prazo_em=novo_prazo)
+    _editar(professor, atividade, blocos, prazo_em=novo_prazo)
     atividade.refresh_from_db()
     assert atividade.prazo_em == novo_prazo
     evento = EventoAuditoria.objects.get(tipo="atividade_prazo_alterado")
@@ -400,15 +445,8 @@ def test_atividade_encerrada_pode_ganhar_prazo_novo():
     atividade = criar_atividade(
         professor, inicio_em=agora - timedelta(days=2), prazo_em=agora - timedelta(days=1)
     )
-    servicos.editar_atividade(
-        professor,
-        atividade,
-        tema=atividade.tema,
-        inicio_em=atividade.inicio_em,
-        prazo_em=agora + timedelta(days=1),
-        turmas=atividade.turmas.all(),
-        textos=atividade.textos.all(),
-    )
+    blocos = [_de(texto) for texto in atividade.textos.all()]
+    _editar(professor, atividade, blocos, prazo_em=agora + timedelta(days=1))
     atividade.refresh_from_db()
     assert atividade.situacao() == "aberta"
 
@@ -426,6 +464,7 @@ def test_so_o_autor_edita_mesmo_com_a_turma_em_outro_professor():
         servicos.editar_atividade(
             novo,
             atividade,
+            categoria="outros",
             tema="x",
             inicio_em=atividade.inicio_em,
             prazo_em=atividade.prazo_em,
@@ -458,9 +497,10 @@ def test_professor_anonimizado_mantem_atividades_textos_e_imagens(midia):
     from escriba.contas.servicos import excluir_conta
 
     professor = criar_professor()
-    texto = servicos.criar_texto(professor, titulo="T", imagem=_imagem(), imagem_descricao="d")
-    turma = criar_turma(professor)
-    atividade = criar_atividade(professor, turmas=[turma], textos=[texto])
+    texto = _gravar_texto(professor, imagem=_imagem(), imagem_descricao="d")
+    atividade = texto.atividades.get()
+    turma = atividade.turmas.get()
+    Atividade.objects.filter(pk=atividade.pk).update(inicio_em=timezone.now() - timedelta(hours=1))
     excluir_conta(professor)
     atividade.refresh_from_db()
     texto.refresh_from_db()
@@ -480,7 +520,7 @@ def test_imagem_guardada_nao_leva_comentario_nem_xmp(formato, opcoes):
     saida = io.BytesIO()
     Image.new("RGB", (4, 2)).save(saida, format=formato, **opcoes)
     assert b"Rua Tal" in saida.getvalue()
-    texto = servicos.criar_texto(
+    texto = _gravar_texto(
         criar_professor(), titulo="T", imagem=_imagem(saida.getvalue()), imagem_descricao="d"
     )
     with servicos.abrir_imagem(texto) as arquivo:
@@ -490,7 +530,7 @@ def test_imagem_guardada_nao_leva_comentario_nem_xmp(formato, opcoes):
 def test_png_com_transparencia_continua_transparente():
     saida = io.BytesIO()
     Image.new("P", (4, 2)).save(saida, format="PNG", transparency=0)
-    texto = servicos.criar_texto(
+    texto = _gravar_texto(
         criar_professor(), titulo="T", imagem=_imagem(saida.getvalue()), imagem_descricao="d"
     )
     with servicos.abrir_imagem(texto) as arquivo, Image.open(arquivo) as imagem:

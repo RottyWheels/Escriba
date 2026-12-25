@@ -25,15 +25,33 @@ PRIMEIRA_DATA = datetime(2000, 1, 1, tzinfo=UTC)
 ULTIMA_DATA = datetime(2100, 1, 1, tzinfo=UTC)
 
 
+class Categoria(models.TextChoices):
+    """Temática do tema da redação: lista fixa (ADR 0071)."""
+
+    CIDADANIA = "cidadania", _("Cidadania e direitos")
+    CULTURA = "cultura", _("Cultura")
+    EDUCACAO = "educacao", _("Educação")
+    INFRAESTRUTURA = "infraestrutura", _("Infraestrutura")
+    MEIO_AMBIENTE = "meio-ambiente", _("Meio ambiente")
+    SAUDE = "saude", _("Saúde pública")
+    SEGURANCA = "seguranca", _("Segurança pública")
+    TECNOLOGIA = "tecnologia", _("Tecnologia")
+    TRABALHO = "trabalho", _("Trabalho e economia")
+    OUTROS = "outros", _("Outros")
+
+
 # ------------------------------------------------------- texto motivador
 class TextoMotivadorQuerySet(models.QuerySet):
     def visiveis_para(self, user) -> "TextoMotivadorQuerySet":
-        """Professor: os seus e os das atividades das turmas dele. Aluno: os das
-        atividades já iniciadas das turmas em que está aprovado. Administrador: nada."""
+        """Professor: os seus, os das atividades das turmas dele e os das atividades que
+        já abriram, de qualquer professor, para ler e copiar o tema (ADR 0071). Aluno: os
+        das atividades já iniciadas das turmas em que está aprovado. Administrador: nada."""
         atividades = Atividade.objects.visiveis_para(user)
         if contas.e_professor_aprovado(user):
             return self.filter(
-                models.Q(autor=user) | models.Q(atividades__in=atividades)
+                models.Q(autor=user)
+                | models.Q(atividades__in=atividades)
+                | models.Q(atividades__inicio_em__lte=timezone.now())
             ).distinct()
         if contas.turmas_aprovadas_ids(user).exists():
             return self.filter(atividades__in=atividades).distinct()
@@ -41,7 +59,10 @@ class TextoMotivadorQuerySet(models.QuerySet):
 
 
 class TextoMotivador(models.Model):
-    """Texto motivador do banco pessoal do professor (RF08 e RF34): texto, imagem ou os dois.
+    """Texto motivador de uma atividade (RF08): texto, imagem ou os dois.
+
+    A linha não é alterada depois de gravada: mudar o conteúdo cria outra (ADR 0071).
+    Só atividades do mesmo autor usam a mesma linha; a de outro professor é copiada.
 
     A imagem fica fora da pasta pública, com nome UUID, e é servida por uma view
     autenticada (ADR 0017). Os metadados dela são colunas daqui, todas preenchidas
@@ -125,10 +146,6 @@ class TextoMotivador(models.Model):
     def tem_imagem(self) -> bool:
         return self.imagem_nome is not None
 
-    def em_uso_iniciado(self, agora=None) -> bool:
-        """Regra decidida 2 (ADR 0018): editável até alguma atividade que o usa começar."""
-        return self.atividades.filter(inicio_em__lte=agora or timezone.now()).exists()
-
 
 # --------------------------------------------------------------- atividade
 class AtividadeQuerySet(models.QuerySet):
@@ -150,6 +167,10 @@ class Atividade(models.Model):
         related_name="atividades_criadas",
     )
     tema = models.CharField(_("tema"), max_length=300)
+    # Vazia só nas atividades anteriores ao ADR 0071.
+    categoria = models.CharField(
+        _("temática"), max_length=20, choices=Categoria.choices, blank=True
+    )
     inicio_em = models.DateTimeField(_("início"))
     prazo_em = models.DateTimeField(_("prazo"))
     turmas = models.ManyToManyField(
@@ -184,6 +205,10 @@ class Atividade(models.Model):
                 name="atividades_atividade_datas_legiveis",
             ),
             models.CheckConstraint(condition=~models.Q(tema=""), name="atividades_atividade_tema"),
+            models.CheckConstraint(
+                condition=models.Q(categoria__in=["", *Categoria.values]),
+                name="atividades_atividade_categoria",
+            ),
         ]
 
     def __str__(self) -> str:

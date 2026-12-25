@@ -94,21 +94,6 @@ def test_texto_em_uso_nao_pode_ser_apagado():
         texto.delete()
 
 
-def test_em_uso_iniciado_so_conta_atividade_que_ja_comecou():
-    texto = criar_texto()
-    assert not texto.em_uso_iniciado()
-    agora = timezone.now()
-    criar_atividade(
-        texto.autor,
-        textos=[texto],
-        inicio_em=agora + timedelta(days=1),
-        prazo_em=agora + timedelta(days=2),
-    )
-    assert not texto.em_uso_iniciado()
-    criar_atividade(texto.autor, textos=[texto])
-    assert texto.em_uso_iniciado()
-
-
 # --------------------------------------------------------------- atividades
 def test_banco_recusa_inicio_igual_ou_depois_do_prazo():
     agora = timezone.now()

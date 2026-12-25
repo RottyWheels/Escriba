@@ -1,40 +1,159 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
-{% block titulo %}{% if atividade %}{% translate "Editar atividade" %}{% else %}{% translate "Criar atividade" %}{% endif %}{% endblock %}
+{% block titulo %}{% if atividade %}{% translate "Editar atividade" %}{% else %}{% translate "Nova atividade" %}{% endif %}{% endblock %}
 
 {% block conteudo %}
-  <h1 class="titulo-1">{% if atividade %}{% blocktranslate with tema=atividade.tema %}Editar {{ tema }}{% endblocktranslate %}{% else %}{% translate "Criar atividade" %}{% endif %}</h1>
-  <form method="post" novalidate class="mt-6 max-w-prose space-y-6">
+  <h1 class="titulo-1">{% if atividade %}{% blocktranslate with tema=atividade.tema %}Editar {{ tema }}{% endblocktranslate %}{% else %}{% translate "Nova atividade" %}{% endif %}</h1>
+  {% if not atividade %}{% include "atividades/_trilha.html" with etapa="pagina" %}{% endif %}
+
+  <form method="post" enctype="multipart/form-data" novalidate class="nova-atividade"
+        data-atividade
+        {% if not atividade %}data-passos="{% if form.errors or textos.total_error_count %}{% if form.categoria.errors or form.tema.errors or textos.total_error_count %}escrever{% else %}quando{% endif %}{% elif origem %}quando{% else %}escrever{% endif %}"{% endif %}
+        {% if form.errors or textos.total_error_count %}data-com-erros{% endif %}
+        data-limite-total="11534336"
+        data-erro-total="{% translate "As imagens juntas passam de 11 MB. Salve com menos imagens e acrescente as outras editando a atividade." %}"
+        data-falta="{% translate "Falta: {lista}." %}"
+        data-falta-tema="{% translate "o tema" %}"
+        data-falta-categoria="{% translate "a temática" %}"
+        data-falta-titulo="{% translate "o título do texto {n}" %}"
+        data-falta-conteudo="{% translate "escrever o texto {n} ou enviar uma imagem" %}"
+        data-falta-descricao="{% translate "descrever a imagem do texto {n}" %}"
+        data-falta-textos="{% translate "um texto motivador" %}"
+        data-falta-turma="{% translate "uma turma" %}"
+        data-falta-abre="{% translate "quando a atividade abre" %}"
+        data-falta-prazo="{% translate "o prazo" %}"
+        data-texto-um="{% translate "1 texto" %}"
+        data-textos="{% translate "{n} textos" %}"
+        data-turma-um="{% translate "1 turma" %}"
+        data-turmas="{% translate "{n} turmas" %}"
+        data-resumo-prazo="{% translate "prazo {dia} às {hora}" %}"
+        data-frase="{% translate "Os alunos entregam até {dia}, às {hora}." %}"
+        data-dia-um="{% translate "1 dia →" %}"
+        data-dias="{% translate "{n} dias →" %}"
+        data-titulo-previa="{% translate "Texto {n}: {titulo}" %}">
     {% csrf_token %}
     {% for erro in form.non_field_errors %}
       {% include "componentes/aviso.html" with tipo="erro" texto=erro %}
     {% endfor %}
-    {% include "componentes/campo.html" with campo=form.tema %}
-    {% include "componentes/campo.html" with campo=form.inicio_em %}
-    {% include "componentes/campo.html" with campo=form.prazo_em %}
 
-    <fieldset class="campo{% if form.turmas.errors %} campo--erro{% endif %}">
-      <legend class="campo__rotulo">{% translate "Turmas" %}</legend>
-      {% if form.turmas.help_text %}<p class="campo__dica">{{ form.turmas.help_text }}</p>{% endif %}
-      {% for opcao in form.turmas %}
-        <div><label class="opcao">{{ opcao.tag }} {{ opcao.choice_label }}</label></div>
-      {% empty %}
-        {% url 'contas:turma_criar' as url_turma %}<p>{% blocktranslate %}Você não tem turmas ativas. <a href="{{ url_turma }}" class="underline">Crie uma turma</a> primeiro.{% endblocktranslate %}</p>
-      {% endfor %}
-      {% for erro in form.turmas.errors %}<p class="campo__erro">{% include "componentes/icone.html" with nome="erro" %}{{ erro }}</p>{% endfor %}
-    </fieldset>
+    <div id="escrever" data-passo="escrever" class="passo">
+      {% if not atividade %}<p><a class="voltar" href="{% url 'atividades:tema_lista' chave %}">{% translate "← Voltar aos temas" %}</a></p>{% endif %}
+      <h2 class="titulo-2" tabindex="-1">{% translate "Tema e textos" %}</h2>
+      {% if origem %}<p class="introducao">{% translate "É uma cópia: mudar aqui não altera o original." %}</p>{% endif %}
+      {% if iniciada %}<p class="introducao">{% translate "A atividade já começou: o tema, o início e as turmas não mudam mais." %}</p>{% endif %}
+      <div class="mt-4 space-y-4">
+        {% include "componentes/campo.html" with campo=form.tema %}
+        {% include "componentes/campo.html" with campo=form.categoria %}
+      </div>
 
-    <fieldset class="campo">
-      <legend class="campo__rotulo">{% translate "Textos motivadores" %}</legend>
-      <p class="campo__dica">{% translate "Dê a posição de cada texto que entra na atividade (1, 2, 3…). Deixe em branco os que ficam de fora." %}</p>
-      {% for campo in form.campos_de_texto %}
-        {% include "componentes/campo.html" with campo=campo %}
-      {% empty %}
-        {% url 'atividades:texto_criar' as url_texto %}<p>{% blocktranslate %}Seu banco está vazio. <a href="{{ url_texto }}" class="underline">Crie um texto motivador</a> primeiro.{% endblocktranslate %}</p>
-      {% endfor %}
-    </fieldset>
+      <section class="mt-8" aria-labelledby="titulo-textos">
+        <h3 id="titulo-textos" class="titulo-2">{% translate "Textos motivadores" %}</h3>
+        <p class="introducao">{% translate "O aluno lê de cima para baixo." %}</p>
+        {{ textos.management_form }}
+        {% for erro in textos.non_form_errors %}{% include "componentes/aviso.html" with tipo="erro" texto=erro %}{% endfor %}
+        <div class="blocos mt-4" data-blocos>
+          {% for bloco, gravado in blocos %}
+            {% include "atividades/_bloco_texto.html" with numero=forloop.counter %}
+          {% endfor %}
+        </div>
+        <template data-modelo>{% with bloco=textos.empty_form %}{% include "atividades/_bloco_texto.html" with numero="" gravado=None %}{% endwith %}</template>
+        <p class="mt-4" data-com-js hidden><button type="button" class="botao botao--secundario" data-adicionar>{% translate "Adicionar texto" %}</button></p>
+        <p class="sr-only" role="status" data-anuncio data-adicionado="{% translate "Texto adicionado." %}" data-tirado="{% translate "Texto tirado." %}" data-movido="{% translate "Texto movido." %}"></p>
+      </section>
+      {% if not atividade %}
+        <p class="campo__erro mt-4" role="alert" data-falta-escrever hidden></p>
+        <p class="mt-4" data-com-js hidden><button type="button" class="botao botao--principal" data-continuar>{% translate "Continuar para turmas e prazo" %}</button></p>
+      {% endif %}
+    </div>
 
-    {% include "componentes/botao.html" with variante="principal" texto=_("Salvar") %}
+    <div id="quando" data-passo="quando" class="passo">
+      {% if not atividade %}
+        <p data-com-js hidden><a class="voltar" href="#escrever">{% translate "← Voltar ao tema" %}</a></p>
+        <h2 class="sr-only" tabindex="-1">{% translate "Turmas e prazo" %}</h2>
+        <div class="cartao" data-com-js hidden>
+          <p><span class="etiqueta etiqueta--enviada" data-resumo-categoria></span></p>
+          <p class="titulo-tema" data-resumo-tema></p>
+          <p class="pequeno text-tinta-suave" data-resumo-textos></p>
+          <p class="pequeno">{% translate "Depois que a atividade abrir, outros professores poderão ver e copiar este tema." %}</p>
+          <p class="flex flex-wrap gap-4">
+            <a class="botao botao--secundario" href="#escrever">{% translate "Editar tema e textos" %}</a>
+            <button type="button" class="botao botao--secundario" data-ver-aluno>{% translate "Ver como o aluno" %}</button>
+          </p>
+        </div>
+      {% endif %}
+
+      <fieldset class="campo campo--largo mt-8">
+        <legend class="titulo-2">{% translate "Para quem" %}</legend>
+        <div class="escolhas mt-3">
+          {% for item in turmas %}
+            <label class="escolha">
+              <input type="checkbox" name="turmas" value="{{ item.turma.pk }}"{% if item.marcada %} checked{% endif %}{% if iniciada %} disabled{% endif %}>
+              <span><span class="escolha__nome">{{ item.turma.nome }}</span>{% if item.alunos %}<span class="escolha__dica">{% blocktranslate count total=item.alunos %}{{ total }} aluno{% plural %}{{ total }} alunos{% endblocktranslate %}</span>{% endif %}</span>
+            </label>
+          {% empty %}
+            {% url 'contas:turma_criar' as url_turma %}<p>{% blocktranslate %}Você não tem turmas ativas. <a href="{{ url_turma }}" class="underline">Crie uma turma</a> primeiro.{% endblocktranslate %}</p>
+          {% endfor %}
+        </div>
+        {% for erro in form.turmas.errors %}<p class="campo__erro">{% include "componentes/icone.html" with nome="erro" %}{{ erro }}</p>{% endfor %}
+      </fieldset>
+
+      <section class="mt-8" aria-labelledby="titulo-quando">
+        <h3 id="titulo-quando" class="titulo-2">{% translate "Quando" %}</h3>
+        <div class="tempo mt-4">
+          <fieldset class="marco">
+            <legend class="sr-only">{% translate "Abertura" %}</legend>
+            <p class="marco__nome" aria-hidden="true">{% translate "Abre" %}</p>
+            <div class="folhinha" aria-hidden="true" data-folhinha="abre" data-com-js hidden><span class="folhinha__mes"></span><span class="folhinha__dia"></span><span class="folhinha__semana"></span></div>
+            <div class="segmentos">
+              {% for opcao in form.abre %}<label>{{ opcao.tag }}<span>{{ opcao.choice_label }}</span></label>{% endfor %}
+            </div>
+            <div class="marco__campos" data-agendar>{{ form.inicio_em }}</div>
+            {% for erro in form.inicio_em.errors %}<p class="campo__erro">{% include "componentes/icone.html" with nome="erro" %}{{ erro }}</p>{% endfor %}
+          </fieldset>
+          <p class="tempo__fio" aria-hidden="true" data-duracao>→</p>
+          <fieldset class="marco">
+            <legend class="sr-only">{% translate "Prazo de entrega" %}</legend>
+            <p class="marco__nome" aria-hidden="true">{% translate "Entrega até" %}</p>
+            <div class="folhinha folhinha--prazo" aria-hidden="true" data-folhinha="prazo" data-com-js hidden><span class="folhinha__mes"></span><span class="folhinha__dia"></span><span class="folhinha__semana"></span></div>
+            <div class="segmentos" data-com-js hidden>
+              <button type="button" data-atalho="7" aria-pressed="false">{% translate "1 semana" %}</button>
+              <button type="button" data-atalho="14" aria-pressed="false">{% translate "2 semanas" %}</button>
+              <button type="button" data-atalho="30" aria-pressed="false">{% translate "30 dias" %}</button>
+            </div>
+            <div class="marco__campos">{{ form.prazo_em }}</div>
+            {% for erro in form.prazo_em.errors %}<p class="campo__erro">{% include "componentes/icone.html" with nome="erro" %}{{ erro }}</p>{% endfor %}
+          </fieldset>
+        </div>
+        <p class="tempo__frase" role="status" data-frase-prazo></p>
+        {% if not iniciada %}<p class="pequeno text-center text-tinta-suave">{% translate "Depois que a atividade abre, o tema, o início e as turmas não mudam mais." %}</p>{% endif %}
+      </section>
+    </div>
+
+    <div class="barra-fim" data-barra>
+      <div>
+        <p class="rotulo" data-resumo></p>
+        <p class="campo__erro" role="alert" data-falta-final hidden></p>
+      </div>
+      {% if atividade %}
+        {% include "componentes/botao.html" with variante="principal" texto=_("Salvar") %}
+      {% else %}
+        {% include "componentes/botao.html" with variante="principal" texto=_("Criar atividade") %}
+      {% endif %}
+    </div>
   </form>
+
+  <dialog class="previa" data-previa aria-labelledby="titulo-previa">
+    <div class="bloco-texto__topo">
+      <p class="pequeno text-tinta-suave">{% translate "É assim que o aluno vê" %}</p>
+      <form method="dialog"><button class="botao botao--secundario">{% translate "Fechar" %}</button></form>
+    </div>
+    <h2 class="titulo-2 mt-4" id="titulo-previa"></h2>
+    <div class="mt-4" data-previa-textos></div>
+  </dialog>
+{% endblock %}
+
+{% block scripts %}
+  <script type="module" src="{% static 'js/limite_de_arquivo.js' %}"></script>
+  <script type="module" src="{% static 'js/atividades/nova.js' %}"></script>
 {% endblock %}
