@@ -800,6 +800,10 @@ ficavam no navegador depois de sair, acessos sem registro na auditoria, o tema d
 futura na exportação de dados e a senha das contas de exemplo. As escolhas estão no ADR 0067,
 que aguarda a revisão do responsável pelo projeto.
 
+## 25/12/2026 (sexta-feira), 10h35: ADRs 0067 e 0068 aceitos
+
+O responsável pelo projeto revisou e aprovou as escolhas feitas nos dois lotes de segurança.
+
 ## Pendências em aberto
 
 - Riscos aceitos nos ADRs 0023 e 0024, a rever antes do primeiro usuário real (os do 0022

@@ -1,6 +1,6 @@
 # ADR 0068: Proteção do cadastro e cota do banco de textos
 
-- **Status:** Aceita (o Edwu aprovou as três decisões em 25/12/2026); os detalhes em "Escolhas de implementação" aguardam a revisão dele
+- **Status:** Aceita (o Edwu aprovou as três decisões e as escolhas de implementação em 25/12/2026)
 - **Data:** 2026-12-25
 - **Tipo:** Segurança e privacidade
 - **Decisões relacionadas:** ADR 0017 (substitui a revisão de 12/12 sobre a matrícula repetida), 0018, 0028, 0048, 0066

@@ -1,6 +1,6 @@
 # ADR 0067: Privacidade no navegador, nos arquivos e na auditoria
 
-- **Status:** Proposta (o Edwu pediu as correções em 25/12/2026; as escolhas abaixo aguardam a revisão dele)
+- **Status:** Aceita (o Edwu pediu as correções e aprovou as escolhas em 25/12/2026)
 - **Data:** 2026-12-25
 - **Tipo:** Privacidade e segurança
 - **Decisões relacionadas:** ADR 0006, 0007, 0017, 0030, 0038, 0048, 0050, 0058
