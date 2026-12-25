@@ -50,3 +50,7 @@ Uma revisão de segurança apontou três problemas: o cadastro dizia na tela que
 ## Como medir (fitness functions)
 
 - `tests/test_autenticacao.py`, `tests/test_contas_nao_confirmadas.py` e `tests/test_cota_de_textos.py`.
+
+## Revisões
+
+- 2026-12-25: o ADR 0071 (proposto) acaba com o limite de 200 textos; a cota de 500 MB passa a somar as imagens dos textos em uso.
