@@ -99,5 +99,6 @@ Opções de backend descartadas: Spring Boot com Spring Modulith, ASP.NET Core, 
 | [0070](0070-graficos-de-linha-na-evolucao.md) | Gráficos de linha na evolução do aluno e da turma, em SVG sem biblioteca, com rótulos fora do desenho e a tabela logo abaixo |
 | [0071](0071-criar-atividade-em-passos-e-reaproveitar-temas.md) | Criar atividade em passos (temática, tema, turmas e prazo), temática em lista fixa, fim do banco de textos e reaproveitamento de temas, inclusive de outros professores depois de abertos |
 | [0072](0072-redesign-das-telas-de-notas.md) | Redesign das telas de notas: nota principal em destaque, gráfico com pontos selecionáveis, competências em blocos, comentários à vista ao lado do texto e tabela de alunos com busca e ordenação |
+| [0073](0073-ajustes-dos-paineis-e-pagina-inicial.md) | Ajustes dos painéis (cor das competências, filtros, botões e título) e página inicial com uma redação corrigida |
 
 Para registrar uma nova decisão, copie o formato de um ADR existente com o próximo número. Um ADR aceito não é editado: se a decisão mudar, crie um novo ADR que o substitui e marque o antigo como "Substituída por ADR NNNN".

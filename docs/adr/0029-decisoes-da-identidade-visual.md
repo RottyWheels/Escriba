@@ -50,3 +50,7 @@ Os marcadores de correção continuam pelos tipos de erro (ADR 0018 e 0024), nã
 ## Referências
 
 - Lista de decisões da identidade visual, aprovada pelo Edwu em 2026-12-13 (conversa do projeto).
+
+## Revisões
+
+- 2026-12-25: o ADR 0073 refaz a página inicial (item 9).

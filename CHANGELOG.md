@@ -9,6 +9,18 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 25/12/2026 — ajustes dos painéis e página inicial
+
+#### Alterado
+- A página inicial mostra uma redação corrigida, com marcadores e um comentário (ADR 0073).
+- Nos painéis, o título é o nome da tela, filtros e abas não parecem mais botões de ação e
+  "Corrigir" deixa de competir com "Criar atividade".
+- As competências do painel do aluno ficam em azul, com destaque só na mais fraca.
+
+#### Corrigido
+- As barras de nota e os filtros dos painéis tinham mudado de aparência com o redesign das
+  telas de notas.
+
 ### 25/12/2026 — ADRs 0045 e 0065 aceitos
 
 #### Alterado
