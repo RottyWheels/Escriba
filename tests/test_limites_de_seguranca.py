@@ -85,6 +85,8 @@ def test_um_processo_de_pdf_por_vez(monkeypatch):
         with pytest.raises(ErroDeRegra) as erro, redacoes._vez_do_pdf():
             pass
         assert erro.value.codigo == "pdf_ocupado"
+        # Solta aqui: fechar a conexão não garante que a trava já caiu no servidor.
+        outra.execute("SELECT pg_advisory_unlock(%s)", [redacoes.TRAVA_DO_PDF])
     with redacoes._vez_do_pdf():  # solta a outra, a vez volta
         pass
 

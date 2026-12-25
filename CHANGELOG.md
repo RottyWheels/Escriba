@@ -9,6 +9,23 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 25/12/2026 — tela de escrever redação redesenhada
+
+#### Alterado
+- A tela de envio vira uma mesa de escrita: textos motivadores ao lado de uma folha
+  pautada, barra fixa com linhas, rascunho e envio, um formato por vez (texto ou PDF),
+  dias que faltam para o prazo e botão para esconder o material de apoio.
+- Na reescrita, a correção da versão anterior aparece ao lado da folha.
+- A evolução do aluno e a da turma ganham um gráfico de linha acima da tabela (ADR 0070).
+- Os campos de senha ganham o botão "Mostrar", que exibe e oculta o que foi digitado.
+- As telas de notas do aluno e do professor foram redesenhadas: nota principal em
+  destaque, gráfico com pontos selecionáveis, competências em blocos, comentários ao lado
+  do texto com filtro por tipo de marcação e tabela de alunos com cores, busca e ordenação
+  (ADR 0072).
+
+#### Corrigido
+- Em "Suas redações", as datas e o link "Ver a correção" não quebram mais no meio.
+
 ### 25/12/2026 — criar atividade em passos
 
 #### Alterado

@@ -2,6 +2,7 @@
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from escriba.correcao import estatisticas
 
@@ -87,3 +88,25 @@ def test_tela_vazia_explica_o_que_falta(client, cenario):
     client.force_login(cenario["ana"])
     html = client.get(reverse("correcao:minha_evolucao")).content.decode()
     assert "ainda não tem redação corrigida" in html
+
+
+def test_linha_do_tempo_so_com_dois_pontos_ou_mais():
+    agora = timezone.now()
+    assert estatisticas.linha_do_tempo([]) is None
+    assert estatisticas.linha_do_tempo([{"data": agora, "valor": 600}]) is None
+    grafico = estatisticas.linha_do_tempo(
+        [{"data": agora, "valor": valor} for valor in (0, 500, 1000)]
+    )
+    assert [(p["x"], p["y"]) for p in grafico["pontos"]] == [
+        ("4.00%", "96.00%"),
+        ("50.00%", "50.00%"),
+        ("96.00%", "4.00%"),
+    ]
+    assert len(grafico["segmentos"]) == 2
+    assert grafico["media"] == 500
+
+
+def test_blocos_de_40_pontos_enchem_a_partir_da_metade():
+    assert estatisticas.blocos(0) == [False] * 5
+    assert estatisticas.blocos(133) == [True, True, True, False, False]
+    assert estatisticas.blocos(200) == [True] * 5

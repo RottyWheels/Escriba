@@ -28,3 +28,8 @@ O Edwu pediu um painel para o aluno acompanhar a própria evolução. O painel d
 
 - O aluno vê o que melhorou e o que ainda pesa na nota, sem depender do professor.
 - Faltam a conferência visual no celular e com o NVDA.
+
+## Revisões
+
+- 25/12/2026: a nota de cada redação ganhou um gráfico de linha acima da tabela (ADR 0070).
+- 25/12/2026: a evolução do aluno ganhou novo desenho (ADR 0072).

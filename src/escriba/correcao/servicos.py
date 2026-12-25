@@ -31,7 +31,7 @@ from escriba.nucleo.servicos import (
 from escriba.redacoes import servicos as redacoes
 
 from . import marcacao, politicas
-from .grade import MotivoZero
+from .grade import MOTIVOS, MotivoZero
 from .models import (
     COMPETENCIAS,
     NOTAS_VALIDAS,
@@ -53,6 +53,7 @@ __all__ = [
     "marcar_trecho",
     "pdf_marcado",
     "reabrir",
+    "resumo_para_reescrita",
     "salvar_notas",
     "tipos_de_marcador",
 ]
@@ -383,6 +384,32 @@ def conteudo_para_denuncia(user, redacao_id: int) -> tuple[int, str] | None:
         if marcador.comentario:
             linhas.append(f"{numero} {marcador.tipo.sigla}: {marcador.comentario}")
     return correcao.pk, "\n".join(linhas)
+
+
+# ------------------------------------------------- reescrita (ADR 0051)
+def resumo_para_reescrita(user, redacao) -> dict:
+    """Notas, comentário geral e marcadores de uma versão, para quem reescreve. Só o
+    autor e só a correção concluída; fora disso, vazio (RN14)."""
+    correcao = (
+        Correcao.objects.visiveis_para(user)
+        .filter(redacao=redacao, redacao__aluno=user)
+        .select_related("redacao")
+        .first()
+    )
+    if correcao is None:
+        return {"correcao": None}
+    marcadores = list(correcao.marcadores.select_related("tipo"))
+    for numero, marcador in enumerate(marcadores, 1):
+        marcador.numero = numero
+        if marcador.no_texto:
+            marcador.trecho = correcao.redacao.texto[marcador.inicio : marcador.fim]
+    return {
+        "correcao": correcao,
+        "redacao": redacao,
+        "marcadores": marcadores,
+        "notas": list(zip(range(1, 6), correcao.notas(), strict=True)),
+        "motivo_zero": MOTIVOS.get(correcao.motivo_zero),
+    }
 
 
 # ------------------------------------------------- acesso aos dados (LGPD)

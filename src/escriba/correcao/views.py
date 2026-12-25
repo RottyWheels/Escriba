@@ -6,6 +6,8 @@ recebe 404; ação proibida sobre uma redação visível recebe 403. As ações 
 POST e voltam para a tela da correção com uma mensagem (PRG).
 """
 
+from collections import Counter
+
 from allauth.core import ratelimit
 from django import forms
 from django.contrib import messages
@@ -270,9 +272,39 @@ class ResultadoView(ResultadoMixin, TemplateView):
             **super().get_context_data(**kwargs),
             **_contexto_da_correcao(self.redacao, self.correcao),
             "e_autor": self.redacao.aluno_id == self.request.user.pk,
+            **self._painel_da_nota(),
             # Canal de denúncia (ADR 0020), já apontando para esta correção.
             "url_denuncia": f"{reverse('denuncias:nova')}?redacao={self.redacao.pk}",
             **self._reescrita(),
+        }
+
+    def _painel_da_nota(self) -> dict:
+        """ADR 0072: os blocos por competência, os tipos marcados e, só para o autor, a
+        diferença para a redação anterior."""
+        correcao, user = self.correcao, self.request.user
+        notas = correcao.notas() if correcao else []
+        preenchidas = [nota for nota in notas if nota is not None]
+        menor = min(preenchidas) if len(set(preenchidas)) > 1 else None
+        competencias = [
+            {
+                "rotulo": rotulo,
+                "nota": nota,
+                "blocos": estatisticas.blocos(nota or 0),
+                "mais_fraca": nota is not None and nota == menor,
+                "descricao": descricoes.get(nota, ""),
+            }
+            for rotulo, nota, descricoes in zip(
+                NOMES_DAS_COMPETENCIAS, notas, DESCRICOES, strict=False
+            )
+        ]
+        usados = Counter(marcador.tipo for marcador in _marcadores(correcao))
+        autor = self.redacao.aluno_id == user.pk
+        return {
+            "competencias_da_redacao": competencias,
+            "tipos_usados": sorted(usados.items(), key=lambda item: item[0].ordem),
+            "variacao": estatisticas.variacao_desde_a_anterior(user, self.redacao.pk)
+            if autor
+            else None,
         }
 
     def _reescrita(self) -> dict:

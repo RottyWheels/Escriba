@@ -18,19 +18,41 @@
     <div class="mt-4">{% include "componentes/aviso.html" with tipo="alerta" titulo=_("Rascunho") texto=_("O aluno ainda não vê esta correção.") %}</div>
   {% endif %}
 
-  {% if pode_reescrever or redacao.reescrita %}
-    <p class="mt-4 flex flex-wrap items-center gap-4">
-      {% if pode_reescrever %}
-        {% url 'redacoes:reescrever' redacao.pk as url_reescrever %}
-        {% if editando_reescrita %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar reescrita") href=url_reescrever %}{% else %}{% include "componentes/botao.html" with variante="principal" texto=_("Reescrever") href=url_reescrever %}{% endif %}
+  <div class="notas-duo mt-6">
+    <section class="cartao" aria-labelledby="titulo-nota-final">
+      <h2 id="titulo-nota-final" class="titulo-3">{% translate "Nota final" %}</h2>
+      <p><span class="nota-grande">{{ correcao.nota_final|default_if_none:"—" }}</span> <span class="text-tinta-suave">{% translate "de 1000" %}</span></p>
+      {% if variacao is not None %}<p class="delta">{% if variacao > 0 %}<span aria-hidden="true">▲</span> {% blocktranslate with n=variacao %}{{ n }} a mais que a anterior{% endblocktranslate %}{% elif variacao < 0 %}<span aria-hidden="true">▼</span> {% blocktranslate with n=variacao|cut:"-" %}{{ n }} a menos que a anterior{% endblocktranslate %}{% else %}<span aria-hidden="true">■</span> {% translate "Igual à anterior" %}{% endif %}</p>{% endif %}
+      {% if pode_reescrever or redacao.reescrita %}
+        <p class="mt-4 flex flex-wrap items-center gap-4">
+          {% if pode_reescrever %}
+            {% url 'redacoes:reescrever' redacao.pk as url_reescrever %}
+            {% if editando_reescrita %}{% include "componentes/botao.html" with variante="secundario" texto=_("Editar reescrita") href=url_reescrever %}{% else %}{% include "componentes/botao.html" with variante="principal" texto=_("Reescrever") href=url_reescrever %}{% endif %}
+          {% endif %}
+          {% if redacao.reescrita %}<a href="{% url 'correcao:comparar' redacao.pk %}">{% translate "Comparar com a versão anterior" %}</a>{% endif %}
+        </p>
       {% endif %}
-      {% if redacao.reescrita %}<a href="{% url 'correcao:comparar' redacao.pk %}">{% translate "Comparar com a versão anterior" %}</a>{% endif %}
-    </p>
-  {% endif %}
+    </section>
+    <section class="cartao" aria-labelledby="titulo-comentario">
+      <h2 id="titulo-comentario" class="titulo-3">{% translate "Comentário geral" %}</h2>
+      {% if correcao.comentario %}<p class="whitespace-pre-wrap">{{ correcao.comentario }}</p>{% else %}<p class="text-tinta-suave">{% translate "Sem comentário geral." %}</p>{% endif %}
+    </section>
+  </div>
 
   <section class="mt-8" aria-labelledby="titulo-notas">
-    <h2 id="titulo-notas" class="titulo-2">{% translate "Notas" %}</h2>
-    {% include "correcao/_resumo_notas.html" %}
+    <h2 id="titulo-notas" class="titulo-2">{% translate "Notas por competência" %}</h2>
+    {% if motivo_zero %}<p class="cartao cartao--compacto mt-3 max-w-xl"><strong>{% translate "Nota zero:" %} {{ motivo_zero.rotulo }}.</strong> {{ motivo_zero.texto }}</p>{% endif %}
+    <ul class="competencias-blocos mt-3">
+      {% for c in competencias_da_redacao %}
+        <li class="competencia{% if c.mais_fraca %} competencia--fraca{% endif %}">
+          <h3 class="rotulo">{{ c.rotulo }}</h3>
+          <p class="competencia__nota">{{ c.nota|default_if_none:"—" }}</p>
+          {% include "correcao/_blocos.html" with blocos=c.blocos %}
+          {% if c.mais_fraca %}<span class="etiqueta etiqueta--em-correcao">{% translate "mais fraca" %}</span>{% endif %}
+          {% if c.descricao and not motivo_zero %}<details class="pequeno"><summary>{% translate "O que diz a grade" %}</summary><p>{{ c.descricao }}</p></details>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
   </section>
 
   <section class="mt-8" aria-labelledby="titulo-redacao">
@@ -38,17 +60,26 @@
     {% if redacao.formato == "pdf" %}
       {% url 'correcao:resultado_pdf' redacao.pk as url_marcado %}
       <p class="mt-2">{% include "componentes/botao.html" with variante="principal" texto=_("Baixar o PDF com as marcações") href=url_marcado %}</p>
-      {% url 'redacoes:pdf' redacao.pk as url_pdf %}
-      {% include "correcao/_paginas_pdf.html" with detalhes=True %}
-      {# Sem JavaScript as áreas não se posicionam: a lista continua sendo o jeito de ler. #}
-      <noscript>{% include "correcao/_lista_marcadores.html" with sem_ids=True %}</noscript>
-    {% else %}
-      {% include "correcao/_texto_marcado.html" with detalhes=True %}
     {% endif %}
+    {% if tipos_usados|length > 1 %}
+      <div class="chips mt-3" role="group" aria-label="{% translate "Mostrar só um tipo de marcação" %}" data-filtro hidden>
+        {% for tipo, quantidade in tipos_usados %}<button type="button" data-tipo="{{ tipo.codigo }}" aria-pressed="false"><span class="selo-c marca--{{ tipo.codigo }} ml-0" aria-hidden="true">{{ tipo.sigla }}</span> {{ tipo.nome }} ({{ quantidade }})</button>{% endfor %}
+      </div>
+    {% endif %}
+    <div class="leitura mt-3">
+      <div class="leitura__texto">
+        {% if redacao.formato == "pdf" %}
+          {% url 'redacoes:pdf' redacao.pk as url_pdf %}
+          {% include "correcao/_paginas_pdf.html" with detalhes=True %}
+        {% else %}
+          {% include "correcao/_texto_marcado.html" with detalhes=True %}
+        {% endif %}
+      </div>
+      {# Os comentários ao lado do texto (ADR 0072); também é onde o leitor de tela os lê. #}
+      <div class="leitura__comentarios">{% include "correcao/_lista_marcadores.html" with sem_ids=True %}</div>
+    </div>
   </section>
 
-  {# Fora da vista (ADR 0043): o leitor de tela segue com todos os comentários num lugar só. #}
-  <div class="sr-only">{% include "correcao/_lista_marcadores.html" with sem_ids=True %}</div>
   {% include "correcao/_detalhes_marcadores.html" %}
 
   {% if e_autor %}
@@ -67,4 +98,5 @@
     <script type="module" src="{% static 'js/correcao/dica.js' %}"></script>
   {% endif %}
   <script type="module" src="{% static 'js/correcao/detalhe.js' %}"></script>
+  <script type="module" src="{% static 'js/correcao/notas.js' %}"></script>
 {% endblock %}

@@ -11,6 +11,7 @@ próprio, sem depender de agregações do banco.
 
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
+from itertools import pairwise
 from statistics import mean, median
 
 from django.db.models import Count
@@ -19,6 +20,7 @@ from django.utils import timezone
 from escriba.redacoes import servicos as redacoes
 
 from .formularios import NOMES_DAS_COMPETENCIAS
+from .grade import DESCRICOES
 from .models import COMPETENCIAS, Correcao
 
 NOTA_MAXIMA = 1000
@@ -154,6 +156,11 @@ def resumo(notas: list[int]) -> dict | None:
     }
 
 
+def blocos(valor: float) -> list[bool]:
+    """Os cinco blocos de 40 pontos de uma competência: preenche a partir da metade (ADR 0072)."""
+    return [valor >= 40 * i - 20 for i in range(1, 6)]
+
+
 def medias_por_competencia(itens: list[dict]) -> list[dict]:
     """Média de cada competência, com o rótulo e a mais fraca marcada."""
     if not itens:
@@ -171,6 +178,7 @@ def medias_por_competencia(itens: list[dict]) -> list[dict]:
             "media": media,
             "percentual": _percentual(media, COMPETENCIA_MAXIMA),
             "mais_fraca": media == menor,
+            "blocos": blocos(media),
         }
         for i, (rotulo, media) in enumerate(zip(NOMES_DAS_COMPETENCIAS, medias, strict=True))
     ]
@@ -190,11 +198,45 @@ def distribuicao(notas: list[int]) -> list[dict]:
                 "percentual": _percentual(quantidade, total) if total else 0,
             }
         )
+    # A coluna mais cheia ocupa a altura toda do desenho; `topo` é o y do retângulo.
+    maior = max(faixa["quantidade"] for faixa in resultado)
+    for faixa in resultado:
+        faixa["altura"] = _percentual(faixa["quantidade"], maior) if maior else 0
+        faixa["topo"] = round(100 - faixa["altura"], 1)
     return resultado
 
 
 def _percentual(valor: float, maximo: float) -> float:
     return round(100 * valor / maximo, 1) if maximo else 0
+
+
+def linha_do_tempo(pontos: list[dict]) -> dict | None:
+    """Posições do gráfico de linha (ADRs 0070 e 0072), em porcentagem da área: de 0 a 1000
+    na altura, com os pontos igualmente espaçados na ordem recebida. Cada ponto traz `data`,
+    `valor` e o que mais o template quiser mostrar. Os números da posição saem como texto
+    para a tradução não trocar o ponto por vírgula no SVG. Nulo com menos de dois."""
+    if len(pontos) < 2:
+        return None
+
+    def altura(valor: float) -> str:
+        return f"{96 - 92 * valor / NOTA_MAXIMA:.2f}%"
+
+    posicionados = [
+        {**ponto, "x": f"{4 + 92 * i / (len(pontos) - 1):.2f}%", "y": altura(ponto["valor"])}
+        for i, ponto in enumerate(pontos)
+    ]
+    media = _arredondar(mean(ponto["valor"] for ponto in pontos))
+    return {
+        "pontos": posicionados,
+        "segmentos": [
+            {"x1": a["x"], "y1": a["y"], "x2": b["x"], "y2": b["y"]}
+            for a, b in pairwise(posicionados)
+        ],
+        "media": media,
+        "altura_media": altura(media),
+        "primeiro": posicionados[0],
+        "ultimo": posicionados[-1],
+    }
 
 
 def por_atividade(itens: list[dict], situacao: dict) -> list[dict]:
@@ -251,6 +293,11 @@ def por_aluno(itens: list[dict], atividades: list[dict]) -> list[dict]:
                 "id": pessoa["id"],
                 "nome": pessoa["nome"],
                 "colunas": [pessoa["notas"].get(id_) for id_ in ordem],
+                # A mesma nota com o degrau do fundo (1 a 5), para a tabela em cores.
+                "celulas": [
+                    (nota, None if nota is None else min(5, nota // 200 + 1))
+                    for nota in (pessoa["notas"].get(id_) for id_ in ordem)
+                ],
                 "quantidade": len(na_ordem),
                 "media": _arredondar(mean(na_ordem)),
                 "ultima": na_ordem[-1],
@@ -296,6 +343,13 @@ def painel(professor, filtro: Filtro, turmas) -> dict:
         "competencias": medias_por_competencia(itens),
         "distribuicao": distribuicao(notas),
         "atividades": atividades,
+        "grafico": linha_do_tempo(
+            [{**a, "data": a["prazo_em"], "valor": a["media"]} for a in atividades]
+        ),
+        "a_corrigir": sum(
+            contagem.get("aguardando", 0) + contagem.get("em_correcao", 0)
+            for contagem in situacao["turmas"].values()
+        ),
         "alunos": por_aluno(itens, atividades),
         "turmas": por_turma(turmas, itens, situacao["turmas"]),
         "sem_dados": not itens,
@@ -375,6 +429,9 @@ def evolucao_do_aluno(aluno) -> dict:
             "tendencia": tendencia(notas),
         },
         "redacoes": redacoes_,
+        "grafico": linha_do_tempo(
+            [{**item, "data": item["prazo_em"], "valor": item["final"]} for item in itens]
+        ),
         "competencias": competencias,
         "mais_fraca_agora": _mais_fraca(ultima["competencias"]),
         "uma_so": len(itens) == 1,
@@ -386,4 +443,22 @@ def _mais_fraca(notas: list[int]) -> dict | None:
     if len(set(notas)) == 1:
         return None
     i = notas.index(min(notas))
-    return {"rotulo": NOMES_DAS_COMPETENCIAS[i], "nota": notas[i]}
+    # O texto do próximo nível da grade (ADR 0054) diz o que treinar.
+    proximo = notas[i] + 40
+    return {
+        "numero": i + 1,
+        "rotulo": NOMES_DAS_COMPETENCIAS[i],
+        "nota": notas[i],
+        "proximo": proximo,
+        "texto_do_proximo": DESCRICOES[i][proximo],
+    }
+
+
+def variacao_desde_a_anterior(aluno, redacao_id: int) -> int | None:
+    """Quanto a nota desta redação mudou em relação à anterior do próprio aluno, na mesma
+    ordem da evolução. Nula para a primeira e para quem não entra na evolução (reescrita)."""
+    itens = _linhas_do_aluno(aluno)
+    for anterior, atual in pairwise(itens):
+        if atual["redacao_id"] == redacao_id:
+            return atual["final"] - anterior["final"]
+    return None

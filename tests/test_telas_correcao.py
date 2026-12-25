@@ -344,7 +344,7 @@ def test_aluno_ve_o_resultado_depois_de_concluida(entrar, redacao):
     assert aluno.get(url).status_code == 404
     servicos.concluir(redacao.turma.professor, redacao)
     html = aluno.get(url).content.decode()
-    assert "800 / 1000" in html
+    assert '<span class="nota-grande">800</span>' in html
     assert "Rascunho" not in html
     detalhe = aluno.get(reverse("redacoes:detalhe", args=[redacao.pk])).content.decode()
     assert url in detalhe
@@ -358,7 +358,8 @@ def test_resultado_mostra_marcadores_e_comentarios(entrar, redacao):
     # ADR 0043: o comentário abre pelo selo, e a lista fica só para o leitor de tela.
     assert 'popovertarget="marcador-1"' in html
     assert 'id="marcador-1" class="detalhe-marcador" popover' in html
-    assert re.search(r'<div class="sr-only">\s*<section class="mt-8" id="marcadores"', html)
+    a_vista = r'<div class="leitura__comentarios">\s*<section class="mt-8" id="marcadores"'
+    assert re.search(a_vista, html)
     assert "Gramática" in html
     assert "Parabéns" in html
     assert "Remover" not in html
