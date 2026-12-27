@@ -9,6 +9,13 @@ A cada branch nova mesclada na `main`, este arquivo e o diário são atualizados
 
 ## [Não lançado]
 
+### 27/12/2026 — envio de PDF no site de teste
+
+#### Corrigido
+- No site de teste, todo PDF enviado era recusado com "Não conseguimos ler este PDF": o
+  processo que limpa o arquivo não achava a biblioteca de PDF. Quando esse processo quebra,
+  o motivo agora aparece no log do servidor, sem o conteúdo do arquivo.
+
 ### 25/12/2026 — ajustes dos painéis e página inicial
 
 #### Alterado

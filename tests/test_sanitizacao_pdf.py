@@ -94,6 +94,7 @@ def test_falha_desconhecida_do_processo_e_recusada(monkeypatch):
     class Resultado:
         returncode = -9
         stdout = b""
+        stderr = b""
 
     monkeypatch.setattr(pdf.subprocess, "run", lambda *a, **k: Resultado())
     with pytest.raises(ErroDeRegra, match="Não conseguimos ler"):

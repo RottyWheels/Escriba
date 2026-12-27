@@ -880,3 +880,15 @@ volta a ficar em branco, e no toque ler a descrição marca a nota.
   painéis, por classes de CSS com o mesmo nome. Foram corrigidos.
 - O Docker não sobe na máquina usada, com a virtualização desligada. As telas foram conferidas
   com os templates renderizados e dados fictícios; os testes ficaram para o CI.
+
+## 27/12/2026 — envio de PDF no site de teste
+
+- O autor relatou que o site de teste não lia os PDFs enviados. A causa: o sanitizador roda
+  num Python isolado (`-I`), que ignora o caminho onde a Vercel põe as dependências, e não
+  achava o pikepdf. A mesma falha foi reproduzida com um Python sem a biblioteca.
+- O processo filho passa a receber só as pastas das bibliotecas de PDF, no fim do caminho de
+  busca. O isolamento da ADR 0017 continua: ambiente vazio, limites de recursos e rede
+  desligada. A falha não aparecia antes porque o erro do processo era descartado; agora vai
+  para o log o código de saída e o tipo da exceção.
+- A revisão de segurança foi manual: o plugin claude-security não roda no ambiente em que o
+  código foi escrito.
