@@ -358,6 +358,7 @@ def test_pdf_marcado_com_falha_no_processo(monkeypatch):
     class Resultado:
         returncode = 2
         stdout = b""
+        stderr = b""
 
     monkeypatch.setattr(pdf.subprocess, "run", lambda *a, **k: Resultado())
     with erro_de_regra("pdf_marcado_falhou"):
